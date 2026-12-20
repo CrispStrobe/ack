@@ -18,20 +18,6 @@ BOARDS = {
 RAM_BASE = 0x20000000
 VECTOR_TABLE_SIZE = 16 * 4
 
-STARTUP_FIXTURE = r"""#include <stdio.h>
-int data_val = 42;
-int bss_val;
-int main(void)
-{
-	int i, sum = 0;
-	for (i = 0; i < 3; i++)
-		sum += i;
-	printf("int %d hex %x\n", 42, 0xbeef);
-	printf("sum %d data %d bss %d\n", sum, data_val, bss_val);
-	return 42;
-}
-"""
-
 
 def validate_vectors(image, flash, stack_top):
     if len(image) <= VECTOR_TABLE_SIZE:
@@ -111,6 +97,14 @@ def main(board):
             boot(qemu, machine, image, 48)
             print("PASS c48          exit status 48")
 
+            leaf = tmp / "leaf.s"
+            leaf.write_text(".sect .text\n.define _leaf\n.thumb_func\n_leaf:\n\tbx lr\n")
+            image = compile_image("leaf-call", "extern void write0(const char *);\n"
+                                  "extern void leaf(void);\n"
+                                  "int main(void) { leaf(); write0(\"leaf returned\\n\"); return 42; }\n", leaf)
+            boot(qemu, machine, image, 42, b"leaf returned\n")
+            print("PASS leaf         two-byte assembly object preserves later literal pools")
+
             trap = tmp / "trap.s"
             trap.write_text(".sect .text\n.define _trigger_fault\n.thumb_func\n"
                             "_trigger_fault:\n\t.data2 0xde00\n")
@@ -119,8 +113,7 @@ def main(board):
             boot(qemu, machine, image, 3)
             print("PASS fault        undefined Thumb instruction reaches the fault handler")
 
-            src = tmp / "startup.c"
-            src.write_text(STARTUP_FIXTURE)
+            src = Path(__file__).with_name("startup.c").resolve()
             linked = tmp / "startup.out"
             image = tmp / "startup.bin"
             checked_run([ack, f"-m{board}", "-c.out", "-o", linked, src], cwd=tmp, env=env)

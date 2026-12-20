@@ -227,7 +227,8 @@ static void set_Rflag(char* argp)
 			}
 			else
 			{
-				t_cont(*prog)->t_priority = atoi(eos + 1);
+				if (!parse_int_prefix(eos + 1, &t_cont(*prog)->t_priority))
+					fuerror("priority out of range for %s: %s", t_cont(*prog)->t_name, eos + 1);
 			}
 			argp[0] |= NO_SCAN;
 			return;

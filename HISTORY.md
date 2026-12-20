@@ -5,6 +5,54 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-20 — Object stripping reports copy and input failures
+
+`astrip` now keeps an earlier input failure in the exit status and
+checks the staging flush, rewind, and final output close. Apple Silicon
+and Node wasm32 with UBSan passed a byte comparison and six error cases.
+The staged macOS tool stripped two linked AVR objects in a mixed
+invocation with a missing file. The converted HEX remained identical
+and returned 42 in avr8js.
+
+[Object stripping](doc/HOST-WIDTHS.md#object-stripping).
+
+## 2026-12-20 — AVR HEX preserves existing output on short input
+
+`aihexlod` now reads every emitted flash section before writing any
+HEX records. The predecessor deleted an existing HEX file when the
+second flash section was truncated. The 50-case oracle passed on
+Apple Silicon and Node wasm32 with UBSan, and on the staged macOS
+utility. An ACK-linked AVR image matched GNU's HEX records and returned
+42 in avr8js 0.21.0. Truncating that object preserved its existing HEX
+file and produced no stdout.
+
+[AVR flash conversion](doc/HOST-WIDTHS.md#avr-flash-conversion).
+
+## 2026-12-20 — Symbol display reports a failed object rewind
+
+When `anm` cannot rewind a plain object after probing its magic, it
+reports the file, processes subsequent inputs, and exits with failure.
+The predecessor silently skipped the object and returned success.
+Apple Silicon and Node wasm32 UBSan runs passed the host symbol and
+linker suites. The staged macOS tool diagnosed an actual named pipe
+and printed the next object's full symbol table. Four STC12 archive and
+garbage-collection fixtures also passed using the staged tool.
+
+[Host symbol and archive checks](doc/HOST-WIDTHS.md#from-symbol-offsets-to-host-pointers).
+
+## 2026-12-20 — Linker input seek checks
+
+The classic linker and i51 overlay pass now diagnose failed object
+rewinds and archive seeks before reading again. The predecessor
+reported a generic read error during a failed rewind. The host linker
+suite passed 118 byte comparisons and 18 refusals on Apple Silicon with
+UBSan and in Node wasm32. Six refusals inject a failed seek across the
+in-memory, file-backed, and i51 overlay routes. The installed EM22 and
+EM44 optimizer suites passed. Four STC12 archive and garbage-collection
+fixtures linked and ran in emu8051-stc at `df59238d`.
+
+[Linker input positioning](doc/HOST-WIDTHS.md#linker-input-positioning).
+
 ## 2026-12-15 — Pascal include stops and EM22 provider route integrated
 
 [#385](https://github.com/CrispStrobe/ack/pull/385) merged at `9843fae5`.

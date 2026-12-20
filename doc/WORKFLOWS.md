@@ -96,6 +96,26 @@ options apply in command-line order. `em22`, `em24`, `em44` and `emvm` write
 these flags into the image. The selected runner determines which flags it
 honors. Pascal's `--d` still enables the frontend's `long` type.
 
+### Compare Cortex-M firmware in QEMU and LabWired
+
+Build the `microbit1`, `stm32f1`, and `stm32f4` targets. Run the
+[LabWired comparison](../tests/cortex-m/run-labwired.mjs) with Node,
+`qemu-system-arm`, a cw-board checkout with its dependencies installed,
+and a verified LabWired Node.js artifact. The artifact and the cw-board
+debug target must support firmware exit status.
+
+```sh
+BW_BOARD=/path/to/cw-board LABWIRED_WASM=/path/to/artifact/nodejs \
+  node tests/cortex-m/run-labwired.mjs .obj/staging
+```
+
+The runner compiles one image per board and compares the same image in
+both emulators. It checks exact semihosting output, exit status, stopped
+stepping and reset with the LabWired JIT disabled and enabled. It uses
+the full 256 KiB nRF51822 flash map for micro:bit v1. Exit 77 means the
+optional engine or board path was not supplied. An explicitly supplied
+incompatible artifact fails the test.
+
 ### Flash an STC part
 
 ACK produces Intel HEX. Use a separate board flasher, for example

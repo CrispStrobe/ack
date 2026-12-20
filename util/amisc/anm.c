@@ -11,6 +11,7 @@
 */
 
 #include <limits.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,13 +35,14 @@ struct outhead hbuf;
 char* filename;
 int narg;
 
-static void process(FILE*);
+static bool process(FILE*);
 static void do_file(FILE*);
 static int compare(const void* p1, const void* p2);
 void rd_fatal(void);
 
 int main(int argc, char** argv)
 {
+	int status = EXIT_SUCCESS;
 
 	if (--argc > 0 && argv[1][0] == '-' && argv[1][1] != 0)
 	{
@@ -99,13 +101,14 @@ int main(int argc, char** argv)
 			fprintf(stderr, "anm: cannot open %s\n", filename);
 			continue;
 		}
-		process(fd);
+		if (!process(fd))
+			status = EXIT_FAILURE;
 		fclose(fd);
 	}
-	exit(EXIT_SUCCESS);
+	return status;
 }
 
-static void process(FILE* fd)
+static bool process(FILE* fd)
 {
 	unsigned int magic;
 	struct ar_hdr archive_header;
@@ -118,7 +121,11 @@ static void process(FILE* fd)
 	switch (magic)
 	{
 		case O_MAGIC:
-			fseek(fd, 0L, SEEK_SET);
+			if (fseek(fd, 0L, SEEK_SET) != 0)
+			{
+				fprintf(stderr, "anm: cannot rewind %s\n", filename);
+				return false;
+			}
 			do_file(fd);
 			break;
 		case ARMAG:
@@ -152,6 +159,7 @@ static void process(FILE* fd)
 			fprintf(stderr, "anm: %s -- bad format\n", filename);
 			break;
 	}
+	return true;
 }
 
 static void do_file(FILE* fd)

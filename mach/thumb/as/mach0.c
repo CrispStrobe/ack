@@ -15,6 +15,13 @@
 #define RELOCATION
 #define THREE_PASS
 
+/* The PC-relative literal and ADR instructions round the PC down to a word
+ * boundary. led rounds each input section's length to its own alignment, so
+ * even an object with no literal pool must leave the next module word-aligned.
+ */
+#undef ALIGNSECT
+#define ALIGNSECT 4
+
 /*
  * Section addresses are 32 bits here, not the framework's `unsigned short`:
  * a Thumb program's .text is easily past 64 KiB (the test in

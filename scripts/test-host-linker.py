@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import struct
@@ -111,7 +112,8 @@ def check(args, work, report):
         '#define BIGMACHINE 1\n'
         f'_Static_assert(sizeof(long) == {long_size} && sizeof(void*) == {pointer_size}, '
         '"unexpected host model");\n', encoding="ascii")
-    flags = ["-std=gnu11", "-O1", "-DNORETURN=_Noreturn", "-DUNREACHABLE_CODE=abort()",
+    flags = ["-std=gnu11", "-O1", "-include", "tests/host/seek-failure.h",
+             "-DNORETURN=_Noreturn", "-DUNREACHABLE_CODE=abort()",
              "-I" + str(work), "-Ih", "-Iutil/led", "-Imodules/src/object"]
     if args.sanitize:
         flags += ["-fsanitize=undefined", "-fno-sanitize-recover=all"]
@@ -121,7 +123,7 @@ def check(args, work, report):
     target = work / ("led.js" if wasm else "led.exe")
     sources = sorted(p for p in (ROOT / "util/led").glob("*.c") if p.name != "main.c")
     sources += sorted((ROOT / "modules/src/object").glob("*.c"))
-    subprocess.run([args.cc, *flags, "tests/host/led.c", *sources, "-o", target],
+    subprocess.run([args.cc, *flags, "tests/host/led.c", "tests/host/seek-failure.c", *sources, "-o", target],
                    cwd=ROOT, check=True, timeout=180)
     command = ["node", target] if wasm else [target]
     for name, src, dst, records, delta in fixtures():
@@ -166,6 +168,49 @@ def check(args, work, report):
             for input_name in ("input.o", "partial.o"):
                 link(command, [*flags, "-s", f"-b0:{base:#x}"], input_name, expected,
                      f"{prefix}/{input_name}/{mode}", work, report)
+
+    check_input_seeks(command, work, report)
+
+
+def check_input_seeks(command, work, report):
+    payload = b"abcdefgh"
+    definition = encode(payload, [], DELTA)
+    reference = bytearray(definition)
+    struct.pack_into("<H", reference, 40 + len(payload) + 3 * 12 + 4, 0x80)
+    struct.pack_into("<I", reference, 40 + len(payload) + 3 * 12 + 8, 0)
+    (work / "input.o").write_bytes(definition)
+    (work / "reference.o").write_bytes(reference)
+
+    def archive_member(name, content):
+        # Archive header size is stored as high and low 16-bit words.
+        return struct.pack("<14s8xHH", name, 0, len(content)) + content
+
+    # Keep the archive seek distinct from section seeks in the plain object.
+    strings = b"abs\0".ljust(84, b"\0")
+    member_offset = 2 + 26 + 16 + len(strings)
+    index = struct.pack("<4I", 1, 0, member_offset, len(strings)) + strings
+    (work / "member.a").write_bytes(
+        struct.pack("<H", 0o177454) + archive_member(b"__.SYMDEF", index)
+        + archive_member(b"member.o", definition))
+
+    output = work / "linked.o"
+    for mode, flags in (("memory", []), ("stream", ["--stream"]),
+                        ("overlay", ["-O0:128:65536"])):
+        for source, inputs, offset in (("input.o", ["input.o"], 0),
+                                       ("member.a", ["reference.o", "member.a"], member_offset)):
+            label = f"input-seek/{source}/{mode}"
+            args = [*command, *flags, "-o", output.name, *inputs]
+            control = subprocess.run(args, cwd=work, capture_output=True, timeout=30)
+            if control.returncode or not output.is_file():
+                raise ValueError(f"{label}: expected a successful link, got {control}")
+            output.unlink()
+            result = subprocess.run(args, cwd=work, capture_output=True, timeout=30,
+                                    env=dict(os.environ, ACK_TEST_FAIL_SEEK=str(offset)))
+            diagnostic = f"{source}: cannot seek to offset {offset}".encode()
+            if (result.returncode != 1 or result.stdout or output.exists()
+                    or diagnostic not in result.stderr):
+                raise ValueError(f"{label}: expected {diagnostic!r}, got {result}")
+            report["refusals"].append(label)
 
 
 def link(command, flags, source, expected, label, work, report):

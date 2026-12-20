@@ -225,12 +225,28 @@ value. The fixture's SHA-256 is
   even position below that boundary, an odd index followed by an object,
   a negative length, a truncated header and three invalid symbol names.
   A short header ends iteration even if the read error callback returns.
+- If rewinding a plain object fails after the magic probe, `anm` reports
+  the input path and returns a failure status after processing the other
+  inputs. The host test forces the first rewind to fail and checks the
+  full symbol output of the next object.
 - GCC with UBSan and Clang on Linux x86-64 and Emscripten 4.0.23 with
   UBSan under Node produced identical output. The Windows x64 cross-build
   rejected the original pointer casts and linked both corrected utilities.
   Both macOS architectures also cross-linked. Native Windows and macOS
   runs remain separate. The display check does not exercise the linker's
   low-memory fallback.
+
+### Object stripping
+
+`astrip` checks that the staged header and payload are ready to read before
+opening the original for writing. The utility reports an error if flushing or
+rewinding the staging file fails. It also checks the final output close and
+retains a failure status when another input in the same invocation succeeds.
+
+The [object stripping test](../scripts/test-astrip.py) compares the output of a
+771-byte emitted section to independently packed bytes. It checks a short input,
+a missing input in both argument orders, a failed staging open and flush, and a
+failed final close. Failures before replacement leave the input intact.
 
 ## Classic load images at high addresses
 
@@ -383,19 +399,21 @@ warnings and are omitted. Each contributing section must fit in 32 KiB.
 This change does not add SRAM initialization images, infer section names,
 or change overlapping base-zero section behavior.
 
-Header/table, flash-length and host seek-offset checks run before opening
-an existing destination. Short input or output errors fail and remove a
-partial named output. Buffered stdout errors also fail, whereas the old
-converter returned success. The manpage now describes actual address-based
-selection and these error guarantees.
+The converter checks the header, section table, flash lengths and host
+seek offsets and reads all emitted flash bytes before producing any HEX
+records. A truncated flash section leaves an existing destination intact
+and produces no stdout, even if an earlier section is complete. An output
+write error fails and removes a partial named output. Buffered stdout
+errors also fail.
 
-The [independent regression](../scripts/test-aihexlod.py) checks 47 cases,
+The [independent regression](../scripts/test-aihexlod.py) checks 50 cases,
 including exact HEX bytes and checksums, record boundaries, full flash,
-65 through 65,535 unique symbol records, unchanged warnings, preflight
-preservation and partial-output removal. Linux also checks buffered stdout
-failure, bringing its installed-tool gate to 48 cases. HEX newlines are
-normalized across Windows and POSIX; binary input hashes remain exact.
-One large file-offset refusal intentionally differs by host `long` width.
+65 through 65,535 unique symbol records, unchanged warnings, destination
+preservation and an incomplete section at a nonzero address. Linux also
+checks buffered stdout failure, bringing its installed-tool gate to 51 cases.
+HEX newlines are normalized across Windows and POSIX. Binary input hashes
+remain exact. The diagnostic for an offset of `0xffffffff` depends on the
+host's `long` width.
 
 ```sh
 python3 scripts/test-aihexlod.py --model lp64 --cc gcc --sanitize \
@@ -466,6 +484,19 @@ refusals. Both strategies must agree on all 118 outputs and reject
 misaligned and out-of-range ARM branches. Allocator
 exhaustion and overlapping relocation records are outside this test.
 Wide links still require the in-memory strategy.
+
+### Linker input positioning
+
+The classic linker checks object rewinds and archive member seeks in
+both linking strategies. The i51 overlay pass checks its own input
+seeks. If a seek fails, the linker reports the input path and byte offset
+and stops before attempting to read from the previous position.
+
+The [host linker suite](../scripts/test-host-linker.py) first links a
+plain object and a reference resolved by an indexed archive. It then
+injects an I/O failure at each input seek and checks the diagnostic,
+nonzero exit, and absence of an output file. Both inputs run through
+the in-memory, file-backed, and i51 overlay routes.
 
 For an AVR branch with an addend of −2 bytes and a symbol at byte 8,
 the linker must use byte 6 as the destination. Zero extension previously

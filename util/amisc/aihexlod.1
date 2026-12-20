@@ -26,10 +26,11 @@ Symbol and string tables are not used to select or emit flash bytes; their
 entry counts do not limit conversion.  This tool does not validate unused
 symbol metadata or change the address-space convention above.
 .PP
-The header, section table, flash lengths and host file-offset limits are
-checked before an existing output file is replaced.  A later input or
-output stream error produces a failure status and removes partial named
-output.  Standard output write errors also produce a failure status.
+The header, section table, and all emitted flash bytes are read before any
+HEX output is written.  An input error leaves an existing output file
+intact.  An output stream error produces a failure status and removes
+partial named output.  Standard output write errors also produce a
+failure status.
 .SH BUGS
 There is no support yet for emitting the initialised data as a flash image
 that the startup code copies into SRAM.

@@ -5,6 +5,7 @@
  */
 
 #include <fcntl.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -207,6 +208,17 @@ static void varinit(void)
 
 /************************* flag processing ***********************/
 
+/* These flags historically read a decimal prefix. For -O the remainder
+ * may also name optimizers, and the original text still supplies Optlist. */
+static int option_number(const char* arg)
+{
+	int value = 0;
+
+	if (!parse_int_prefix(arg + 2, &value))
+		fuerror("-%c numeric value out of range", arg[1]);
+	return value;
+}
+
 void vieuwargs(int argc, char** argv)
 {
 	char* argp;
@@ -292,7 +304,7 @@ void vieuwargs(int argc, char** argv)
 				hide = YES;
 				break;
 			case 'O':
-				Optlevel = atoi(&argp[2]);
+				Optlevel = option_number(argp);
 				/* Bare -O and named optimizers default to level 1. */
 				if (!Optlevel && argp[2] != '0')
 					Optlevel = 1;
@@ -300,20 +312,20 @@ void vieuwargs(int argc, char** argv)
 				eaten = 1;
 				break;
 			case 'v':
-				if (argp[2])
-				{
-					v_flag += atoi(&argp[2]);
-					eaten = 1;
-				}
-				else
-				{
-					v_flag++;
-				}
+			{
+				int amount = argp[2] ? option_number(argp) : 1;
+
+				if ((amount > 0 && v_flag > INT_MAX - amount)
+				    || (amount < 0 && v_flag < INT_MIN - amount))
+					fuerror("-v total out of range");
+				v_flag += amount;
+				eaten = argp[2] != '\0';
 #ifdef DEBUG
 				if (v_flag >= 3)
 					debug = v_flag - 2;
 #endif
 				break;
+			}
 			case 'c':
 				if (stopsuffix)
 					fuerror("Two -c flags");
