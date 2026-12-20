@@ -68,7 +68,7 @@ targets on `main`. Availability varies by compiler package and language.
 | 6502 / 65C02 | `eater65c02` ROM for the Ben Eater-style board and bw-board emulator |
 | Motorola 68k | `linux68000` and `linux68k` ELF; `minix68k` for MINIX |
 | Motorola 6800 | `e6800` test image for the external `emu6800` emulator (MC6800 backend in development; no file I/O or floating point) |
-| 32-bit ARM and Thumb | `linuxarm` ELF, `mps2an385` for QEMU Cortex-M, `rp2040` UF2 for Pico-class boards, `stm32f4`/`stm32f1` raw flash images for QEMU Cortex-M, `microbit1` for QEMU micro:bit |
+| 32-bit ARM and Thumb | `linuxarm` ELF, `mps2an385` for QEMU Cortex-M, `rp2040` UF2 for Pico-class boards, `stm32f4`/`stm32f2`/`stm32f1` raw flash images for QEMU Cortex-M, `microbit1` for QEMU micro:bit |
 | 8051 / STC | `mcs51`, `stc12`, `stc15`, `stc15w`, `stc89`; Intel HEX, with emulator qualification |
 | Other classic ports | `linuxmips`, `linuxppc`, `qemuppc`, `osx386`, `osxppc`, `pdpv7`, and `rpi` (original Pi VideoCore IV, not its ARM CPU) |
 
