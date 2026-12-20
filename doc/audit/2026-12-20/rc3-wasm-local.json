@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "792d96093bec11f3f653daad558c48d932a9a160",
+  "host": "Apple Silicon",
+  "general": {
+    "target": "cpm",
+    "archiveSha256": "e9d5ed0457640ec6254e185269775cd96ebedb4786069f022c4bb3d1862c6c8f",
+    "manifestSha256": "eb880526e43d71701435d5e9738055aeea81da97b02db9b08596495b39ca6b9b",
+    "hostedReceiptSha256": "4469459d382907bb02ff53454b91a609d5ce0a28a4fb368fcc77deb8fa7e1300",
+    "offlineReceiptSha256": "d31ffcb74894bfff4766e42b4e4aac1ad7211270a082615e9b568b48dd3a2fe3",
+    "nativeCases": 37,
+    "hosts": {
+      "node": {
+        "engine": {
+          "name": "node",
+          "version": "v26.4.0",
+          "platform": "darwin",
+          "arch": "arm64"
+        },
+        "cases": 37,
+        "controls": 82
+      },
+      "chromium": {
+        "engine": {
+          "name": "chromium",
+          "version": "151.0.7922.34",
+          "playwrightVersion": "1.62.0"
+        },
+        "cases": 37,
+        "controls": 82
+      }
+    },
+    "offlineChromiumExecutions": 9,
+    "offlineChromiumControls": 9
+  },
+  "externalEm": {
+    "archiveSha256": "df467da126803d3c71b727b6169fcf945cfa1a90e0a599b86e55e68b4f7a14ef",
+    "manifestSha256": "1cbaeda5be0c142303a0a596c52d92a8dea406ee14a877210a8bc8f4ae2093d9",
+    "nodeReceiptSha256": "34152953b5fb9befd66cac6765e45f3c800cbde47eb45d2292de680914b4901a",
+    "browserReceiptSha256": "b8cb2b608ef5b45d07fda5086b336e2d55af7e7f2196754aee886006c5ec1160",
+    "nodeChecks": 36,
+    "browser": "Chromium",
+    "browserVersion": "151.0.7922.34",
+    "browserCases": [
+      {
+        "optimize": 0,
+        "artifactSha256": "ca7d437a3537dbdf96bdbf0797d0f43dac1c81b147b9bfd28b288f4a6ebf0552",
+        "stdoutSha256": "0f290327b94b5e404d46d14000c946e70d9055b5621ca4627db4eb19f0286da7",
+        "stderr": [],
+        "exitCode": 42
+      },
+      {
+        "optimize": 1,
+        "artifactSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+        "stdoutSha256": "0f290327b94b5e404d46d14000c946e70d9055b5621ca4627db4eb19f0286da7",
+        "stderr": [],
+        "exitCode": 42
+      }
+    ]
+  }
+}

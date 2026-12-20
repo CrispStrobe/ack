@@ -46,6 +46,8 @@ it alone; the rest of this file is the longer-range plan.
 and [candidate target matrix](https://github.com/CrispStrobe/ack/actions/runs/50588394958)
 use that exact commit. The [MINIX68K replay](doc/audit/2026-12-20/minix68k-rc3.json)
 passed 28 cases each on native ACK, Node and Chromium at that revision.
+The [local Wasm package checks](doc/audit/2026-12-20/rc3-wasm-local.json)
+passed for the scoped CP/M general build and the external-EM profile.
 
 **Archive replacement and output fixes completed (Codex, 2026-12-20).**
 [#469](https://github.com/CrispStrobe/ack/pull/469) merged at `a40bb199c`.
