@@ -35,6 +35,11 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-20).** HP-6 linker input positioning.
+Check seek failures in the classic linker and the i51 overlay pass.
+Use the host linker suite, an injected seek failure, and live EM44
+C and i51 links as regression oracles.
+
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
 The driver sums priorities in 64 bits before comparing paths. Four
