@@ -35,6 +35,12 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claims (Hermes, 2026-12-20).** Target expansion: add `microbit1`
+(nRF51822, QEMU `microbit`), add `stm32f1` (STM32F1-class on QEMU
+`stm32vldiscovery`), and take the ATmega328P target feasibility/port
+(`atmega328p`). This receipt also records the closure of #464 (superseded by
+#468/#469) and the merge of #461 and #462.
+
 **Active claim (Codex, 2026-12-20).** Qualify and publish rc.3 from
 `792d96093`. The [staging-only rehearsal](https://github.com/CrispStrobe/ack/actions/runs/50588429027)
 and [candidate target matrix](https://github.com/CrispStrobe/ack/actions/runs/50588394958)
@@ -77,15 +83,16 @@ earlier today:
   `plat/linux/libsys/termios.c`, `tests/posix/linux-headers.c`); no new
   code was needed.
 - **C/Pascal linker correctness:** #38 landed as PR #460 (merged
-  `ec260ff3a`); #43 is PR #461 (Pascal malloc/free runtime names), still
-  owned by Hermes until its checks complete and it merges.
+  `ec260ff3a`); #43 is PR #461 (merged `3c93d7d83`, Pascal malloc/free
+  runtime names).
 - **Tooling and housekeeping:** #190 and #201 are documented in PR #462
-  (owned by Hermes until merged); #339 was already covered by the build
-  prerequisites in `doc/WORKFLOWS.md`; #185 was evaluated but deferred
-  pending an archive format decision (date/uid/gid/name-width changes).
+  (merged); #339 was already covered by the build prerequisites in
+  `doc/WORKFLOWS.md`; #185 date/replacement work landed as #468/#469 and #464
+  was closed as superseded. The uid/gid and 14-character name-width parts of
+  #185 remain a separate archive-format decision.
 
-No other lane claim remains; another agent may take #185 if an archive
-format is agreed.
+No other lane claim remains; another agent may take the remaining #185
+archive-format decision if one is agreed.
 
 ### Active lanes — 15 December 2026
 
