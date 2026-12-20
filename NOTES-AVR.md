@@ -489,44 +489,56 @@ Two design constraints shaped it:
   `add_input_register` accepts a stacked hreg as an instruction input, so a
   `%name` in the emit string renders `stacked_1_id_2.0` and mcg dies with
   "vreg N still in stacked hreg" (I added the hop and rule name to that
-  message in `mach/proto/mcg/hop.c`).  The mitigation is register width: with
-  four int pairs the failure rate over the libc set is high, with six it
-  drops to four files.  A proper fix belongs in the allocator, not here.
+  message in `mach/proto/mcg/hop.c`).  Register width mitigates the pressure
+  (four int pairs made the failure rate high; six pairs left four files).
+  The remaining compile failures were fixed without a reload pass:
+  `UNIQUE_SPILL_HOMES` stops phi-connected values sharing a spill slot with
+  overlapping lifetimes (`qsort`, `doprnt`, `termcap`, `fwrite` compile), and
+  `op_gto` now creates a fresh IR descriptor per load instead of sharing one
+  node across three roots (`setjmp` used to trip the
+  `walk_instructions` assertion).  A proper reload pass is still the long-term
+  fix for arbitrary register pressure.
 
 `op_ldc` was missing from `mach/proto/mcg/treebuilder.c` ("unknown ivalue
 instruction 'ldc'"); it is now a 4-byte `IR_CONST`, which is what EM's `ldc`
 means (see `lang/cem/cemcom.ansi/eval.c`, `load_cst`).
 
-The sweep: every `.o` of `lang/cem/libcc.ansi/+lib_em22` (179 files) is run
+The sweep: every `.o` of `lang/cem/libcc.ansi/+lib_em22` (181 files) is run
 through `mcg`.
 
     $ for f in $(find .obj/nat/lang/cem/libcc.ansi/+lib_em22 -name "*.o"); do
           .obj/nat/mach/avr/+mcg/mcg $f > /dev/null 2>&1 || echo $f; done | wc -l
-    33
+    29
 
-146 of 179 compile.  The 33 that do not:
-
-* 27 are float/double code (`sin.c`, `pow.c`, `fltpr.c`, `difftime.c`, ...):
-  the backend has no float register class and no soft-float runtime, so the
-  treebuilder's `pop(8)` fails with "expected an item on stack of size 8, but
-  got 4".  This is by design for now: EM22 declares `f=4 d=8`, and a program
-  that uses `float`/`double` is not supported yet.
-* `doprnt.o` (printf's core), `termcap.o`, `fwrite.o` and `setjmp.o` hit the
-  register-allocator limits described above: "no register available for phi
-  value" and "still in stacked hreg".
+152 of 181 compile.  All 29 that do not are float/double code: 25 fail with
+"expected an item on stack of size 8, but got 4" (`sin.c`, `pow.c`,
+`fltpr.c`, `doscan.c`, ...) and 4 (`modf.c`, `powl.c`, `strtod.c`,
+`difftime.c`) have no matching pattern. The backend has no float register
+class and no soft-float runtime; EM22 declares `f=4 d=8`, and a program that
+uses `float`/`double` is not supported yet. Every non-float C runtime object,
+including `doprnt`, `termcap`, `fwrite`, `setjmp`, `mktime` and `gmtime`,
+compiles. The compiled `setjmp` object still cannot be linked into a
+standalone image: `mcg` emits `call .bls4` and `mach/avr/libem` has no
+`.bls4` helper yet, so linking reports `.bls4` as the only undefined symbol.
+That helper belongs to the platform/runtime follow-up.
 
 `mach/avr/libem/libem.s` provides the wide helpers the table calls: 16-bit
 signed and unsigned divide and modulo, 16- and 32-bit shifts, 32-bit
-multiply, plus `.trp`/`.trap_ecase`.  They take both operands from the EM
-stack and leave the result there, so a table pattern pushes, calls and pops.
-32-bit divide and modulo are *not* implemented: the restoring division needs
-a 64-bit shift register and there are no spare registers; the code generator
-still emits `.dvi4`/`.dvu4`/`.rmi4`/`.rmu4`, so a program that divides a
-`long` fails at link time instead of computing a wrong answer.
+multiply, the 32-bit `add`, `sub`, `and`, `or` and `eor` helpers, plus
+`.trp`/`.trap_ecase`.  The long binary arithmetic table patterns call those
+helpers through the EM stack instead of aliasing output to the left operand:
+with only two long quads, an output-alias rule cannot work when the left
+operand is live through the instruction (no third quad exists, and mcg has no
+spill reload). Helpers take both operands from the EM stack and leave the
+result there, so a table pattern pushes, calls and pops. 32-bit divide and
+modulo are *not* implemented: the restoring division needs a 64-bit shift
+register and there are no spare registers; the code generator still emits
+`.dvi4`/`.dvu4`/`.rmi4`/`.rmu4`, so a program that divides a `long` fails at
+link time instead of computing a wrong answer.
 
     $ .obj/nat/mach/avr/+as/as -o /tmp/libem.o mach/avr/libem/libem.s
     $ .obj/nat/staging/bin/asize /tmp/libem.o
-    458+0+0+0 = 458 = 0x1ca
+    550+0+0+0 = 550 = 0x226
 
 ## 14. M4 (in progress): the Intel HEX writer
 
@@ -555,10 +567,12 @@ Three facts cost time here:
   instead (code at 0 is flash, `.data`/`.bss` at 0x100 is SRAM).
 * avr-objcopy writes CRLF line endings; the comparison strips `\r`.
 
-Still missing for M4 as specified: `plat/atmega328p` (vectors at 0, startup
-that sets SP to RAMEND, copies initialised `.data` out of flash and clears
-`.bss`; libsys console on USART0 and `exit`), the avr8js runner for the
-platform image, and the C program set (42, 48, fib, arrays, structs, switch,
-printf).  The C route needs libc built for the platform, which is blocked by
-the four allocator-limited libc objects listed in section 13 (`doprnt`,
-`termcap`, `fwrite`, `setjmp`) - printf needs `doprnt`.
+Still missing for M4: `plat/atmega328p` as an ACK-build platform (a `descr`,
+`build.py`, `libsys` console on USART0 and `exit`, and a linked C library;
+main currently carries the startup/UART and circuit probe fixtures only), the
+avr8js platform runner for the C program set (42, 48, fib, arrays, structs,
+switch, printf), and an executable setjmp/longjmp image while `.bls4` is
+missing. The C route now code-generates every non-float libc object (152 of
+181; the 29 remaining are float/double), including `doprnt`, `termcap`,
+`fwrite`, `setjmp`, `mktime` and `gmtime`. It still needs 32-bit divide/modulo
+helpers for programs that divide a `long`.

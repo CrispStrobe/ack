@@ -39,6 +39,36 @@ fi
 
 mkdir -p "$work"
 
+# Regression checks for the C runtime code generation fixes: setjmp's GTO
+# descriptors share an EM label across three loads, and long arithmetic must
+# survive a live-through left operand. Both used to fail in the AVR mcg
+# register allocator; these compile-only checks need no avr-gcc.
+"$ACKDIR/bin/ack" -mem22 -c "$root/lang/cem/libcc.ansi/core/setjmp/setjmp.e" \
+    -o "$work/setjmp.o"
+"$MCG" "$work/setjmp.o" > "$work/setjmp.ack.s"
+
+cat > "$work/live-long.c" <<'EOF'
+long combine(long a, long b)
+{
+    long c = a - b;
+    long d = a + b;
+    long e = a & b;
+    long f = a | b;
+    long g = a ^ b;
+    return a + c + d + e + f + g;
+}
+int main(void) { return combine(100000L, 20000L) != 0; }
+EOF
+"$ACKDIR/bin/ack" -mem22 -c "$work/live-long.c" -o "$work/live-long.o"
+"$MCG" "$work/live-long.o" > "$work/live-long.ack.s"
+for helper in add4 sub4 and4 or4 eor4; do
+	if ! grep -q "call \\.$helper" "$work/live-long.ack.s"; then
+		echo "FAIL: live-long did not call .$helper"
+		exit 1
+	fi
+done
+echo "PASS: setjmp and live-through long arithmetic compile"
+
 # 1. EM22 object from the ACK C front end, then ACK's mcgg output.
 "$ACKDIR/bin/ack" -mem22 -c prog.c -o "$work/prog.o"
 "$MCG" "$work/prog.o" > "$work/prog.ack.s"
