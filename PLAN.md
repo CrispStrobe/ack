@@ -35,10 +35,11 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** HP-6 ACK driver option widths.
-Check numeric conversion and accumulation for `-O` and `-v`, preserving
-valid optimizer selection and verbosity. Add regression controls at the
-driver entry point.
+**HP-6 driver option widths completed (Codex, 2026-12-20).**
+The ACK driver checks the numeric range of `-O` and `-v` and the
+accumulated verbosity. Eight accepted forms and nine range refusals
+passed on macOS and wasm32. The instrumented native driver passed the
+same controls, and the full EM22/EM44 optimizer suite passed locally.
 
 **T-S6 Cortex-M oracle completed (Codex, 2026-12-20).** The
 [LabWired comparison](tests/cortex-m/run-labwired.mjs) builds the same

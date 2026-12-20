@@ -12,6 +12,41 @@ import tempfile
 FIXTURES = Path(__file__).resolve().parents[1] / "tests/external-em"
 
 
+def check_option_widths(staging):
+    ack = staging / "bin/ack"
+    env = dict(os.environ, ACKDIR=str(staging))
+    # --version comes after the flags so these checks exercise the driver
+    # parser without involving a target optimizer or producing an output.
+    valid = [
+        ["-O"], ["-O0"], ["-Oopt,ego"], ["-O2147483647"],
+        ["-v2147483647"], ["-v-2147483648"], ["-v2147483646", "-v"],
+        ["-v-2147483647", "-v-1"],
+    ]
+    for flags in valid:
+        result = subprocess.run([ack, *flags, "--version"], env=env, capture_output=True,
+                                timeout=15)
+        if result.returncode or not result.stdout.startswith(b"ack (") or result.stderr:
+            raise ValueError(f"{flags}: valid invocation failed: {result}")
+    rejected = [
+        (["-O2147483648"], b"-O numeric value out of range"),
+        (["-O-2147483649"], b"-O numeric value out of range"),
+        (["-O999999999999999999999999"], b"-O numeric value out of range"),
+        (["-v2147483648"], b"-v numeric value out of range"),
+        (["-v-2147483649"], b"-v numeric value out of range"),
+        (["-v999999999999999999999999"], b"-v numeric value out of range"),
+        (["-v2147483647", "-v"], b"-v total out of range"),
+        (["-v1", "-v2147483647"], b"-v total out of range"),
+        (["-v-2147483648", "-v-1"], b"-v total out of range"),
+    ]
+    for flags, diagnostic in rejected:
+        result = subprocess.run([ack, *flags, "--version"], env=env, capture_output=True,
+                                timeout=15)
+        lines = (result.stdout + result.stderr).splitlines()
+        if not result.returncode or len(lines) != 1 or not lines[0].endswith(b": " + diagnostic):
+            raise ValueError(f"{flags}: expected {diagnostic!r}: {result}")
+    print(f"driver options: {len(valid)} valid forms and {len(rejected)} range refusals")
+
+
 def check_model(staging, model, work):
     env = dict(os.environ, ACKDIR=str(staging))
     ack = staging / "bin/ack"
@@ -119,6 +154,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staging", type=Path, required=True)
     args = parser.parse_args()
+    check_option_widths(args.staging.resolve())
     with tempfile.TemporaryDirectory() as tmp:
         for model in ("em22", "em44"):
             work = Path(tmp) / model

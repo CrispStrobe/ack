@@ -98,6 +98,7 @@ Suppress all warning messages.
 .IP \-v
 Verbose.
 Print information while juggling with files.
+The numeric increment and accumulated verbosity must fit in a signed host integer.
 .IP \-KR
 Tell the C-compiler to conform to "Kernighan & Ritchie" C.
 .IP \-ansi
@@ -140,6 +141,7 @@ to a string containing the name of the routine.
 Try to use the named optimizers, or, if no optimizers are given,
 try to use the optimizers with optimization level <= \fInum\fP (default 1).
 An explicit \-O0 selects the same default transformation path as omitting \-O.
+A numeric level outside the host's signed integer range is rejected.
 The optimizer names are the names of the optimizing transformations in
 the description file: \fIopt\fP, \fIego\fP and \fIopt2\fP in
 \fIlib/descr/fe\fP.
