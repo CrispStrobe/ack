@@ -467,6 +467,19 @@ misaligned and out-of-range ARM branches. Allocator
 exhaustion and overlapping relocation records are outside this test.
 Wide links still require the in-memory strategy.
 
+### Linker input positioning
+
+The classic linker checks object rewinds and archive member seeks in
+both linking strategies. The i51 overlay pass checks its own input
+seeks. If a seek fails, the linker reports the input path and byte offset
+and stops before attempting to read from the previous position.
+
+The [host linker suite](../scripts/test-host-linker.py) first links a
+plain object and a reference resolved by an indexed archive. It then
+injects an I/O failure at each input seek and checks the diagnostic,
+nonzero exit, and absence of an output file. Both inputs run through
+the in-memory, file-backed, and i51 overlay routes.
+
 For an AVR branch with an addend of −2 bytes and a symbol at byte 8,
 the linker must use byte 6 as the destination. Zero extension previously
 added 4 GiB and caused a false range error. VideoCore IV now extends

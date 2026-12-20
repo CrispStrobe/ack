@@ -319,7 +319,8 @@ static void read_arch(FILE* f, const char* file)
 			long pos = ran[i].ran_pos;
 			if (ran[i].ran_off < 0 || ran[i].ran_off >= nchar || !undefined(str + ran[i].ran_off))
 				continue;
-			fseek(f, pos, SEEK_SET);
+			if (fseek(f, pos, SEEK_SET) != 0)
+				fatal("%s: cannot seek to offset %ld", file, pos);
 			rd_arhdr(f, &hdr);
 			read_mod(f, file, pos);
 			resolved = true;
@@ -1498,7 +1499,8 @@ void ovl_pass0(char** argv)
 			magic = rd_unsigned2(f);
 			if (magic == O_MAGIC)
 			{
-				fseek(f, 0L, SEEK_SET);
+				if (fseek(f, 0L, SEEK_SET) != 0)
+					fatal("%s: cannot seek to offset 0", s);
 				read_mod(f, s, -1);
 			}
 			else if (magic == ARMAG || magic == AALMAG)
