@@ -6,6 +6,17 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
+## v0.1.0-rc.3
+
+- Fix Windows installation paths and uninstall cleanup.
+- Add an experimental STM32F4 target for QEMU.
+- Correct Pascal runtime symbol collisions, C function-pointer initializers,
+  and MC6800 byte relocations.
+- Fix archive timestamps, conditional replacement, and multi-member output.
+
+See the [release notes](doc/RELEASE-NOTES-0.1.0-rc.3.md) for package verification
+and scope.
+
 ## v0.1.0-rc.2
 
 - Add the experimental `e6800` emulator target and its explicit test suite.
