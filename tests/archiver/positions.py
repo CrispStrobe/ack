@@ -31,9 +31,10 @@ def build(args, work, name):
     model.write_text(f'_Static_assert(sizeof(long) == {width}, "wrong host width");\n')
     objects = ("rd", "rd_bytes", "rd_unsig2", "rd_arhdr", "wr_int2", "wr_int4",
                "wr_bytes", "wr_arhdr", "wr_ranlib")
+    system = ("basename", "maketempfile", "setbinarymode", "tmpdir")
     subprocess.run([args.cc, *flags, "-include", model, source,
                     *(f"modules/src/object/{c}.c" for c in objects),
-                    *(f"modules/src/system/{c}.c" for c in ("basename", "maketempfile", "tmpdir")),
+                    *(f"modules/src/system/{c}.c" for c in system),
                     "modules/src/data/astring.c", "-o", target], cwd=ROOT, check=True, timeout=180)
     return ["node", target] if wasm else [target]
 
