@@ -276,6 +276,43 @@ def test_link(tools):
              % (r.returncode, r.stdout.decode()[-300:]))
 
 
+def test_pool_object_alignment(tools):
+    first = os.path.join(BASEDIR, "pool-align-a.s")
+    second = os.path.join(BASEDIR, "pool-align-b.s")
+    image = link_images(tools, first, second, ())
+    expected = bytes.fromhex(
+        "00400020 15000000 c0460000 26000200 2a000000 01492020 abbefee7 0c000000"
+    )
+    if image == expected:
+        ok("pool-object", "aligned reset vector, literal instruction and two-module image")
+    else:
+        fail("pool-object", first_diff(image, expected))
+        return
+    if have(GAS) and have(LD) and have(OBJCOPY):
+        gnu = gas_assemble([first, second], extra_ld=["-Ttext=0", "-z", "max-page-size=4"],
+                           globals_=("reset",))
+        if image == gnu:
+            ok("pool-object-gnu", "linked bytes match GNU as + ld")
+        else:
+            fail("pool-object-gnu", first_diff(image, gnu))
+    else:
+        skip("pool-object-gnu", "GNU ARM toolchain not installed")
+    if not have(QEMU):
+        skip("pool-object-qemu", "qemu-system-arm not installed")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        img = os.path.join(tmp, "pool.bin")
+        with open(img, "wb") as file:
+            file.write(image)
+        result = run([QEMU, "-M", "mps2-an385", "-nographic",
+                      "-semihosting-config", "enable=on,target=native",
+                      "-kernel", img], timeout=60)
+    if result.returncode == 42 and not result.stdout:
+        ok("pool-object-qemu", "exit status 42")
+    else:
+        fail("pool-object-qemu", "exit status %d: %r" % (result.returncode, result.stdout[-300:]))
+
+
 def test_bl_high_bits(tools):
     """J1 and J2 vary independently in the second BL halfword."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -745,7 +782,8 @@ def main(argv):
     if missing:
         print("missing tools (build them first): " + ", ".join(missing))
         return 77
-    for t in (test_instructions, test_link, test_bl_range, test_bl_high_bits, test_thumbfunc,
+    for t in (test_instructions, test_link, test_bl_range, test_bl_high_bits,
+              test_pool_object_alignment, test_thumbfunc,
               test_large, test_plat, test_plat_printf, test_m3):
         try:
             t(tools)
