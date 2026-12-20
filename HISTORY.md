@@ -5,6 +5,30 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-20 — Current target and emulator documentation
+
+[STM32F2 #473](https://github.com/CrispStrobe/ack/pull/473) merged after a
+local replay on the proposed merge tree. The QEMU matrix passed on
+STM32F1, STM32F2, STM32F4 and micro:bit v1. The Cortex-M differential
+passed all six combinations on LabWired `eb76403a` with cw-board
+`5d479028`. The Eater 65C02 and rp2040js matrix rows passed with the
+workflow's cw-board pin. The C, Pascal and Modula-2 quick-start examples
+produced their documented output.
+
+The Apple Silicon console target is an opt-in preview on main after
+[#265](https://github.com/CrispStrobe/ack/pull/265). A fresh local
+macOS replay checked a signed pointer above 4 GiB and the relocated
+default and optimized console suites. Earlier hosted runs retain their
+original Linux and Apple Silicon source boundaries.
+
+The AVR candidate [#485](https://github.com/CrispStrobe/ack/pull/485)
+at `9c86e5469` passed a live check for the new long-arithmetic helpers.
+It remained unmerged during the review. A separately linked
+setjmp/longjmp program required the missing `.bls4` helper.
+
+[Target and emulator support](doc/TARGET-SUPPORT.md) ·
+[Build and runner recipes](doc/WORKFLOWS.md)
+
 ## 2026-12-20 — Shared object writer reports open and close failures
 
 The object writer now releases partially opened streams and reports

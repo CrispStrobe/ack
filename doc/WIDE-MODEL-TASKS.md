@@ -44,9 +44,9 @@ console program through a pinned external assembler/linker initially, or a
 separately qualified owned ELF64 route (W5b). Add startup, stdio, heap/files,
 optimized execution, negative cases and installed-package relocation (W5c);
 then qualify each advertised non-C language separately. The
-[Apple Silicon W5 spike](https://github.com/CrispStrobe/ack/pull/265) is
-**draft evidence**, not a merged Linux AArch64 release. A bounded backend
-proof may unblock W8a without waiting for W5c.
+[merged Apple Silicon preview](https://github.com/CrispStrobe/ack/pull/265)
+provides an opt-in Darwin console route. Linux AArch64 runtime and package
+qualification remain W5 work.
 
 **W6, x86-64 backend and first Linux executable.**
 
@@ -84,8 +84,8 @@ proof may unblock W8a without waiting for W5c.
 **W8a Apple Silicon and W8b Intel macOS.**
 
 - [ ] **W8a.1 — AArch64 source/ABI:** continue the
-  [opt-in draft #265](https://github.com/CrispStrobe/ack/pull/265);
-  make spilling/call limitations explicit, qualify C runtime/archive and
+  [opt-in preview](../tests/wide-model/w5/README.md).
+  Document spill and call limits, then qualify C runtime/archive and
   fixed-signature Darwin bridges. The packed ACK ABI is not automatically
   AAPCS64 or an arbitrary Apple framework ABI.
 - [ ] **W8a.2 — installed ARM64 console:** with Apple tools as a valid first
