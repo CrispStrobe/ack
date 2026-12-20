@@ -35,11 +35,12 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** T-S6 Cortex-M emulator oracle.
-Add a replayable ACK smoke test for the LabWired exit-status interface and
-compare its output and stop behavior with QEMU on micro:bit v1, STM32F1
-and STM32F4. Use caller-supplied engine artifacts so the published pin can
-follow its own release checks.
+**T-S6 Cortex-M oracle completed (Codex, 2026-12-20).** The
+[LabWired comparison](tests/cortex-m/run-labwired.mjs) builds the same
+ACK fixture for each of micro:bit v1, STM32F1 and STM32F4 and compares
+QEMU and LabWired. All six interpreter and JIT-enabled runs passed with
+the local engine at `eb76403a` and cw-board at `5d479028`. The broader
+runner inventory and VPS install recipes remain open.
 
 **T-S3 Thumb literal-pool alignment completed (Codex, 2026-12-20).**
 Thumb objects now declare word alignment so a short assembly object
