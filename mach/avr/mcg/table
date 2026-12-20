@@ -27,6 +27,9 @@
  * signedness; the branch pattern picks brlt/brlo/brge/brsh accordingly.
  */
 
+OPTIONS
+    UNIQUE_SPILL_HOMES;
+
 REGISTERS
 
     r16 named("r16", "r17")                                          int volatile;
@@ -851,21 +854,33 @@ PATTERNS
 /* 32-bit arithmetic                                                   */
 /* ------------------------------------------------------------------ */
 
-    out:(long)reg = ADD.L(left:(long)reg, right:(long)reg)
-        with %out == %left
-        emit "add %out.0, %right.0"
-        emit "adc %out.1, %right.1"
-        emit "adc %out.2, %right.2"
-        emit "adc %out.3, %right.3"
-        cost 8;
+/* Long binary arithmetic uses a libem helper.  A direct in-register pattern
+ * needs the output to alias the left operand; when that operand is live
+ * through the instruction, the two long registers are both occupied and there
+ * is no third long register for the output.  The helper takes both operands
+ * from the EM stack and leaves the result there, so the output can reuse
+ * whichever input register is free after the pushes. */
 
-    out:(long)reg = SUB.L(left:(long)reg, right:(long)reg)
-        with %out == %left
-        emit "sub %out.0, %right.0"
-        emit "sbc %out.1, %right.1"
-        emit "sbc %out.2, %right.2"
-        emit "sbc %out.3, %right.3"
-        cost 8;
+    #define LONGCALL(name, helper) \
+        out:(long)reg = name(left:(long)reg, right:(long)reg) \
+            with corrupted(volatile) \
+            emit "push %right.3" \
+            emit "push %right.2" \
+            emit "push %right.1" \
+            emit "push %right.0" \
+            emit "push %left.3" \
+            emit "push %left.2" \
+            emit "push %left.1" \
+            emit "push %left.0" \
+            emit "call " helper \
+            emit "pop %out.0" \
+            emit "pop %out.1" \
+            emit "pop %out.2" \
+            emit "pop %out.3" \
+            cost 60;
+
+    LONGCALL(ADD.L, ".add4")
+    LONGCALL(SUB.L, ".sub4")
 
     out:(long)reg = NEG.L(left:(long)reg)
         emit "mov %out.0, %left.0"
@@ -892,47 +907,9 @@ PATTERNS
         emit "com %out.3"
         cost 16;
 
-    out:(long)reg = AND.L(left:(long)reg, right:(long)reg)
-        with %out == %left
-        emit "and %out.0, %right.0"
-        emit "and %out.1, %right.1"
-        emit "and %out.2, %right.2"
-        emit "and %out.3, %right.3"
-        cost 8;
-
-    out:(long)reg = OR.L(left:(long)reg, right:(long)reg)
-        with %out == %left
-        emit "or %out.0, %right.0"
-        emit "or %out.1, %right.1"
-        emit "or %out.2, %right.2"
-        emit "or %out.3, %right.3"
-        cost 8;
-
-    out:(long)reg = EOR.L(left:(long)reg, right:(long)reg)
-        with %out == %left
-        emit "eor %out.0, %right.0"
-        emit "eor %out.1, %right.1"
-        emit "eor %out.2, %right.2"
-        emit "eor %out.3, %right.3"
-        cost 8;
-
-    #define LONGCALL(name, helper) \
-        out:(long)reg = name(left:(long)reg, right:(long)reg) \
-            with corrupted(volatile) \
-            emit "push %right.3" \
-            emit "push %right.2" \
-            emit "push %right.1" \
-            emit "push %right.0" \
-            emit "push %left.3" \
-            emit "push %left.2" \
-            emit "push %left.1" \
-            emit "push %left.0" \
-            emit "call " helper \
-            emit "pop %out.0" \
-            emit "pop %out.1" \
-            emit "pop %out.2" \
-            emit "pop %out.3" \
-            cost 60;
+    LONGCALL(AND.L, ".and4")
+    LONGCALL(OR.L, ".or4")
+    LONGCALL(EOR.L, ".eor4")
 
     LONGCALL(MUL.L, ".mu4")
     LONGCALL(DIV.L, ".dvi4")

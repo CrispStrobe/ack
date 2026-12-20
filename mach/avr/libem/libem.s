@@ -237,6 +237,53 @@
 	out 0x3f, r0
 	ret
 
+! 32-bit add/sub/and/or/eor helpers for the long arithmetic patterns.
+! Operands: left -> r16-r19, right -> r20-r23; result stays in r16-r19.
+.define .add4
+.add4:
+	rcall .aget4
+	add r16, r20
+	adc r17, r21
+	adc r18, r22
+	adc r19, r23
+	rjmp .aput4
+
+.define .sub4
+.sub4:
+	rcall .aget4
+	sub r16, r20
+	sbc r17, r21
+	sbc r18, r22
+	sbc r19, r23
+	rjmp .aput4
+
+.define .and4
+.and4:
+	rcall .aget4
+	and r16, r20
+	and r17, r21
+	and r18, r22
+	and r19, r23
+	rjmp .aput4
+
+.define .or4
+.or4:
+	rcall .aget4
+	or r16, r20
+	or r17, r21
+	or r18, r22
+	or r19, r23
+	rjmp .aput4
+
+.define .eor4
+.eor4:
+	rcall .aget4
+	eor r16, r20
+	eor r17, r21
+	eor r18, r22
+	eor r19, r23
+	rjmp .aput4
+
 ! 32x32 -> 32 multiply, low half.  The accumulator is r20-r23, the multiplicand
 ! shifts left in r16-r19 and the multiplier shifts right in r24-r27; the loop
 ! ends when the multiplier is zero (no immediate is needed for a counter).

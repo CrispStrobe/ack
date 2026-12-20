@@ -1680,24 +1680,24 @@ static void insn_lvalue(int opcode, const char* label, arith offset)
 
         case op_gto:
         {
-            struct ir* descriptor = address_of_external(label, offset);
-
             appendir(
                 new_ir1(
                     IR_SETFP, EM_pointersize,
-                    load(EM_pointersize, descriptor, EM_pointersize*2)
+                    load(EM_pointersize, address_of_external(label, offset),
+                        EM_pointersize*2)
                 )
             );
             appendir(
                 new_ir1(
                     IR_SETSP, EM_pointersize,
-                    load(EM_pointersize, descriptor, EM_pointersize*1)
+                    load(EM_pointersize, address_of_external(label, offset),
+                        EM_pointersize*1)
                 )
             );
             appendir(
                 new_ir1(
                     IR_JUMP, 0,
-                    load(EM_pointersize, descriptor, EM_pointersize*0)
+                    load(EM_pointersize, address_of_external(label, offset), 0)
                 )
             );
             break;
