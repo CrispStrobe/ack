@@ -35,6 +35,12 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-20).** T-S3 Thumb literal-pool alignment.
+Reproduce the two-object link failure seen during the STM32F1 emulator
+comparison, correct the shared Thumb toolchain if reproduced, and qualify
+the fix with linked bytes and a live Cortex-M run. Hermes retains the
+board-expansion lanes.
+
 **Cortex-M and integration audit completed (Codex, 2026-12-20).**
 [#470](https://github.com/CrispStrobe/ack/pull/470) and the archive test
 repair [#471](https://github.com/CrispStrobe/ack/pull/471) are merged.
