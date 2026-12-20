@@ -110,6 +110,14 @@ def main(board):
             boot(qemu, machine, image, 48)
             print("PASS c48          exit status 48")
 
+            leaf = tmp / "leaf.s"
+            leaf.write_text(".sect .text\n.define _leaf\n.thumb_func\n_leaf:\n\tbx lr\n")
+            image = compile_image("leaf-call", "extern void write0(const char *);\n"
+                                  "extern void leaf(void);\n"
+                                  "int main(void) { leaf(); write0(\"leaf returned\\n\"); return 42; }\n", leaf)
+            boot(qemu, machine, image, 42, b"leaf returned\n")
+            print("PASS leaf         two-byte assembly object preserves later literal pools")
+
             trap = tmp / "trap.s"
             trap.write_text(".sect .text\n.define _trigger_fault\n.thumb_func\n"
                             "_trigger_fault:\n\t.data2 0xde00\n")
