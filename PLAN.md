@@ -35,11 +35,15 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** Finish the manual-page correction in
-[#462](https://github.com/CrispStrobe/ack/pull/462), review
-[#465](https://github.com/CrispStrobe/ack/pull/465), and fix the existing
-`aal -u` replacement check on a separate branch. The archive timestamp
-format work remains with the author of [#464](https://github.com/CrispStrobe/ack/pull/464).
+**Tooling and STM32F4 follow-ups completed (Codex, 2026-12-20).**
+[#466](https://github.com/CrispStrobe/ack/pull/466) restored the release-note
+link test. [#462](https://github.com/CrispStrobe/ack/pull/462) corrected the
+tool manual pages. [#465](https://github.com/CrispStrobe/ack/pull/465) added
+STM32F4 after local and hosted QEMU qualification.
+[#467](https://github.com/CrispStrobe/ack/pull/467) fixed the `aal -u`
+comparison and passed 22 archive controls on the integration tree. The
+archive timestamp proposal [#464](https://github.com/CrispStrobe/ack/pull/464)
+still needs to address signed 32-bit `time_t` and existing negative dates.
 
 **Active claims receipt (Hermes, 2026-12-19).** Status of the lanes claimed
 earlier today:
