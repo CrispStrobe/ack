@@ -1,0 +1,22 @@
+STM32F1 bare-metal target (Cortex-M3, STM32F100/F103-class)
+
+This target builds a raw flash image for QEMU's stm32vldiscovery machine.
+Flash starts at 0x08000000 (128 KiB on the STM32F100 discovery board), and
+main SRAM starts at 0x20000000 with an 8 KiB minimum and the stack top at
+0x20002000. The image starts with the Cortex-M3 vector table. The startup
+copies initialised data from flash into SRAM and clears BSS. Console I/O and
+exit status use ARM semihosting.
+
+Example:
+
+    export ACKDIR="$PWD/.obj/staging"
+    "$ACKDIR/bin/ack" -mstm32f1 -o hello.bin hello.c
+    qemu-system-arm -M stm32vldiscovery -display none -monitor none -serial none \
+        -semihosting-config enable=on,target=native -kernel hello.bin
+
+The program's return value is qemu's exit status, and printf output appears on
+the host console through SYS_WRITE0. Only the C runtime is built.
+
+Run the platform regression tests with:
+
+    python3 tests/stm32f1/run-tests.py .

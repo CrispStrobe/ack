@@ -68,7 +68,7 @@ targets on `main`. Availability varies by compiler package and language.
 | 6502 / 65C02 | `eater65c02` ROM for the Ben Eater-style board and bw-board emulator |
 | Motorola 68k | `linux68000` and `linux68k` ELF; `minix68k` for MINIX |
 | Motorola 6800 | `e6800` test image for the external `emu6800` emulator (MC6800 backend in development; no file I/O or floating point) |
-| 32-bit ARM and Thumb | `linuxarm` ELF, `mps2an385` for QEMU Cortex-M, `rp2040` UF2 for Pico-class boards, `stm32f4` raw flash image for QEMU Cortex-M4 |
+| 32-bit ARM and Thumb | `linuxarm` ELF, `mps2an385` for QEMU Cortex-M, `rp2040` UF2 for Pico-class boards, `stm32f4`/`stm32f1` raw flash images for QEMU Cortex-M, `microbit1` for QEMU micro:bit |
 | 8051 / STC | `mcs51`, `stc12`, `stc15`, `stc15w`, `stc89`; Intel HEX, with emulator qualification |
 | Other classic ports | `linuxmips`, `linuxppc`, `qemuppc`, `osx386`, `osxppc`, `pdpv7`, and `rpi` (original Pi VideoCore IV, not its ARM CPU) |
 
@@ -79,7 +79,7 @@ backend and `e6800` target run C programs without file I/O or floating point on
 the external `emu6800` emulator; they are test targets, not a complete system.
 AVR backend code
 is in-tree, but that does not make Arduino Uno/Nano supported board targets.
-See the [platform roadmap](PLAN.md) for micro:bit, further STM32 variants, AVR boards, RISC-V and
+See the [platform roadmap](PLAN.md) for micro:bit v2, further STM32 variants and boards, AVR boards, RISC-V and
 ESP8266, and the [runner guide](doc/WORKFLOWS.md#choose-a-target-and-runner) for
 execution options.
 

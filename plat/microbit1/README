@@ -1,0 +1,23 @@
+micro:bit v1 platform (nRF51822, Cortex-M0)
+
+This target builds a raw flash image for QEMU's microbit machine (and for
+the same nRF51822 memory layout on hardware). Flash starts at 0x00000000,
+with 256 KiB available; main SRAM is 16 KiB at 0x20000000 with the stack top
+at 0x20004000. The image starts with the Cortex-M0 vector table. The startup
+copies initialised data from flash into SRAM and clears BSS. Console I/O and
+exit status use ARM semihosting, the working console on the QEMU microbit
+machine.
+
+Example:
+
+    export ACKDIR="$PWD/.obj/staging"
+    "$ACKDIR/bin/ack" -mmicrobit1 -o hello.bin hello.c
+    qemu-system-arm -M microbit -display none -monitor none -serial none \
+        -semihosting-config enable=on,target=native -kernel hello.bin
+
+The program's return value is qemu's exit status, and printf output appears on
+the host console through SYS_WRITE0. Only the C runtime is built.
+
+Run the platform regression tests with:
+
+    python3 tests/microbit1/run-tests.py .
