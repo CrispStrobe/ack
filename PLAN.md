@@ -1335,14 +1335,19 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     It passed 68 Turbo51 runs and all 82 language-matrix cells.
     It adds 72–78 bytes to the four ordinary Pascal console images,
     exceeding the size gate's eight-byte allowance. The experiment
-    stays local. The fix needs driver-aware selection that preserves
-    the ordinary file path and works with separately compiled units. Codex will
-    measure a compact i51 flush with the existing file layout and ABI.
-    The short writer also needs to refresh the callback after a driver
-    reassigns its file and preserve the character visible through
-    `Port^` during that callback. In the buffer-read control the fixed
-    runtime emitted `61 42 43 0a 00`; the short writer with callback
-    reload emitted `00 42 43 0a 00`.
+    stays local. [#495](https://github.com/CrispStrobe/ack/pull/495)
+    fixes the default i51 flush with a compact assembly entry and a
+    separately compiled Pascal callback fixture. All 82 language-matrix
+    cells passed, with ordinary Pascal console binaries 42–50 bytes
+    below the checked-in baselines. All 88 applicable Turbo51 checks
+    and 18 exact Pascal UART output cases passed. A separate control
+    passed both flush ABIs and wide, zero and negative buffer counts on
+    all five targets. Full push CI remains required.
+    The short writer prototype now refreshes the callback and writes
+    the character visible through `Port^`. It matches the runtime's
+    UART bytes in HelloWorld, callback reassignment and buffer-read
+    controls. It measures 618 bytes and 3,200 cycles on STC12.
+    The compiler route and the under-600 gate remain open.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
