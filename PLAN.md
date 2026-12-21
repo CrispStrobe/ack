@@ -45,6 +45,12 @@ packaged MINIX68K replay (R-1/P0-6), CrispWright Pascal provider adoption
 (P0-3), packaged EM44 Pascal debugging (P0-4/P0-7), emulator runner
 inventory (T-S6), AVR 32-bit divide and remainder (T-AVR, coordinate with
 Hermes), and Turbo51 driver-only output size (T51-3).
+**Active claim (Codex, 2026-12-21).** The LabWired throughput comparison
+needs the retained Linux Callgrind report. The rc.3 packaged Linux
+replay needs a Linux runner. While those checks are pending, verify the
+CrispWright Pascal pin and packaged EM44 debug fixture against release
+assets, then qualify the ATmega328P avr8js and simavr slice of T-S6.
+
 
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
