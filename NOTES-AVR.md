@@ -648,24 +648,44 @@ Platform/driver integration and soft float remain separate tasks.
 ## 16. Experimental ATmega328P ACK driver prototype
 
 The opt-in prototype in `plat/atmega328p/descr` stages a temporary `ACKDIR`
-overlay with the existing AVR `mcg`/`as`, `em_led`, `aout2hex` and EM22
-include tree, then runs one driver command for an integer-only C fixture:
+overlay with the rebuilt AVR `mcg`/`as`, `em_led`, `aout2hex` and EM22
+include tree, then runs one driver command for an integer-only C fixture.
+The fixture verifies initialized `.data` and zero-initialized `.bss`; the
+shared `boot.s` behavior is unchanged (its SRAM is untouched) and it exports
+`avr_terminal` at the terminal `rjmp .-2` loop.  The replay stops only at that
+terminal PC and reads `main`'s r24:r25 return word directly.
 
-    $ OBJ=/path/to/ack-build AVR8JS_DIR=/path/to/avr8js \
-        sh plat/atmega328p/probe-driver.sh
-    .../driver-probe.hex: 284 bytes from 0x0
-    ATmega328P driver probe: UART "AVR\n", exit 42, 284 bytes flash, 8 bytes peak stack, 30040 instructions
-    simavr: cycles=55047 exit=42
+    $ OBJ=/Users/christianstrobele/code/ack-t51-file-address.vrEUgK/.obj \
+      ACKDIR=$OBJ/staging AVR8JS_DIR=/tmp/ack-hermes-review.0uky2n/avr8js \
+      sh plat/atmega328p/probe-driver.sh
+    driver-probe.hex: 382 bytes from 0x0
+    driver symbols: probe_word/begdata=0x100 probe_bss=0x108 bss=0x108..0x10a
+    ATmega328P driver probe: UART "AVR\n", exit 42, 382 bytes flash,
+      checksum 0x0000bb2f, EOF ok, 8 bytes peak stack,
+      30084 instructions to terminal (30083 run)
+    PASS: avr8js replay refused wrong terminal PC, exit word and UART output
+    simavr: cycles=55118 exit=42 uart="AVR\n" bytes=4
+    PASS: simavr replay refused wrong terminal PC, exit word and UART output
 
-`plat/atmega328p/boot.s` now stores `main`'s r24:r25 return value at SRAM
-0x0100/0x0101 before the `cli; rjmp .-2` exit loop.  The existing startup,
-console and frontend probes were re-run after that change and still pass
-(console fixtures 358/334 bytes, startup smoke 173 bytes and 9.9964 ms, and
-both Pascal/BASIC frontend objects assemble).
+The JS replay validates every Intel HEX record checksum, contiguous records
+inside the 32 KiB flash boundary, the final EOF record and exact UART bytes;
+the simavr helper bounds the load to 32 KiB before `avr_loadcode`, captures
+UART bytes from simavr's output IRQ and waits for the final transmission
+inside the run budget.  An installed simavr that fails to compile or replay
+is a failure; only absent `cc`/`pkg-config`/libsimavr/libelf dependencies skip.
+
+The full runtime suite used a new temporary `WORK` directory with the rebuilt
+SDK.  `mach/avr/tests/run.sh` passed: setjmp 1538 bytes, instructions=305,
+exit=42; divrem 3340 bytes, instructions=16522, exit=42; ACK mcg 26/42 and
+avr-gcc 8/42.  `tests/mach-avr/run-tests.py` reported all checks passed.  The
+existing startup, console and frontend probes also passed: startup smoke 165
+bytes and 9.9964 ms, console BASIC 326 bytes (32 B SRAM, 10 B stack), console
+Pascal 350 bytes (46 B SRAM, 14 B stack), and both frontend objects assembled.
 
 Exact limitations: the descriptor is not installed by default and there is no
 `plat/atmega328p/build.py`; no full libc/stdio/scanf, float/soft-float,
 ATmega2560 map or stack guard; `.rom` constants still need a flash/LPM or
 startup-copy scheme, so the fixture uses character immediates only; C main is
 called directly without `__m_a_i_n`, argc/argv or `exit()`/atexit handling.
-The optional simavr check requires `cc`, `pkg-config`, libsimavr and libelf.
+The prototype keeps the platform opt-in and leaves the older division-test
+commit out of this branch.

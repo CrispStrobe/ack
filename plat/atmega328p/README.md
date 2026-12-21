@@ -19,7 +19,7 @@ work=$(mktemp -d)
 node plat/atmega328p/replay-startup.mjs "$work/probe.hex" "$AVR8JS_DIR"
 ```
 
-The measured D9 pulse is 9.9964 ms. This 173-byte fixture uses one
+The measured D9 pulse is 9.9964 ms. This 165-byte fixture uses one
 initialized byte and one zero-initialized byte of SRAM.
 
 ## Experimental ACK driver prototype
@@ -30,8 +30,9 @@ from an existing ACK native build, assembles the platform boot/probe objects,
 and runs `ack -matmega328p -o driver-probe.hex driver-probe.c`; the ACK driver
 then runs `cpp`, `cem`, `opt`, `be` (`mcg`), `as`, `led` and `cv` (`aout2hex
 -b 0 -r`). The resulting Intel HEX image is replayed by `replay-driver.mjs`
-on avr8js and, when `pkg-config` finds simavr/libelf, by `simavr-hex.c` on
-simavr.
+on avr8js and, when `cc`, `pkg-config`, libsimavr and libelf are installed, by
+`simavr-hex.c` on simavr. An installed simavr that fails to build or replay
+is a test failure; only absent dependencies skip the simavr check.
 
 ```sh
 OBJ=/path/to/ack-build AVR8JS_DIR=/path/to/avr8js \
@@ -39,10 +40,18 @@ OBJ=/path/to/ack-build AVR8JS_DIR=/path/to/avr8js \
 ```
 
 The fixture `driver-probe.c` is integer-only and emits `AVR\n` through the
-boot console (`avr_putc`); `boot.s` now stores `main`'s r24:r25 return word at
-SRAM 0x0100/0x0101 before entering its `cli; rjmp .-2` loop. The local check
-reported UART `"AVR\n"`, exit 42, 284 bytes flash, 8 bytes peak stack, and
-simavr reported `cycles=55047 exit=42`.
+boot console (`avr_putc`). It also keeps an initialized word in `.data` and a
+zero-initialized word in `.bss` and returns distinct failure words if the
+boot copy/clear did not produce `0x1234` and zero. `boot.s` keeps its original
+SRAM behavior and exports an `avr_terminal` label at its `rjmp .-2` loop; the
+replay stops only at that terminal PC and reads `main`'s r24:r25 return word
+directly (never through SRAM). For the 382-byte fixture, the linker showed
+`probe_word`/`begdata` at 0x100 and `probe_bss` at 0x108 inside the cleared
+`begbss`..`endbss` range 0x108..0x10a. The check reported UART `"AVR\n"`, exit
+42, 382 bytes flash, checksum 0x0000bb2f, a checked final EOF record, 8 bytes
+peak stack and 30084 instructions to the terminal; simavr reported
+`cycles=55118 exit=42 uart="AVR\n" bytes=4`. Wrong terminal PC, exit word and
+expected UART line are refused by both replay paths.
 
 Limitations of this prototype (deliberately not platform registration):
 
@@ -54,16 +63,16 @@ Limitations of this prototype (deliberately not platform registration):
   boot UART (`avr_putc`) and the current AVR `libem` helpers are linked.
 * `.rom` constants are not copied or read through LPM yet, so the fixture
   avoids string literals and read-only tables; `.data`/`.bss` copy/clear is
-  supported by `boot.s` for the tested image.
+  covered by the fixture and `boot.s`.
 * ATmega328P at 16 MHz with USART0 at 9600 8N1 only; the CPU model sets
   RAMEND 0x08FF. No ATmega2560 memory map, boot loader protocol or stack
   overflow guard is implemented.
 * C `main` is called directly by `boot.s`; there is no C runtime startup,
   argc/argv, `exit()`/atexit processing, or return-value flush. The clean exit
-  convention is the boot self-jump with the return word at SRAM 0x0100.
-* The prototype `simavr-hex.c` loads the exact HEX bytes with
-  `avr_loadcode`; the optional simavr path requires `cc`, `pkg-config`,
-  libsimavr and libelf.
+  convention is the boot terminal self-jump with `main`'s r24:r25 return word.
+* The prototype `simavr-hex.c` bounds HEX loads to the 32 KiB ATmega328P flash,
+  loads the exact bytes with `avr_loadcode`, captures UART output through
+  simavr's output IRQ event and waits for the final byte inside its budget.
 
 With the same native build, run
 `OBJ=/path/to/build sh plat/atmega328p/probe-frontends.sh` to compile

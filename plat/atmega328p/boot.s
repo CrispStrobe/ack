@@ -1,7 +1,7 @@
 ! ATmega328P reset entry for a 16 MHz Uno R3 or classic Nano.
 ! Use aout2hex -b 0 -r to append the .data image at endrom.
 .sect .text; .sect .rom; .sect .data; .sect .bss
-.define _start, _avr_putc
+.define _start, _avr_putc, avr_terminal
 .extern main, endrom, begdata, enddata, begbss, endbss
 
 .sect .text
@@ -47,9 +47,8 @@ _start:
 	ldi r24, 8
 	sts 0xc1, r24
 	call main
-	sts 0x0100, r24
-	sts 0x0101, r25
 5:
+avr_terminal:
 	rjmp 5b
 
 ! One byte in r24. The reset stage has no interrupts or buffered writes.
