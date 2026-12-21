@@ -17,6 +17,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: 792d96093bec11f3f653daad558c48d932a9a160
+      - name: Load the retained rc.3 matrix
+        run: |
+          mkdir -p .obj
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git show FETCH_HEAD:doc/audit/2026-12-20/minix68k-rc3.json > .obj/rc3-baseline.json
       - name: Verify published release assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,8 +64,10 @@ jobs:
           output = Path('.obj/packaged-minix68k').resolve()
           runner = Path('.obj/minix-runner/plat/minix68k/emu/+emu/emu').resolve()
           (ack,) = Path('.obj/release').resolve().glob('*/bin/ack')
-          case_file = Path('doc/audit/2026-12-20/minix68k-rc3.json')
-          expected = json.loads(case_file.read_text())['cells']
+          case_file = Path('.obj/rc3-baseline.json')
+          baseline_matrix = json.loads(case_file.read_text())
+          assert baseline_matrix['sourceRevision'] == '792d96093bec11f3f653daad558c48d932a9a160'
+          expected = baseline_matrix['cells']
           args = SimpleNamespace(output=output, native_ack=ack, timeout=30, minix_pilot=pilot,
               minix_args=SimpleNamespace(runner=runner, output=output, staging=ack.parent.parent,
                 timeout=30, max_instructions=10000000, max_output_bytes=1048576))
