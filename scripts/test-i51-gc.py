@@ -16,6 +16,9 @@ Links small programs and checks with anm which procedures the image keeps:
     literal is looked for in the HEX bytes); used data, and arrays that
     code addresses only one past their end or below their start, stay;
 
+  - the DPTR indirect call links independently of the stack call and its
+    pop helpers, while both entries still call and return at runtime.
+
 and runs each image on emu8051-stc (it must print @@FINISHED).
 
     test-i51-gc.py --staging <ack prefix> --emu8051-run <runner> [--plat stc12]
@@ -172,6 +175,21 @@ def main():
               ["_gcd_unused_global", "_gcd_unused_bss", "_gcd_unused_static", "_gcd_dead_only",
                "_gcd_dead_proc"],
               ["GCD-USED-LITERAL"], ["GCD-DEAD-LITERAL"])
+
+        for entry, setup, present, absent in (
+            (".calldptr", "", [".calldptr"], [".cai", ".popdptr", ".pop16"]),
+            (".cai", "lcall .pushd\n", [".cai", ".popdptr", ".pop16"], [".calldptr"]),
+        ):
+            marker = "".join(f"mov a,#{byte}\nlcall .putc\n" for byte in b"@@FINISHED\n")
+            probe = (
+                ".sect .text\n.define __m_a_i_n\n.extern .putc, .pushd, " + entry + "\n"
+                "__m_a_i_n:\nmov dptr,#callback\n" + setup + f"lcall {entry}\n"
+                "cjne a,#42,done\n" + marker + "done:\nret\ncallback:\nmov a,#42\nret\n"
+            )
+            (t / "dispatch.s").write_text(probe)
+            run([ack, m, "-O", "-.e", "-c.out", "-o", "dispatch.out", "dispatch.s"], t)
+            run([ack, m, "-O", "-.e", "-o", "dispatch.ihx", "dispatch.s"], t)
+            check(entry, "dispatch.out", t / "dispatch.ihx", t, present, absent)
 
     if bad:
         print("\n".join(bad))

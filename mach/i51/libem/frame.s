@@ -594,6 +594,11 @@
 ! Call the procedure whose address is on the stack.
 .cai:
 	lcall .popdptr
+	clr a
+	jmp @a+dptr
+
+! Keep the register entry in its own archive member so it can link without
+! the stack entry and its pop helpers.
 .calldptr:
 	clr a
 	jmp @a+dptr
