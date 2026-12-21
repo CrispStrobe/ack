@@ -68,8 +68,9 @@ carries the separate CP/M console route. Both provider routes compared
 linked outputs with the extracted native compiler, passed the SB3 replay,
 and refused execution without the matching packaged runner.
 The CP/M console now has its own Code matrix ID, while the Z80 simulator
-keeps its existing ID. The route and matrix suites passed locally;
-production CI must pass on the revised head.
+keeps its existing ID. The revised head passed 1,223 source tests,
+11 toolbar tests and live Chromium replay with both the installed pin
+and the rc.3 package. Production CI must pass on the revised head.
 
 **AVR integer division completed (Codex, 2026-12-21).**
 [#489](https://github.com/CrispStrobe/ack/pull/489) merged at
@@ -90,7 +91,10 @@ existing trap and driver-flush ABI entries. With the new compiler and
 rc.3 libraries, HelloWorld ran in 7616 cycles and used 1138 bytes.
 The driver fixture used 2338 bytes and 37312 cycles. All 65 Turbo51
 fixture runs passed, including separate mixed-output and trap ABI
-comparisons against rc.3.
+comparisons against rc.3. Relinking the guarded direct-write prototype
+with the #491 compiler and rc.3 libraries used 677 flash bytes and
+2,688 cycles with identical UART output. That link uses a prototype
+assembly object and does not qualify as a general compiler route.
 
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
@@ -1293,8 +1297,9 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
     calls for `Write` of strings and chars on an Assign file, bypassing the
     file buffer.
-  - **DoD:** HelloWorld under 600 bytes; `tests/turbo51/driver.p` and
-    `hello.p` unchanged in output; the gate unchanged.
+  - **DoD:** Turbo51 Example 1 (HelloWorld) under 600 bytes with the
+    same UART output, and `tests/turbo51/driver.p` and the existing
+    gate continue to pass.
 - [ ] **T51-4. Examples 3 and 7: Turbo51's memory model.**
   Their `asm` relies on four things ACK does not do:
   - Booleans as bits (`MOV C, Carry`);
