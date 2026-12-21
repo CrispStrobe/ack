@@ -80,8 +80,8 @@ comparisons passed in avr8js and simavr. The independent simavr runner
 [landed in #490](https://github.com/CrispStrobe/ack/pull/490)
 at `fb3ec516b`.
 
-T51-3 remains open. The rc.3 SDK replay passed 13 Turbo51 fixtures on each
-of the five parts. The original STC12 HelloWorld measured 1157 bytes and
+T51-3 remains open. The rc.3 SDK replay covered five 8051 targets.
+Two of the 65 fixture cases are excluded by their target declarations. The original STC12 HelloWorld measured 1157 bytes and
 7808 cycles. A guarded assembly prototype for direct writes and Assign
 measured 724 bytes and 2688 cycles with identical output. It covered the
 HelloWorld calling sequence. The size target remains under 600 bytes,
@@ -90,9 +90,9 @@ with separate controls for formatted writes and mixed files.
 `2ba1913e2` after [full push CI](https://github.com/CrispStrobe/ack/actions/runs/50786694031)
 passed on the tested head. It tail-calls the trap and driver-flush ABI entries. With the new compiler and
 rc.3 libraries, HelloWorld ran in 7616 cycles and used 1138 bytes.
-The driver fixture used 2338 bytes and 37312 cycles. All 65 Turbo51
-fixture runs passed, including separate mixed-output and trap ABI
-comparisons against rc.3. Relinking the guarded direct-write prototype
+The driver fixture used 2338 bytes and 37312 cycles. All 63 applicable
+Turbo51 fixture runs passed. Separate mixed-output and trap ABI
+comparisons also matched rc.3. Relinking the guarded direct-write prototype
 with the #491 compiler and rc.3 libraries used 677 flash bytes and
 2,688 cycles with identical UART output. A second prototype with
 statically known XDATA operands used 592 bytes and 2,560 cycles.
@@ -1299,10 +1299,13 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     and cycle measurements.
 - [ ] **T51-3. Shrink the text-file runtime for driver-only programs.**
   - Codex claim, 2026-12-21. [#491](https://github.com/CrispStrobe/ack/pull/491)
-    landed smaller trap and flush entry points. The active follow-up
-    checks absolute file declarations against the 8051 SFR window
-    before specializing writes. Direct writer selection and its size
-    gate remain open.
+    landed smaller trap and flush entry points.
+    [#492](https://github.com/CrispStrobe/ack/pull/492) rejects absolute file
+    records that overlap the 8051 SFR window. The previous compiler
+    accepted two invalid declarations and the resulting runtime behavior
+    differed across targets. The candidate passed 68 emulator runs,
+    ten compile refusals and 54 EM44 Pascal extension tests. Direct writer
+    selection and its size gate remain open.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
