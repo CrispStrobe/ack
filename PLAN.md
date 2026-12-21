@@ -1303,13 +1303,13 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
 - [ ] **T51-3. Shrink the text-file runtime for driver-only programs.**
   - Codex claim, 2026-12-21. [#491](https://github.com/CrispStrobe/ack/pull/491)
     landed smaller trap and flush entry points.
-    [#492](https://github.com/CrispStrobe/ack/pull/492) rejects absolute file
+    [#492](https://github.com/CrispStrobe/ack/pull/492) merged at `f957c8a18` and rejects absolute file
     records that overlap the 8051 SFR window. The previous compiler
     accepted two invalid declarations and the resulting runtime behavior
     differed across targets. The candidate passed 68 emulator runs,
     ten compile refusals and 54 EM44 Pascal extension tests. Direct writer
     selection and its size gate remain open.
-    [#493](https://github.com/CrispStrobe/ack/pull/493) returns from the
+    [#493](https://github.com/CrispStrobe/ack/pull/493) merged at `e7b114593` and returns from the
     lean Pascal main through the existing i51 startup. STC12 HelloWorld
     uses 1,120 bytes and 7,552 cycles. Exact UART controls across the
     five targets passed for normal completion, explicit Halt and unit
@@ -1318,7 +1318,7 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     The guarded writer prototype with the same compiler uses 659 bytes.
     A static-address prototype uses 574 bytes and still needs compiler
     proof of its operands before selection.
-    [#494](https://github.com/CrispStrobe/ack/pull/494) splits the DPTR
+    [#494](https://github.com/CrispStrobe/ack/pull/494) merged at `7c2fb8912` and splits the DPTR
     indirect call from the stack-pop path. The guarded prototype dropped
     from 659 to 625 bytes. Specializing the loop for a nonempty literal
     of at most 255 bytes reached 598 bytes and 2,432 cycles on STC12.
@@ -1336,7 +1336,8 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     It adds 72–78 bytes to the four ordinary Pascal console images,
     exceeding the size gate's eight-byte allowance. The experiment
     stays local. The fix needs driver-aware selection that preserves
-    the ordinary file path and works with separately compiled units.
+    the ordinary file path and works with separately compiled units. Codex will
+    measure a compact i51 flush with the existing file layout and ABI.
     The short writer also needs to refresh the callback after a driver
     reassigns its file and preserve the character visible through
     `Port^` during that callback. In the buffer-read control the fixed
