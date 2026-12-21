@@ -95,10 +95,14 @@ comparisons against rc.3. Relinking the guarded direct-write prototype
 with the #491 compiler and rc.3 libraries used 677 flash bytes and
 2,688 cycles with identical UART output. A second prototype with
 statically known XDATA operands used 592 bytes and 2,560 cycles.
-It omits address-window checks at those sites. Before selecting this
-path in the compiler, prove the file and string addresses for each
-call site and retain the guarded path for general operands. Neither
-prototype is a compiler route.
+It omits address-window checks at those sites. A file declared
+`absolute $ff80` traps with the guarded build but prints with the
+unguarded one. The raw XDATA loads also return zeroes for literals
+on STC89 and STC15W. Using a code-memory read for this literal
+restored output on both parts, with static prototype sizes of 605
+and 643 bytes respectively. Compiler selection needs to prove the
+file address and the string's address space, and retain the general
+path for unproven operands. Neither prototype is a compiler route.
 
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
