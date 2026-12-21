@@ -35,6 +35,17 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**ATmega328P ACK driver prototype claimed (Hermes, 2026-12-21).** Wire an
+opt-in experimental ATmega328P driver path, or a minimal reversible prototype
+if the full platform needs more work. Starting from the existing boot and
+console probes, aim for one ACK driver command that compiles, links and emits
+Intel HEX for a minimal integer-only UART program with a clean exit, verified
+in avr8js and simavr where available. Keep default release targets, float,
+ATmega2560 and full libc out of scope; add a focused replay check and record
+exact limitations. The earlier f84640e5995da15d725d15b53637939c4fbe1043
+division-test commit is preserved locally only: C division by zero and
+LONG_MIN/-1 are undefined and belong in a raw EM/runtime ABI test.
+
 **LabWired classic ESP32 throughput completed (Codex, 2026-12-21).**
 [LabWired #323](https://github.com/CrispStrobe/labwired-core/pull/323)
 merged at `390f0529f`. The rotated batch now coalesces the trailing
