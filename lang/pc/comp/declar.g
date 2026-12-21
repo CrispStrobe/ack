@@ -140,6 +140,10 @@
             else if (addr < 0x80)
                 error("absolute %ld: internal RAM is not addressable here (use an SFR $80..$FF, or XDATA)", (long)addr);
         }
+        if (sfr_base && tp->tp_fund == T_FILE && addr >= 0
+            && addr <= t51_sfr_addr(0xFF)
+            && tp->tp_size > t51_sfr_addr(0x80) - addr)
+            error("absolute file record overlaps the SFR window");
         if (bit > 7)
             error("bit number 0..7 expected");
         for (idp = list; idp; idp = idp->nd_next)

@@ -330,6 +330,7 @@ drive the hardware directly
   `XDATA`) and `var Led: Boolean absolute P1.7;` (one bit of an SFR or of
   another absolute byte). A constant address becomes `MOV direct`; a bit
   set to a constant becomes `SETB`/`CLR`, `Led := not Led` becomes `CPL`;
+  Absolute file records require writable memory outside the SFR window.
 - `DATA`/`IDATA`/`XDATA` after a variable's type, and `Volatile;` /
   `BitAddressable;` after a declaration (accepted; ACK has one data space
   and keeps no variable in a register across statements);
