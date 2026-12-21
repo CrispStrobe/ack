@@ -320,6 +320,109 @@
 	movw r18, r22
 	rjmp .aput4
 
+! Unsigned restoring division. r16-r19 starts with the dividend and
+! becomes the quotient as one bit is consumed and written each round.
+! r20-r23 holds the divisor, r24-r27 the remainder. The processed prefix
+! is at most 32 bits, so shifting it into the remainder cannot overflow.
+! As with .audiv2, division by zero sets every quotient bit and leaves the
+! dividend in the remainder.
+.audiv4:
+	clr r24
+	clr r25
+	clr r26
+	clr r27
+	ldi r30, 32
+1:
+	lsl r16
+	rol r17
+	rol r18
+	rol r19
+	rol r24
+	rol r25
+	rol r26
+	rol r27
+	cp r24, r20
+	cpc r25, r21
+	cpc r26, r22
+	cpc r27, r23
+	brlo 2f
+	sub r24, r20
+	sbc r25, r21
+	sbc r26, r22
+	sbc r27, r23
+	ori r16, 1
+2:
+	dec r30
+	brne 1b
+	ret
+
+.anegDividend4:
+	com r19
+	com r18
+	com r17
+	neg r16
+	sbci r17, 0xff
+	sbci r18, 0xff
+	sbci r19, 0xff
+	ret
+
+! Convert both operands to unsigned magnitudes. r0 records the quotient
+! sign in bit 0 and the dividend (remainder) sign in bit 1.
+.aabs4:
+	clr r0
+	sbrs r19, 7
+	rjmp 1f
+	rcall .anegDividend4
+	ldi r24, 3
+	mov r0, r24
+1:
+	sbrs r23, 7
+	ret
+	com r23
+	com r22
+	com r21
+	neg r20
+	sbci r21, 0xff
+	sbci r22, 0xff
+	sbci r23, 0xff
+	ldi r24, 1
+	eor r0, r24
+	ret
+
+.define .dvu4
+.dvu4:
+	rcall .aget4
+	rcall .audiv4
+	rjmp .aput4
+
+.define .rmu4
+.rmu4:
+	rcall .aget4
+	rcall .audiv4
+	movw r16, r24
+	movw r18, r26
+	rjmp .aput4
+
+.define .dvi4
+.dvi4:
+	rcall .aget4
+	rcall .aabs4
+	rcall .audiv4
+	sbrc r0, 0
+	rcall .anegDividend4
+	rjmp .aput4
+
+.define .rmi4
+.rmi4:
+	rcall .aget4
+	rcall .aabs4
+	rcall .audiv4
+	movw r16, r24
+	movw r18, r26
+	sbrc r0, 1
+	rcall .anegDividend4
+	rjmp .aput4
+
 ! 32-bit shifts: value -> r16-r19, count -> r0
 .aget4s:
 	in r30, 0x3d
@@ -422,12 +525,6 @@
 	out 0x3d, r30
 	out 0x3f, r0
 	ret
-
-! 32-bit division and modulo are not implemented: the algorithm needs a
-! 64-bit shift register and the AVR has no spare registers for it.  The code
-! generator still emits calls to .dvi4/.dvu4/.rmi4/.rmu4, so a program that
-! divides a long fails at link time with an undefined symbol rather than
-! silently computing the wrong answer.  See NOTES-AVR.md, M3.
 
 ! ============================================================ divergences
 
