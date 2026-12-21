@@ -1335,20 +1335,21 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     It passed 68 Turbo51 runs and all 82 language-matrix cells.
     It adds 72–78 bytes to the four ordinary Pascal console images,
     exceeding the size gate's eight-byte allowance. The experiment
-    stays local. [#495](https://github.com/CrispStrobe/ack/pull/495)
-    fixes the default i51 flush with a compact assembly entry and a
+    stays local. [#495](https://github.com/CrispStrobe/ack/pull/495) merged at
+    `78a34a6f1` and fixes the default i51 flush with a compact assembly entry and a
     separately compiled Pascal callback fixture. All 82 language-matrix
     cells passed, with ordinary Pascal console binaries 42–50 bytes
     below the checked-in baselines. All 88 applicable Turbo51 checks
     and 18 exact Pascal UART output cases passed. A separate control
     passed both flush ABIs and wide, zero and negative buffer counts on
-    all five targets. Full push CI remains required.
+    all five targets. Full push CI passed.
     The short writer prototype now refreshes the callback and writes
     the character visible through `Port^`. It matches the runtime's
     UART bytes in HelloWorld, callback reassignment and buffer-read
     controls. It measures 618 bytes and 3,200 cycles on STC12.
     The compiler route and the under-600 gate remain open.
-    [#496](https://github.com/CrispStrobe/ack/pull/496) uses the independent
+    [#496](https://github.com/CrispStrobe/ack/pull/496) merged at
+    `fb28dc0fa` and uses the independent
     DPTR call in the compact driver-only flush. STC12 HelloWorld drops
     from 1,120 to 1,052 bytes and from 7,552 to 6,464 cycles. All five
     targets emit identical UART bytes before and after the change.
@@ -1356,7 +1357,9 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     68. All 83 applicable Turbo51 checks and 82 language-matrix cells
     passed. The driver regression checks the byte visible through
     the file buffer, and a separate control exercises both entry ABIs
-    and the full-width count on all five targets. Full push CI is pending.
+    and the full-width count on all five targets. Full push CI passed.
+    Codex is measuring a compact i51 buffer-advance path for `_outcpt`.
+    Preserve cursor, count, line state, exit flushing and both entry ABIs.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
