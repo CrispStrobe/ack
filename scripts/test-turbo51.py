@@ -46,9 +46,11 @@ def main():
     staging = args.staging.resolve()
     env = dict(os.environ, ACKDIR=str(staging))
     failures = []
+    skipped = 0
     srcs = sorted((root / "tests/turbo51").glob("*.p"))
     srcs += sorted(d / "main.p" for d in (root / "tests/turbo51").iterdir()
                    if (d / "units").is_file())
+    srcs += sorted((root / "tests/turbo51/invalid").glob("*.p"))
     if args.only:
         srcs = [s for s in srcs
                 if (s.parent.name if s.name == "main.p" else s.stem) == args.only]
@@ -59,6 +61,7 @@ def main():
             m = re.search(r"not on:([ a-z0-9]*)", src.read_text())
             if m and args.plat in m.group(1).split():
                 print(f"skip {name} (not on {args.plat})")
+                skipped += 1
                 continue
             work = tmp / name
             work.mkdir()
@@ -84,6 +87,14 @@ def main():
                 # -Rpc-T: Turbo51's lean start (no run-time error reports)
                 r = subprocess.run(ack + ["-o", str(ihx), src.name] + objs, cwd=work,
                                    env=env, capture_output=True, text=True)
+            if src.parent.name == "invalid":
+                expected = src.with_suffix(".err").read_text().strip()
+                if r.returncode and expected in r.stderr and not ihx.exists():
+                    print(f"ok   {name:20s} rejected at compile time")
+                else:
+                    failures.append(name)
+                    print(f"FAIL {name}: expected compile diagnostic {expected!r}\n{r.stdout}{r.stderr}")
+                continue
             if r.returncode:
                 failures.append(name)
                 print(f"FAIL {name}: compile\n{r.stdout}{r.stderr}")
@@ -115,10 +126,11 @@ def main():
                 print("--- want\n" + want + "--- got\n" + got)
             else:
                 print(f"ok   {name:20s} {size:6d} bytes {cycles:>10s} cycles")
+    checked = len(srcs) - skipped
     if failures:
-        print(f"{len(failures)} of {len(srcs)} failed: {' '.join(failures)}")
+        print(f"{len(failures)} of {checked} failed: {' '.join(failures)}")
         sys.exit(1)
-    print(f"{len(srcs)}/{len(srcs)} Turbo51 programs passed on {args.plat}")
+    print(f"{checked}/{checked} Turbo51 checks passed on {args.plat} ({skipped} skipped)")
 
 
 if __name__ == "__main__":
