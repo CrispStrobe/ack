@@ -1308,9 +1308,16 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     accepted two invalid declarations and the resulting runtime behavior
     differed across targets. The candidate passed 68 emulator runs,
     ten compile refusals and 54 EM44 Pascal extension tests. Direct writer
-    selection and its size gate remain open. Codex will measure returning
-    from the lean Pascal main to the existing i51 startup exit path,
-    with explicit Halt and unit finalization controls.
+    selection and its size gate remain open.
+    [#493](https://github.com/CrispStrobe/ack/pull/493) returns from the
+    lean Pascal main through the existing i51 startup. STC12 HelloWorld
+    uses 1,120 bytes and 7,552 cycles. Exact UART controls across the
+    five targets passed for normal completion, explicit Halt and unit
+    finalization after a main-level Exit. All 68 applicable Turbo51
+    emulator runs and 54 EM44 Pascal extension tests passed locally.
+    The guarded writer prototype with the same compiler uses 659 bytes.
+    A static-address prototype uses 574 bytes and still needs compiler
+    proof of its operands before selection.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
