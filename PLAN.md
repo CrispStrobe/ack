@@ -1348,8 +1348,15 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     UART bytes in HelloWorld, callback reassignment and buffer-read
     controls. It measures 618 bytes and 3,200 cycles on STC12.
     The compiler route and the under-600 gate remain open.
-    Codex is measuring a compact driver-only flush that uses the
-    independent DPTR call and preserves the file buffer and both ABIs.
+    [#496](https://github.com/CrispStrobe/ack/pull/496) uses the independent
+    DPTR call in the compact driver-only flush. STC12 HelloWorld drops
+    from 1,120 to 1,052 bytes and from 7,552 to 6,464 cycles. All five
+    targets emit identical UART bytes before and after the change.
+    The code-window parts save 81 bytes each and the other three save
+    68. All 83 applicable Turbo51 checks and 82 language-matrix cells
+    passed. The driver regression checks the byte visible through
+    the file buffer, and a separate control exercises both entry ABIs
+    and the full-width count on all five targets. Full push CI is pending.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
