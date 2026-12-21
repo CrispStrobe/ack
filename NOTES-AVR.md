@@ -517,16 +517,18 @@ through `mcg`.
 class and no soft-float runtime; EM22 declares `f=4 d=8`, and a program that
 uses `float`/`double` is not supported yet. Every non-float C runtime object,
 including `doprnt`, `termcap`, `fwrite`, `setjmp`, `mktime` and `gmtime`,
-compiles. The compiled `setjmp` object still cannot be linked into a
-standalone image: `mcg` emits `call .bls4` and `mach/avr/libem` has no
-`.bls4` helper yet, so linking reports `.bls4` as the only undefined symbol.
-That helper belongs to the platform/runtime follow-up.
+compiles. `mcg` emits `call .bls4` for the `blm` instructions in
+`setjmp`/`longjmp`; with no `.bls4` in `mach/avr/libem` the linked image
+failed with `.bls4` as the only undefined symbol. The helper is now
+implemented and the linked setjmp/longjmp fixture returns 42 in avr8js
+(section 15).
 
 `mach/avr/libem/libem.s` provides the wide helpers the table calls: 16-bit
 signed and unsigned divide and modulo, 16- and 32-bit shifts, 32-bit
-multiply, the 32-bit `add`, `sub`, `and`, `or` and `eor` helpers, plus
-`.trp`/`.trap_ecase`.  The long binary arithmetic table patterns call those
-helpers through the EM stack instead of aliasing output to the left operand:
+multiply, the 32-bit `add`, `sub`, `and`, `or` and `eor` helpers, the
+`.bls4` block-move helper, plus `.trp`/`.trap_ecase`.  The long binary
+arithmetic table patterns call those helpers through the EM stack instead of
+aliasing output to the left operand:
 with only two long quads, an output-alias rule cannot work when the left
 operand is live through the instruction (no third quad exists, and mcg has no
 spill reload). Helpers take both operands from the EM stack and leave the
@@ -538,7 +540,7 @@ link time instead of computing a wrong answer.
 
     $ .obj/nat/mach/avr/+as/as -o /tmp/libem.o mach/avr/libem/libem.s
     $ .obj/nat/staging/bin/asize /tmp/libem.o
-    550+0+0+0 = 550 = 0x226
+    608+0+0+0 = 608 = 0x260
 
 ## 14. M4 (in progress): the Intel HEX writer
 
@@ -571,8 +573,78 @@ Still missing for M4: `plat/atmega328p` as an ACK-build platform (a `descr`,
 `build.py`, `libsys` console on USART0 and `exit`, and a linked C library;
 main currently carries the startup/UART and circuit probe fixtures only), the
 avr8js platform runner for the C program set (42, 48, fib, arrays, structs,
-switch, printf), and an executable setjmp/longjmp image while `.bls4` is
-missing. The C route now code-generates every non-float libc object (152 of
+switch, printf). The linked setjmp/longjmp fixture now assembles, links and
+returns 42 in avr8js (`mach/avr/tests/run.sh`, section 15). The C route now
+code-generates every non-float libc object (152 of
 181; the 29 remaining are float/double), including `doprnt`, `termcap`,
 `fwrite`, `setjmp`, `mktime` and `gmtime`. It still needs 32-bit divide/modulo
 helpers for programs that divide a `long`.
+
+## 15. M3 follow-up: `.bls4` and the linked setjmp/longjmp image
+
+`mcg` turns both `blm` and `bls` into `call .bls4`
+(`mach/proto/mcg/treebuilder.c`, `op_blm`/`op_bls`). For `blm` the length
+word is pushed on top of the destination and source addresses, so at helper
+entry the EM22 stack holds length at SP+3, destination at SP+5 and source
+at SP+7 (SP+0 is the free byte below the return address, SP+1/SP+2 the
+address `call` pushed). `.bls4` copies `len` bytes forward from source to
+destination, moves the return address up six bytes and returns, dropping
+all three operands. It handles odd lengths because `blm` lengths are byte
+counts (the setjmp descriptor is 6 bytes; a struct copy can be any size).
+
+Reproducing the failure before the helper existed: the ACK assembler needs
+`-u` so its unresolved helper call stays external.  The stub, the C fixture,
+`setjmp.e`'s compiled assembly, an old `libem.s` (no `.bls4`) and the trap
+object were assembled that way, then linked with:
+
+    $ .obj/nat/util/led/+led/led -a0:2 -a1:2 -a2:2 -a3:8 \
+          -b0:0 -b2:0x100 -b3:0x100 -o no-bls4.out stub.o setjmp-test.a.o \
+          setjmp-lib.a.o old-libem.o trap.o
+    Undefined:
+            .bls4
+    (exit 1)
+    $ .obj/nat/staging/bin/anm no-bls4.out | grep bls4
+           0  U  E .bls4
+
+After adding `.bls4` to `mach/avr/libem/libem.s`:
+
+    $ .obj/nat/mach/avr/+as/as -u -o /tmp/libem.o mach/avr/libem/libem.s
+    $ .obj/nat/staging/bin/asize /tmp/libem.o
+    608+0+0+0 = 608 = 0x260
+
+The end-to-end regression in `mach/avr/tests/run.sh` compiles
+`mach/avr/tests/setjmp.c` with `ack -mem22 -c`, runs `mcg`, assembles all
+four objects with ACK's `as -u`, links with `led` at `.text` 0, `.rom`
+0x600, `.data` 0x100 and `.bss` 0x100, emits the flat image with
+`aout2hex -b 0 -r`, and runs it in avr8js. `mach/avr/tests/setjmp-stub.s`
+provides the entry point, `__trap`, and copies the one-word `.rom`
+descriptor into SRAM at its data address; loading `.rom` constants is the
+separate platform integration task. The linked image is 1232 bytes
+(0x4d0) with `.text` 0x4c8, `.rom` 2, `.bss` 6 and returns 42:
+
+    $ OBJ=$PWD/.obj/nat AVR8JS_DIR=$PWD/.obj/avrjs sh mach/avr/tests/run.sh
+    PASS: setjmp and live-through long arithmetic compile
+    .../sj.hex: 1538 bytes from 0x0
+    ACK setjmp: instructions=305 exit=42
+    PASS: linked setjmp/longjmp image exits with 42 in avr8js
+    ACK mcg: instructions=26 exit=42
+    avr-gcc: instructions=8 exit=42
+    PASS: both images exit with 42
+
+The assembler/relocation suite was re-run on the same tree:
+
+    $ python3 tests/mach-avr/run-tests.py
+    PASS instructions   instructions.s .text: 416 bytes identical to GNU as
+    PASS instructions   data.s .text: 44 bytes identical to GNU as
+    PASS instructions   data.s .data: 20 bytes identical to GNU as
+    PASS link           two modules .text: 54 bytes identical to GNU as
+    PASS link           two modules .data: 9 bytes identical to GNU as
+    PASS page-carry     byte address 0x0210 and word address 0x0108
+    PASS range-asm      refused rjmp 4 KB away: ...
+    PASS range-asm7     refused breq 300 bytes away: ...
+    PASS range-link     refused: ... outside the 12-bit word range (fatal)
+
+    all checks passed
+
+Platform/driver integration, 32-bit divide/modulo (`.dvi4`/`.dvu4`/`.rmi4`/
+`.rmu4`) and soft float remain separate tasks.

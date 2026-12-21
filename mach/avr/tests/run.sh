@@ -19,6 +19,8 @@ root=$(cd ../../.. && pwd -P)
 OBJ=${OBJ:-$root/.obj/nat}
 ACKDIR=${ACKDIR:-$OBJ/staging}
 MCG=${MCG:-$OBJ/mach/avr/+mcg/mcg}
+AS=${AS:-$OBJ/mach/avr/+as/as}
+LED=${LED:-$OBJ/util/led/+led/led}
 AVR8JS_DIR=${AVR8JS_DIR:-$root/.obj/avrjs}
 work=${WORK:-$OBJ/tmp/avr-test}
 
@@ -28,8 +30,9 @@ for tool in avr-gcc avr-as avr-ld avr-objcopy node; do
 		exit 77
 	fi
 done
-if [ ! -x "$ACKDIR/bin/ack" ] || [ ! -x "$MCG" ]; then
-	echo "skip: ACK build or $MCG not found"
+if [ ! -x "$ACKDIR/bin/ack" ] || [ ! -x "$MCG" ] || [ ! -x "$AS" ] || \
+    [ ! -x "$LED" ] || [ ! -x "$ACKDIR/bin/aout2hex" ]; then
+	echo "skip: ACK build, $MCG, $AS, $LED or aout2hex not found"
 	exit 77
 fi
 if [ ! -d "$AVR8JS_DIR/node_modules/avr8js" ]; then
@@ -68,6 +71,31 @@ for helper in add4 sub4 and4 or4 eor4; do
 	fi
 done
 echo "PASS: setjmp and live-through long arithmetic compile"
+
+# Linked setjmp/longjmp image. The compiled setjmp.c uses blm, which mcg
+# turns into a call to libem's .bls4 helper. Assemble everything with ACK's
+# assembler (as -u makes the unresolved helper call external), link with
+# .text at 0 and .rom at 0x600 (the fixture stub copies that one-word
+# descriptor into SRAM), convert with aout2hex -r and execute in avr8js.
+"$ACKDIR/bin/ack" -mem22 -c setjmp.c \
+    -I"$root/lang/cem/libcc.ansi/headers" -o "$work/sj-test.o"
+"$MCG" "$work/sj-test.o" > "$work/sj-test.ack.s"
+"$AS" -u -o "$work/sj-lib.avr.o" "$work/setjmp.ack.s"
+"$AS" -u -o "$work/sj-test.avr.o" "$work/sj-test.ack.s"
+"$AS" -u -o "$work/sj-libem.avr.o" "$root/mach/avr/libem/libem.s"
+"$AS" -u -o "$work/sj-stub.o" setjmp-stub.s
+"$LED" -a0:2 -a1:2 -a2:2 -a3:8 \
+    -b0:0 -b1:0x600 -b2:0x100 -b3:0x100 \
+    -o "$work/sj.out" "$work/sj-stub.o" "$work/sj-test.avr.o" \
+    "$work/sj-lib.avr.o" "$work/sj-libem.avr.o"
+"$ACKDIR/bin/aout2hex" -b 0 -r "$work/sj.out" "$work/sj.hex"
+sj=$(AVR8JS_DIR="$AVR8JS_DIR" node avr-run.mjs "$work/sj.hex" 200000)
+echo "ACK setjmp: $sj"
+case "$sj" in
+	*"exit=42") ;;
+	*) echo "FAIL: linked setjmp image did not return 42"; exit 1 ;;
+esac
+echo "PASS: linked setjmp/longjmp image exits with 42 in avr8js"
 
 # 1. EM22 object from the ACK C front end, then ACK's mcgg output.
 "$ACKDIR/bin/ack" -mem22 -c prog.c -o "$work/prog.o"
