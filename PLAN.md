@@ -1271,6 +1271,8 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     gates plus mixed-object and SFR guard controls pass; record the size
     and cycle measurements.
 - [ ] **T51-3. Shrink the text-file runtime for driver-only programs.**
+  - Codex claim, 2026-12-21. Measure tail entry points for the Turbo51
+    trap and driver flush before changing writer selection.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
