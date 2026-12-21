@@ -858,6 +858,21 @@ static void T51EmitForwards(void)
 extern int t51_no_xfl, t51_real_files, n_imported_units;
 int std_files_were_used(void);
 
+/* Use a separate procedure name so the backend does not alias the stack
+ * entry to its generated register entries. */
+static void T51AsmEntries(char *name, char *assembly)
+{
+	C_exp(name);
+	C_pro_narg(name);
+	C_ms_par(word_size);
+	C_ms_gto();
+	C_mes_begin(ms_asm);
+	C_scon(assembly, (arith) strlen(assembly));
+	C_mes_end();
+	C_ret((arith) 0);
+	C_end((arith) 0);
+}
+
 void T51EmitDrivers(void)
 {
 	struct t51drv *d;
@@ -879,14 +894,16 @@ void T51EmitDrivers(void)
 		 * open, negative width, ...): the program stops without a
 		 * message, as under Turbo51, instead of through the EM trap
 		 * (libpc trp.e) and its report */
-		C_exp("_trp");
-		C_pro_narg("_trp");
-		C_ms_par(word_size);
-		C_lol((arith) 0);
-		C_cal("_exit");
-		C_asp(word_size);
-		C_ret((arith) 0);
-		C_end((arith) 0);
+		/* The stack entry already has the status where __exit
+		 * expects it. Register callers pass the low byte in R6. */
+		static char assembly[] =
+			"\t.define __trp, .R2__trp, .R4__trp, .R6__trp\n"
+			"\t.extern __exit, .exit\n"
+			"__trp:\n\tljmp __exit\n"
+			".R2__trp:\n.R4__trp:\n.R6__trp:\n"
+			"\tmov a,r6\n\tljmp .exit\n";
+
+		T51AsmEntries("_t51trap", assembly);
 	}
 	if( !t51drvs )
 		return;
@@ -917,16 +934,19 @@ void T51EmitDrivers(void)
 	 * program whose only files are drivers (no INPUT or OUTPUT, no
 	 * reset or rewrite, no units that might use them) calls _dflush1,
 	 * which has no write() path. */
-	C_exp("_flush");
-	C_pro_narg("_flush");
-	C_ms_par(pointer_size);
-	C_lal((arith) 0);
-	C_loi(pointer_size);
-	C_cal(t51_no_xfl && !t51_real_files && !std_files_were_used()
-	      && !n_imported_units ? "_dflush1" : "_dflush");
-	C_asp(pointer_size);
-	C_ret((arith) 0);
-	C_end((arith) 0);
+	{
+		const char *target = t51_no_xfl && !t51_real_files && !std_files_were_used()
+			&& !n_imported_units ? "__dflush1" : "__dflush";
+		char assembly[256];
+
+		snprintf(assembly, sizeof(assembly),
+			"\t.define __flush, .R2__flush, .R4__flush, .R6__flush\n"
+			"\t.extern %s, .R2%s\n"
+			"__flush:\n\tljmp %s\n"
+			".R2__flush:\n.R4__flush:\n.R6__flush:\n"
+			"\tljmp .R2%s\n", target, target, target, target);
+		T51AsmEntries("_t51flush", assembly);
+	}
 }
 
 /* ------------------------------------------------------------------ */
