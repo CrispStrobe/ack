@@ -93,8 +93,12 @@ The driver fixture used 2338 bytes and 37312 cycles. All 65 Turbo51
 fixture runs passed, including separate mixed-output and trap ABI
 comparisons against rc.3. Relinking the guarded direct-write prototype
 with the #491 compiler and rc.3 libraries used 677 flash bytes and
-2,688 cycles with identical UART output. That link uses a prototype
-assembly object and does not qualify as a general compiler route.
+2,688 cycles with identical UART output. A second prototype with
+statically known XDATA operands used 592 bytes and 2,560 cycles.
+It omits address-window checks at those sites. Before selecting this
+path in the compiler, prove the file and string addresses for each
+call site and retain the guarded path for general operands. Neither
+prototype is a compiler route.
 
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
