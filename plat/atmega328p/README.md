@@ -19,8 +19,51 @@ work=$(mktemp -d)
 node plat/atmega328p/replay-startup.mjs "$work/probe.hex" "$AVR8JS_DIR"
 ```
 
-The measured D9 pulse is 9.9964 ms. This 165-byte fixture uses one
+The measured D9 pulse is 9.9964 ms. This 173-byte fixture uses one
 initialized byte and one zero-initialized byte of SRAM.
+
+## Experimental ACK driver prototype
+
+`plat/atmega328p/descr` and `probe-driver.sh` are an opt-in prototype for one
+ATmega328P ACK driver command. The script stages a temporary `ACKDIR` overlay
+from an existing ACK native build, assembles the platform boot/probe objects,
+and runs `ack -matmega328p -o driver-probe.hex driver-probe.c`; the ACK driver
+then runs `cpp`, `cem`, `opt`, `be` (`mcg`), `as`, `led` and `cv` (`aout2hex
+-b 0 -r`). The resulting Intel HEX image is replayed by `replay-driver.mjs`
+on avr8js and, when `pkg-config` finds simavr/libelf, by `simavr-hex.c` on
+simavr.
+
+```sh
+OBJ=/path/to/ack-build AVR8JS_DIR=/path/to/avr8js \
+    sh plat/atmega328p/probe-driver.sh
+```
+
+The fixture `driver-probe.c` is integer-only and emits `AVR\n` through the
+boot console (`avr_putc`); `boot.s` now stores `main`'s r24:r25 return word at
+SRAM 0x0100/0x0101 before entering its `cli; rjmp .-2` loop. The local check
+reported UART `"AVR\n"`, exit 42, 284 bytes flash, 8 bytes peak stack, and
+simavr reported `cycles=55047 exit=42`.
+
+Limitations of this prototype (deliberately not platform registration):
+
+* `descr` is not installed by the default build and is not in `PLATS`; the
+  host `probe-driver.sh` creates the overlay. A real `plat/atmega328p/build.py`,
+  installed `libsys`/`libc`/`libend` archives and release/CI inclusion remain
+  open.
+* No full libc, stdio/printf/scanf, floating point, or soft-float; only the
+  boot UART (`avr_putc`) and the current AVR `libem` helpers are linked.
+* `.rom` constants are not copied or read through LPM yet, so the fixture
+  avoids string literals and read-only tables; `.data`/`.bss` copy/clear is
+  supported by `boot.s` for the tested image.
+* ATmega328P at 16 MHz with USART0 at 9600 8N1 only; the CPU model sets
+  RAMEND 0x08FF. No ATmega2560 memory map, boot loader protocol or stack
+  overflow guard is implemented.
+* C `main` is called directly by `boot.s`; there is no C runtime startup,
+  argc/argv, `exit()`/atexit processing, or return-value flush. The clean exit
+  convention is the boot self-jump with the return word at SRAM 0x0100.
+* The prototype `simavr-hex.c` loads the exact HEX bytes with
+  `avr_loadcode`; the optional simavr path requires `cc`, `pkg-config`,
+  libsimavr and libelf.
 
 With the same native build, run
 `OBJ=/path/to/build sh plat/atmega328p/probe-frontends.sh` to compile

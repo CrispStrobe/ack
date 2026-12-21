@@ -47,6 +47,8 @@ _start:
 	ldi r24, 8
 	sts 0xc1, r24
 	call main
+	sts 0x0100, r24
+	sts 0x0101, r25
 5:
 	rjmp 5b
 

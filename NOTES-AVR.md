@@ -644,3 +644,28 @@ The assembler/relocation suite was re-run on the same tree:
     all checks passed
 
 Platform/driver integration and soft float remain separate tasks.
+
+## 16. Experimental ATmega328P ACK driver prototype
+
+The opt-in prototype in `plat/atmega328p/descr` stages a temporary `ACKDIR`
+overlay with the existing AVR `mcg`/`as`, `em_led`, `aout2hex` and EM22
+include tree, then runs one driver command for an integer-only C fixture:
+
+    $ OBJ=/path/to/ack-build AVR8JS_DIR=/path/to/avr8js \
+        sh plat/atmega328p/probe-driver.sh
+    .../driver-probe.hex: 284 bytes from 0x0
+    ATmega328P driver probe: UART "AVR\n", exit 42, 284 bytes flash, 8 bytes peak stack, 30040 instructions
+    simavr: cycles=55047 exit=42
+
+`plat/atmega328p/boot.s` now stores `main`'s r24:r25 return value at SRAM
+0x0100/0x0101 before the `cli; rjmp .-2` exit loop.  The existing startup,
+console and frontend probes were re-run after that change and still pass
+(console fixtures 358/334 bytes, startup smoke 173 bytes and 9.9964 ms, and
+both Pascal/BASIC frontend objects assemble).
+
+Exact limitations: the descriptor is not installed by default and there is no
+`plat/atmega328p/build.py`; no full libc/stdio/scanf, float/soft-float,
+ATmega2560 map or stack guard; `.rom` constants still need a flash/LPM or
+startup-copy scheme, so the fixture uses character immediates only; C main is
+called directly without `__m_a_i_n`, argc/argv or `exit()`/atexit handling.
+The optional simavr check requires `cc`, `pkg-config`, libsimavr and libelf.
