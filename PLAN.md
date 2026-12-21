@@ -1330,8 +1330,13 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     flush because the compiler only emits a driver-aware flush when
     it creates an assembler callback thunk. Replay of a callback that
     reassigns its file exposed this on rc.3 and the current compiler.
-    Check a driver-aware fallback in the runtime and preserve the
-    ordinary file path.
+    The local `review/t51-pascal-driver-flush` experiment restores
+    `aBCDEF` in the separately compiled Pascal callback fixture.
+    It passed 68 Turbo51 runs and all 82 language-matrix cells.
+    It adds 72–78 bytes to the four ordinary Pascal console images,
+    exceeding the size gate's eight-byte allowance. The experiment
+    stays local. The fix needs driver-aware selection that preserves
+    the ordinary file path and works with separately compiled units.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
