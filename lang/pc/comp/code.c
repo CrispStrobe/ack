@@ -1576,11 +1576,17 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 		if (n_imported_units)
 			use_std_files();
 		std_files_setup();
-		C_loc((arith) 0);
-		C_cal(HaltName());
-		/* (no end-of-program file close to link: lookup.c) */
 		if (options['T'] && sfr_base)
+		{
+			/* The i51 startup reports status zero when main returns. */
+			C_ret((arith) 0);
 			t51_no_xfl = 1;
+		}
+		else
+		{
+			C_loc((arith) 0);
+			C_cal(HaltName());
+		}
 	}
 	else if (df->df_kind & (D_PROCEDURE | D_FUNCTION))
 	{
