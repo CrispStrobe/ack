@@ -575,8 +575,7 @@ switch, printf). The linked setjmp/longjmp fixture now assembles, links and
 returns 42 in avr8js (`mach/avr/tests/run.sh`, section 15). The C route now
 code-generates every non-float libc object (152 of
 181; the 29 remaining are float/double), including `doprnt`, `termcap`,
-`fwrite`, `setjmp`, `mktime` and `gmtime`. It still needs driver/platform integration
-helpers for programs that divide a `long`.
+`fwrite`, `setjmp`, `mktime` and `gmtime`. Driver and platform integration is still open.
 
 ## 15. M3 follow-up: `.bls4` and the linked setjmp/longjmp image
 
