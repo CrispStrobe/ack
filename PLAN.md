@@ -86,8 +86,9 @@ of the five parts. The original STC12 HelloWorld measured 1157 bytes and
 measured 724 bytes and 2688 cycles with identical output. It covered the
 HelloWorld calling sequence. The size target remains under 600 bytes,
 with separate controls for formatted writes and mixed files.
-[ACK #491](https://github.com/CrispStrobe/ack/pull/491) tails from the
-existing trap and driver-flush ABI entries. With the new compiler and
+[ACK #491](https://github.com/CrispStrobe/ack/pull/491) merged at
+`2ba1913e2` after [full push CI](https://github.com/CrispStrobe/ack/actions/runs/50786694031)
+passed on the tested head. It tail-calls the trap and driver-flush ABI entries. With the new compiler and
 rc.3 libraries, HelloWorld ran in 7616 cycles and used 1138 bytes.
 The driver fixture used 2338 bytes and 37312 cycles. All 65 Turbo51
 fixture runs passed, including separate mixed-output and trap ABI
@@ -1298,8 +1299,10 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     and cycle measurements.
 - [ ] **T51-3. Shrink the text-file runtime for driver-only programs.**
   - Codex claim, 2026-12-21. [#491](https://github.com/CrispStrobe/ack/pull/491)
-    has smaller trap and flush entry points. Direct writer selection and
-    its size gate remain open.
+    landed smaller trap and flush entry points. The active follow-up
+    checks absolute file declarations against the 8051 SFR window
+    before specializing writes. Direct writer selection and its size
+    gate remain open.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
