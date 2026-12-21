@@ -35,6 +35,17 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-21).** Resolve the classic ESP32 batch
+throughput regression on [LabWired #323](https://github.com/CrispStrobe/labwired-core/pull/323).
+Compare the linked fixture and measured simulator path against the
+existing baseline and rerun the Linux throughput gate.
+
+The requested work follows in this order: rc.3 publication receipts and
+packaged MINIX68K replay (R-1/P0-6), CrispWright Pascal provider adoption
+(P0-3), packaged EM44 Pascal debugging (P0-4/P0-7), emulator runner
+inventory (T-S6), AVR 32-bit divide and remainder (T-AVR, coordinate with
+Hermes), and Turbo51 driver-only output size (T51-3).
+
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
 The driver sums priorities in 64 bits before comparing paths. Four
