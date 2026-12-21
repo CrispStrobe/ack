@@ -35,22 +35,38 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-21).** Resolve the classic ESP32 batch
-throughput regression on [LabWired #323](https://github.com/CrispStrobe/labwired-core/pull/323).
-Compare the linked fixture and measured simulator path against the
-existing baseline and rerun the Linux throughput gate.
+**Active claim (Codex, 2026-12-21).** The classic ESP32 throughput gate
+on [LabWired #323](https://github.com/CrispStrobe/labwired-core/pull/323)
+rose from 1.48 to 2.30 host instructions per guest step with the same
+batch width. The retained profiles show two stores per rotated batch
+where the previous fixture used one. Candidate `ccdc7346d` coalesces the
+partial trailing iteration, retains the existing thresholds, and is
+awaiting [Linux Core Perf](https://github.com/CrispStrobe/labwired-core/actions/runs/50779356219).
 
-The requested work follows in this order: rc.3 publication receipts and
-packaged MINIX68K replay (R-1/P0-6), CrispWright Pascal provider adoption
-(P0-3), packaged EM44 Pascal debugging (P0-4/P0-7), emulator runner
-inventory (T-S6), AVR 32-bit divide and remainder (T-AVR, coordinate with
-Hermes), and Turbo51 driver-only output size (T51-3).
-**Active claim (Codex, 2026-12-21).** The LabWired throughput comparison
-needs the retained Linux Callgrind report. The rc.3 packaged Linux
-replay needs a Linux runner. While those checks are pending, verify the
-CrispWright Pascal pin and packaged EM44 debug fixture against release
-assets, then qualify the ATmega328P avr8js and simavr slice of T-S6.
+**Release and provider qualification (Codex, 2026-12-21).** The
+[published rc.3 release](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.3)
+has all 20 assets. Their sizes and SHA-256 digests match GitHub's release
+inventory, and every entry in `SHA256SUMS` passed. The
+[packaged Linux SDK replay](https://github.com/CrispStrobe/ack/actions/runs/50778677217)
+passed all 28 MINIX68K executions and matched the retained guest image
+hashes. The runner was built from the release tag; the compiler was
+extracted from the published archive.
 
+CrispWright's EM44 Code checksum ran with the installed `2c25cc73` pin
+and the rc.3 Wasm archive. The C89 provider printed 10673 before the edit
+and 14736 after saving and reopening the edited SB3 in Chromium.
+The packaged ACK EM22 and CP/M routes passed native/worker comparison and
+cold offline Chromium replay. Their downstream Code routes remain open
+in P0-3.
+
+**Active claim (Codex, 2026-12-21).** The AVR division candidate is in
+[#489](https://github.com/CrispStrobe/ack/pull/489). The linked C regression
+and 520 direct helper comparisons passed in avr8js. The independent
+simavr check is in [#490](https://github.com/CrispStrobe/ack/pull/490).
+T51-3 remains open. The rc.3 SDK replay passed 13 Turbo51 fixtures on each
+of the five parts. The original STC12 HelloWorld measured 1157 bytes and
+7808 cycles. A direct-write prototype measured 1009 bytes and 3776 cycles
+with identical output. The size target remains under 600 bytes.
 
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
@@ -109,13 +125,13 @@ reproduced, and the linked setjmp/longjmp fixture returns 42 in avr8js
 Platform/driver integration, 32-bit divide/modulo and soft float remain
 separate tasks.
 
-**Active claim (Codex, 2026-12-20).** Qualify and publish rc.3 from
-`792d96093`. The [staging-only rehearsal](https://github.com/CrispStrobe/ack/actions/runs/50588429027)
-and [candidate target matrix](https://github.com/CrispStrobe/ack/actions/runs/50588394958)
-use that exact commit. The [MINIX68K replay](doc/audit/2026-12-20/minix68k-rc3.json)
-passed 28 cases each on native ACK, Node and Chromium at that revision.
-The [local Wasm package checks](doc/audit/2026-12-20/rc3-wasm-local.json)
-passed for the scoped CP/M general build and the external-EM profile.
+**rc.3 published (Codex, 2026-12-21).** The
+[release workflow](https://github.com/CrispStrobe/ack/actions/runs/50660678422)
+published source `792d96093`. The
+[MINIX68K source-matched replay](doc/audit/2026-12-20/minix68k-rc3.json)
+passed 28 cases each on native ACK, Node and Chromium. The
+[packaged Linux replay](https://github.com/CrispStrobe/ack/actions/runs/50778677217)
+repeated 28 cases using the downloaded compiler.
 
 **Archive replacement and output fixes completed (Codex, 2026-12-20).**
 [#469](https://github.com/CrispStrobe/ack/pull/469) merged at `a40bb199c`.
@@ -777,7 +793,16 @@ after a clean-cache install and disconnected restart.
       digest in the [9f1cefae Wasm release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-9f1cefae05848c424b7c24f94786d15487ec9ae2).
       Each profile has seven recorded executions, cold offline Chromium
       replay and a missing-runner refusal.
-- [ ] Verify the downstream pin and UI promotion per profile.
+- [x] Verify EM44 in CrispWright with the installed ACK `2c25cc73` pin
+      and the published rc.3 Wasm archive. Chromium reproduced the linked
+      checksum, edit and SB3 reopen, and offline installation refused a
+      missing EM interpreter.
+- [ ] Promote EM22 in CrispWright. The published rc.3 package passed seven
+      native/worker and cold Chromium execution checks with the pinned
+      CrispLib provider. Offline installation refused a missing interpreter.
+- [ ] Promote CP/M in CrispWright. The published rc.3 package passed seven
+      native/worker and cold Chromium execution checks with the pinned
+      CrispLib provider. Offline installation refused a missing CP/M runner.
 
 **Gate:** per row, verify release asset digests and source/fixture/runner hashes,
 native-vs-hosted comparison, output/status and a missing/incompatible-asset
@@ -787,17 +812,16 @@ measured STC profiles and memory limits.
 
 ### P0-4. Pascal source mapping and bounded debug pilot (ACK-PAS-04)
 
-- [ ] Map an original caller, a nested procedure and one composed P0 library
-      include to distinct source spans; bind the map to file hashes, compiled
-      image, provider and build options.
-- [ ] Build a session fixture on the delivered line-stop facility: break and
-      continue, step into/over/out, frame/source identification, cancel and
-      restart.
-- [ ] Reject stale source/maps and unsupported optimization levels.
+- [x] Map the caller, nested procedure and composed include to distinct
+      file spans, bound to source, provider, options and linked image.
+- [x] Verify break and continue, step into/over/out, frame identification,
+      scalar local and direct-call parameter values, cancellation and restart.
+- [x] Refuse stale source/maps and unsupported optimization levels.
 
-**Gate:** a headless full-runner test replays expected locations and caller
-frames; a second run gets clean state; Brickwright can consume a versioned
-example. Expose only verified operations.
+The released rc.3 Wasm package and extracted Apple Silicon SDK passed
+`tests/wasm/pascal-debug.mjs` and
+`tests/wasm/pascal-debug-transport.mjs`. They compare native and packaged
+line stops and budgets and check stale maps, value bounds and clean recovery.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 
