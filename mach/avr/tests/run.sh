@@ -97,6 +97,28 @@ case "$sj" in
 esac
 echo "PASS: linked setjmp/longjmp image exits with 42 in avr8js"
 
+# Compile and link calls to all four long division helpers. The fixture
+# checks signed truncation, remainder sign and the full unsigned range.
+"$ACKDIR/bin/ack" -mem22 -c divrem.c -o "$work/divrem.o"
+"$MCG" "$work/divrem.o" > "$work/divrem.ack.s"
+for helper in dvi4 dvu4 rmi4 rmu4; do
+	if ! grep -q "call \\.$helper" "$work/divrem.ack.s"; then
+		echo "FAIL: divrem did not call .$helper"
+		exit 1
+	fi
+done
+"$AS" -u -o "$work/divrem.avr.o" "$work/divrem.ack.s"
+"$AS" -u -o "$work/divrem-stub.o" divrem-stub.s
+"$LED" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 -b3:0x100 \
+    -o "$work/divrem.out" "$work/divrem-stub.o" "$work/divrem.avr.o" "$work/sj-libem.avr.o"
+"$ACKDIR/bin/aout2hex" -b 0 -r "$work/divrem.out" "$work/divrem.hex"
+divrem=$(AVR8JS_DIR="$AVR8JS_DIR" node avr-run.mjs "$work/divrem.hex" 200000)
+echo "ACK divrem: $divrem"
+case "$divrem" in
+	*"exit=42") ;;
+	*) echo "FAIL: linked long division image did not return 42"; exit 1 ;;
+esac
+
 # 1. EM22 object from the ACK C front end, then ACK's mcgg output.
 "$ACKDIR/bin/ack" -mem22 -c prog.c -o "$work/prog.o"
 "$MCG" "$work/prog.o" > "$work/prog.ack.s"

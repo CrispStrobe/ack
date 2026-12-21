@@ -523,24 +523,22 @@ failed with `.bls4` as the only undefined symbol. The helper is now
 implemented and the linked setjmp/longjmp fixture returns 42 in avr8js
 (section 15).
 
-`mach/avr/libem/libem.s` provides the wide helpers the table calls: 16-bit
-signed and unsigned divide and modulo, 16- and 32-bit shifts, 32-bit
-multiply, the 32-bit `add`, `sub`, `and`, `or` and `eor` helpers, the
-`.bls4` block-move helper, plus `.trp`/`.trap_ecase`.  The long binary
-arithmetic table patterns call those helpers through the EM stack instead of
-aliasing output to the left operand:
-with only two long quads, an output-alias rule cannot work when the left
-operand is live through the instruction (no third quad exists, and mcg has no
-spill reload). Helpers take both operands from the EM stack and leave the
-result there, so a table pattern pushes, calls and pops. 32-bit divide and
-modulo are *not* implemented: the restoring division needs a 64-bit shift
-register and there are no spare registers; the code generator still emits
-`.dvi4`/`.dvu4`/`.rmi4`/`.rmu4`, so a program that divides a `long` fails at
-link time instead of computing a wrong answer.
+`mach/avr/libem/libem.s` provides signed and unsigned 16- and 32-bit
+division and remainder, 16- and 32-bit shifts, 32-bit multiply, add,
+subtract and bitwise operations, the `.bls4` block move and the trap
+entries. The long binary helpers take operands from the EM stack and leave
+the result there. This lets the allocator keep a live operand in its
+nonvolatile long register across the call.
 
-    $ .obj/nat/mach/avr/+as/as -o /tmp/libem.o mach/avr/libem/libem.s
-    $ .obj/nat/staging/bin/asize /tmp/libem.o
-    608+0+0+0 = 608 = 0x260
+The linked C regression exercises `.dvi4`, `.dvu4`, `.rmi4` and `.rmu4`
+in avr8js. It checks signed truncation toward zero, the dividend sign of
+the remainder, signed minimum values, and the full unsigned width. The
+raw helpers follow the 16-bit AVR convention for a zero divisor. The
+unsigned quotient is all ones, the signed quotient applies the dividend
+sign to that value, and the remainder is the original dividend. The
+signed minimum divided by minus one wraps at the helper width.
+
+The complete helper object assembles to 756 bytes of text.
 
 ## 14. M4 (in progress): the Intel HEX writer
 
@@ -577,8 +575,7 @@ switch, printf). The linked setjmp/longjmp fixture now assembles, links and
 returns 42 in avr8js (`mach/avr/tests/run.sh`, section 15). The C route now
 code-generates every non-float libc object (152 of
 181; the 29 remaining are float/double), including `doprnt`, `termcap`,
-`fwrite`, `setjmp`, `mktime` and `gmtime`. It still needs 32-bit divide/modulo
-helpers for programs that divide a `long`.
+`fwrite`, `setjmp`, `mktime` and `gmtime`. Driver and platform integration is still open.
 
 ## 15. M3 follow-up: `.bls4` and the linked setjmp/longjmp image
 
@@ -646,5 +643,4 @@ The assembler/relocation suite was re-run on the same tree:
 
     all checks passed
 
-Platform/driver integration, 32-bit divide/modulo (`.dvi4`/`.dvu4`/`.rmi4`/
-`.rmu4`) and soft float remain separate tasks.
+Platform/driver integration and soft float remain separate tasks.
