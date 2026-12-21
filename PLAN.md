@@ -63,14 +63,17 @@ restored byte identity to the existing sb3-creator pin and merged at
 `77437acaa`. The EM22 Code route
 [CrispWright #2934](https://github.com/CrispStrobe/crispwright/pull/2934)
 merged at `8a518158f`.
+The separate CP/M console route
 [CrispWright #2935](https://github.com/CrispStrobe/crispwright/pull/2935)
-carries the separate CP/M console route. Both provider routes compared
+merged at `21836678c`. Both provider routes compared
 linked outputs with the extracted native compiler, passed the SB3 replay,
 and refused execution without the matching packaged runner.
 The CP/M console now has its own Code matrix ID, while the Z80 simulator
 keeps its existing ID. The revised head passed 1,223 source tests,
 11 toolbar tests and live Chromium replay with both the installed pin
-and the rc.3 package. Production CI must pass on the revised head.
+and the rc.3 package.
+[Production CI](https://github.com/CrispStrobe/crispwright/actions/runs/50806274158/job/156825334091)
+passed on `189933c427`, including the live language matrix check.
 
 **AVR integer division completed (Codex, 2026-12-21).**
 [#489](https://github.com/CrispStrobe/ack/pull/489) merged at
@@ -838,7 +841,7 @@ after a clean-cache install and disconnected restart.
       [CrispWright #2934](https://github.com/CrispStrobe/crispwright/pull/2934).
       The rc.3 package passed native/worker comparison, cold Chromium
       execution, SB3 reopen, and missing-interpreter refusal.
-- [ ] Land the CP/M Code promotion in
+- [x] Land the CP/M Code promotion in
       [CrispWright #2935](https://github.com/CrispStrobe/crispwright/pull/2935).
       The rc.3 package passed native/worker comparison, cold Chromium
       execution, SB3 reopen, and missing-runner refusal.
@@ -1305,7 +1308,9 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     accepted two invalid declarations and the resulting runtime behavior
     differed across targets. The candidate passed 68 emulator runs,
     ten compile refusals and 54 EM44 Pascal extension tests. Direct writer
-    selection and its size gate remain open.
+    selection and its size gate remain open. Codex will measure returning
+    from the lean Pascal main to the existing i51 startup exit path,
+    with explicit Halt and unit finalization controls.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
