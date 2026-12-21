@@ -1337,6 +1337,11 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     exceeding the size gate's eight-byte allowance. The experiment
     stays local. The fix needs driver-aware selection that preserves
     the ordinary file path and works with separately compiled units.
+    The short writer also needs to refresh the callback after a driver
+    reassigns its file and preserve the character visible through
+    `Port^` during that callback. In the buffer-read control the fixed
+    runtime emitted `61 42 43 0a 00`; the short writer with callback
+    reload emitted `00 42 43 0a 00`.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
