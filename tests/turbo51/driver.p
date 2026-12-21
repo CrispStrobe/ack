@@ -17,6 +17,9 @@ end;
 
 procedure ToUpper(c: Integer);
 begin
+  { The callback can inspect the byte that was flushed. }
+  if c <> Ord(Upper^) then
+    c := Ord('!');
   if (c >= Ord('a')) and (c <= Ord('z')) then
     c := c - 32;
   TI := False;

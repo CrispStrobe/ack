@@ -1,6 +1,6 @@
 from build import PLATS
 from build.ab import export
-from build.ack import ackclibrary, ackcfile
+from build.ack import I51_PLATS, ackclibrary, ackcfile
 
 for plat in PLATS:
     ackclibrary(
@@ -20,6 +20,7 @@ for plat in PLATS:
             "./cls.c",
             "./cvt.c",
             "./drv.c",
+            *(["./dflush1.s"] if plat in I51_PLATS else []),
             "./diag.c",
             "./efl.c",
             "./eln.c",
@@ -96,7 +97,7 @@ for plat in PLATS:
             "./oopr.c",
             "./gmprt.c",
             "./w13vars.c",
-        ],
+        ] + (["mach/i51/libem/i51.h"] if plat in I51_PLATS else []),
         deps=[
             "lang/pc/include",
             "h",
