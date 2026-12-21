@@ -43,7 +43,9 @@ where the previous fixture used one. Candidate `ccdc7346d` coalesces the
 partial trailing iteration, retains the existing thresholds, and is
 awaiting [Linux Core Perf](https://github.com/CrispStrobe/labwired-core/actions/runs/50779356219).
 The event-scheduler library suite passed 6,954 tests locally. It includes
-the interpreter comparison at all four entry phases and eight budget sizes.
+the interpreter comparison at all four entry phases and eight budget sizes. A separate replay of the retained ESP32 CI
+firmware matched stepped CPU state, stack data and cycles at five instruction
+budgets up to 1,200,000.
 
 **Release and provider qualification (Codex, 2026-12-21).** The
 [published rc.3 release](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.3)
@@ -71,9 +73,10 @@ simavr check [landed in #490](https://github.com/CrispStrobe/ack/pull/490)
 at `fb3ec516b`.
 T51-3 remains open. The rc.3 SDK replay passed 13 Turbo51 fixtures on each
 of the five parts. The original STC12 HelloWorld measured 1157 bytes and
-7808 cycles. Direct-write C and assembly prototypes measured 1009 bytes
-at 3776 cycles and 791 bytes at 2752 cycles, respectively, with identical
-output. The size target remains under 600 bytes.
+7808 cycles. A guarded assembly prototype for direct writes and Assign
+measured 724 bytes and 2688 cycles with identical output. It covered the
+HelloWorld calling sequence. The size target remains under 600 bytes,
+with separate controls for formatted writes and mixed files.
 
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
