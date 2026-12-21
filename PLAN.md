@@ -1318,8 +1318,20 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     The guarded writer prototype with the same compiler uses 659 bytes.
     A static-address prototype uses 574 bytes and still needs compiler
     proof of its operands before selection.
-    Codex is checking whether the writer can call through DPTR without
-    linking the stack-based indirect call and its pop helpers.
+    [#494](https://github.com/CrispStrobe/ack/pull/494) splits the DPTR
+    indirect call from the stack-pop path. The guarded prototype dropped
+    from 659 to 625 bytes. Specializing the loop for a nonempty literal
+    of at most 255 bytes reached 598 bytes and 2,432 cycles on STC12.
+    The out-of-window file still traps. Two- and 255-byte literals passed
+    on all five targets, using the code-window read on STC89 and STC15W.
+    The prototype still needs compiler route selection and file-state
+    equivalence checks before it can satisfy the gate.
+  - Codex follow-up. A Pascal-only driver program can use the plain
+    flush because the compiler only emits a driver-aware flush when
+    it creates an assembler callback thunk. Replay of a callback that
+    reassigns its file exposed this on rc.3 and the current compiler.
+    Check a driver-aware fallback in the runtime and preserve the
+    ordinary file path.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
