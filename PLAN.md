@@ -35,17 +35,16 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-21).** The classic ESP32 throughput gate
-on [LabWired #323](https://github.com/CrispStrobe/labwired-core/pull/323)
-rose from 1.48 to 2.30 host instructions per guest step with the same
-batch width. The retained profiles show two stores per rotated batch
-where the previous fixture used one. Candidate `ccdc7346d` coalesces the
-partial trailing iteration, retains the existing thresholds, and is
-awaiting [Linux Core Perf](https://github.com/CrispStrobe/labwired-core/actions/runs/50779356219).
-The event-scheduler library suite passed 6,954 tests locally. It includes
-the interpreter comparison at all four entry phases and eight budget sizes. A separate replay of the retained ESP32 CI
-firmware matched stepped CPU state, stack data and cycles at five instruction
-budgets up to 1,200,000.
+**LabWired classic ESP32 throughput completed (Codex, 2026-12-21).**
+[LabWired #323](https://github.com/CrispStrobe/labwired-core/pull/323)
+merged at `390f0529f`. The rotated batch now coalesces the trailing
+partial iteration. At the same batch width, all three classic ESP32
+workloads fell from 2.30 to about 1.58 host instructions per guest step.
+[Linux Core Perf](https://github.com/CrispStrobe/labwired-core/actions/runs/50779356219)
+passed on `ccdc7346d` with the existing thresholds. The event-scheduler
+suite passed 6,954 tests locally. Replay of the retained ESP32 CI firmware
+matched stepped CPU state, stack data and cycles at five instruction budgets
+up to 1,200,000.
 
 **Release and provider qualification (Codex, 2026-12-21).** The
 [published rc.3 release](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.3)
@@ -59,23 +58,27 @@ extracted from the published archive.
 CrispWright's EM44 Code checksum ran with the installed `2c25cc73` pin
 and the rc.3 Wasm archive. The C89 provider printed 10673 before the edit
 and 14736 after saving and reopening the edited SB3 in Chromium.
+[CrispWright #2936](https://github.com/CrispStrobe/crispwright/pull/2936)
+restored byte identity to the existing sb3-creator pin and merged at
+`77437acaa`. The EM22 Code route
 [CrispWright #2934](https://github.com/CrispStrobe/crispwright/pull/2934)
-carries the EM22 Code route.
+merged at `8a518158f`.
 [CrispWright #2935](https://github.com/CrispStrobe/crispwright/pull/2935)
-carries the separate CP/M console route. Both compared linked outputs
-with the extracted native compiler, passed the SB3 replay, and refused
-execution when the matching packaged runner was unavailable.
-The tracked Code mirrors now agree on both branches. The PRs are stacked
-after [CrispWright #2936](https://github.com/CrispStrobe/crispwright/pull/2936),
-which restores byte identity to the existing sb3-creator pin. The vendor
-drift reproduced on CrispWright main. The sync passed the vendor, radio
-and pin-binding checks locally.
+carries the separate CP/M console route. Both provider routes compared
+linked outputs with the extracted native compiler, passed the SB3 replay,
+and refused execution without the matching packaged runner.
+The CP/M console now has its own Code matrix ID, while the Z80 simulator
+keeps its existing ID. The route and matrix suites passed locally;
+production CI must pass on the revised head.
 
-**Active claim (Codex, 2026-12-21).** The AVR division candidate is in
-[#489](https://github.com/CrispStrobe/ack/pull/489). The linked C regression
-and 520 direct helper comparisons passed in avr8js. The independent
-simavr check [landed in #490](https://github.com/CrispStrobe/ack/pull/490)
+**AVR integer division completed (Codex, 2026-12-21).**
+[#489](https://github.com/CrispStrobe/ack/pull/489) merged at
+`22c1212c1` after [full push CI](https://github.com/CrispStrobe/ack/actions/runs/50779080742)
+passed on the tested head. The linked C regression and 520 direct helper
+comparisons passed in avr8js and simavr. The independent simavr runner
+[landed in #490](https://github.com/CrispStrobe/ack/pull/490)
 at `fb3ec516b`.
+
 T51-3 remains open. The rc.3 SDK replay passed 13 Turbo51 fixtures on each
 of the five parts. The original STC12 HelloWorld measured 1157 bytes and
 7808 cycles. A guarded assembly prototype for direct writes and Assign
@@ -818,7 +821,7 @@ after a clean-cache install and disconnected restart.
       and the published rc.3 Wasm archive. Chromium reproduced the linked
       checksum, edit and SB3 reopen, and offline installation refused a
       missing EM interpreter.
-- [ ] Land the EM22 Code promotion in
+- [x] Land the EM22 Code promotion in
       [CrispWright #2934](https://github.com/CrispStrobe/crispwright/pull/2934).
       The rc.3 package passed native/worker comparison, cold Chromium
       execution, SB3 reopen, and missing-interpreter refusal.
@@ -1497,7 +1500,7 @@ required before any hardware claim).
 | T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | Existing `linux68000` ELF; planned bare 68000 image and separate Amiga HUNK (AMIGA-02/03) | Existing Musashi CPU runner; vAmiga full-system candidate | Linux68000 C/Pascal/Modula-2 profiles exist; Amiga gates open |
 | T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Linux ARM ELF and QEMU user-mode execution on main. Bare-metal Pi work remains separate |
 | T-THUMB | Cortex-M (ARMv6-M Thumb, runs on M0/M0+/M3/M4/M33) | new `mcg` Thumb backend | `rp2040` (boot2 + UF2), `mps2an385`, `stm32f4`, `stm32f2`, `stm32f1`, `microbit1` (nRF51); `stm32f030`/`stm32f411`, `microbit2` (nRF52833); ELF → bin/HEX/UF2; UART console first | rp2040js, QEMU and LabWired, with Renode a candidate for additional boards | `rp2040`, `mps2an385`, `stm32f4`, `stm32f2`, `stm32f1` and `microbit1` on main. See [runner coverage](doc/TARGET-SUPPORT.md#emulators-and-circuits) |
-| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX (`aihexlod`); UART console | avr8js or simavr | [ATmega328P fixtures](plat/atmega328p/README.md) cover startup, UART, Timer 1 and selected circuits. General driver and runtime support remain open. The merged [compiler candidate #485](https://github.com/CrispStrobe/ack/pull/485) code-generates 152 of 181 EM22 libc objects (29 float/double failures), passes the assembler/relocation/mcg checks, a linked 32-bit add/subtract/AND/OR/XOR probe and startup/UART replay. [#488](https://github.com/CrispStrobe/ack/pull/488) supplies the linked setjmp/longjmp fixture and `.bls4` helper. [#489](https://github.com/CrispStrobe/ack/pull/489) has the tested 32-bit division candidate. Platform/driver integration and soft float remain open |
+| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX (`aihexlod`); UART console | avr8js or simavr | [ATmega328P fixtures](plat/atmega328p/README.md) cover startup, UART, Timer 1 and selected circuits. General driver and runtime support remain open. The merged [compiler candidate #485](https://github.com/CrispStrobe/ack/pull/485) code-generates 152 of 181 EM22 libc objects (29 float/double failures), passes the assembler/relocation/mcg checks, a linked 32-bit add/subtract/AND/OR/XOR probe and startup/UART replay. [#488](https://github.com/CrispStrobe/ack/pull/488) supplies the linked setjmp/longjmp fixture and `.bls4` helper. [#489](https://github.com/CrispStrobe/ack/pull/489) supplies the linked 32-bit division and remainder helpers. Platform/driver integration and soft float remain open |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
 | T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | 13 native console cases passed, see R-4. The 64-bit target is a separate W7 task. |
