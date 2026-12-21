@@ -65,6 +65,11 @@ carries the EM22 Code route.
 carries the separate CP/M console route. Both compared linked outputs
 with the extracted native compiler, passed the SB3 replay, and refused
 execution when the matching packaged runner was unavailable.
+The tracked Code mirrors now agree on both branches. The PRs are stacked
+after [CrispWright #2936](https://github.com/CrispStrobe/crispwright/pull/2936),
+which restores byte identity to the existing sb3-creator pin. The vendor
+drift reproduced on CrispWright main. The sync passed the vendor, radio
+and pin-binding checks locally.
 
 **Active claim (Codex, 2026-12-21).** The AVR division candidate is in
 [#489](https://github.com/CrispStrobe/ack/pull/489). The linked C regression
@@ -77,6 +82,12 @@ of the five parts. The original STC12 HelloWorld measured 1157 bytes and
 measured 724 bytes and 2688 cycles with identical output. It covered the
 HelloWorld calling sequence. The size target remains under 600 bytes,
 with separate controls for formatted writes and mixed files.
+[ACK #491](https://github.com/CrispStrobe/ack/pull/491) tails from the
+existing trap and driver-flush ABI entries. With the new compiler and
+rc.3 libraries, HelloWorld ran in 7616 cycles and used 1138 bytes.
+The driver fixture used 2338 bytes and 37312 cycles. All 65 Turbo51
+fixture runs passed, including separate mixed-output and trap ABI
+comparisons against rc.3.
 
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
@@ -1271,8 +1282,9 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     gates plus mixed-object and SFR guard controls pass; record the size
     and cycle measurements.
 - [ ] **T51-3. Shrink the text-file runtime for driver-only programs.**
-  - Codex claim, 2026-12-21. Measure tail entry points for the Turbo51
-    trap and driver flush before changing writer selection.
+  - Codex claim, 2026-12-21. [#491](https://github.com/CrispStrobe/ack/pull/491)
+    has smaller trap and flush entry points. Direct writer selection and
+    its size gate remain open.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
