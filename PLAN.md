@@ -77,18 +77,20 @@ See the [Cortex-M and CrispWright audit](doc/audit/2026-12-20/cortex-m-integrati
 for the QEMU, LabWired, AVR and archive evidence and follow-up integration
 gates. Hermes retains the target expansion lanes.
 
-**Active claim (Hermes, continued by Codex, 2026-12-20).** Target expansion: `microbit1` and
+**AVR lane claim (Hermes, updated 2026-12-21).** Target expansion: `microbit1` and
 `stm32f1` landed as PR #470 (merged `a9bbd8e6d`). This receipt also records the
 closure of #464 (superseded by #468/#469) and the merge of #461 and #462.
-[PR #485](https://github.com/CrispStrobe/ack/pull/485) is the AVR compiler
-candidate. The assembler, relocation and mcg checks pass, and the ACK and
-avr-gcc skeleton images both return 42 in avr8js; the ATmega328P startup/UART
-replay also passes. The AVR C runtime sweep code-generates 152 of 181 EM22
-objects. The 29 failures are float/double. A linked probe checks 32-bit add,
-subtract, AND, OR and XOR in avr8js and passes. The setjmp and longjmp code
-compiles to AVR assembly, but the linked image still fails for the missing
-`.bls4` helper. Platform/driver integration, 32-bit divide/modulo and soft
-float remain open.
+[PR #485](https://github.com/CrispStrobe/ack/pull/485) is merged as the AVR
+compiler candidate. The assembler, relocation and mcg checks pass, and the ACK
+and avr-gcc skeleton images both return 42 in avr8js; the ATmega328P
+startup/UART replay also passes. The AVR C runtime sweep code-generates 152 of
+181 EM22 objects (the 29 failures are float/double). A linked probe checks
+32-bit add, subtract, AND, OR and XOR in avr8js and passes. The `.bls4`
+block-move helper is now implemented: the missing-helper link failure was
+reproduced, and the linked setjmp/longjmp fixture returns 42 in avr8js
+(305 instructions; see NOTES-AVR.md section 15 and `mach/avr/tests/run.sh`).
+Platform/driver integration, 32-bit divide/modulo and soft float remain
+separate tasks.
 
 **Active claim (Codex, 2026-12-20).** Qualify and publish rc.3 from
 `792d96093`. The [staging-only rehearsal](https://github.com/CrispStrobe/ack/actions/runs/50588429027)
@@ -1428,7 +1430,7 @@ required before any hardware claim).
 | T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | Existing `linux68000` ELF; planned bare 68000 image and separate Amiga HUNK (AMIGA-02/03) | Existing Musashi CPU runner; vAmiga full-system candidate | Linux68000 C/Pascal/Modula-2 profiles exist; Amiga gates open |
 | T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Linux ARM ELF and QEMU user-mode execution on main. Bare-metal Pi work remains separate |
 | T-THUMB | Cortex-M (ARMv6-M Thumb, runs on M0/M0+/M3/M4/M33) | new `mcg` Thumb backend | `rp2040` (boot2 + UF2), `mps2an385`, `stm32f4`, `stm32f2`, `stm32f1`, `microbit1` (nRF51); `stm32f030`/`stm32f411`, `microbit2` (nRF52833); ELF → bin/HEX/UF2; UART console first | rp2040js, QEMU and LabWired, with Renode a candidate for additional boards | `rp2040`, `mps2an385`, `stm32f4`, `stm32f2`, `stm32f1` and `microbit1` on main. See [runner coverage](doc/TARGET-SUPPORT.md#emulators-and-circuits) |
-| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX (`aihexlod`); UART console | avr8js or simavr | [ATmega328P fixtures](plat/atmega328p/README.md) cover startup, UART, Timer 1 and selected circuits. General driver and runtime support remain open. The [compiler candidate #485](https://github.com/CrispStrobe/ack/pull/485) code-generates 152 of 181 EM22 libc objects (29 float/double failures), passes the assembler/relocation/mcg checks and a linked 32-bit add/subtract/AND/OR/XOR probe plus startup/UART replay in avr8js, but setjmp/longjmp linking needs the missing `.bls4`; 32-bit divide/modulo and soft float remain |
+| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX (`aihexlod`); UART console | avr8js or simavr | [ATmega328P fixtures](plat/atmega328p/README.md) cover startup, UART, Timer 1 and selected circuits. General driver and runtime support remain open. The merged [compiler candidate #485](https://github.com/CrispStrobe/ack/pull/485) code-generates 152 of 181 EM22 libc objects (29 float/double failures), passes the assembler/relocation/mcg checks, a linked 32-bit add/subtract/AND/OR/XOR probe, startup/UART replay and a linked setjmp/longjmp fixture via the `.bls4` helper in avr8js; platform/driver integration, 32-bit divide/modulo and soft float remain |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
 | T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | 13 native console cases passed, see R-4. The 64-bit target is a separate W7 task. |

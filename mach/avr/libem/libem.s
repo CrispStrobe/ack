@@ -383,6 +383,46 @@
 	rcall .asr4core
 	rjmp .aput4
 
+! ============================================================ block move
+
+! .bls4: EM block move (the blm/bls instructions).  Operands on the EM
+! stack, with the length on top: length at SP+3, destination at SP+5,
+! source at SP+7.  Copies len bytes forward (the buffers do not overlap),
+! then drops all three words by moving the return address up six bytes.
+.define .bls4
+.bls4:
+	in r30, 0x3d
+	in r31, 0x3e		! Z = hardware stack pointer
+	ldd r24, Z+3
+	ldd r25, Z+4		! length in bytes
+	ldd r26, Z+5
+	ldd r27, Z+6		! X = destination
+	ldd r16, Z+7
+	ldd r17, Z+8		! source
+	movw r30, r16		! Z = source
+	mov r0, r24
+	or r0, r25
+	breq 2f
+1:
+	ld r0, Z+
+	st X+, r0
+	sbiw r24, 1
+	brne 1b
+2:
+	in r30, 0x3d
+	in r31, 0x3e
+	ldd r16, Z+1
+	ldd r17, Z+2		! return address
+	std Z+7, r16
+	std Z+8, r17
+	adiw r30, 6		! pop length, destination and source
+	in r0, 0x3f
+	cli
+	out 0x3e, r31
+	out 0x3d, r30
+	out 0x3f, r0
+	ret
+
 ! 32-bit division and modulo are not implemented: the algorithm needs a
 ! 64-bit shift register and the AVR has no spare registers for it.  The code
 ! generator still emits calls to .dvi4/.dvu4/.rmi4/.rmu4, so a program that
