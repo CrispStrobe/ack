@@ -1435,7 +1435,7 @@ required before any hardware claim).
 | T-S3 | Relocation kinds in `as`/`led`: byte halves (done in the 6502 PR), Thumb BL/branch and literal pools, AArch64 ADRP/ADD/LDR, x86-64 RIP-relative, AVR word addresses | A two-module link test with exact bytes per kind |
 | T-S4 | Shared soft-float runtime for FPU-less targets (6502, Z80, AVR, Cortex-M0, Xtensa), single then double | Results bit-identical to host IEEE on a fixed vector set |
 | T-S5 | `mcg` backend guide and skeleton from powerpc/mips (instruction selection, registers, calling convention, frame layout, helpers) | A new backend starts from the skeleton |
-| T-S6 | Emulator oracle inventory with install recipes for the Mac and the VPS: qemu-user (arm, aarch64, riscv32, m68k, i386, x86_64), qemu-system (microbit, stm32 boards, mps2), rp2040js, avr8js/simavr, cw-board, LabWired, Renode, Wine | Each runner executes a hello program |
+| T-S6 | Emulator oracle inventory with install recipes for the Mac and the VPS: qemu-user (arm, aarch64, riscv32, m68k, i386, x86_64), qemu-system (microbit, stm32 boards, mps2), rp2040js, avr8js/simavr, cw-board, LabWired, Renode, Wine. The [ATmega328P CPU slice](doc/AVR-FEASIBILITY.md#atmega328p-cpu-cross-check) passed on Apple Silicon in both avr8js and simavr. | Each runner executes a hello program |
 
 ### Targets
 

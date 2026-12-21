@@ -147,20 +147,43 @@ TXEN0 in UCSR0B (bit 3), then store a byte to UDR0 (0xC6). Verified in
 avr8js: two stores produced `AB` (NOTES-AVR.md §9). On the Uno/Nano this is
 the USB bridge; on a bare ATmega328P it is PD1/PD0.
 
-### Runners (measured on this Mac)
+### ATmega328P CPU cross-check
 
-* **avr8js 0.21.1** (`npm view avr8js version` = 0.21.1, node v26.4.0):
-  `CPU` + `avrInstruction` execute program words; a self-jump is the natural
-  stop condition; a small UART model reproduces UDR0 writes. This is the
-  runner `mach/avr/tests/run.sh` uses. No hardware needed.
-* **simavr** (Homebrew `osx-cross/avr/simavr`, installed): loads and runs an
-  ELF image (`Loaded 56 .text at address 0x0`) but this build has no exit
-  status; it is useful for tracing, not for a pass/fail gate.
-* **avr-gcc/avr-as** are the assembler oracle: emitted assembly must be
-  accepted by `avr-as -mmcu=atmega328p` and produce the expected bytes.
-* **VPS** (`ssh vps`, x86_64 Ubuntu 24.04): `apt-cache policy simavr` =
-  `1.6+dfsg-3build2` (universe, installed already), `/usr/bin/avr-gcc`
-  present. Batch runs there need no extra install.
+The ACK and avr-gcc fixtures use the same startup stub. It writes the
+return word to SRAM at `0x0100` and enters a self-jump. avr8js runs the
+Intel HEX fixtures and reads that word. The simavr host program checks the
+same loop and word in the corresponding ELF, with a bounded run.
+
+Install the AVR tools and simavr before running the cross-check. On the Mac,
+use `brew tap osx-cross/avr` and `brew install avr-gcc simavr libelf pkgconf`.
+On the Ubuntu 24.04 VPS, use
+`sudo apt-get install gcc-avr binutils-avr avr-libc libsimavr-dev libelf-dev pkg-config`.
+Use the existing Node installation and install the pinned JavaScript runner
+with `npm install --prefix .obj/avrjs --no-audit --no-fund avr8js@0.21.1`.
+
+Run from the ACK checkout with `OBJ` pointing to the targeted AVR build.
+
+```sh
+work=$(mktemp -d)
+WORK="$work" OBJ="$OBJ" AVR8JS_DIR="$PWD/.obj/avrjs" sh mach/avr/tests/run.sh
+cc -std=c99 -Wall -Wextra -Werror mach/avr/tests/simavr-exit.c \
+    $(pkg-config --cflags --libs simavr libelf) -o "$work/simavr-exit"
+"$work/simavr-exit" "$work/ack.elf"
+"$work/simavr-exit" "$work/gcc.elf"
+```
+
+On Apple Silicon, avr8js 0.21.1 on Node 26.4.0 and simavr 1.7_1 both read
+42 from the ACK and avr-gcc 9.5.0 fixtures.
+
+| Fixture | Flash text | avr8js instructions | simavr cycles |
+| --- | ---: | ---: | ---: |
+| ACK | 62 B | 26 | 45 |
+| avr-gcc control | 22 B | 8 | 17 |
+
+This cross-check covers the 16 MHz ATmega328P CPU and the test stub's
+SRAM/exit contract. The [startup and circuit fixtures](../plat/atmega328p/README.md)
+cover UART, Timer 1 and selected external devices separately. The Ubuntu
+recipe and the ATmega2560 still need execution receipts.
 
 ## 9. Comparison with mach/6500 (the other 8-bit EM22 target)
 
