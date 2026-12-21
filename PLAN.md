@@ -1358,8 +1358,13 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     passed. The driver regression checks the byte visible through
     the file buffer, and a separate control exercises both entry ABIs
     and the full-width count on all five targets. Full push CI passed.
-    Codex is measuring a compact i51 buffer-advance path for `_outcpt`.
-    Preserve cursor, count, line state, exit flushing and both entry ABIs.
+    [#497](https://github.com/CrispStrobe/ack/pull/497) compacts the i51
+    buffer-advance path. STC12 HelloWorld drops from 1,052 to 978 bytes
+    and from 6,464 to 5,120 cycles. The UART output remains byte-identical
+    on all five targets. Checks covered the cursor, full-width count,
+    line state, exit flushing and both entry ABIs. All 88 applicable
+    Turbo51 checks, 82 language-matrix cells and 28 exact Pascal UART
+    cases passed locally. Full push CI is pending.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
