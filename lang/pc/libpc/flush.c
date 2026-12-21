@@ -1,9 +1,8 @@
 /*
  * _flush on the targets with Turbo51 text-file drivers (ACKCONF_PC_DRIVERS):
- * as in outcpt.c, but a module of its own. A program that uses
- * Assign(f, WriteProc) defines _flush itself (lang/pc/comp/lookup.c), which
- * calls _dflush (drv.c); the library's is then not linked, and a program
- * without drivers pays nothing for them.
+ * the default for programs and units that do not supply a custom flush.
+ * A driver assignment can use this entry when no assembler thunk is needed.
+ * The compiler can also supply a driver-only flush (drv.c).
  */
 
 #include <errno.h>
@@ -20,6 +19,11 @@ void _flush(struct file* f)
 	if (n <= 0)
 		return;
 	f->count = f->buflen;
+	if (f->flags & DRVBIT)
+	{
+		(*(void (*)(int))f->fname)(*f->bufadr & 0377);
+		return;
+	}
 #if ACKCONF_PC_WRITE_OK
 	write(f->ufd, f->bufadr, n);
 #else
