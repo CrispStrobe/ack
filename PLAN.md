@@ -42,6 +42,8 @@ batch width. The retained profiles show two stores per rotated batch
 where the previous fixture used one. Candidate `ccdc7346d` coalesces the
 partial trailing iteration, retains the existing thresholds, and is
 awaiting [Linux Core Perf](https://github.com/CrispStrobe/labwired-core/actions/runs/50779356219).
+The event-scheduler library suite passed 6,954 tests locally. It includes
+the interpreter comparison at all four entry phases and eight budget sizes.
 
 **Release and provider qualification (Codex, 2026-12-21).** The
 [published rc.3 release](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.3)
@@ -55,18 +57,23 @@ extracted from the published archive.
 CrispWright's EM44 Code checksum ran with the installed `2c25cc73` pin
 and the rc.3 Wasm archive. The C89 provider printed 10673 before the edit
 and 14736 after saving and reopening the edited SB3 in Chromium.
-The packaged ACK EM22 and CP/M routes passed native/worker comparison and
-cold offline Chromium replay. Their downstream Code routes remain open
-in P0-3.
+[CrispWright #2934](https://github.com/CrispStrobe/crispwright/pull/2934)
+carries the EM22 Code route.
+[CrispWright #2935](https://github.com/CrispStrobe/crispwright/pull/2935)
+carries the separate CP/M console route. Both compared linked outputs
+with the extracted native compiler, passed the SB3 replay, and refused
+execution when the matching packaged runner was unavailable.
 
 **Active claim (Codex, 2026-12-21).** The AVR division candidate is in
 [#489](https://github.com/CrispStrobe/ack/pull/489). The linked C regression
 and 520 direct helper comparisons passed in avr8js. The independent
-simavr check is in [#490](https://github.com/CrispStrobe/ack/pull/490).
+simavr check [landed in #490](https://github.com/CrispStrobe/ack/pull/490)
+at `fb3ec516b`.
 T51-3 remains open. The rc.3 SDK replay passed 13 Turbo51 fixtures on each
 of the five parts. The original STC12 HelloWorld measured 1157 bytes and
-7808 cycles. A direct-write prototype measured 1009 bytes and 3776 cycles
-with identical output. The size target remains under 600 bytes.
+7808 cycles. Direct-write C and assembly prototypes measured 1009 bytes
+at 3776 cycles and 791 bytes at 2752 cycles, respectively, with identical
+output. The size target remains under 600 bytes.
 
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
@@ -797,12 +804,14 @@ after a clean-cache install and disconnected restart.
       and the published rc.3 Wasm archive. Chromium reproduced the linked
       checksum, edit and SB3 reopen, and offline installation refused a
       missing EM interpreter.
-- [ ] Promote EM22 in CrispWright. The published rc.3 package passed seven
-      native/worker and cold Chromium execution checks with the pinned
-      CrispLib provider. Offline installation refused a missing interpreter.
-- [ ] Promote CP/M in CrispWright. The published rc.3 package passed seven
-      native/worker and cold Chromium execution checks with the pinned
-      CrispLib provider. Offline installation refused a missing CP/M runner.
+- [ ] Land the EM22 Code promotion in
+      [CrispWright #2934](https://github.com/CrispStrobe/crispwright/pull/2934).
+      The rc.3 package passed native/worker comparison, cold Chromium
+      execution, SB3 reopen, and missing-interpreter refusal.
+- [ ] Land the CP/M Code promotion in
+      [CrispWright #2935](https://github.com/CrispStrobe/crispwright/pull/2935).
+      The rc.3 package passed native/worker comparison, cold Chromium
+      execution, SB3 reopen, and missing-runner refusal.
 
 **Gate:** per row, verify release asset digests and source/fixture/runner hashes,
 native-vs-hosted comparison, output/status and a missing/incompatible-asset
