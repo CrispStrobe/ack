@@ -20,6 +20,7 @@ for plat in PLATS:
             "./cls.c",
             "./cvt.c",
             "./drv.c",
+            *(["./dflush1.s"] if plat in I51_PLATS else []),
             "./diag.c",
             "./efl.c",
             "./eln.c",
