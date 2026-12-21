@@ -1318,6 +1318,8 @@ Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
     The guarded writer prototype with the same compiler uses 659 bytes.
     A static-address prototype uses 574 bytes and still needs compiler
     proof of its operands before selection.
+    Codex is checking whether the writer can call through DPTR without
+    linking the stack-based indirect call and its pop helpers.
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
   - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
