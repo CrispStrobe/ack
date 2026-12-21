@@ -1,0 +1,84 @@
+name: rc.3 published Linux SDK replay
+
+on:
+  push:
+    branches: [review/rc3-published-linux-replay]
+
+permissions:
+  contents: read
+
+jobs:
+  packaged-minix68k:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 792d96093bec11f3f653daad558c48d932a9a160
+      - name: Verify published release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .obj/release
+          cd .obj/release
+          gh api 'repos/CrispStrobe/ack/releases/tags/v0.1.0-rc.3' > release.json
+          gh release download v0.1.0-rc.3 --repo CrispStrobe/ack
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          assets = json.loads(Path('release.json').read_text())['assets']
+          assert len(assets) == 20
+          for item in assets:
+              data = Path(item['name']).read_bytes()
+              assert len(data) == item['size'], item['name']
+              assert 'sha256:' + hashlib.sha256(data).hexdigest() == item['digest'], item['name']
+          PY
+          sha256sum -c SHA256SUMS
+          tar xf ack-v0.1.0-rc.3-linux-x86_64.tar.gz
+      - name: Build only the source-matched MINIX68K runner
+        run: |
+          python3 - <<'PY'
+          import runpy, subprocess, sys
+          from pathlib import Path
+          out = Path('.obj/minix-runner').resolve()
+          out.mkdir()
+          source = runpy.run_path('scripts/check-minix68k-pilot.py')['GENERATE_RUNNER_GRAPH']
+          subprocess.run([sys.executable, '-c', source, str(out)], check=True)
+          subprocess.run(['ninja', '-j2', '-f', str(out / 'build.ninja'), 'plat/minix68k/emu/+emu'], check=True)
+          PY
+      - name: Compare all 28 packaged SDK guest executions with the rc.3 matrix
+        run: |
+          python3 - <<'PY'
+          import json, runpy
+          from pathlib import Path
+          from types import SimpleNamespace
+          suite = runpy.run_path('scripts/test-wasm-targets.py')
+          pilot = runpy.run_path('scripts/test-minix68k-pilot.py')
+          output = Path('.obj/packaged-minix68k').resolve()
+          runner = Path('.obj/minix-runner/plat/minix68k/emu/+emu/emu').resolve()
+          (ack,) = Path('.obj/release').resolve().glob('*/bin/ack')
+          case_file = Path('doc/audit/2026-12-20/minix68k-rc3.json')
+          expected = json.loads(case_file.read_text())['cells']
+          args = SimpleNamespace(output=output, native_ack=ack, timeout=30, minix_pilot=pilot,
+              minix_args=SimpleNamespace(runner=runner, output=output, staging=ack.parent.parent,
+                timeout=30, max_instructions=10000000, max_output_bytes=1048576))
+          fixtures = {row['id']: row for row in suite['fixtures']()}
+          cells = [{'target': 'minix68k', 'language': row['language'], 'id': row['fixture'],
+              'profile': row['profile'], 'optimize': row['optimization'], 'filename': 'program.out',
+              'maxArtifactBytes': 16 * 1024 * 1024,
+              **({'runtimeProfile': suite['MINIX_PROFILE']} if row['language'] == 'algol68' else {})}
+              for row in expected]
+          report = {'nativeCells': []}
+          runners = {'minix68k': {'status': 'available', 'kind': 'minix68k-application'}}
+          suite['native_oracles'](args, cells, fixtures, runners, report, lambda: None)
+          (output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
+          assert len(report['nativeCells']) == len(expected) == 28
+          for actual, baseline in zip(report['nativeCells'], expected):
+              assert actual['execution']['status'] == 'passed', actual['id']
+              assert actual['artifact']['sha256'] == baseline['imageSha256'], actual['id']
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: rc3-published-linux-minix68k
+          path: .obj/packaged-minix68k/
