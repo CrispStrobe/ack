@@ -650,29 +650,28 @@ Platform/driver integration and soft float remain separate tasks.
 The opt-in prototype in `plat/atmega328p/descr` stages a temporary `ACKDIR`
 overlay with the rebuilt AVR `mcg`/`as`, `em_led`, `aout2hex` and EM22
 include tree, then runs one driver command for an integer-only C fixture.
-The fixture verifies initialized `.data` and zero-initialized `.bss`; the
-shared `boot.s` behavior is unchanged (its SRAM is untouched) and it exports
-`avr_terminal` at the terminal `rjmp .-2` loop.  The replay stops only at that
-terminal PC and reads `main`'s r24:r25 return word directly.
+The fixture verifies initialized `.data` and zero-initialized `.bss` with
+SRAM preset to `0xa5` in both emulators. The replays read the r24:r25 return
+word at the linked `avr_terminal` instruction and run for two more UART frame
+times before comparing the captured output.
 
-    $ OBJ=/Users/christianstrobele/code/ack-t51-file-address.vrEUgK/.obj \
-      ACKDIR=$OBJ/staging AVR8JS_DIR=/tmp/ack-hermes-review.0uky2n/avr8js \
-      sh plat/atmega328p/probe-driver.sh
+    $ OBJ=/path/to/build AVR8JS_DIR=/path/to/avr8js sh plat/atmega328p/probe-driver.sh
     driver-probe.hex: 382 bytes from 0x0
     driver symbols: probe_word/begdata=0x100 probe_bss=0x108 bss=0x108..0x10a
     ATmega328P driver probe: UART "AVR\n", exit 42, 382 bytes flash,
       checksum 0x0000bb2f, EOF ok, 8 bytes peak stack,
-      30084 instructions to terminal (30083 run)
+      30084 instructions to terminal (46724 run)
     PASS: avr8js replay refused wrong terminal PC, exit word and UART output
+    PASS: avr8js replay refused missing EOF and non-HEX text
     simavr: cycles=55118 exit=42 uart="AVR\n" bytes=4
     PASS: simavr replay refused wrong terminal PC, exit word and UART output
 
-The JS replay validates every Intel HEX record checksum, contiguous records
-inside the 32 KiB flash boundary, the final EOF record and exact UART bytes;
-the simavr helper bounds the load to 32 KiB before `avr_loadcode`, captures
-UART bytes from simavr's output IRQ and waits for the final transmission
-inside the run budget.  An installed simavr that fails to compile or replay
-is a failure; only absent `cc`/`pkg-config`/libsimavr/libelf dependencies skip.
+The avr8js replay checks each Intel HEX record checksum, contiguous data
+within the 32 KiB flash boundary and the final EOF record. The simavr helper
+bounds the image to 32 KiB before loading it and captures bytes from simavr's
+UART output IRQ. An installed simavr that fails to compile or replay fails
+the probe. Missing compiler, pkg-config, libsimavr or libelf skips the simavr
+check. The target matrix runs the probe in the `atmega328p-driver-probe` row.
 
 The full runtime suite used a new temporary `WORK` directory with the rebuilt
 SDK.  `mach/avr/tests/run.sh` passed: setjmp 1538 bytes, instructions=305,

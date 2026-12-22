@@ -10,10 +10,13 @@
 #define AVR_FLASH_BYTES 0x8000
 #define UART_CAPTURE 256
 #define RUN_BUDGET 300000
+/* Two 8N1 frames cover the UART shift register and UDR0. */
+#define UART_SETTLE_CYCLES (2 * 10 * 16 * (103 + 1))
 
 struct uart_capture {
     char bytes[UART_CAPTURE];
     size_t len;
+    int overflow;
 };
 
 static void uart_output_hook(struct avr_irq_t *irq, uint32_t value, void *param)
@@ -21,22 +24,24 @@ static void uart_output_hook(struct avr_irq_t *irq, uint32_t value, void *param)
     struct uart_capture *capture = param;
 
     (void)irq;
-    if (capture->len < sizeof(capture->bytes) - 1)
+    if (capture->len < sizeof(capture->bytes))
         capture->bytes[capture->len++] = (char)(value & 0xff);
+    else
+        capture->overflow = 1;
 }
 
-static void print_escaped(const char *text, size_t len)
+static void print_escaped(FILE *stream, const char *text, size_t len)
 {
     for (size_t i = 0; i < len; i++) {
         unsigned char c = (unsigned char)text[i];
         if (c == '\n')
-            fputs("\\n", stdout);
+            fputs("\\n", stream);
         else if (c == '\r')
-            fputs("\\r", stdout);
+            fputs("\\r", stream);
         else if (c >= 32 && c < 127)
-            putchar(c);
+            fputc(c, stream);
         else
-            printf("\\x%02x", c);
+            fprintf(stream, "\\x%02x", c);
     }
 }
 
@@ -70,6 +75,13 @@ int main(int argc, char **argv)
         return 2;
     }
 
+    if ((terminal & 1) || terminal >= size || size - terminal < 2 ||
+        bytes[terminal] != 0xff || bytes[terminal + 1] != 0xcf) {
+        fprintf(stderr, "fixture: invalid terminal self-jump\n");
+        free(bytes);
+        return 2;
+    }
+
     avr_t *avr = avr_make_mcu_by_name("atmega328p");
     if (avr == NULL || avr_init(avr) != 0) {
         fprintf(stderr, "fixture: cannot create atmega328p\n");
@@ -77,6 +89,7 @@ int main(int argc, char **argv)
         return 2;
     }
     avr->frequency = 16000000;
+    memset(avr->data + 0x0100, 0xa5, avr->ramend + 1 - 0x0100);
 
     uint32_t flags = 0;
     avr_ioctl(avr, AVR_IOCTL_UART_GET_FLAGS('0'), &flags);
@@ -89,12 +102,13 @@ int main(int argc, char **argv)
         free(bytes);
         return 2;
     }
-    struct uart_capture capture = {{0}, 0};
+    struct uart_capture capture = {0};
     avr_irq_register_notify(uart_out, uart_output_hook, &capture);
     avr_loadcode(avr, bytes, size, start);
     free(bytes);
 
     int reached = 0;
+    int settled = 0;
     unsigned exit_code = 0;
     unsigned long long terminal_cycle = 0;
     for (unsigned i = 0; i < RUN_BUDGET; ++i) {
@@ -107,23 +121,25 @@ int main(int argc, char **argv)
             exit_code = avr->data[24] | (avr->data[25] << 8);
             terminal_cycle = avr->cycle;
         }
-        if (reached && capture.len >= (size_t)expected_len)
+        if (reached && avr->cycle - terminal_cycle >= UART_SETTLE_CYCLES) {
+            settled = 1;
             break;
+        }
     }
 
-    int output_ok = capture.len == (size_t)expected_len &&
+    int output_ok = !capture.overflow && capture.len == (size_t)expected_len &&
                     memcmp(capture.bytes, expected, (size_t)expected_len) == 0;
-    int passed = reached && exit_code == expected_exit && output_ok;
+    int passed = settled && exit_code == expected_exit && output_ok;
     if (!passed) {
         fprintf(stderr,
                 "fixture failed: reached_terminal=%d exit=%u uart=\"", reached, exit_code);
-        print_escaped(capture.bytes, capture.len);
+        print_escaped(stderr, capture.bytes, capture.len);
         fprintf(stderr, "\" expected uart=\"");
-        print_escaped(expected, (size_t)expected_len);
+        print_escaped(stderr, expected, (size_t)expected_len);
         fprintf(stderr, "\" expected exit=%u\n", expected_exit);
     } else {
         printf("cycles=%llu exit=%u uart=\"", terminal_cycle, exit_code);
-        print_escaped(capture.bytes, capture.len);
+        print_escaped(stdout, capture.bytes, capture.len);
         printf("\" bytes=%zu\n", capture.len);
     }
     avr_terminate(avr);

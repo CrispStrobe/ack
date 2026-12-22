@@ -35,16 +35,13 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**ATmega328P ACK driver prototype claimed (Hermes, 2026-12-21).** Wire an
-opt-in experimental ATmega328P driver path, or a minimal reversible prototype
-if the full platform needs more work. Starting from the existing boot and
-console probes, aim for one ACK driver command that compiles, links and emits
-Intel HEX for a minimal integer-only UART program with a clean exit, verified
-in avr8js and simavr where available. Keep default release targets, float,
-ATmega2560 and full libc out of scope; add a focused replay check and record
-exact limitations. The earlier f84640e5995da15d725d15b53637939c4fbe1043
-division-test commit is preserved locally only: C division by zero and
-LONG_MIN/-1 are undefined and belong in a raw EM/runtime ABI test.
+**ATmega328P ACK driver prototype under review (Hermes and Codex).**
+One opt-in ACK driver command produces Intel HEX for an integer-only C
+fixture. AVR8js and simavr verify startup memory, exact UART output and exit
+at the linked terminal. The target matrix runs the same probe.
+Default platform installation, full libc, soft float and ATmega2560 remain
+open. Hermes is checking raw AVR divide and remainder helper ABI coverage
+for the zero-divisor and signed-overflow cases.
 
 **LabWired classic ESP32 throughput completed (Codex, 2026-12-21).**
 [LabWired #323](https://github.com/CrispStrobe/labwired-core/pull/323)
@@ -1589,7 +1586,7 @@ required before any hardware claim).
 | T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | Existing `linux68000` ELF; planned bare 68000 image and separate Amiga HUNK (AMIGA-02/03) | Existing Musashi CPU runner; vAmiga full-system candidate | Linux68000 C/Pascal/Modula-2 profiles exist; Amiga gates open |
 | T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Linux ARM ELF and QEMU user-mode execution on main. Bare-metal Pi work remains separate |
 | T-THUMB | Cortex-M (ARMv6-M Thumb, runs on M0/M0+/M3/M4/M33) | new `mcg` Thumb backend | `rp2040` (boot2 + UF2), `mps2an385`, `stm32f4`, `stm32f2`, `stm32f1`, `microbit1` (nRF51); `stm32f030`/`stm32f411`, `microbit2` (nRF52833); ELF → bin/HEX/UF2; UART console first | rp2040js, QEMU and LabWired, with Renode a candidate for additional boards | `rp2040`, `mps2an385`, `stm32f4`, `stm32f2`, `stm32f1` and `microbit1` on main. See [runner coverage](doc/TARGET-SUPPORT.md#emulators-and-circuits) |
-| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX (`aihexlod`); UART console | avr8js or simavr | [ATmega328P fixtures](plat/atmega328p/README.md) cover startup, UART, Timer 1 and selected circuits. General driver and runtime support remain open. The merged [compiler candidate #485](https://github.com/CrispStrobe/ack/pull/485) code-generates 152 of 181 EM22 libc objects (29 float/double failures), passes the assembler/relocation/mcg checks, a linked 32-bit add/subtract/AND/OR/XOR probe and startup/UART replay. [#488](https://github.com/CrispStrobe/ack/pull/488) supplies the linked setjmp/longjmp fixture and `.bls4` helper. [#489](https://github.com/CrispStrobe/ack/pull/489) supplies the linked 32-bit division and remainder helpers. Platform/driver integration and soft float remain open |
+| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX (`aihexlod`); UART console | avr8js or simavr | [ATmega328P fixtures](plat/atmega328p/README.md) cover startup, UART, Timer 1 and selected circuits. The opt-in driver probe compiles and runs a C fixture on avr8js and simavr. Default platform installation and general runtime support remain open. The merged [compiler candidate #485](https://github.com/CrispStrobe/ack/pull/485) code-generates 152 of 181 EM22 libc objects (29 float/double failures), passes the assembler/relocation/mcg checks, a linked 32-bit add/subtract/AND/OR/XOR probe and startup/UART replay. [#488](https://github.com/CrispStrobe/ack/pull/488) supplies the linked setjmp/longjmp fixture and `.bls4` helper. [#489](https://github.com/CrispStrobe/ack/pull/489) supplies the linked 32-bit division and remainder helpers. Platform/driver integration and soft float remain open |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
 | T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | 13 native console cases passed, see R-4. The 64-bit target is a separate W7 task. |

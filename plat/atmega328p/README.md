@@ -42,23 +42,20 @@ OBJ=/path/to/ack-build AVR8JS_DIR=/path/to/avr8js \
 The fixture `driver-probe.c` is integer-only and emits `AVR\n` through the
 boot console (`avr_putc`). It also keeps an initialized word in `.data` and a
 zero-initialized word in `.bss` and returns distinct failure words if the
-boot copy/clear did not produce `0x1234` and zero. `boot.s` keeps its original
-SRAM behavior and exports an `avr_terminal` label at its `rjmp .-2` loop; the
-replay stops only at that terminal PC and reads `main`'s r24:r25 return word
-directly (never through SRAM). For the 382-byte fixture, the linker showed
-`probe_word`/`begdata` at 0x100 and `probe_bss` at 0x108 inside the cleared
-`begbss`..`endbss` range 0x108..0x10a. The check reported UART `"AVR\n"`, exit
-42, 382 bytes flash, checksum 0x0000bb2f, a checked final EOF record, 8 bytes
-peak stack and 30084 instructions to the terminal; simavr reported
-`cycles=55118 exit=42 uart="AVR\n" bytes=4`. Wrong terminal PC, exit word and
-expected UART line are refused by both replay paths.
+boot copy and clear routines fail to produce `0x1234` and zero. Both replays
+fill SRAM with `0xa5` before reset so the fixture exercises both routines.
+The replays read `main`'s return word from r24:r25 at the linked
+`avr_terminal` loop and allow two UART frame times for pending output.
+The fixture produced UART `AVR\n`, exit 42, 382 bytes of flash and 8 bytes
+of peak stack. Both replays reject an incorrect terminal PC, exit word or
+UART line. The avr8js replay also rejects missing EOF and non-HEX text.
 
-Limitations of this prototype (deliberately not platform registration):
+The `atmega328p-driver-probe` row in the target matrix runs this same script
+with the staged host tools and pinned avr8js. The descriptor is opt-in. The
+default build still needs a platform build definition and installed
+`libsys`, `libc` and `libend` archives before it can include this target
+in SDK releases.
 
-* `descr` is not installed by the default build and is not in `PLATS`; the
-  host `probe-driver.sh` creates the overlay. A real `plat/atmega328p/build.py`,
-  installed `libsys`/`libc`/`libend` archives and release/CI inclusion remain
-  open.
 * No full libc, stdio/printf/scanf, floating point, or soft-float; only the
   boot UART (`avr_putc`) and the current AVR `libem` helpers are linked.
 * `.rom` constants are not copied or read through LPM yet, so the fixture

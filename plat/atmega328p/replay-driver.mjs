@@ -6,7 +6,7 @@ import path from 'node:path';
 // Focused replay for the experimental ATmega328P ACK driver artifact.
 // It checks the Intel HEX length, per-record checksums and final EOF record,
 // stops only at the intended boot terminal PC, reads main's r24:r25 return
-// word directly (boot never writes SRAM), lets the last UART byte settle and
+// word directly, waits for the UART to settle and
 // compares the exact UART output.
 const [image, avr8jsTree, terminalArg, expectedLine = 'AVR', expectedExit = '42'] =
     process.argv.slice(2);
@@ -30,7 +30,7 @@ assert.ok(lines.length > 0, 'empty Intel HEX file');
 for (let lineNo = 0; lineNo < lines.length; lineNo++) {
     assert.ok(!seenEof, `record after EOF at line ${lineNo + 1}`);
     const line = lines[lineNo];
-    assert.ok(line.startsWith(':'), `not an Intel HEX record: ${line}`);
+    assert.ok(/^:(?:[0-9a-f]{2})+$/i.test(line), `invalid Intel HEX record at line ${lineNo + 1}`);
     const record = Buffer.from(line.slice(1), 'hex');
     assert.ok(record.length >= 5, 'short HEX record');
     assert.equal(record[0] + 5, record.length, 'record length');
@@ -66,22 +66,25 @@ for (let lineNo = 0; lineNo < lines.length; lineNo++) {
 }
 assert.ok(seenEof, 'missing final EOF record');
 assert.ok(dataRecords > 0 && flashBytes > 0, 'no data records');
-assert.ok(terminalByte < flashBytes, 'terminal PC outside flash image');
+assert.ok(terminalByte + 2 <= flashBytes, 'terminal PC outside flash image');
 
 const cpu = new CPU(flash);
 const uart = new AVRUSART(cpu, usart0Config, 16_000_000);
 const SELF_JUMP = 0xcfff; // rjmp .-2
 cpu.SP = 0x0200;          // deliberately wrong until boot.s sets RAMEND
 cpu.data[1] = 0x7f;       // boot.s must clear the ABI zero register
+cpu.data.fill(0xa5, 0x0100, 0x0900); // Force .data copy and .bss clear to do work.
 let output = '';
 uart.onByteTransmit = byte => { output += String.fromCharCode(byte); };
 const expectedOutput = `${expectedLine}\n`;
 
 let executed = 0;
-let reachedTerminal = false;
+let terminalCycle;
 let terminalInstructions = 0;
 let lowestSP;
 const BUDGET = 500_000;
+// Allow two 8N1 frames for a byte in the shift register and one in UDR0.
+const UART_SETTLE_CYCLES = 2 * 10 * 16 * (103 + 1);
 for (; executed < BUDGET; executed++) {
     const pc = cpu.pc;
     const opcode = cpu.progMem[pc];
@@ -89,19 +92,22 @@ for (; executed < BUDGET; executed++) {
     cpu.tick();
     if (cpu.SP === 0x08ff || lowestSP !== undefined)
         lowestSP = Math.min(lowestSP ?? cpu.SP, cpu.SP);
-    if (!reachedTerminal && pc === terminalPC && cpu.pc === terminalPC && opcode === SELF_JUMP) {
-        reachedTerminal = true;
+    if (terminalCycle === undefined && pc === terminalPC && cpu.pc === terminalPC && opcode === SELF_JUMP) {
+        terminalCycle = cpu.cycles;
         terminalInstructions = executed + 1;
     }
-    if (reachedTerminal && output.length >= expectedOutput.length)
+    if (terminalCycle !== undefined && cpu.cycles - terminalCycle >= UART_SETTLE_CYCLES) {
+        executed++;
         break;
+    }
 }
 
-assert.ok(reachedTerminal, `did not reach terminal PC 0x${terminalByte.toString(16)} within ${BUDGET} instructions`);
-assert.equal(output, expectedOutput, 'UART output mismatch');
+assert.ok(terminalCycle !== undefined, `did not reach terminal PC 0x${terminalByte.toString(16)} within ${BUDGET} instructions`);
+assert.ok(cpu.cycles - terminalCycle >= UART_SETTLE_CYCLES, 'UART settle interval exceeded budget');
 assert.equal(cpu.data[1], 0, 'r1 must stay zero');
 const exitCode = cpu.data[24] | (cpu.data[25] << 8);
 assert.equal(exitCode, Number(expectedExit), 'main return word mismatch');
+assert.equal(output, expectedOutput, 'UART output mismatch');
 console.log(`ATmega328P driver probe: UART ${JSON.stringify(output)}, exit ${exitCode}, ` +
     `${flashBytes} bytes flash, checksum 0x${dataChecksum.toString(16).padStart(8, '0')}, ` +
     `EOF ok, ${0x08ff - lowestSP} bytes peak stack, ` +

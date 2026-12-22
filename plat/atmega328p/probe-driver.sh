@@ -15,7 +15,8 @@ set -eu
 obj=$(CDPATH= cd -- "$OBJ" && pwd)
 platform=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 avr8js=$(CDPATH= cd -- "$AVR8JS_DIR" && pwd)
-ack="$obj/staging/bin/ack"
+staging=$(CDPATH= cd -- "${ACKDIR:-$obj/staging}" && pwd)
+ack="$staging/bin/ack"
 [ -x "$ack" ] || { echo "skip: $ack not found"; exit 77; }
 for tool in as mcg; do
     [ -x "$obj/mach/avr/+$tool/$tool" ] || { echo "skip: AVR $tool not found"; exit 77; }
@@ -31,15 +32,15 @@ mkdir -p "$overlay/bin" "$overlay/lib/ack/atmega328p" \
 # The driver resolves {EM}/lib/ack/<platform>/ and {EM}/share/ack/... from
 # ACKDIR.  Reuse the staged host tools and EM22 libraries without installing
 # a new platform: symlink the existing tree and add our descriptor/runtime.
-for f in "$obj"/staging/bin/*; do
+for f in "$staging"/bin/*; do
     ln -s "$f" "$overlay/bin/"
 done
-for f in "$obj"/staging/lib/ack/*; do
+for f in "$staging"/lib/ack/*; do
     ln -s "$f" "$overlay/lib/ack/"
 done
-ln -s "$obj/staging/share/ack/include" "$overlay/share/ack/include"
+ln -s "$staging/share/ack/include" "$overlay/share/ack/include"
 cp "$platform/descr" "$overlay/share/ack/descr/atmega328p"
-cp "$obj/staging/share/ack/descr/fe" "$overlay/share/ack/descr/fe"
+cp "$staging/share/ack/descr/fe" "$overlay/share/ack/descr/fe"
 ln -s "$obj/mach/avr/+as/as" "$overlay/lib/ack/atmega328p/as"
 ln -s "$obj/mach/avr/+mcg/mcg" "$overlay/lib/ack/atmega328p/mcg"
 
@@ -50,7 +51,7 @@ for source in boot probe-begin probe-end driver-runtime; do
     cp "$work/$source.o" "$overlay/share/ack/atmega328p/$source.o"
 done
 "$as" -u -o "$work/libem.o" "$platform/../../mach/avr/libem/libem.s"
-"$obj/staging/bin/aal" qc "$work/libem.a" "$work/libem.o"
+"$staging/bin/aal" qc "$work/libem.a" "$work/libem.o"
 cp "$work/libem.a" "$overlay/share/ack/atmega328p/libem.a"
 
 # One driver command: cpp, cem, opt, be, as, led and cv (.out -> Intel HEX).
@@ -59,33 +60,31 @@ cd "$work"
 ACKDIR="$overlay" "$overlay/bin/ack" -matmega328p -t \
     -o "$work/driver-probe.hex" "$platform/driver-probe.c"
 out="$work/driver-probe.out"
-if [ ! -f "$out" ]; then
-    out=$(find "$work" -maxdepth 1 -name '*.out' -print | head -1)
-fi
-terminal_hex=$("$obj/staging/bin/anm" -n "$out" |
-    awk '$NF == "avr_terminal" { print $1; exit }')
-[ -n "$terminal_hex" ] || { echo "FAIL: avr_terminal symbol not found"; exit 1; }
-terminal_dec=$((0x$terminal_hex))
+[ -f "$out" ] || { echo "FAIL: ACK did not retain driver-probe.out"; exit 1; }
 
 # The fixture's initialized word must start at begdata (0x0100) and its zero
 # word must lie inside the boot-cleared bss range; the boot itself writes no
 # SRAM exit word, so the replay reads main's return word from r24:r25.
-symbols=$("$obj/staging/bin/anm" -n "$out")
+symbols=$("$staging/bin/anm" -n "$out")
 symbol_hex() {
     printf '%s\n' "$symbols" |
         awk -v name="$1" '$NF == name { print $1; exit }'
 }
+terminal_hex=$(symbol_hex avr_terminal)
 probe_word_hex=$(symbol_hex probe_word)
 probe_bss_hex=$(symbol_hex probe_bss)
 begdata_hex=$(symbol_hex begdata)
+enddata_hex=$(symbol_hex enddata)
 begbss_hex=$(symbol_hex begbss)
 endbss_hex=$(symbol_hex endbss)
-for value in "$probe_word_hex" "$probe_bss_hex" "$begdata_hex" "$begbss_hex" "$endbss_hex"; do
+for value in "$terminal_hex" "$probe_word_hex" "$probe_bss_hex" "$begdata_hex" "$enddata_hex" "$begbss_hex" "$endbss_hex"; do
     [ -n "$value" ] || { echo "FAIL: driver symbols missing"; exit 1; }
 done
+terminal_dec=$((0x$terminal_hex))
 if [ "$probe_word_hex" != "$begdata_hex" ] || \
+    [ $((0x$probe_word_hex + 2)) -gt $((0x$enddata_hex)) ] || \
     [ $((0x$probe_bss_hex)) -lt $((0x$begbss_hex)) ] || \
-    [ $((0x$probe_bss_hex)) -ge $((0x$endbss_hex)) ]; then
+    [ $((0x$probe_bss_hex + 2)) -gt $((0x$endbss_hex)) ]; then
     echo "FAIL: fixture data/bss are outside the boot copy/clear ranges"
     exit 1
 fi
@@ -109,6 +108,17 @@ if node "$platform/replay-driver.mjs" "$work/driver-probe.hex" "$avr8js" \
     echo "FAIL: avr8js accepted wrong UART output"; exit 1
 fi
 echo "PASS: avr8js replay refused wrong terminal PC, exit word and UART output"
+
+sed '$d' "$work/driver-probe.hex" > "$work/no-eof.hex"
+sed '1s/$/z/' "$work/driver-probe.hex" > "$work/non-hex.hex"
+for malformed in no-eof non-hex; do
+    if node "$platform/replay-driver.mjs" "$work/$malformed.hex" "$avr8js" \
+        "$terminal_dec" AVR 42 >/dev/null 2>&1; then
+        echo "FAIL: avr8js accepted $malformed Intel HEX"
+        exit 1
+    fi
+done
+echo "PASS: avr8js replay refused missing EOF and non-HEX text"
 
 # An installed simavr that fails to build or replay is a failure; skip only
 # when the compiler or simavr/libelf dependencies are genuinely absent.
