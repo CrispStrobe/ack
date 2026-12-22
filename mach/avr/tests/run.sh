@@ -169,6 +169,28 @@ case "$switch" in
 esac
 echo "PASS: switches return 42 without descriptors in SRAM"
 
+# run_fixture NAME LIMIT: NAME.c returns 42, or the number of a failed check.
+run_fixture() {
+	"$ACKDIR/bin/ack" -mem22 -c "$1.c" \
+	    -I"$root/lang/cem/libcc.ansi/headers" -o "$work/$1.o"
+	"$MCG" "$work/$1.o" > "$work/$1.ack.s"
+	"$AS" -u -o "$work/$1.avr.o" "$work/$1.ack.s"
+	"$LED" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 \
+	    -o "$work/$1.out" "$work/sj-stub.o" "$work/$1.avr.o" \
+	    "$work/sj-lib.avr.o" "$work/sj-libem.avr.o" "$work/sj-end.o"
+	"$ACKDIR/bin/aout2hex" -b 0 -r "$work/$1.out" "$work/$1.hex"
+	result=$(AVR8JS_DIR="$AVR8JS_DIR" node avr-run.mjs "$work/$1.hex" "$2") || true
+	echo "ACK $1: $result"
+	case "$result" in
+		*"exit=42") ;;
+		*) echo "FAIL: $1 did not return 42"; exit 1 ;;
+	esac
+}
+
+# Shift counts are one word, also for a long.
+run_fixture shifts 20000000
+echo "PASS: int and long shifts return 42 in avr8js"
+
 # Compile and link calls to all four long division helpers. The fixture
 # checks signed truncation, remainder sign and the full unsigned range.
 "$ACKDIR/bin/ack" -mem22 -c divrem.c -o "$work/divrem.o"

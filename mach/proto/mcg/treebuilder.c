@@ -739,6 +739,22 @@ static void simple_alu2(int opcode, int size, int irop, const char* fallback)
     }
 }
 
+static void shift(int opcode, int size, int irop)
+{
+#ifdef MCGG_OPTION_WORD_SHIFT_COUNT
+    /* EM shifts consume a word-sized count, whatever they shift. */
+    if (size == 2 * EM_wordsize)
+    {
+        struct ir* right = convert(pop(EM_wordsize), EM_wordsize, size, IR_FROMUI);
+        struct ir* left = pop(size);
+
+        push(new_ir2(irop, size, left, right));
+        return;
+    }
+#endif
+    simple_alu2(opcode, size, irop, NULL);
+}
+
 static void logical_shift_right(int opcode, int size)
 {
 #ifdef MCGG_OPTION_WORD_LSR_COUNT
@@ -751,7 +767,7 @@ static void logical_shift_right(int opcode, int size)
         return;
     }
 #endif
-    simple_alu2(opcode, size, IR_LSR, NULL);
+    shift(opcode, size, IR_LSR);
 }
 
 static void rotate(int opcode, int size, int irop, int irop_reverse)
@@ -845,14 +861,14 @@ static void insn_ivalue(int opcode, arith value)
         case op_mli: simple_alu2(opcode, value, IR_MUL, NULL); break;
         case op_dvi: simple_alu2(opcode, value, IR_DIV, NULL); break;
         case op_rmi: simple_alu2(opcode, value, IR_MOD, NULL); break;
-        case op_sli: simple_alu2(opcode, value, IR_ASL, NULL); break;
-        case op_sri: simple_alu2(opcode, value, IR_ASR, NULL); break;
+        case op_sli: shift(opcode, value, IR_ASL); break;
+        case op_sri: shift(opcode, value, IR_ASR); break;
         case op_ngi: simple_alu1(opcode, value, IR_NEG, NULL); break;
 
         case op_adu: simple_alu2(opcode, value, IR_ADD, NULL); break;
         case op_sbu: simple_alu2(opcode, value, IR_SUB, NULL); break;
         case op_mlu: simple_alu2(opcode, value, IR_MUL, NULL); break;
-        case op_slu: simple_alu2(opcode, value, IR_LSL, NULL); break;
+        case op_slu: shift(opcode, value, IR_LSL); break;
         case op_sru: logical_shift_right(opcode, value); break;
         case op_rmu: simple_alu2(opcode, value, IR_MODU, NULL); break;
         case op_dvu: simple_alu2(opcode, value, IR_DIVU, NULL); break;
