@@ -108,6 +108,11 @@ and 643 bytes respectively. Compiler selection needs to prove the
 file address and the string's address space, and retain the general
 path for unproven operands. Neither prototype is a compiler route.
 
+**AVR division helper boundary regression under review (Hermes and Codex).**
+The AVR runtime suite directly checks zero divisors, signed minimum divided
+by minus one, and stack balance for the four 32-bit helpers. The fixture
+passed in avr8js and simavr.
+
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
 The driver sums priorities in 64 bits before comparing paths. Four

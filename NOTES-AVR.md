@@ -533,10 +533,24 @@ nonvolatile long register across the call.
 The linked C regression exercises `.dvi4`, `.dvu4`, `.rmi4` and `.rmu4`
 in avr8js. It checks signed truncation toward zero, the dividend sign of
 the remainder, signed minimum values, and the full unsigned width. The
-raw helpers follow the 16-bit AVR convention for a zero divisor. The
-unsigned quotient is all ones, the signed quotient applies the dividend
-sign to that value, and the remainder is the original dividend. The
-signed minimum divided by minus one wraps at the helper width.
+AVR runtime uses the 16-bit helper convention for zero divisors.
+An unsigned zero divisor produces an all-ones quotient and the original
+dividend as remainder. Signed division applies the dividend sign to
+that quotient. The signed minimum divided by minus one wraps at the
+helper width and has a zero remainder.
+
+The zero-divisor and `INT32_MIN / -1` cases are undefined in C. The table
+in `mach/avr/tests/rawdivrem.py` generates 22 direct stack ABI cases for
+`.dvi4`, `.dvu4`, `.rmi4` and `.rmu4`. Each case pushes the right operand
+high byte first, then the left, following mcg's LONGCALL convention. It
+pops all four result bytes and checks the stack pointer and each byte.
+On failure it restores the entry stack pointer and reports
+`0x0100 + case` for a result mismatch or `0x0200 + case` for a stack mismatch.
+
+The 2870-byte image returned 42 in avr8js and simavr. Changing the first
+expected result produced exit 257 in both emulators. Leaving one extra
+byte on the stack produced exit 513 in both emulators. The suite runs
+simavr when the host compiler, pkg-config, libsimavr and libelf are available.
 
 The complete helper object assembles to 756 bytes of text.
 
