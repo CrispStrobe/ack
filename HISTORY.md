@@ -10,6 +10,16 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-22 — AVR cross-module offsets and long negation
+
+AVR code can now use a constant offset into an object from another module,
+such as `x[1]`, and can negate a `long`. Neither assembled before. The new
+two-module test in `mach/avr/tests/run.sh` returns 42 in avr8js, and in simavr
+when run by hand. Removing the address carry makes it return 7. Of the 152
+EM22 libc modules that `mcg` compiles, 151 now assemble, up from 141. The last
+one, `sleep.c`, fails because its name is an AVR instruction.
+[AVR notes](NOTES-AVR.md) section 19 has the details.
+
 ## 2026-12-22 — AVR string literals in data space
 
 AVR `mcg` now puts constants in `.data`, and the boot code copies them to

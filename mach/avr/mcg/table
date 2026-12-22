@@ -218,8 +218,11 @@ PATTERNS
     address = in:LOCAL.I
         emit "movw r30, r28; subi r30, lo8(0-$in); sbci r31, hi8(0-$in)";
 
+    /* An hi8() relocation has no room for the low byte of an addend, so an
+     * offset from a label in another module is added afterwards.  lds and
+     * sts hold a full address and need no such split. */
     address = ADD.I(addr:LABEL.I, offset:CONST.I)
-        emit "ldi r30, lo8($addr+$offset); ldi r31, hi8($addr+$offset)";
+        emit "ldi r30, lo8($addr); ldi r31, hi8($addr); subi r30, lo8(0-$offset); sbci r31, hi8(0-$offset)";
 
     address = addr:LABEL.I
         emit "ldi r30, lo8($addr); ldi r31, hi8($addr)";
@@ -237,6 +240,11 @@ PATTERNS
     out:(int)reg = LOAD.I(addr:LABEL.I)
         emit "lds %out.0, $addr"
         emit "lds %out.1, $addr+1"
+        cost 4;
+
+    out:(int)reg = LOAD.I(ADD.I(addr:LABEL.I, offset:CONST.I))
+        emit "lds %out.0, $addr+$offset"
+        emit "lds %out.1, $addr+$offset+1"
         cost 4;
 
     out:(long)reg = LOAD.L(addr:address)
@@ -267,6 +275,11 @@ PATTERNS
         emit "clr %out.1"
         cost 6;
 
+    out:(int)ubyteX = LOADB.I(ADD.I(addr:LABEL.I, offset:CONST.I))
+        emit "lds %out.0, $addr+$offset"
+        emit "clr %out.1"
+        cost 6;
+
     out:(int)ushortX = LOADH.I(addr:address)
         emit "%addr"
         emit "ld %out.0, Z+"
@@ -287,6 +300,11 @@ PATTERNS
     STORE.I(addr:LABEL.I, value:(int)reg)
         emit "sts $addr, %value.0"
         emit "sts $addr+1, %value.1"
+        cost 4;
+
+    STORE.I(ADD.I(addr:LABEL.I, offset:CONST.I), value:(int)reg)
+        emit "sts $addr+$offset, %value.0"
+        emit "sts $addr+$offset+1, %value.1"
         cost 4;
 
     STORE.L(addr:address, value:(long)reg)
@@ -313,6 +331,10 @@ PATTERNS
 
     STOREB.I(addr:LABEL.I, value:(int)ubyteX)
         emit "sts $addr, %value.0"
+        cost 4;
+
+    STOREB.I(ADD.I(addr:LABEL.I, offset:CONST.I), value:(int)ubyteX)
+        emit "sts $addr+$offset, %value.0"
         cost 4;
 
     STOREH.I(addr:address, value:(int)ushortX)
@@ -883,19 +905,23 @@ PATTERNS
     LONGCALL(ADD.L, ".add4")
     LONGCALL(SUB.L, ".sub4")
 
+    /* Long registers take no immediates, so -x is ~x - 0xffffffff with the
+     * constant in scratch r30. */
     out:(long)reg = NEG.L(left:(long)reg)
         emit "mov %out.0, %left.0"
         emit "mov %out.1, %left.1"
         emit "mov %out.2, %left.2"
         emit "mov %out.3, %left.3"
-        emit "com %out.3"
-        emit "com %out.2"
+        emit "com %out.0"
         emit "com %out.1"
-        emit "neg %out.0"
-        emit "sbci %out.1, 0xff"
-        emit "sbci %out.2, 0xff"
-        emit "sbci %out.3, 0xff"
-        cost 22;
+        emit "com %out.2"
+        emit "com %out.3"
+        emit "ldi r30, 0xff"
+        emit "sub %out.0, r30"
+        emit "sbc %out.1, r30"
+        emit "sbc %out.2, r30"
+        emit "sbc %out.3, r30"
+        cost 26;
 
     out:(long)reg = NOT.L(in:(long)reg)
         emit "mov %out.0, %in.0"

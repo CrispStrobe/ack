@@ -845,3 +845,31 @@ nothing reads. A switch with four cases wastes 14 bytes, now in SRAM:
 int f(int n) { switch (n) { case 1: return 10; case 2: return 20;
                case 3: return 30; case 4: return 41; } return 0; }
 ```
+
+## 19. Cross-module offsets and long negation, 22 December 2026
+
+This closes the two code generation limits listed in section 17.
+
+* **Offsets.** `lds` and `sts` hold a full address, so `int` and `char`
+  accesses use `lds x+2` directly. Other accesses load the label into Z and
+  then add the offset with `subi`/`sbci`, because an `hi8` relocation has no
+  room for the low byte of an addend. The assembler still refuses that form.
+* **Negation.** `NEG.L` complements the value and subtracts 0xffffffff, with
+  0xff in scratch r30, because r2-r9 take no immediates.
+
+`modules.c` and `modules-data.c` in `mach/avr/tests` are compiled separately
+and linked. `longs[63]` starts 252 bytes into an array at 0x106, so its
+address needs a carry.
+
+| Check | Result |
+| --- | --- |
+| Code generator before the change | `modules.ack.s` does not assemble |
+| After the change in avr8js | exit 42, 3984 instructions, 3956 bytes |
+| After the change in simavr, run by hand | exit 42, 5981 cycles |
+| Carry removed from the generated code | exit 7 |
+| EM22 libc modules that assemble | 141 of 152 before, 151 of 152 after |
+
+`sleep.c` still fails at `.extern sleep`. `platform_label` for AVR returns C
+names unchanged, so a name that is also an instruction, a register or an
+operator such as `lo8` is a syntax error. `add`, `swap`, `push`, `call` and
+`r1` all fail this way.
