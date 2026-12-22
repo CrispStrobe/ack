@@ -65,6 +65,9 @@ jobs:
         run: npm install --prefix .obj/tools/npm --no-audit --no-fund rp2040js@1.4.3
       - name: Build every platform
         run: make
+      # Not part of the default build, so that it stays out of releases.
+      - name: Build the opt-in ATmega328P C platform
+        run: make plat/atmega328p/+all
       - name: Build the platform emulators the matrix runs on
         run: make plat/cpm/emu/+emu plat/pc86/emu/+emu plat/z80bench/emu/+emu
       - name: Run every target suite

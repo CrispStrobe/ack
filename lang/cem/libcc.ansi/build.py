@@ -5,6 +5,32 @@ from util.cmisc.build import tabgen
 
 I51_PLATS = {"stc12", "stc15", "stc15w", "stc89", "mcs51"}
 
+# Platforms with a bounded C library: integers only, console output, no files,
+# input, heap or time. Everything outside this list is left out of libc.a.
+BOUNDED_PLATS = {"atmega328p"}
+BOUNDED_LIBC = {
+    f"./{directory}/{name}"
+    for directory, names in {
+        "core/ctype": "tolower.c toupper.c",
+        "core/errno": "errlist.c perror.c strerror.c",
+        "core/printf": "doprnt.c doprnt.h fprintf.c icompute.c itoa.c printf.c"
+        " snprintf.c sprintf.c vfprintf.c vfputc.c vprintf.c vsnprintf.c"
+        " vsprintf.c",
+        "core/setjmp": "setjmp.e",
+        "core/stdio": "clearerr.c feof.c ferror.c fputc.c fputs.c fwrite.c"
+        " putc.c putchar.c puts.c",
+        "core/stdlib": "abs.c atoi.c atol.c bsearch.c div.c labs.c ldiv.c"
+        " qsort.c rand.c strtol.c",
+        "core/string": "memchr.c memcmp.c memcpy.c memmove.c memset.c strcat.c"
+        " strchr.c strcmp.c strcasecmp.c strncasecmp.c strcoll.c strcpy.c"
+        " strcspn.c strlen.c strncat.c strncmp.c strncpy.c strpbrk.c strrchr.c"
+        " strspn.c strstr.c strtok.c strxfrm.c",
+        "sys/exit": "atexit.c atexits.h exit.c",
+        "sys/stdio": "fileno.c flushbuf.c stderr.c stdout.c",
+    }.items()
+    for name in names.split()
+} | {".+ctype_tab", ".+ctype_files"}
+
 tabgen(name="ctype_tab", src="./core/ctype/char.tab")
 
 simplerule(
@@ -36,6 +62,8 @@ for plat in PLATS:
         crt_src = "./head_65.s"
     elif plat in I51_PLATS:
         crt_src = "./head_i51.s"
+    elif plat == "atmega328p":
+        crt_src = "./head_avr.s"
     else:
         crt_src = "./head_ac.e"
 
@@ -239,7 +267,7 @@ for plat in PLATS:
             "./sys/stdio/tmpfile.c",
             "./sys/stdio/tmpnam.c",
             "./sys/stdio/ungetc.c",
-        ]] + (["./i51/doprnto.s"] if plat in I51_PLATS else []),
+        ] if plat not in BOUNDED_PLATS or s in BOUNDED_LIBC] + (["./i51/doprnto.s"] if plat in I51_PLATS else []),
         deps=["lang/cem/libcc.ansi/headers"],
     )
 

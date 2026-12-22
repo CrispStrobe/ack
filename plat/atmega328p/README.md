@@ -1,4 +1,33 @@
-# ATmega328P startup qualification
+# ATmega328P platform
+
+## C programs
+
+This platform compiles integer C for a 16 MHz Uno R3 or classic Nano. The
+default build does not include it. Build and install it, then compile a
+program to Intel HEX:
+
+```sh
+make plat/atmega328p/+all
+ACKDIR=.obj/staging .obj/staging/bin/ack -matmega328p -O -o hello.hex hello.c
+```
+
+`printf`, `puts` and `write` send to UART0 at 9600 baud, 8N1. A newline is one
+byte, without a carriage return. The C library has no input, heap, files, time
+or floating point, and a program that needs one of them does not link. String
+literals and other constants use SRAM as well as flash.
+
+`printf` and `qsort` together make a 17 KB image. `avr_putc` and `write` are
+much smaller.
+
+Test an extracted copy of the installed SDK in avr8js:
+
+```sh
+ACKDIR=.obj/staging AVR8JS_DIR=.obj/avrjs sh tests/atmega328p/run-sdk.sh
+```
+
+[AVR notes](../../NOTES-AVR.md) section 22 lists the parts and measurements.
+
+## Startup qualification
 
 This freestanding startup example targets the 16 MHz Uno R3 and classic
 Nano CPU profile. The ACK assembler, linker and Intel HEX writer produce the
@@ -24,7 +53,7 @@ initialized byte and one zero-initialized byte of SRAM.
 
 ## Experimental ACK driver prototype
 
-`plat/atmega328p/descr` and `probe-driver.sh` are an opt-in prototype for one
+`plat/atmega328p/probe-descr` and `probe-driver.sh` are the earlier prototype of one
 ATmega328P ACK driver command. The script stages a temporary `ACKDIR` overlay
 from an existing ACK native build, assembles the platform boot/probe objects,
 and runs `ack -matmega328p -o driver-probe.hex driver-probe.c`; the ACK driver
@@ -53,10 +82,8 @@ of peak stack. Both replays reject an incorrect terminal PC, exit word or
 UART line. The avr8js replay also rejects missing EOF and non-HEX text.
 
 The `atmega328p-driver-probe` row in the target matrix runs this same script
-with the staged host tools and pinned avr8js. The descriptor is opt-in. The
-default build still needs a platform build definition and installed
-`libsys`, `libc` and `libend` archives before it can include this target
-in SDK releases.
+with the staged host tools and pinned avr8js. These limits apply to the
+prototype.
 
 * No full libc, stdio/printf/scanf, floating point, or soft-float; only the
   boot UART (`avr_putc`) and the current AVR `libem` helpers are linked.
@@ -144,8 +171,10 @@ Pascal language runtimes.
 | ACK Pascal | 9,177 B | 54 B | 250.273 / 260.272 / 120.272 ms | 8.207 ms |
 
 Both board replays used CrispLib `25438d1` and bw-board `c35b7c38`. They
-predate constants in `.data`. Current builds use 124 bytes of static SRAM for
-BASIC and 174 bytes for Pascal, and the motor replay has not been repeated.
+predate constants in `.data`. With CrispLib `f25dda7` and its
+[prefix patch](../../doc/audit/2026-12-22/crisplib-avr-prefix.patch), BASIC
+takes 14,664 bytes of flash and 100 of SRAM, and Pascal 13,852 and 142. Both
+pass the same replay on both boards.
 
 ## Wired SPI and I²C devices
 

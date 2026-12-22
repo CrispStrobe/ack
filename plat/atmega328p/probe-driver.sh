@@ -36,10 +36,11 @@ for f in "$staging"/bin/*; do
     ln -s "$f" "$overlay/bin/"
 done
 for f in "$staging"/lib/ack/*; do
+    [ "${f##*/}" = atmega328p ] && continue
     ln -s "$f" "$overlay/lib/ack/"
 done
 ln -s "$staging/share/ack/include" "$overlay/share/ack/include"
-cp "$platform/descr" "$overlay/share/ack/descr/atmega328p"
+cp "$platform/probe-descr" "$overlay/share/ack/descr/atmega328p"
 cp "$staging/share/ack/descr/fe" "$overlay/share/ack/descr/fe"
 ln -s "$obj/mach/avr/+as/as" "$overlay/lib/ack/atmega328p/as"
 ln -s "$obj/mach/avr/+mcg/mcg" "$overlay/lib/ack/atmega328p/mcg"

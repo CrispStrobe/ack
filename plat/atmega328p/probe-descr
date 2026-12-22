@@ -1,8 +1,8 @@
-# Experimental ATmega328P ACK driver descriptor (opt-in prototype).
+# Descriptor of the ATmega328P driver probe (probe-driver.sh).
 #
 # This is the EM22/AVR data model with the existing AVR mcg/as and the
-# ATmega328P boot/console probe runtime.  It is not installed as a release
-# platform yet and does not provide a full C library, floating point or an
+# ATmega328P boot/console probe runtime.  The installed
+# platform uses descr. This one does not provide a full C library, floating point or an
 # ATmega2560 memory map.
 var w=2
 var wa=2

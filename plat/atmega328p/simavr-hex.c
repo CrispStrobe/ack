@@ -9,7 +9,7 @@
 
 #define AVR_FLASH_BYTES 0x8000
 #define UART_CAPTURE 256
-#define RUN_BUDGET 300000
+#define RUN_BUDGET 3000000
 /* Two 8N1 frames cover the UART shift register and UDR0. */
 #define UART_SETTLE_CYCLES (2 * 10 * 16 * (103 + 1))
 
@@ -61,7 +61,8 @@ int main(int argc, char **argv)
     const char *expected_line = argv[3];
     unsigned expected_exit = (unsigned)strtoul(argv[4], NULL, 0);
     char expected[UART_CAPTURE];
-    int expected_len = snprintf(expected, sizeof(expected), "%s\n", expected_line);
+    int expected_len = snprintf(expected, sizeof(expected), "%s%s", expected_line,
+                                *expected_line ? "\n" : "");
     if (expected_len < 0 || (size_t)expected_len >= sizeof(expected)) {
         fprintf(stderr, "fixture: expected UART line too long\n");
         return 2;

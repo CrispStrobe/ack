@@ -10,6 +10,26 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-22 — Installed ATmega328P C platform
+
+`make plat/atmega328p/+all` installs an integer C platform: startup, `libsys`,
+`libem`, `libend` and a libc of 79 members with console output only. The
+default build leaves it out. `tests/atmega328p/run-sdk.sh` packs the SDK,
+extracts it in a new directory and compiles three programs there. They print
+the exact UART text and exit with the right status in avr8js, and in simavr
+when run by hand. `atmega328p-sdk` is a new target matrix row.
+
+The test found two errors in `longjmp` on AVR. It left SP one byte too high,
+and it jumped to a byte address where `ijmp` takes a word address. The old
+setjmp test returned 42 only because the wrong address happened to work.
+
+`mcg` also leaves out switch descriptors that nothing reads. Mean static SRAM
+of 90 CrispLib images fell from 367 to 271 bytes. It was 200 before constants
+moved to SRAM. The motor, I²C, SPI and GPIO images passed on simulated Uno and
+Nano circuits. Three BASIC images did so only with an older CrispLib, because
+CrispLib `f25dda7` makes them larger than the flash.
+[AVR notes](NOTES-AVR.md) sections 21 and 22 have the details.
+
 ## 2026-12-22 — AVR prefix for C names
 
 AVR `mcg` now puts `_` in front of C names, as the Thumb, MIPS and PowerPC

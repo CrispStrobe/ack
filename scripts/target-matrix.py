@@ -235,6 +235,17 @@ PLATFORMS = [
         "note": "Opt-in ACK driver to Intel HEX and exact UART/exit replay on ATmega328P",
     },
     {
+        "name": "atmega328p-sdk",
+        "targets": ["atmega328p", "avr"],
+        "requires": ["tests/atmega328p/run-sdk.sh",
+                     "{staging}/share/ack/atmega328p/libc.a",
+                     "{obj}/avrjs/node_modules/avr8js/package.json"],
+        "tools": ["node"],
+        "cmd": ["env", "ACKDIR={staging}", "AVR8JS_DIR={obj}/avrjs",
+                "sh", "tests/atmega328p/run-sdk.sh"],
+        "note": "Installed C platform from an extracted SDK; build it with make plat/atmega328p/+all",
+    },
+    {
         "name": "rp2040",
         "targets": ["rp2040"],
         "requires": ["tests/rp2040/run-tests.py"],

@@ -1,0 +1,68 @@
+# ATmega328P (Uno R3, Nano) at 16 MHz: integer C with the EM22 data model.
+#
+# Flash is at 0 and SRAM at 0x100. The startup copies .data, which includes
+# the C constants, from behind the code (endrom) into SRAM.
+var w=2
+var wa=2
+var p=2
+var pa=2
+var s=2
+var sa=2
+var l=4
+var la=2
+var f=4
+var fa=2
+var d=8
+var da=2
+var x=8
+var xa=2
+var ARCH=avr
+var PLATFORM=atmega328p
+var PLATFORMDIR={EM}/share/ack/{PLATFORM}
+var CPP_F=-D__avr -D__atmega328p
+var ALIGN=-a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100
+var C_INCLUDES=-I{EM}/share/ack/{PLATFORM}/include -I{EM}/share/ack/include/ansi
+
+name be
+	from .m.g
+	to .s
+	program {EM}/lib/ack/{PLATFORM}/mcg
+	args <
+	stdout
+	need .e
+end
+
+name as
+	from .s.so
+	to .o
+	program {EM}/lib/ack/{PLATFORM}/as
+	args -u - -o > <
+	prep cond
+end
+
+name led
+	from .o.a
+	to .out
+	program {EM}/lib/ack/em_led
+	mapflag -i SEPID=-b0:0
+	args {ALIGN} {SEPID?} \
+		(.e:{HEAD}={PLATFORMDIR}/boot.o) \
+		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
+		-o > < \
+		(.e:{TAIL}={PLATFORMDIR}/libc.a \
+		           {PLATFORMDIR}/libsys.a \
+		           {PLATFORMDIR}/libem.a \
+		           {PLATFORMDIR}/libsys.a \
+		           {PLATFORMDIR}/libend.a)
+	linker
+end
+
+# Intel HEX for avrdude/avr8js/simavr: .text/.rom in flash and the .data
+# initializer bytes appended behind them for the boot copy loop.
+name cv
+	from .out
+	to .hex
+	program {EM}/bin/aout2hex
+	args -b 0 -r < >
+	outfile atmega328p.hex
+end

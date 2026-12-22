@@ -284,21 +284,17 @@ controls and receipts. Claim one target or profile at a time.
 
 ### Embedded, retro and emulator lanes
 
-- [ ] **T-AVR — Install an integer ATmega328P SDK platform.** Extend the
-  opt-in probe into an installed descriptor and build definition with
-  startup and bounded `libsys`, `libc` and `libend` archives. Resolve the
-  flash constant access ABI. Use an extracted SDK to compare linked C
-  programs with initialized data/BSS, ROM literals, exact UART and exit
-  in avr8js and simavr. Record library exclusions and SRAM/stack limits.
-  Qualify Nano/Uno physical boot and ATmega2560 memory, vectors and
-  peripheral mapping in separate cells. Coordinate soft float with T-S4.
-  Take these slices in order. [AVR notes](NOTES-AVR.md) sections 17
-  to 20 have the measurements.
-  1. Register the platform with `libsys`, `libend` and a bounded `libc`, and
-     keep it out of the default `all` until an extracted SDK passes.
-  2. Stop emitting switch descriptors that `mcg` has lowered to compares.
-     Nothing reads them, and on AVR they now take SRAM. The four-case switch
-     in section 18 must lose its 14 bytes and setjmp must still return 42.
+- [ ] **T-AVR — Qualify and release the ATmega328P SDK platform.** The
+  integer C platform installs with `make plat/atmega328p/+all`, and an
+  extracted copy passes in avr8js. [AVR notes](NOTES-AVR.md) sections 17 to
+  22 have the measurements. Remaining, in order:
+  1. Reduce flash use. A program with `printf` and `qsort` takes 17 KB of 32.
+     Split `libem.s` into one archive member per helper group first.
+  2. Install `libelf-dev` and `libsimavr-dev` in the hosted matrix, so that
+     its AVR rows stop skipping simavr.
+  3. Decide whether the platform joins the default `all` and the releases.
+  4. Qualify Nano/Uno physical boot and ATmega2560 memory, vectors and
+     peripheral mapping in separate cells. Coordinate soft float with T-S4.
 - [ ] **T-THUMB — Qualify the next Cortex-M board.** Pick one of STM32F030,
   STM32F411 or micro:bit v2. Specify flash/SRAM, reset vectors, startup,
   IRQ and UART. Run a matching emulator image with dirty RAM and exit

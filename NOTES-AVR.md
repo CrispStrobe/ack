@@ -917,7 +917,88 @@ The [patch](doc/audit/2026-12-22/crisplib-avr-prefix.patch) applies to CrispLib
 | L293D images before and after | BASIC is identical, Pascal differs only in the source path |
 | EM22 libc modules that assemble | 152 of 152 |
 
-The same 102 images show the cost of section 18. Mean static SRAM rose from
-177 to 358 bytes. The largest is the Pascal `sh1106-text` image, which went
-from 1190 to 1390 bytes and leaves 658 for the stack. None of these images
-was replayed on its simulated circuit.
+These images show the cost of section 18. 90 of the 102 also build with the
+original code generator, and their mean static SRAM rose from 200 to 367
+bytes. The largest is the Pascal `sh1106-text` image, which went from 1190 to
+1390 bytes and leaves 658 for the stack.
+
+## 21. Switch descriptors, 22 December 2026
+
+`mcg` turns `csa` and `csb` into compares, so nothing reads their descriptors.
+The table option `DROP_SWITCH_DESCRIPTORS` holds labelled constants back until
+all code is generated, and leaves out a descriptor that no code, data word or
+other module names. Only AVR sets it.
+
+| Check | Result |
+| --- | --- |
+| `mach/avr/tests/switch.c` with the previous code generator | descriptors emitted, test fails |
+| `mach/avr/tests/switch.c` | no initialized data, exit 42 in avr8js and simavr |
+| Mean static SRAM of the 90 CrispLib images in section 20 | 367 to 271 bytes |
+| Pascal `sh1106-text` | 1390 to 1358 bytes |
+| Thumb `mcg` output for 181 libc modules | identical |
+
+## 22. Installed C platform, 22 December 2026
+
+`make plat/atmega328p/+all` installs the platform. `OPT_IN_PLATS` in
+`build.py` keeps it out of `+compiler` and `+all`, and so out of releases.
+
+| Part | Contents |
+| --- | --- |
+| `boot.o` | `boot.s` with the section start markers, calling `__m_a_i_n` instead of `_main` |
+| `c-ansi.o` | `head_avr.s`: `exit(main(0, NULL, NULL))` |
+| `libsys.a` | `write` to UART0 for descriptors 1 and 2, `avr_putc`, `_exit`, `errno`, trap stop |
+| `libem.a`, `libend.a` | `libem.s` as one member; end-of-section markers |
+| `libc.a` | the 79 members built from `BOUNDED_LIBC` in `lang/cem/libcc.ansi/build.py` |
+
+`_exit` stops at `avr_terminal` with the status in r24:r25. A trap stops at a
+different address. The libc has ctype, string, integer stdlib, `qsort`,
+`setjmp`, `atexit` and `printf` without floating point. It has no heap, input,
+files, time, signals, `assert`, `abort` or floating point. A program that uses
+one of these fails to link.
+
+### longjmp
+
+`setjmp` saves the address of the caller's top stack byte. The AVR's SP points
+one byte below that, and `gto` loaded the address into SP unchanged. `gto`
+also passed a byte address to `ijmp`, which takes a word address.
+`mach/avr/tests/setjmp.c` still returned 42, because the wrong address
+happened to work. The table now converts both. `stackptr.c` never returned
+with the old code generator and returns 42 now.
+
+`r1` is scratch in ACK's AVR code, and `mul` leaves a value there. The replay
+used to require zero in `r1` at the end of a program. It now checks `r1` at
+the first call from `boot.s`.
+
+### Measurements
+
+avr8js 0.21.1, with the SDK extracted in a new directory. simavr 1.6 gave the
+same output and status when run by hand.
+
+| Program | UART | Exit | Flash | Static SRAM | Peak stack |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `minimal.c` | none | 42 | 408 B | 4 B | 20 B |
+| `exit.c`: `longjmp`, then `exit` | `exit` | 9 | 2166 B | 36 B | 50 B |
+| `console.c`: `printf`, `qsort`, `atexit` | three exact lines | 42 | 17227 B | 470 B | 502 B |
+
+All 79 libc members link in one image with no undefined symbol. A program that
+calls `malloc` stops with an undefined symbol.
+
+### Circuit replays
+
+Images built with this code generator and the patched CrispLib `f25dda7` ran
+on the simulated Uno and Nano circuits of the CrispWright gallery `e870986fb`.
+Each verifier first passed with the images that the gallery publishes.
+
+| Circuit | BASIC | Pascal |
+| --- | --- | --- |
+| L293D motor | pass | pass |
+| DS1307, MCP23017, DS1621, ADXL345, SHT3x | pass | pass |
+| `spi-sensors`, `sensor-snapshots`, `gpio-peripherals` | larger than flash | pass |
+
+The three BASIC images are 33,456 to 36,248 bytes, and the chip has 32,768. In
+all, 21 of the 102 CrispLib images are too large, and their build does not
+report it. ACK is not the cause: where the generator from main `e45a97f74`
+builds them, they are the same size or up to 180 bytes larger. With it the
+`gpio-peripherals` BASIC image grew from 26,482 bytes at CrispLib `f53f707` to
+33,636 at `6426f56`. The BASIC images of all three pass on both boards when
+they are built with this code generator and CrispLib `b306bb0`.
