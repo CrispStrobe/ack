@@ -225,6 +225,8 @@ struct output
 
 static ARRAYOF(struct output) outputs;
 
+#define MAXPIECES 1000 /* outlined sequences in one module */
+
 void platform_emit_procedure(struct procedure* proc, char* text)
 {
     struct output* output = calloc(1, sizeof(*output));
@@ -240,6 +242,7 @@ void platform_emit_procedure(struct procedure* proc, char* text)
 void platform_finish(void)
 {
     ARRAYOF(struct code) codes = { 0 };
+    int count;
     int i;
 
     for (i = 0; i < outputs.count; i++)
@@ -261,7 +264,17 @@ void platform_finish(void)
         codes.item[i] = avr_lower(codes.item[i]);
     }
 
-    avr_print(codes.item, codes.count);
+    count = codes.count;
+    if (count)
+    {
+        int max = count + MAXPIECES;
+
+        codes.item = realloc(codes.item, max * sizeof(*codes.item));
+        if (!codes.item)
+            fatal("out of memory");
+        count = avr_outline(codes.item, count, max);
+    }
+    avr_print(codes.item, count);
 }
 
 /* vim: set sw=4 ts=4 expandtab : */

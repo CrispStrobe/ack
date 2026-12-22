@@ -21,6 +21,7 @@ build_mcg(
         "mach/avr/mcg/simplify.c",
         "mach/avr/mcg/lower.c",
         "mach/avr/mcg/layout.c",
+        "mach/avr/mcg/outline.c",
     ],
 )
 

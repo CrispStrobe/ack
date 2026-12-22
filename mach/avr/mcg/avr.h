@@ -12,6 +12,7 @@
  *  expand.c    pseudo operations to single-byte instructions and a flow graph
  *  simplify.c  value propagation, dead code, register renaming, threading
  *  lower.c     frame or no frame, stack arguments, pointers, compares
+ *  outline.c   sequences that a module repeats
  *  layout.c    tail merging, block order, branch sizes, printing
  *
  * NOTES-AVR.md section 23 describes the design. */
@@ -241,6 +242,9 @@ extern void avr_layout(struct code* code);
 extern void avr_merge_tails(struct code* code);
 extern bool avr_same_insn(const struct insn* a, const struct insn* b);
 extern void avr_print(struct code** codes, int count);
+
+/* outline.c */
+extern int avr_outline(struct code** codes, int count, int max);
 
 #endif
 
