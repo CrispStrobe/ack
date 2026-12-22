@@ -5,6 +5,181 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+The [pre-cleanup roadmap snapshot](https://github.com/CrispStrobe/ack/blob/dde249757/PLAN.md)
+preserves the original task wording, claims and historical measurements.
+Older receipt counts remain tied to their original source, package and fixture
+matrix.
+
+## 2026-12-22 — AVR driver probe and direct helper ABI tests
+
+[ACK #498](https://github.com/CrispStrobe/ack/pull/498) merged at
+`9dc9a78d0`. One opt-in driver command compiled and linked the 382-byte
+ATmega328P Intel HEX image. avr8js and simavr both returned 42 and
+emitted exactly `AVR\n`. The two replays prime SRAM before startup and
+allow pending UART output to drain. The boot image used by the earlier
+startup probe remained byte-identical. Pascal and BASIC console and
+frontend checks passed. Wrong terminal, status, UART, malformed HEX and
+broken BSS-clear controls failed as expected. The
+[push CI](https://github.com/CrispStrobe/ack/actions/runs/50980717095)
+and [hosted matrix](https://github.com/CrispStrobe/ack/actions/runs/50980750074)
+passed on `cbfa86de4`.
+
+[ACK #499](https://github.com/CrispStrobe/ack/pull/499) merged at
+`dde249757`. Its 22 generated assembly cases check the signed and
+unsigned 32-bit divide and remainder helper ABI with zero divisors and
+signed minimum divided by minus one. Both emulators returned 42 on the
+2870-byte image and reported case failure 257 and stack failure 513 on
+deliberate mutations. The AVR assembler, relocation and runtime suites
+passed locally. The
+[push CI](https://github.com/CrispStrobe/ack/actions/runs/50986362834)
+and [hosted matrix](https://github.com/CrispStrobe/ack/actions/runs/50986372091)
+passed on `99d26d3d8`. [AVR notes](NOTES-AVR.md) preserve the fixture details.
+
+## 2026-12-21 — rc.3 SDK and CrispWright provider handoff
+
+The [release workflow](https://github.com/CrispStrobe/ack/actions/runs/50660678422)
+published [v0.1.0-rc.3](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.3)
+from `792d96093`. All 20 assets matched the published sizes and SHA-256
+inventory. The [release-time replay](doc/audit/2026-12-20/minix68k-rc3.json)
+passed 28 MINIX68K software-float cases each on native ACK, Node and
+Chromium, including Fortran and Algol at both optimization levels. The
+[packaged Linux replay](https://github.com/CrispStrobe/ack/actions/runs/50778677217)
+used the downloaded compiler and a tag-built runner, passed all 28
+executions and matched the retained image hashes.
+
+CrispWright replayed the EM44 checksum with the installed `2c25cc73`
+pin and the published rc.3 Wasm archive. The C89 provider printed 10673
+before editing and 14736 after saving and reopening the SB3 in Chromium.
+[CrispWright #2936](https://github.com/CrispStrobe/crispwright/pull/2936)
+restored byte identity with the sb3-creator pin. The EM22 Code route
+[#2934](https://github.com/CrispStrobe/crispwright/pull/2934) and CP/M
+console route [#2935](https://github.com/CrispStrobe/crispwright/pull/2935)
+landed at `8a518158f` and `21836678c`. Both matched the extracted native
+compiler and passed the SB3 replay and missing-runner refusal. CP/M now
+uses a distinct Code matrix ID from the Z80 simulator. The revised head
+passed 1,223 source tests, 11 toolbar tests and live Chromium replay.
+[Production CI](https://github.com/CrispStrobe/crispwright/actions/runs/50806274158/job/156825334091)
+passed the live language matrix on `189933c427`. The released rc.3 Wasm
+and extracted Apple Silicon SDK also passed the Pascal debug and transport
+suites for source binding, line stops, value limits and recovery.
+
+## 2026-12-21 — AVR compiler and 32-bit runtime increments
+
+[#485](https://github.com/CrispStrobe/ack/pull/485) merged at
+`e2e46bf73`. The AVR C runtime sweep code-generated 152 of 181 EM22
+objects. The remaining 29 failures involved float/double. The assembler
+and relocation checks passed. ACK and avr-gcc skeleton images both
+returned 42 in avr8js, and the linked 32-bit add/subtract/AND/OR/XOR and
+328P startup/UART probes passed. [#488](https://github.com/CrispStrobe/ack/pull/488)
+added the `.bls4` block-move helper and resolved the setjmp/longjmp link
+failure. The fixture returned 42 in 305 instructions.
+[#489](https://github.com/CrispStrobe/ack/pull/489) added 32-bit division
+and remainder at `22c1212c1`. Its linked C regression and 520 direct
+helper comparisons passed in avr8js and simavr.
+[Push CI](https://github.com/CrispStrobe/ack/actions/runs/50779080742)
+passed. The independent simavr runner landed in
+[#490](https://github.com/CrispStrobe/ack/pull/490) at `fb3ec516b`.
+
+## 2026-12-21 — Turbo51 driver, flush and output bookkeeping
+
+The rc.3 replay covered 63 applicable fixtures across five parts. The
+original STC12 HelloWorld used 1,157 bytes and 7,808 cycles.
+[#491](https://github.com/CrispStrobe/ack/pull/491) tail-called the trap
+and flush entries and reached 1,138 bytes and 7,616 cycles.
+[#492](https://github.com/CrispStrobe/ack/pull/492) rejected file records
+overlapping the 8051 SFR window. Its local gate covered 68 emulated runs,
+ten refusals and 54 EM44 Pascal extension tests.
+[#493](https://github.com/CrispStrobe/ack/pull/493) returned from the lean
+Pascal main through i51 startup and reached 1,120 bytes and 7,552 cycles.
+Normal completion, explicit Halt and unit finalization passed on five parts.
+[#494](https://github.com/CrispStrobe/ack/pull/494) split the DPTR call
+from the stack-pop path.
+
+[#495](https://github.com/CrispStrobe/ack/pull/495) fixed Pascal-only file
+callbacks with a compact flush. It passed 82 language cells, 88 Turbo51
+checks and 18 UART cases. [#496](https://github.com/CrispStrobe/ack/pull/496)
+used the independent DPTR call for the driver-only flush, reaching
+1,052 bytes and 6,464 cycles on STC12. [#497](https://github.com/CrispStrobe/ack/pull/497)
+compacted buffer advancement and reached 978 bytes and 5,120 cycles.
+All five parts kept byte-identical UART. The final change passed 88
+Turbo51 checks, 82 language cells and 28 exact Pascal UART cases.
+[Exact push CI](https://github.com/CrispStrobe/ack/actions/runs/50899700295)
+passed.
+
+The separate guarded short-writer experiments measured as low as 598
+bytes and 2,432 cycles before callback and file-buffer state controls.
+The version that refreshed the callback and maintained the byte visible
+via `Port^` used 618 bytes and 3,200 cycles. Unguarded XDATA assumptions
+bypassed the SFR-window trap and read the wrong string bytes on STC89
+and STC15W. These were local prototype measurements, separate from the
+merged compiler route.
+
+## 2026-12-21 — LabWired classic ESP32 throughput
+
+[LabWired #323](https://github.com/CrispStrobe/labwired-core/pull/323)
+merged at `390f0529f`. Coalescing the trailing rotated batch reduced
+three workloads from 2.30 to about 1.58 host instructions per guest step
+at fixed batch width. The event-scheduler suite passed 6,954 tests.
+Stepped CPU state, stack data and cycles matched at five replay budgets
+through 1,200,000 guest instructions. [Linux Core Perf](https://github.com/CrispStrobe/labwired-core/actions/runs/50779356219)
+passed on `ccdc7346d`.
+
+## 2026-12-20 — Driver widths, Cortex-M and archive follow-ups
+
+Driver priorities, optimizer levels and numeric options retained their
+full widths through [#476](https://github.com/CrispStrobe/ack/pull/476),
+[#477](https://github.com/CrispStrobe/ack/pull/477) and
+[#478](https://github.com/CrispStrobe/ack/pull/478). Native macOS and
+wasm32 checked out-of-range values. EM44 exercised priority 65536,
+summed `INT_MAX` priorities and the 65536 optimizer threshold.
+Native optimizer tests also passed with UBSan.
+
+[#470](https://github.com/CrispStrobe/ack/pull/470) integrated micro:bit v1
+and STM32F1, following STM32F4 in [#465](https://github.com/CrispStrobe/ack/pull/465).
+[#474](https://github.com/CrispStrobe/ack/pull/474) aligned Thumb objects
+for literal pools. The two-module image matched GNU and returned 42 in
+QEMU. [#475](https://github.com/CrispStrobe/ack/pull/475) added six
+QEMU/LabWired comparisons across three boards with JIT on and off.
+[Integration audit](doc/audit/2026-12-20/cortex-m-integration.md).
+
+The archive work fixed `aal -u` comparison in [#467](https://github.com/CrispStrobe/ack/pull/467),
+clamped dates while preserving valid legacy negatives in
+[#468](https://github.com/CrispStrobe/ack/pull/468), and preserved the
+original archive on replacement-source failure in
+[#469](https://github.com/CrispStrobe/ack/pull/469). The latter also
+enabled printing multiple members. The respective integration tests
+covered 22, 25 and 27 archive controls. Date bounds also passed 84
+compact-library cases. STM32F4 QEMU passed after the archive changes.
+[#464](https://github.com/CrispStrobe/ack/pull/464) was superseded.
+[#471](https://github.com/CrispStrobe/ack/pull/471) fixed binary mode in
+the archive position test and [#466](https://github.com/CrispStrobe/ack/pull/466)
+restored the release-note link test.
+
+## 2026-12-19 — rc.2 backfills and targeted fixes
+
+The [rc.2 release](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2)
+initially published Linux x86-64 from `bd024dd3`. The extracted SDK
+built and ran the e6800 sample and replayed the same EM44 image as the
+standalone runner with exact output and status.
+[Linux publication receipt](doc/audit/2026-12-19/rc2-linux-publication.json).
+Later Windows, both macOS SDKs and two Wasm packages brought the
+[verified set to 25 assets](doc/audit/2026-12-19/rc2-host-backfill.json).
+Both macOS extracts passed EM22 and EM44 (Intel under Rosetta). The
+released Windows installer installed, compiled and ran the exit-42
+fixture and removed files. [#463](https://github.com/CrispStrobe/ack/pull/463)
+fixed the discovered backslash `ACKDIR` and uninstall registry issues
+for later source. Both Wasm bundles matched Node in Chromium and the
+general bundle passed a cold offline restart.
+
+MC6800 follow-ups [#459](https://github.com/CrispStrobe/ack/pull/459)
+and the existing [#450 port](https://github.com/CrispStrobe/ack/pull/450)
+closed issues #333 and #332. The Linux termios response to #127 was
+already implemented at `84ef80047`. C function pointer offsets and
+Pascal runtime names landed in [#460](https://github.com/CrispStrobe/ack/pull/460)
+and [#461](https://github.com/CrispStrobe/ack/pull/461).
+[#462](https://github.com/CrispStrobe/ack/pull/462) corrected tool manuals
+for #190/#201. Build prerequisites already covered #339.
+
 ## 2026-12-20 — STM32F4 Renode oracle
 
 The optional runner compares the same ACK STM32F4 image on Renode
@@ -111,6 +286,54 @@ EM44 optimizer suites passed. Four STC12 archive and garbage-collection
 fixtures linked and ran in emu8051-stc at `df59238d`.
 
 [Linker input positioning](doc/HOST-WIDTHS.md#linker-input-positioning).
+
+## 2026-12-15 — Qualification follow-ups later integrated
+
+The EM22 and CP/M Pascal packages landed in
+[#394](https://github.com/CrispStrobe/ack/pull/394) and
+[#399](https://github.com/CrispStrobe/ack/pull/399). The original
+artifacts and cold offline execution are bound in the
+[Pascal package audit](doc/audit/2026-12-15/pascal-updated-packages.json).
+The [published Wasm release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-9f1cefae05848c424b7c24f94786d15487ec9ae2)
+carried seven execution receipts per profile. Source/image bound debug
+control landed in [#391](https://github.com/CrispStrobe/ack/pull/391)
+and bounded frame inspection in [#400](https://github.com/CrispStrobe/ack/pull/400).
+The later #417–#430 slices added frame, symbol, scalar, parameter, clock
+and packaged-transport coverage.
+
+[#392](https://github.com/CrispStrobe/ack/pull/392) validates destinations
+before host input, and [#397](https://github.com/CrispStrobe/ack/pull/397)
+added the runner package contract and blocked-read restart controls.
+Linux/wasm linked header validation landed in
+[#398](https://github.com/CrispStrobe/ack/pull/398), and LLgen position and
+close checks landed in [#393](https://github.com/CrispStrobe/ack/pull/393).
+Binary-file exact64 transport landed in
+[#434](https://github.com/CrispStrobe/ack/pull/434). The
+[#395 base-68000 soft-float profile](https://github.com/CrispStrobe/ack/pull/395)
+passed pinned Wasm and Linux. [CrispWright #2800](https://github.com/CrispStrobe/crispwright/pull/2800)
+qualified FreeDOS child status and output for the named profiles.
+
+C scanner and formatter increments landed in
+[#402](https://github.com/CrispStrobe/ack/pull/402),
+[#404](https://github.com/CrispStrobe/ack/pull/404),
+[#405](https://github.com/CrispStrobe/ack/pull/405),
+[#406](https://github.com/CrispStrobe/ack/pull/406),
+[#407](https://github.com/CrispStrobe/ack/pull/407) and
+[#409](https://github.com/CrispStrobe/ack/pull/409).
+Four candidate libraries passed the hosted Linux gates and 44 local
+i386/m68k runs at default optimization and `-O6`, with six baseline
+failures retained. [Source-bound replay](doc/audit/2026-12-15/c-runtime-linux-local.json).
+[#403](https://github.com/CrispStrobe/ack/pull/403) used bounded remainder
+for positive-bound Turbo51 Random. STC12 Example 4 dropped from 1,714 to
+1,614 bytes and omitted `.trap` in the tested map. The lean benchmark
+dropped from 240,384 to 220,352 cycles with identical output.
+
+The [NES 6500 inventory](doc/NES-6500-SOURCE-INVENTORY.md) ran the
+two-module 42-to-48 diagnostic on Ricoh 2A03 with 16 and 32 KiB PRG
+images and six rejection controls. The
+[Amiga CPU preflight](doc/AMIGA-68000-CPU-PREFLIGHT.md) ran four fixed-load
+reset/startup cases and rejected six negative controls. These receipts
+cover the CPU diagnostics and their original fixture contracts.
 
 ## 2026-12-15 — Pascal include stops and EM22 provider route integrated
 
