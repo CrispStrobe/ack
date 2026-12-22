@@ -51,9 +51,8 @@ for source in boot probe-begin probe-end driver-runtime; do
     "$as" -u -o "$work/$source.o" "$platform/$source.s"
     cp "$work/$source.o" "$overlay/share/ack/atmega328p/$source.o"
 done
-"$as" -u -o "$work/libem.o" "$platform/../../mach/avr/libem/libem.s"
-"$staging/bin/aal" qc "$work/libem.a" "$work/libem.o"
-cp "$work/libem.a" "$overlay/share/ack/atmega328p/libem.a"
+sh "$platform/../../mach/avr/libem/archive.sh" "$as" "$staging/bin/aal" \
+    "$overlay/share/ack/atmega328p/libem.a"
 
 # One driver command: cpp, cem, opt, be, as, led and cv (.out -> Intel HEX).
 # -t keeps driver-probe.out so the replay can resolve the boot terminal label.

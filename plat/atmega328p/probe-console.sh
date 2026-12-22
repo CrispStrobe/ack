@@ -38,6 +38,7 @@ for source in boot console-probe-runtime probe-begin probe-end probe-pascal-entr
     "$as" -u -o "$source.o" "$platform/$source.s"
 done
 "$as" -u -o init.o init.s
+sh "$platform/../../mach/avr/libem/archive.sh" "$as" "$ACKDIR/bin/aal" libem.a
 
 for source in console.p console.bas; do
     case $source in
@@ -49,7 +50,7 @@ for source in console.p console.bas; do
     "$as" -u -o "$source.o" "$source.s"
     if [ -n "$entry" ]; then set -- "$entry"; fi
     "$ACKDIR/lib/ack/em_led" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 \
-        -o "$source.out" boot.o probe-begin.o "$@" "$source.o" console-probe-runtime.o init.o probe-end.o
+        -o "$source.out" boot.o probe-begin.o "$@" "$source.o" console-probe-runtime.o init.o libem.a probe-end.o
     "$ACKDIR/bin/aout2hex" -b 0 -r "$source.out" "$source.hex"
     end_bss=$("$ACKDIR/bin/anm" -n "$source.out" | awk '$NF == "endbss" { print $1 }')
     node "$platform/replay-startup.mjs" "$source.hex" "$avr8js" "$expected" "$end_bss"
