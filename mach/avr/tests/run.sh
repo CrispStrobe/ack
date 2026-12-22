@@ -133,6 +133,23 @@ case "$names" in
 esac
 echo "PASS: C functions named like instructions return 42 in avr8js"
 
+# The caller's stack after longjmp.
+"$ACKDIR/bin/ack" -mem22 -c stackptr.c \
+    -I"$root/lang/cem/libcc.ansi/headers" -o "$work/stackptr.o"
+"$MCG" "$work/stackptr.o" > "$work/stackptr.ack.s"
+"$AS" -u -o "$work/stackptr.avr.o" "$work/stackptr.ack.s"
+"$LED" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 \
+    -o "$work/stackptr.out" "$work/sj-stub.o" "$work/stackptr.avr.o" \
+    "$work/sj-lib.avr.o" "$work/sj-libem.avr.o" "$work/sj-end.o"
+"$ACKDIR/bin/aout2hex" -b 0 -r "$work/stackptr.out" "$work/stackptr.hex"
+stackptr=$(AVR8JS_DIR="$AVR8JS_DIR" node avr-run.mjs "$work/stackptr.hex" 200000) || true
+echo "ACK stack pointer: $stackptr"
+case "$stackptr" in
+	*"exit=42") ;;
+	*) echo "FAIL: the stack or jump of longjmp is wrong"; exit 1 ;;
+esac
+echo "PASS: the stack is right after longjmp in avr8js"
+
 # Switches are lowered to compares, and their descriptors must not take SRAM.
 "$ACKDIR/bin/ack" -mem22 -c switch.c -o "$work/switch.o"
 "$MCG" "$work/switch.o" > "$work/switch.ack.s"

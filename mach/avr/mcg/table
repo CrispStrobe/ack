@@ -144,18 +144,25 @@ PATTERNS
         emit "out 0x3f, r0"
         cost 18;
 
+/* EM's stack pointer is the address of the top byte, but the hardware SP
+ * points at the free byte below it. */
+
     out:(int)reg = GETSP.I
-        emit "in %out.0, 0x3d"
-        emit "in %out.1, 0x3e"
-        cost 4;
+        emit "in r30, 0x3d"
+        emit "in r31, 0x3e"
+        emit "adiw r30, 1"
+        emit "movw %out, r30"
+        cost 8;
 
     SETSP.I(in:(int)reg)
+        emit "movw r30, %in"
+        emit "sbiw r30, 1"
         emit "in r0, 0x3f"
         emit "cli"
-        emit "out 0x3e, %in.1"
-        emit "out 0x3d, %in.0"
+        emit "out 0x3e, r31"
+        emit "out 0x3d, r30"
         emit "out 0x3f, r0"
-        cost 12;
+        cost 14;
 
     out:(int)reg = GETFP.I
         emit "movw %out, r28"
@@ -497,13 +504,15 @@ PATTERNS
         emit "jmp $dest"
         cost 4;
 
-/* A jump through a register (a switch dispatch): the value is a *word*
- * address of code, which is what ijmp wants. */
+/* A jump through a register (gto). A code label is a byte address and ijmp
+ * takes a word address, as in the indirect calls below. */
 
     JUMP(dest:(int)reg)
         emit "movw r30, %dest"
+        emit "lsr r31"
+        emit "ror r30"
         emit "ijmp"
-        cost 4;
+        cost 8;
 
 /* Conditional branches.  The compare has already set the flags (its emit is
  * inlined just above), so only the branch is needed. */
