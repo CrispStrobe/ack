@@ -293,15 +293,10 @@ controls and receipts. Claim one target or profile at a time.
   Qualify Nano/Uno physical boot and ATmega2560 memory, vectors and
   peripheral mapping in separate cells. Coordinate soft float with T-S4.
   Take these slices in order. [AVR notes](NOTES-AVR.md) sections 17
-  to 19 have the measurements.
-  1. Give C names a prefix in AVR assembly, as the other `mcg` backends do.
-     A C function named `add`, `swap` or `sleep` is an instruction to the
-     assembler and does not assemble. Rename the runtime entry points that C
-     calls, and agree the change with CrispLib's AVR runtime files. Acceptance:
-     a program that defines and calls `add` and `swap` returns 42.
-  2. Register the platform with `libsys`, `libend` and a bounded `libc`, and
+  to 20 have the measurements.
+  1. Register the platform with `libsys`, `libend` and a bounded `libc`, and
      keep it out of the default `all` until an extracted SDK passes.
-  3. Stop emitting switch descriptors that `mcg` has lowered to compares.
+  2. Stop emitting switch descriptors that `mcg` has lowered to compares.
      Nothing reads them, and on AVR they now take SRAM. The four-case switch
      in section 18 must lose its 14 bytes and setjmp must still return 42.
 - [ ] **T-THUMB — Qualify the next Cortex-M board.** Pick one of STM32F030,

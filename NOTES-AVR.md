@@ -873,3 +873,51 @@ address needs a carry.
 names unchanged, so a name that is also an instruction, a register or an
 operator such as `lo8` is a syntax error. `add`, `swap`, `push`, `call` and
 `r1` all fail this way.
+
+## 20. Prefix for C names, 22 December 2026
+
+`platform_label` in `mach/avr/mcg/platform.c` now returns `_name` for C,
+Pascal and BASIC names. Names that start with a dot are unchanged. Assembly
+code follows these rules:
+
+* A routine that C calls is defined as `_name`, and a C function is called as
+  `_name`. A C name that already starts with `_` gets a second one, so BASIC's
+  `_prstr` is `__prstr`.
+* The boot console routine takes its byte in r24. It is now `.avr_putc`,
+  because `_avr_putc` is the assembly name of the C function `avr_putc`.
+* The reset label is `avr_start`, because `_start` is the assembly name of a
+  C function called `start`.
+* `avr_probe_init`, `avr_terminal`, `endrom` and the other section markers are
+  used only by assembly and tools, and keep their names.
+
+### CrispLib edits
+
+The [patch](doc/audit/2026-12-22/crisplib-avr-prefix.patch) applies to CrispLib
+`f25dda7`. CrispLib and ACK have to change together. `bmp280`, `gpio` and
+`oled-text` stop with undefined symbols when only ACK is updated.
+
+| File | Edit |
+| --- | --- |
+| `examples/circuit/atmega328p/ack-bmp280-entry.s` | `crisp_bmp280_decode` gets `_` |
+| `examples/circuit/atmega328p/ack-console-capture.s` | `crisp_atmega328p_console_put` gets `_`; `_avr_putc` and `_avr_uart_putc` become `.avr_putc` and `.avr_uart_putc` |
+| `examples/circuit/atmega328p/ack-gpio-phase.s` | `clstep` gets `_` |
+| `examples/circuit/atmega328p/ack-i2c-runtime.s` | `i2cok`, `i2cheld`, `i2cerror` and `crisp_atmega328p_circuit_init` get `_`; `_avr_uart_putc` becomes `.avr_uart_putc` |
+| `examples/circuit/atmega328p/ack-read-char.s` | `ack_avr_read_char` gets `_` |
+| `examples/circuit/atmega328p/ack-snapshot-runtime.s` | `sensorreport` and `crisp_atmega328p_circuit_init` get `_`; `_avr_putc` becomes `.avr_putc` |
+| `tools/build-atmega328p-ack-circuit.sh` | `liveok` gets `_`; both `sed` commands match `[.]avr_putc` and write `.avr_uart_putc` |
+| `tools/emit-oled-font.py` | `crisp_avr_glyph_row` gets `_` in the AVR output only |
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| `names.c` with the previous code generator | does not assemble |
+| `names.c` | exit 42 in avr8js, 505 instructions, and in simavr, 767 cycles |
+| CrispLib examples before and after the rename | 51 of 51 build; 93 of 102 images are identical and 9 differ only in a temporary source path |
+| L293D images before and after | BASIC is identical, Pascal differs only in the source path |
+| EM22 libc modules that assemble | 152 of 152 |
+
+The same 102 images show the cost of section 18. Mean static SRAM rose from
+177 to 358 bytes. The largest is the Pascal `sh1106-text` image, which went
+from 1190 to 1390 bytes and leaves 658 for the stack. None of these images
+was replayed on its simulated circuit.

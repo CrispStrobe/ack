@@ -9,14 +9,14 @@
 ! same exit convention mach/avr/tests/avr-run.mjs uses.
 
 .sect .text; .sect .rom; .sect .data; .sect .bss
-.define _start, __trap
-.extern main, endrom, enddata
+.define avr_start, __trap
+.extern _main, endrom, enddata
 
 .sect .data
 begdata:
 
 .sect .text
-_start:
+avr_start:
 	cli
 	clr r1
 	ldi r30, lo8(endrom)
@@ -33,7 +33,7 @@ _start:
 	st X+, r0
 	rjmp 1b
 4:
-	call main
+	call _main
 	sts 0x0100, r24
 	sts 0x0101, r25
 2:

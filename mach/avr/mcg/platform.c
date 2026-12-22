@@ -323,7 +323,10 @@ const char* platform_label(const char* label)
     if (label[0] == '.')
         return label;
 
-    return aprintf("%s", label);
+    /* The prefix keeps C names apart from instructions, registers and the
+     * operand functions: `add`, `r1` and `lo8` are assembler tokens. */
+
+    return aprintf("_%s", label);
 }
 
 /* vim: set sw=4 ts=4 expandtab : */

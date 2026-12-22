@@ -117,6 +117,22 @@ case "$modules" in
 esac
 echo "PASS: offsets into another module and long negation return 42 in avr8js"
 
+# C names that would otherwise be assembler tokens or clash with startup.
+"$ACKDIR/bin/ack" -mem22 -c names.c -o "$work/names.o"
+"$MCG" "$work/names.o" > "$work/names.ack.s"
+"$AS" -u -o "$work/names.avr.o" "$work/names.ack.s"
+"$LED" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 \
+    -o "$work/names.out" "$work/sj-stub.o" "$work/names.avr.o" \
+    "$work/sj-libem.avr.o" "$work/sj-end.o"
+"$ACKDIR/bin/aout2hex" -b 0 -r "$work/names.out" "$work/names.hex"
+names=$(AVR8JS_DIR="$AVR8JS_DIR" node avr-run.mjs "$work/names.hex" 200000)
+echo "ACK names: $names"
+case "$names" in
+	*"exit=42") ;;
+	*) echo "FAIL: image with instruction names did not return 42"; exit 1 ;;
+esac
+echo "PASS: C functions named like instructions return 42 in avr8js"
+
 # Compile and link calls to all four long division helpers. The fixture
 # checks signed truncation, remainder sign and the full unsigned range.
 "$ACKDIR/bin/ack" -mem22 -c divrem.c -o "$work/divrem.o"
@@ -180,12 +196,13 @@ fi
 "$MCG" "$work/prog.o" > "$work/prog.ack.s"
 
 # 2. ACK assembler syntax -> GNU as syntax: .sect -> .section, `!` comments
-#    -> `;`, and GNU as needs the procedure label declared global (ACK's
+#    -> `;`, `_main` -> `main` for stub.s, and GNU as needs the procedure
+#    label declared global (ACK's
 #    assembler exports symbols by default).
 sed -e 's/^[.]sect /.section /' \
-    -e '/^[.]extern main$/d' \
+    -e '/^[.]extern _main$/d' \
     -e 's/^!\(.*\)$/;\1/' \
-    -e 's/^main:$/.global main\nmain:/' \
+    -e 's/^_main:$/.global main\nmain:/' \
     "$work/prog.ack.s" > "$work/prog.gas.s"
 
 # 3. Assemble/link with GNU tools and run on avr8js. stub.s comes first so its

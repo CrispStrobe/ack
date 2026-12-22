@@ -1,10 +1,10 @@
 ! Verify flash-backed data and zero-initialized SRAM before sending a byte.
 .sect .text; .sect .rom; .sect .data; .sect .bss
-.define main, endrom, begdata, enddata, begbss, endbss
-.extern _avr_putc
+.define _main, endrom, begdata, enddata, begbss, endbss
+.extern .avr_putc
 
 .sect .text
-main:
+_main:
 	lds r24, begdata
 	cpi r24, 0x41		! 'A'
 	brne 2f
@@ -32,7 +32,7 @@ main:
 2:
 	ldi r24, 0x45		! 'E'
 3:
-	call _avr_putc
+	call .avr_putc
 	ret
 
 .sect .rom

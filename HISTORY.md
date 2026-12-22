@@ -10,6 +10,21 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-22 — AVR prefix for C names
+
+AVR `mcg` now puts `_` in front of C names, as the Thumb, MIPS and PowerPC
+backends do. C functions named `add`, `swap` or `push` were instructions to
+the assembler and did not assemble. `mach/avr/tests/names.c` returns 42 in
+avr8js, and in simavr when run by hand. All 152 EM22 libc modules that `mcg`
+compiles now assemble.
+
+Assembly files that share names with C must use the prefix. CrispLib needs
+[this patch](doc/audit/2026-12-22/crisplib-avr-prefix.patch), made against
+`f25dda7`. With it, all 51 CrispLib AVR examples build, and the 102 images
+match those from before the rename apart from embedded source paths. The patch
+has not been applied to CrispLib. [AVR notes](NOTES-AVR.md) section 20 lists
+the edits.
+
 ## 2026-12-22 — AVR cross-module offsets and long negation
 
 AVR code can now use a constant offset into an object from another module,

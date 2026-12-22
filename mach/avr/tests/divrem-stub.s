@@ -1,15 +1,15 @@
 ! Freestanding entry for the linked AVR division fixture.
 .sect .text; .sect .rom; .sect .data; .sect .bss
-.define _start, __trap, endrom
-.extern main
+.define avr_start, __trap, endrom
+.extern _main
 
 .sect .rom
 endrom:
 
 .sect .text
-_start:
+avr_start:
 	clr r1
-	call main
+	call _main
 	rjmp finished
 
 __trap:

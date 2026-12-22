@@ -1,0 +1,217 @@
+diff --git a/examples/circuit/atmega328p/ack-bmp280-entry.s b/examples/circuit/atmega328p/ack-bmp280-entry.s
+index 59c97f3..51fca81 100644
+--- a/examples/circuit/atmega328p/ack-bmp280-entry.s
++++ b/examples/circuit/atmega328p/ack-bmp280-entry.s
+@@ -1,8 +1,8 @@
+ ! SPDX-License-Identifier: MIT
+ .sect .text; .sect .rom; .sect .data; .sect .bss
+-.define crisp_bmp280_decode
++.define _crisp_bmp280_decode
+ .sect .text
+-crisp_bmp280_decode:
++_crisp_bmp280_decode:
+     in r30, 0x3d
+     in r31, 0x3e
+     ldd r24, Z+3
+diff --git a/examples/circuit/atmega328p/ack-console-capture.s b/examples/circuit/atmega328p/ack-console-capture.s
+index dc01c92..5ab44ea 100644
+--- a/examples/circuit/atmega328p/ack-console-capture.s
++++ b/examples/circuit/atmega328p/ack-console-capture.s
+@@ -1,12 +1,12 @@
+ ! SPDX-License-Identifier: MIT
+ .sect .text; .sect .rom; .sect .data; .sect .bss
+-.define _avr_putc
+-.extern crisp_atmega328p_console_put, _avr_uart_putc
++.define .avr_putc
++.extern _crisp_atmega328p_console_put, .avr_uart_putc
+ .sect .text
+ 
+ ! Preserve the ACK console probe's length, SRAM pointer and flash pointer.
+ ! The C capture function takes an integer on the EM22 argument stack.
+-_avr_putc:
++.avr_putc:
+ 	push r20
+ 	push r21
+ 	push r26
+@@ -16,7 +16,7 @@ _avr_putc:
+ 	push r24
+ 	push r1
+ 	push r24
+-	call crisp_atmega328p_console_put
++	call _crisp_atmega328p_console_put
+ 	pop r0
+ 	pop r0
+ 	tst r24
+@@ -30,4 +30,4 @@ _avr_putc:
+ 	breq 1f
+ 	ret
+ 1:
+-	jmp _avr_uart_putc
++	jmp .avr_uart_putc
+diff --git a/examples/circuit/atmega328p/ack-gpio-phase.s b/examples/circuit/atmega328p/ack-gpio-phase.s
+index dbf4064..40e772c 100644
+--- a/examples/circuit/atmega328p/ack-gpio-phase.s
++++ b/examples/circuit/atmega328p/ack-gpio-phase.s
+@@ -1,7 +1,7 @@
+ ! SPDX-License-Identifier: MIT
+-.define clstep
++.define _clstep
+ .sect .text
+-clstep:
++_clstep:
+     in r30, 0x3d
+     in r31, 0x3e
+     ldd r19, Z+3
+diff --git a/examples/circuit/atmega328p/ack-i2c-runtime.s b/examples/circuit/atmega328p/ack-i2c-runtime.s
+index 25b0b21..64121a7 100644
+--- a/examples/circuit/atmega328p/ack-i2c-runtime.s
++++ b/examples/circuit/atmega328p/ack-i2c-runtime.s
+@@ -1,33 +1,33 @@
+ ! SPDX-License-Identifier: MIT
+ .sect .text; .sect .rom; .sect .data; .sect .bss
+-.define avr_probe_init, i2cok, i2cheld, i2cerror, __trap
+-.extern crisp_atmega328p_circuit_init, _avr_uart_putc
++.define avr_probe_init, _i2cok, _i2cheld, _i2cerror, __trap
++.extern _crisp_atmega328p_circuit_init, .avr_uart_putc
+ 
+ .sect .text
+ avr_probe_init:
+-	jmp crisp_atmega328p_circuit_init
++	jmp _crisp_atmega328p_circuit_init
+ 
+-i2cok:
++_i2cok:
+ 	ldi r30, lo8(ok)
+ 	ldi r31, hi8(ok)
+ 	rjmp report
+-i2cheld:
++_i2cheld:
+ 	ldi r30, lo8(held)
+ 	ldi r31, hi8(held)
+ 	rjmp report
+-i2cerror:
++_i2cerror:
+ 	ldi r30, lo8(error)
+ 	ldi r31, hi8(error)
+ report:
+ 	lpm r24, Z+
+ 	tst r24
+ 	breq 1f
+-	call _avr_uart_putc
++	call .avr_uart_putc
+ 	rjmp report
+ 1:
+ 	ret
+ __trap:
+-	rcall i2cerror
++	rcall _i2cerror
+ 2:
+ 	rjmp 2b
+ 
+diff --git a/examples/circuit/atmega328p/ack-read-char.s b/examples/circuit/atmega328p/ack-read-char.s
+index 9e7663a..b410a9f 100644
+--- a/examples/circuit/atmega328p/ack-read-char.s
++++ b/examples/circuit/atmega328p/ack-read-char.s
+@@ -1,11 +1,11 @@
+ ! SPDX-License-Identifier: MIT
+ .sect .text; .sect .rom; .sect .data; .sect .bss
+-.define ack_avr_read_char
++.define _ack_avr_read_char
+ .sect .text
+ 
+ ! The fixture's .rom lies above the 0x08ff end of ATmega328P SRAM.
+ ! Pascal assignments can read from a flash literal or from an SRAM array.
+-ack_avr_read_char:
++_ack_avr_read_char:
+ 	in r30, 0x3d
+ 	in r31, 0x3e
+ 	ldd r26, Z+3
+diff --git a/examples/circuit/atmega328p/ack-snapshot-runtime.s b/examples/circuit/atmega328p/ack-snapshot-runtime.s
+index c5d38c1..b41b778 100644
+--- a/examples/circuit/atmega328p/ack-snapshot-runtime.s
++++ b/examples/circuit/atmega328p/ack-snapshot-runtime.s
+@@ -1,14 +1,14 @@
+ ! SPDX-License-Identifier: MIT
+ .sect .text; .sect .rom; .sect .data; .sect .bss
+-.define avr_probe_init, sensorreport, __trap
+-.extern crisp_atmega328p_circuit_init, _avr_putc
++.define avr_probe_init, _sensorreport, __trap
++.extern _crisp_atmega328p_circuit_init, .avr_putc
+ 
+ .sect .text
+ avr_probe_init:
+-	jmp crisp_atmega328p_circuit_init
++	jmp _crisp_atmega328p_circuit_init
+ 
+ ! The fixture passes 0 for success, 1 for a mismatch, or an I2C fault code.
+-sensorreport:
++_sensorreport:
+ 	in r30, 0x3d
+ 	in r31, 0x3e
+ 	ldd r19, Z+3
+@@ -22,9 +22,9 @@ sensorreport:
+ 	neg r19
+ 	mov r24, r19
+ 	subi r24, 208
+-	call _avr_putc
++	call .avr_putc
+ 	ldi r24, 10
+-	jmp _avr_putc
++	jmp .avr_putc
+ ok:
+ 	ldi r30, lo8(ok_text)
+ 	ldi r31, hi8(ok_text)
+@@ -36,7 +36,7 @@ write:
+ 	lpm r24, Z+
+ 	tst r24
+ 	breq 1f
+-	call _avr_putc
++	call .avr_putc
+ 	rjmp write
+ 1:
+ 	ret
+diff --git a/tools/build-atmega328p-ack-circuit.sh b/tools/build-atmega328p-ack-circuit.sh
+index e904ce7..4e9c282 100755
+--- a/tools/build-atmega328p-ack-circuit.sh
++++ b/tools/build-atmega328p-ack-circuit.sh
+@@ -233,9 +233,9 @@ case "$runtime" in
+             "$platform/l293d-probe-runtime.s" > fixture-runtime.s
+         if [ "$scenario" = gpio-peripherals ]; then
+             cat >> fixture-runtime.s <<'ASM'
+-.define liveok
++.define _liveok
+ .sect .text
+-liveok:
++_liveok:
+     ldi r30, lo8(live_text)
+     ldi r31, hi8(live_text)
+     jmp report
+@@ -269,10 +269,10 @@ ASM
+ esac
+ case "$runtime" in
+     i2c-peripherals|lcd20|oled-text|sh1106-text)
+-        sed 's/_avr_putc/_avr_uart_putc/g' boot.s > capture-boot.s
++        sed 's/[.]avr_putc/.avr_uart_putc/g' boot.s > capture-boot.s
+         mv capture-boot.s boot.s
+         # The receipt must bypass the capture hook even on the error path.
+-        sed 's/_avr_putc/_avr_uart_putc/g' fixture-runtime.s > capture-runtime.s
++        sed 's/[.]avr_putc/.avr_uart_putc/g' fixture-runtime.s > capture-runtime.s
+         mv capture-runtime.s fixture-runtime.s
+         "$assembler" -u -o ack-console-capture.o "$examples/ack-console-capture.s"
+         objects="$objects ack-console-capture.o"
+diff --git a/tools/emit-oled-font.py b/tools/emit-oled-font.py
+index 704432b..5caf837 100644
+--- a/tools/emit-oled-font.py
++++ b/tools/emit-oled-font.py
+@@ -52,9 +52,9 @@ glyphs:""")
+ elif not sys.argv[2:]:
+     print("""! Generated from c/core/ssd1306_font.h.
+ .sect .text; .sect .rom; .sect .data; .sect .bss
+-.define crisp_avr_glyph_row
++.define _crisp_avr_glyph_row
+ .sect .text
+-crisp_avr_glyph_row:
++_crisp_avr_glyph_row:
+     in r30, 0x3d
+     in r31, 0x3e
+     ldd r24, Z+3

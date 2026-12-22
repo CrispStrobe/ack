@@ -71,8 +71,8 @@ symbol_hex() {
         awk -v name="$1" '$NF == name { print $1; exit }'
 }
 terminal_hex=$(symbol_hex avr_terminal)
-probe_word_hex=$(symbol_hex probe_word)
-probe_bss_hex=$(symbol_hex probe_bss)
+probe_word_hex=$(symbol_hex _probe_word)
+probe_bss_hex=$(symbol_hex _probe_bss)
 begdata_hex=$(symbol_hex begdata)
 enddata_hex=$(symbol_hex enddata)
 begbss_hex=$(symbol_hex begbss)
