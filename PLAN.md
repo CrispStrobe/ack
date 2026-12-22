@@ -24,6 +24,42 @@ owns cross-project dependencies.
   commits. Preserve release tags and original receipts. Treat SDCC, Keil,
   sdas and ASEM-51 as black-box references.
 
+## Audit lanes
+
+Use the [audit workflow](doc/AUDIT-WORKFLOW.md) for comparison, failure
+controls and receipts. Claim one target or profile at a time.
+
+- [ ] **AUD-AVR — Audit the ATmega328P driver and SDK boundary.**
+  **Claimed by Claude Opus 5.6 on the VPS**, branch
+  `audit/opus-avr-sdk-vps`. Replay the AVR runtime and opt-in driver
+  rows together against a source-matched Linux SDK. Independently confirm
+  one startup or ABI failure control. Trace the minimal installed integer
+  target contract through the driver, build rules, archives and flash
+  constant access. Close with a reproducible receipt and one first
+  implementation slice for T-AVR with a named fixture and acceptance check.
+- [ ] **AUD-PR — Review the next compiler or runtime change.** Pick one
+  incoming PR or recent merge. Read the affected callers, reproduce one
+  baseline case, verify candidate and applicable combined-tree output, and
+  identify the exact hosted checks. Close with an integration decision or
+  one reproducible defect and its smallest regression.
+- [ ] **AUD-SDK — Audit one published SDK or runner asset.** Select a tag,
+  host and package from R-1/B3. Verify the original download, hide staging,
+  relocate the installed tools, and check compile/link/run and one relevant
+  refusal. Close with source, manifest, archive and runner identities and
+  the result for that specific host and profile.
+- [ ] **AUD-EMU — Compare one additional emulator path.** Select a board and
+  one uncovered oracle pairing from T-S6. Run the same ACK image through
+  both engines, compare initialized RAM, exact UART and terminal status,
+  and verify a deliberate failure or reset. Record format conversions,
+  machine configuration and timing limits. Follow T-S6-LabWired for
+  semihosting pin changes.
+- [ ] **AUD-CODE — Verify one downstream Code or circuit route.** Select the
+  next CrispWright/Brickwright route that is ready to test. Record the
+  supplier, runner and profile IDs. Compare linked bytes, source edit and
+  reload, and the result on the actual guest. Reject a mismatched runner.
+  Close with a source-bound receipt and one narrowly scoped follow-up for
+  any remaining provider or machine-model gap.
+
 ## Release and host qualification
 
 - [ ] **R-1 / P1-1 — Qualify the next SDK source.** Select an exact main
