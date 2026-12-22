@@ -6,6 +6,7 @@ for plat in PLATS:
     ackclibrary(
         name=f"lib_{plat}",
         plat=plat,
+        cflags=["-DACKCONF_PC_ASM_OUTCPT=1"] if plat in I51_PLATS else [],
         srcs=[
             "./abi.c",
             "./abl.c",
@@ -40,6 +41,7 @@ for plat in PLATS:
             "./notext.c",
             "./opn.c",
             "./outcpt.c",
+            *(["./advance.s"] if plat in I51_PLATS else []),
             "./pac.c",
             "./pclose.c",
             "./pcreat.c",

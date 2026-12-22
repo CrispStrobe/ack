@@ -66,6 +66,7 @@ void _xcls(struct file* f)
 
 #endif
 
+#ifndef ACKCONF_PC_ASM_OUTCPT
 void _outcpt(struct file* f)
 {
 #if ACKCONF_PC_EXIT_FLUSH
@@ -77,3 +78,4 @@ void _outcpt(struct file* f)
 	if ((f->count -= f->size) <= 0)
 		_flush(f);
 }
+#endif

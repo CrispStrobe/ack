@@ -32,6 +32,10 @@ def main():
         (target, part, 'tests/wasm/pascal/hello.p', b'ACK wasm Pascal/CPM\n\0')
         for target, part in [('stc89', 2), ('stc15w', 3), ('stc12', 0)]
     ]
+    cases.extend(
+        (target, part, 'tests/smallboard-runtime/pascal-exit-flush.p', b'pending at exit\n\0')
+        for target, part in [('stc12', 0), ('stc15', 1), ('stc89', 2), ('stc15w', 3), ('mcs51', 2)]
+    )
     cases.append(('stc12', 0, 'tests/smallboard-runtime/pascal-writes.p',
         b'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmno\n'
         b'  ababc  q\n truefalsetru  false\n\0'))
