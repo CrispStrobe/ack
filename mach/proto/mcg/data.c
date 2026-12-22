@@ -5,8 +5,8 @@ static struct symbol* pending;
 static int current_section = SECTION_UNKNOWN;
 
 /* With DROP_SWITCH_DESCRIPTORS, the text of a labelled constant is held back
- * until all code has been generated.  A descriptor that only csa or csb used
- * has become compares by then, and is left out. */
+ * until all code has been generated, and is left out if nothing refers to it.
+ * That is the fate of a descriptor that csa or csb turned into compares. */
 
 struct constant
 {
@@ -48,25 +48,65 @@ static void emit(const char* fmt, ...)
  * if the case target turned out to be a block that the trivial-block pass
  * merged away. */
 
-static ARRAYOF(char) referenced_labels;
+struct reference
+{
+    const char* name;
+    struct constant* from; /* the held constant with the word, or NULL */
+};
+
+static ARRAYOF(struct reference) references;
+
+/* Two names stand for one object. */
+bool data_has_aliases = false;
 
 static void note_referenced_label(const char* name)
 {
+    struct reference* reference;
     int i;
 
-    for (i=0; i<referenced_labels.count; i++)
-        if (strcmp(referenced_labels.item[i], name) == 0)
+    for (i=0; i<references.count; i++)
+        if (references.item[i]->from == held
+            && strcmp(references.item[i]->name, name) == 0)
             return;
 
-    array_append(&referenced_labels, strdup(name));
+    reference = calloc(1, sizeof(*reference));
+    if (!reference)
+        fatal("out of memory");
+    reference->name = strdup(name);
+    reference->from = held;
+    array_append(&references, reference);
 }
 
 bool data_label_referenced(const char* name)
 {
     int i;
 
-    for (i=0; i<referenced_labels.count; i++)
-        if (strcmp(referenced_labels.item[i], name) == 0)
+    for (i=0; i<references.count; i++)
+        if (strcmp(references.item[i]->name, name) == 0)
+            return true;
+
+    return false;
+}
+
+/* Nothing refers to a private constant: the descriptor of a switch that has
+ * become compares, or of one in code that has been removed, whose case labels
+ * no longer exist. */
+static bool is_unused(struct constant* constant)
+{
+    struct symbol* symbol = constant->symbol;
+
+    return !symbol->is_used && !symbol->is_exported
+        && !data_label_referenced(symbol->name);
+}
+
+/* Valid when all code has been generated. */
+bool data_label_needed(const char* name)
+{
+    int i;
+
+    for (i=0; i<references.count; i++)
+        if (strcmp(references.item[i]->name, name) == 0
+            && !(references.item[i]->from && is_unused(references.item[i]->from)))
             return true;
 
     return false;
@@ -82,6 +122,7 @@ void data_label(const char* label)
     {
         /* The alias needs its target, whatever uses the target itself. */
         note_referenced_label(pending->name);
+        data_has_aliases = true;
         fprintf(outputfile, "%s = %s\n",
             platform_label(label), platform_label(pending->name));
     }
@@ -138,10 +179,8 @@ void data_write_constants(void)
 	for (i=0; i<constants.count; i++)
 	{
 		struct constant* constant = constants.item[i];
-		struct symbol* symbol = constant->symbol;
 
-		if (symbol->is_switch && !symbol->is_used && !symbol->is_exported
-		    && !data_label_referenced(symbol->name))
+		if (is_unused(constant))
 			continue;
 		fputs(constant->text, outputfile);
 	}

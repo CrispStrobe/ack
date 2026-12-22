@@ -823,7 +823,7 @@ static int insert_moves(struct basicblock* bb, int index,
 {
     int i;
     int inserted = 0;
-    static PMAPOF(struct hreg, struct hreg) copies;
+    static hreg_copies_t copies;
 
     copies.count = 0;
     ra_stamp_old(srcregs);
@@ -838,6 +838,17 @@ static int insert_moves(struct basicblock* bb, int index,
             continue;
         pmap_add(&copies, src, dest);
     }
+
+#ifdef MCGG_OPTION_PLATFORM_PARALLEL_MOVES
+    /* The swap below does not follow a source that is part of a swapped
+     * register.  A platform with such pairs can do all copies at once. */
+    if (copies.count > 0)
+    {
+        array_insert(&bb->hops, platform_moves(bb, &copies), index);
+        inserted++;
+    }
+    return inserted;
+#endif
 
     while (copies.count > 0)
     {

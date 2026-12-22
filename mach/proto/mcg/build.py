@@ -4,7 +4,7 @@ from util.mcgg.build import mcgg
 
 
 @Rule
-def build_mcg(self, name, arch, cflags=[], deps: Targets = []):
+def build_mcg(self, name, arch, cflags=[], srcs=[], deps: Targets = []):
     tables = mcgg(
         name=f"{self.localname}/tables",
         srcs=[f"mach/{arch}/mcg/table"],
@@ -54,7 +54,8 @@ def build_mcg(self, name, arch, cflags=[], deps: Targets = []):
             "mach/proto/mcg/reg.h",
             f"mach/{arch}/mcg/platform.c",
             tables,
-        ],
+        ]
+        + srcs,
         deps=(
             [
                 "h",

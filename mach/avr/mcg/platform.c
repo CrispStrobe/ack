@@ -1,33 +1,21 @@
-#include "mcg.h"
+#include "avr.h"
 
 /* Platform support for the AVR (ATmega328P) backend.
  *
- * The frame layout follows mach/mips and mach/powerpc, because that is what
- * the generic code's local offsets assume: Y (r28:r29) points just above the
- * frame, locals live below it at Y + a negative offset, spills below the
- * locals, saved registers at the bottom.
+ * The frame as the generic code and the pseudo operations see it, relative to
+ * the EM frame base (fp):
  *
- * |    ...arguments...   |    <- Y + 4 (fp_to_ab)
- * |    return address    |    <- Y + 2
- * |    old frame pointer |    <- Y
- * |--------------------- |    <- Y - locals_size
+ * |    ...arguments...   |    <- fp + 4 (fp_to_ab)
+ * |    return address    |    <- fp + 2
+ * |    old frame pointer |    <- fp
+ * |--------------------- |    <- fp - locals_size
  * |       locals         |
- * |--------------------- |    <- Y - locals - spills = SP
+ * |--------------------- |    <- fp - locals - spills (fp_to_sb)
  * |       spills         |
- * |--------------------- |    <- Y - locals - spills - saved
- * |    saved regs        |
- * |--------------------- |    <- Y - frame, the bottom
  *
- * AVR SP points at the next free byte. Y points one byte above the hardware
- * SP after saving the frame pointer, so a push cannot overwrite a local.
- *
- * The prologue saves the nonvolatile registers used by each procedure.
- * r0:r1 and Z (r30:r31) are scratch, and Y is the frame pointer.
+ * lower.c chooses the real layout, the base register and the saved registers.
+ * AVR SP points at the next free byte, one below the top byte of the stack.
  */
-
-static ARRAYOF(struct hreg) saved_regs;
-
-static const char* regbyte[4] = { "%0H", "%1H", "%2H", "%3H" };
 
 static int registersize(uint32_t attrs)
 {
@@ -43,270 +31,166 @@ static int registersize(uint32_t attrs)
     return 0;
 }
 
-/* Load Z with Y + offset.  Offsets are negative for everything below the
- * frame pointer; subi/sbci add the two's complement either way. */
-static void emit_frame_address(struct hop* hop, int offset)
-{
-    int lo = (-offset) & 0xff;
-    int hi = ((-offset) >> 8) & 0xff;
-
-    hop_add_insel(hop, "movw r30, r28");
-    if (offset)
-    {
-        hop_add_insel(hop, "subi r30, %d", lo);
-        hop_add_insel(hop, "sbci r31, %d", hi);
-    }
-}
-
-/* Store the bytes of `hreg' at Z, incrementing after each but the last. */
-/* Allocator moves are emitted before the final spill layout is known. */
-static void emit_spill_address(struct hop* hop, struct hreg* slot)
-{
-    hop_add_insel(hop, "movw r30, r28");
-    hop_add_insel(hop, "subi r30, lo8(0-%S)", slot);
-    hop_add_insel(hop, "sbci r31, hi8(0-%S)", slot);
-}
-
-static void emit_store_reg(struct hop* hop, struct hreg* hreg, int size)
-{
-    int i;
-
-    for (i = 0; i < size; i++)
-        hop_add_insel(hop, aprintf("st Z%s, %s", i + 1 == size ? "" : "+",
-            regbyte[i]), hreg);
-}
-
-static void emit_load_reg(struct hop* hop, struct hreg* hreg, int size)
-{
-    int i;
-
-    for (i = 0; i < size; i++)
-        hop_add_insel(hop, aprintf("ld %s, Z%s", regbyte[i],
-            i + 1 == size ? "" : "+"), hreg);
-}
-
 void platform_calculate_offsets(void)
 {
-    int i;
-
-    saved_regs.count = 0;
-    for (i = 0; i < current_proc->usedregs.count; i++)
-    {
-        struct hreg* hreg = current_proc->usedregs.item[i];
-
-        if (!(hreg->attrs & burm_volatile_ATTR))
-        {
-            hreg->offset = current_proc->saved_size;
-            current_proc->saved_size += registersize(hreg->attrs);
-            array_append(&saved_regs, hreg);
-        }
-    }
-
-    /* The parameter base is fixed: only the frame pointer and the return
-     * address sit between Y and the first parameter.  The table hardcodes the
-     * same 4, because it cannot see the %A fragment. */
+    /* `pro x,?' leaves the size to `end', which mcg does not read.  Only the
+     * longjmp of the C library has it, and has no locals. */
+    if (current_proc->locals_size < 0)
+        current_proc->locals_size = 0;
+    /* The table repeats the 4, because it cannot see the %A fragment. */
     current_proc->fp_to_ab = 4;
     current_proc->fp_to_lb = 0;
     current_proc->fp_to_sb = -(current_proc->locals_size +
         current_proc->spills_size);
-    current_proc->fp_to_rb = current_proc->fp_to_sb -
-        current_proc->saved_size;
+    current_proc->fp_to_rb = current_proc->fp_to_sb;
 }
 
 struct hop* platform_prologue(void)
 {
-    int frame = current_proc->locals_size + current_proc->spills_size +
-        current_proc->saved_size;
     struct hop* hop = new_hop(current_proc->entry, NULL);
     int i;
 
-    hop_add_insel(hop, "! locals_size = %d", current_proc->locals_size);
-    hop_add_insel(hop, "! spills_size = %d", current_proc->spills_size);
-    hop_add_insel(hop, "! saved_size = %d", current_proc->saved_size);
-    hop_add_insel(hop, "! params @ Y+%d", current_proc->fp_to_ab);
-
-    /* Y marks the top of the frame: push the caller's frame pointer, load the
-     * stack pointer into Y, then carve the frame out of SP (X is scratch). */
-
-    hop_add_insel(hop, "push r29");
-    hop_add_insel(hop, "push r28");
-    hop_add_insel(hop, "in r28, 0x3d");
-    hop_add_insel(hop, "in r29, 0x3e");
-    hop_add_insel(hop, "adiw r28, 1");
-    if (frame)
+    hop_add_insel(hop, "frame %d, %d", current_proc->locals_size,
+        current_proc->spills_size);
+    /* A register message promises that no pointer reaches the variable. */
+    for (i = 0; i < current_proc->locals.count; i++)
     {
-        hop_add_insel(hop, "in r30, 0x3d");
-        hop_add_insel(hop, "in r31, 0x3e");
-        hop_add_insel(hop, "subi r30, %d", frame & 0xff);
-        hop_add_insel(hop, "sbci r31, %d", (frame >> 8) & 0xff);
-        hop_add_insel(hop, "in r0, 0x3f");
-        hop_add_insel(hop, "cli");
-        hop_add_insel(hop, "out 0x3e, r31");
-        hop_add_insel(hop, "out 0x3d, r30");
-        hop_add_insel(hop, "out 0x3f, r0");
-    }
+        struct local* local = current_proc->locals.item[i].right;
 
-    for (i = 0; i < saved_regs.count; i++)
+        if (local->is_register)
+            hop_add_insel(hop, "private %d, %d",
+                local->offset + (local->offset >= 0 ? current_proc->fp_to_ab : 0),
+                local->size);
+    }
+    if (current_proc->has_volatile)
+        hop_add_insel(hop, "volatile");
+    for (i = 0; i < current_proc->volatiles.count; i++)
     {
-        struct hreg* hreg = saved_regs.item[i];
+        struct local* local = current_proc->volatiles.item[i];
 
-        emit_frame_address(hop, current_proc->fp_to_rb + hreg->offset);
-        emit_store_reg(hop, hreg, registersize(hreg->attrs));
+        hop_add_insel(hop, "vlocal %d, %d",
+            local->offset + (local->offset >= 0 ? current_proc->fp_to_ab : 0),
+            local->size);
     }
-
+    if (current_proc->save_all_registers)
+        hop_add_insel(hop, "saveall");
     return hop;
 }
 
 struct hop* platform_epilogue(void)
 {
     struct hop* hop = new_hop(current_proc->exit, NULL);
-    int i;
 
-    for (i = 0; i < saved_regs.count; i++)
-    {
-        struct hreg* hreg = saved_regs.item[i];
-
-        emit_frame_address(hop, current_proc->fp_to_rb + hreg->offset);
-        emit_load_reg(hop, hreg, registersize(hreg->attrs));
-    }
-
-    /* The hardware SP points one byte below the saved frame pointer. */
-    hop_add_insel(hop, "in r0, 0x3f");
-    hop_add_insel(hop, "cli");
-    hop_add_insel(hop, "movw r30, r28");
-    hop_add_insel(hop, "sbiw r30, 1");
-    hop_add_insel(hop, "out 0x3e, r31");
-    hop_add_insel(hop, "out 0x3d, r30");
-    hop_add_insel(hop, "out 0x3f, r0");
-    hop_add_insel(hop, "pop r28");
-    hop_add_insel(hop, "pop r29");
-    hop_add_insel(hop, "ret");
-
+    hop_add_insel(hop, "leave");
     return hop;
 }
 
-/* Move one value between registers, a spill slot, or a spill slot and a
- * register.  A stacked hreg sits at Y + fp_to_sb + hreg->offset. */
+/* Copies between registers and spill slots, as if all at once.  A stacked hreg
+ * sits at fp + fp_to_sb + hreg->offset, which is not known yet, so a byte is
+ * named by its hreg and index there. */
 
-struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
-    struct hreg* src, struct hreg* dest)
+struct place
 {
-    struct hop* hop = new_hop(bb, NULL);
-    int size;
-    int i;
+    struct hreg* slot; /* NULL for a register */
+    int byte;          /* the register number, or the byte in the slot */
+};
 
-    if ((src->attrs & TYPE_ATTRS) != (dest->attrs & TYPE_ATTRS))
-        fatal("avr: cannot move %s to %s (different classes)",
-            src->id, dest->id);
+static struct place place_of(struct hreg* hreg, int byte)
+{
+    struct place place = { NULL, 0 };
 
-    size = registersize(src->attrs);
-
-    if (!src->is_stacked && !dest->is_stacked)
+    if (hreg->is_stacked)
     {
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, aprintf("mov %s, %s", regbyte[i], regbyte[i]),
-                dest, src);
-    }
-    else if (!src->is_stacked && dest->is_stacked)
-    {
-        emit_spill_address(hop, dest);
-        emit_store_reg(hop, src, size);
-    }
-    else if (src->is_stacked && !dest->is_stacked)
-    {
-        emit_spill_address(hop, src);
-        emit_load_reg(hop, dest, size);
+        place.slot = hreg;
+        place.byte = byte;
     }
     else
-    {
-        /* Between two spill slots: copy through the scratch registers. */
-
-        static const char* tmp[4] = { "r0", "r1", "r10", "r11" };
-
-        emit_spill_address(hop, src);
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, "ld %s, Z+", tmp[i]);
-        emit_spill_address(hop, dest);
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, "st Z+, %s", tmp[i]);
-    }
-
-    return hop;
+        place.byte = atoi(hreg->brd->names[byte] + 1);
+    return place;
 }
 
-/* A cycle in the register allocator: park both values in scratch registers
- * and write them back. */
+static bool same_place(struct place a, struct place b)
+{
+    return a.slot == b.slot && a.byte == b.byte;
+}
 
-struct hop* platform_swap(struct basicblock* bb, struct hreg* src,
-    struct hreg* dest)
+static void load_byte(struct hop* hop, int reg, struct place from)
+{
+    if (from.slot)
+        hop_add_insel(hop, "ld1 r%d, fp, %S+%d", reg, from.slot, from.byte);
+    else
+        hop_add_insel(hop, "movb r%d, r%d", reg, from.byte);
+}
+
+struct hop* platform_moves(struct basicblock* bb, hreg_copies_t* copies)
 {
     struct hop* hop = new_hop(bb, NULL);
-    static const char* tmp1[4] = { "r0", "r1", "r10", "r11" };
-    static const char* tmp2[4] = { "r12", "r13", "r14", "r15" };
-    int size;
-    int i;
+    struct place* from = calloc(copies->count * 4, sizeof(*from));
+    struct place* to = calloc(copies->count * 4, sizeof(*to));
+    int count = 0;
+    int i, j;
 
-    assert((src->attrs & TYPE_ATTRS) == (dest->attrs & TYPE_ATTRS));
-    size = registersize(src->attrs);
-
-    /* tmp1 = src */
-
-    if (src->is_stacked)
+    for (i = 0; i < copies->count; i++)
     {
-        emit_spill_address(hop, src);
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, "ld %s, Z+", tmp1[i]);
-    }
-    else
-    {
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, aprintf("mov %s, %s", tmp1[i], regbyte[i]), src);
+        struct hreg* src = copies->item[i].left;
+        struct hreg* dest = copies->item[i].right;
+        int size = registersize(dest->is_stacked ? src->attrs : dest->attrs);
+
+        for (j = 0; j < size; j++)
+        {
+            from[count] = place_of(src, j);
+            to[count++] = place_of(dest, j);
+        }
     }
 
-    /* tmp2 = dest */
-
-    if (dest->is_stacked)
+    while (count)
     {
-        emit_spill_address(hop, dest);
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, "ld %s, Z+", tmp2[i]);
-    }
-    else
-    {
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, aprintf("mov %s, %s", tmp2[i], regbyte[i]), dest);
-    }
+        /* A byte that no other copy still has to read. */
+        for (i = 0; i < count; i++)
+        {
+            for (j = 0; j < count; j++)
+                if (j != i && same_place(from[j], to[i]))
+                    break;
+            if (j == count)
+                break;
+        }
+        if (i == count)
+        {
+            /* A cycle: r0 stands in for one source, and the rest of this
+             * cycle can go before another needs it. */
+            struct place saved = from[0];
+            struct place r0 = { NULL, 0 };
 
-    /* src = tmp2 */
+            load_byte(hop, 0, saved);
+            for (j = 0; j < count; j++)
+                if (same_place(from[j], saved))
+                    from[j] = r0;
+            continue;
+        }
 
-    if (src->is_stacked)
-    {
-        emit_spill_address(hop, src);
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, "st Z+, %s", tmp2[i]);
-    }
-    else
-    {
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, aprintf("mov %s, %s", regbyte[i], tmp2[i]),
-                src);
-    }
+        if (!to[i].slot)
+            load_byte(hop, to[i].byte, from[i]);
+        else
+        {
+            int reg = from[i].byte;
 
-    /* dest = tmp1 */
-
-    if (dest->is_stacked)
-    {
-        emit_spill_address(hop, dest);
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, "st Z+, %s", tmp1[i]);
+            if (from[i].slot)
+            {
+                reg = 1;
+                load_byte(hop, reg, from[i]);
+            }
+            hop_add_insel(hop, "st1 r%d, fp, %S+%d", reg, to[i].slot,
+                to[i].byte);
+        }
+        count--;
+        for (; i < count; i++)
+        {
+            from[i] = from[i + 1];
+            to[i] = to[i + 1];
+        }
     }
-    else
-    {
-        for (i = 0; i < size; i++)
-            hop_add_insel(hop, aprintf("mov %s, %s", regbyte[i], tmp1[i]),
-                dest);
-    }
-
+    free(from);
+    free(to);
     return hop;
 }
 
@@ -327,6 +211,57 @@ const char* platform_label(const char* label)
      * operand functions: `add`, `r1` and `lo8` are assembler tokens. */
 
     return aprintf("_%s", label);
+}
+
+/* ------------------------------------------------------------------ */
+/* Code output                                                         */
+/* ------------------------------------------------------------------ */
+
+struct output
+{
+    const char* name;
+    char* text;
+};
+
+static ARRAYOF(struct output) outputs;
+
+void platform_emit_procedure(struct procedure* proc, char* text)
+{
+    struct output* output = calloc(1, sizeof(*output));
+
+    tracef('P', "P: procedure %s\n%s\n", proc->name, text);
+    output->name = platform_label(proc->name);
+    output->text = strdup(text);
+    array_append(&outputs, output);
+}
+
+/* All procedures and data are known, so calls and variables of this module can
+ * be judged together. */
+void platform_finish(void)
+{
+    ARRAYOF(struct code) codes = { 0 };
+    int i;
+
+    for (i = 0; i < outputs.count; i++)
+    {
+        struct code* code = avr_expand(outputs.item[i]->name,
+            outputs.item[i]->text);
+
+        avr_simplify(code);
+        array_append(&codes, code);
+    }
+    while (avr_remove_dead_static(codes.item, codes.count))
+        ;
+    for (i = 0; i < codes.count; i++)
+    {
+        avr_use_registers(codes.item[i]);
+        avr_simplify(codes.item[i]);
+        avr_share_slots(codes.item[i]);
+        avr_simplify(codes.item[i]);
+        codes.item[i] = avr_lower(codes.item[i]);
+    }
+
+    avr_print(codes.item, codes.count);
 }
 
 /* vim: set sw=4 ts=4 expandtab : */

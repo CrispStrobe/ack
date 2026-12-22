@@ -64,12 +64,10 @@ int main(void) { return combine(100000L, 20000L) != 0; }
 EOF
 "$ACKDIR/bin/ack" -mem22 -c "$work/live-long.c" -o "$work/live-long.o"
 "$MCG" "$work/live-long.o" > "$work/live-long.ack.s"
-for helper in add4 sub4 and4 or4 eor4; do
-	if ! grep -q "call \\.$helper" "$work/live-long.ack.s"; then
-		echo "FAIL: live-long did not call .$helper"
-		exit 1
-	fi
-done
+if grep -Eq 'call [.](add|sub|and|or|eor)4' "$work/live-long.ack.s"; then
+	echo "FAIL: live-long uses a helper for add, sub, and, or or xor"
+	exit 1
+fi
 echo "PASS: setjmp and live-through long arithmetic compile"
 
 # Linked setjmp/longjmp image. The compiled setjmp.c uses blm, which mcg
@@ -169,9 +167,10 @@ case "$switch" in
 esac
 echo "PASS: switches return 42 without descriptors in SRAM"
 
-# run_fixture NAME LIMIT: NAME.c returns 42, or the number of a failed check.
+# run_fixture NAME LIMIT [SOURCE]: NAME.c returns 42, or the number of a failed
+# check.
 run_fixture() {
-	"$ACKDIR/bin/ack" -mem22 -c "$1.c" \
+	"$ACKDIR/bin/ack" -mem22 -c "${3:-$1.c}" \
 	    -I"$root/lang/cem/libcc.ansi/headers" -o "$work/$1.o"
 	"$MCG" "$work/$1.o" > "$work/$1.ack.s"
 	"$AS" -u -o "$work/$1.avr.o" "$work/$1.ack.s"
@@ -190,6 +189,32 @@ run_fixture() {
 # Shift counts are one word, also for a long.
 run_fixture shifts 20000000
 echo "PASS: int and long shifts return 42 in avr8js"
+
+# Offsets around 63, arguments and results, and locals across a longjmp.
+run_fixture frames 20000000
+run_fixture calls 20000000
+run_fixture landing 20000000
+echo "PASS: frames, calls and landing return 42 in avr8js"
+
+# Distances around what brcc reaches, and around what rjmp reaches.
+python3 -I branches.py $(seq 8 27) > "$work/near.c"
+run_fixture near 20000000 "$work/near.c"
+for size in 622 627 633; do
+	python3 -I branches.py $size > "$work/far$size.c"
+	run_fixture far$size 20000000 "$work/far$size.c"
+done
+echo "PASS: branches near their limits return 42 in avr8js"
+
+# Volatile locals keep their stores; other locals need no frame.
+"$ACKDIR/bin/ack" -mem22 -c volatile.c -o "$work/volatile.o"
+"$MCG" "$work/volatile.o" > "$work/volatile.s"
+kept=$(sed -n '/^_keep:/,/^_drop:/p' "$work/volatile.s" | grep -c '^st')
+dropped=$(sed -n '/^_drop:/,$p' "$work/volatile.s" | grep -c '^std\|^ldd' || true)
+if [ "$kept" != 4 ] || [ "$dropped" != 0 ]; then
+	echo "FAIL: volatile: $kept stores instead of 4, $dropped frame accesses"
+	exit 1
+fi
+echo "PASS: volatile locals keep their stores"
 
 # Compile and link calls to all four long division helpers. The fixture
 # checks signed truncation, remainder sign and the full unsigned range.
@@ -215,8 +240,8 @@ esac
 
 # Direct helper ABI regression for boundaries that are undefined in C:
 # zero-divisor policy and INT32_MIN / -1.  Generate rawdivrem.s from the
-# case table in rawdivrem.py; it calls the four helpers with the mcg stack
-# convention, verifies SP after popping the result, and checks every byte.
+# case table in rawdivrem.py; it calls the four helpers with the operands in
+# r16-r19 and r20-r23, verifies SP, and checks every byte of r16-r19.
 python3 rawdivrem.py "$work/rawdivrem.s"
 "$AS" -u -o "$work/rawdivrem.o" "$work/rawdivrem.s"
 "$LED" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 -b3:0x100 \
@@ -253,19 +278,24 @@ fi
 "$ACKDIR/bin/ack" -mem22 -c prog.c -o "$work/prog.o"
 "$MCG" "$work/prog.o" > "$work/prog.ack.s"
 
-# 2. ACK assembler syntax -> GNU as syntax: .sect -> .section, `!` comments
-#    -> `;`, `_main` -> `main` for stub.s, and GNU as needs the procedure
-#    label declared global (ACK's
-#    assembler exports symbols by default).
-sed -e 's/^[.]sect /.section /' \
-    -e '/^[.]extern _main$/d' \
-    -e 's/^!\(.*\)$/;\1/' \
-    -e 's/^_main:$/.global main\nmain:/' \
-    "$work/prog.ack.s" > "$work/prog.gas.s"
+# 2. ACK assembler syntax -> GNU as syntax: .sect -> .section, no `!`
+#    comments, `_main` -> `main` for stub.s, and GNU as needs the names that
+#    ACK exports declared global.
+to_gas() {
+	sed -e 's/[[:space:]]*!.*$//' \
+	    -e 's/^[.]sect [.]text; .*$/.text/' \
+	    -e 's/^[.]sect /.section /' \
+	    -e 's/^[.]define /.global /' \
+	    -e '/^[.]extern _main$/d' \
+	    -e 's/^_main:$/.global main\nmain:/' "$1"
+}
+to_gas "$work/prog.ack.s" > "$work/prog.gas.s"
+to_gas "$root/mach/avr/libem/libem.s" > "$work/libem.gas.s"
 
 # 3. Assemble/link with GNU tools and run on avr8js. stub.s comes first so its
 #    _start sits at address 0 (avr8js starts at program word 0).
-avr-gcc -mmcu=atmega328p -nostartfiles -nostdlib stub.s "$work/prog.gas.s" -o "$work/ack.elf"
+avr-gcc -mmcu=atmega328p -nostartfiles -nostdlib -Wl,--defsym=__trap=0 \
+    stub.s "$work/prog.gas.s" "$work/libem.gas.s" -o "$work/ack.elf"
 avr-objcopy -O ihex "$work/ack.elf" "$work/ack.hex"
 ack=$(AVR8JS_DIR="$AVR8JS_DIR" node avr-run.mjs "$work/ack.hex")
 echo "ACK mcg: $ack"

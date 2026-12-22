@@ -629,7 +629,8 @@ static void insn_simple(int opcode)
 
         case op_nop:
         {
-            /* Emitted after a volatile access --- ignore. */
+            /* Emitted after a volatile access; see note_volatile(). */
+            current_proc->has_volatile = true;
             break;
         }
 
@@ -1363,7 +1364,6 @@ static void insn_ivalue(int opcode, arith value)
             fprintf(outputfile, "// ACK lowered switch: %s\n", platform_label(descriptor->u.lvalue));
 #endif
 
-			symbol_get(descriptor->u.lvalue)->is_switch = true;
 			parse_csa(bb_get(descriptor->u.lvalue), &jumptable);
 			emit_jumptable(targetvalue, &jumptable);
             break;
@@ -1384,7 +1384,6 @@ static void insn_ivalue(int opcode, arith value)
             fprintf(outputfile, "// ACK lowered switch: %s\n", platform_label(descriptor->u.lvalue));
 #endif
 
-			symbol_get(descriptor->u.lvalue)->is_switch = true;
 			parse_csb(bb_get(descriptor->u.lvalue), &jumptable);
 			emit_jumptable(targetvalue, &jumptable);
             break;
@@ -1733,6 +1732,83 @@ static void insn_lvalue(int opcode, const char* label, arith offset)
     }
 }
 
+static void add_volatile(int offset, int size)
+{
+    struct local* local = calloc(1, sizeof(*local));
+
+    local->offset = offset;
+    local->size = size;
+    array_append(&current_proc->volatiles, local);
+}
+
+/* The instruction at i is a nop, which follows a volatile access.  If that was
+ * a direct access to a local, note which one.  An access through a pointer or
+ * to an external says nothing about the locals. */
+static void note_volatile(struct basicblock* bb, int i)
+{
+    #define EM(n) (bb->ems.item[n])
+    #define IS_LAL(n) ((n) >= 0 && EM(n)->opcode == op_lal)
+
+    /* The peephole optimiser can move the removal of the value to here. */
+    do
+        i--;
+    while (i >= 0 && EM(i)->opcode == op_asp);
+
+    /* A value can be stored more than once: a = b = c. */
+    for (bool again = false; i >= 0; i--)
+    {
+        int offset = EM(i)->paramtype == PARAM_IVALUE ? EM(i)->u.ivalue : 0;
+
+        switch (EM(i)->opcode)
+        {
+            case op_stl: case op_zrl: case op_inl: case op_del:
+                add_volatile(offset, EM_wordsize);
+                again = true;
+                continue;
+
+            case op_sdl:
+                add_volatile(offset, 2 * EM_wordsize);
+                again = true;
+                continue;
+
+            case op_lol:
+                if (!again)
+                    add_volatile(offset, EM_wordsize);
+                return;
+
+            case op_ldl:
+                if (!again)
+                    add_volatile(offset, 2 * EM_wordsize);
+                return;
+
+            case op_loi:
+            case op_sti:
+                if (!again && IS_LAL(i - 1))
+                    add_volatile(EM(i - 1)->u.ivalue, offset);
+                return;
+
+            case op_loe: case op_lde: case op_ste: case op_sde:
+            case op_ine: case op_dee: case op_zre: case op_lil:
+            case op_sil: case op_lof: case op_stf: case op_ldf:
+            case op_sdf: case op_blm:
+                return;
+
+            default:
+                break;
+        }
+        if (again)
+            return;
+        break;
+    }
+
+    /* Something else: any of them. */
+    add_volatile(-0x8000, 0x8000);
+    add_volatile(0, 0x7000);
+
+    #undef IS_LAL
+    #undef EM
+}
+
 static void generate_tree(struct basicblock* bb)
 {
     int i;
@@ -1750,6 +1826,8 @@ static void generate_tree(struct basicblock* bb)
         {
             case PARAM_NONE:
                 tracef('E', "\n");
+                if (em->opcode == op_nop)
+                    note_volatile(bb, i);
                 insn_simple(em->opcode);
                 break;
 

@@ -52,7 +52,6 @@ struct symbol
 	bool is_defined : 1;
 	bool is_exported : 1;
 	bool is_proc : 1;
-	bool is_switch : 1; /* a descriptor that csa or csb read */
 	bool is_used : 1;   /* named by generated code */
 };
 
@@ -100,6 +99,8 @@ extern void data_float(const char* data, size_t size, bool is_ro);
 extern void data_block(const uint8_t* data, size_t datalen, size_t size, bool is_ro);
 extern void data_offset(const char* label, arith offset, bool is_ro);
 extern bool data_label_referenced(const char* name);
+extern bool data_label_needed(const char* name);
+extern bool data_has_aliases;
 extern void data_bss(arith size, int init);
 extern void data_write_constants(void);
 
@@ -134,6 +135,14 @@ extern const char* platform_label(const char* label);
 /* Optional: a line to emit before a procedure's entry label (the Thumb
  * backend emits `.thumb_func` there).  Return NULL for none. */
 extern const char* platform_procedure_prefix(void);
+
+/* Only for a platform with the PLATFORM_EMITS_CODE option. */
+extern void platform_emit_procedure(struct procedure* proc, char* text);
+extern void platform_finish(void);
+
+/* Only for a platform with the PLATFORM_PARALLEL_MOVES option: do all copies
+ * (left to right) as if at once.  It replaces platform_move and _swap. */
+extern struct hop* platform_moves(struct basicblock* bb, hreg_copies_t* copies);
 
 extern FILE* outputfile;
 extern FILE* dominance_dot_file;

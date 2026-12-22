@@ -90,15 +90,10 @@ def emit(stream):
             "\tldi r16, 1",
             "\tmov r5, r16",
         ]
-        for value in (rb[3], rb[2], rb[1], rb[0],
-                      lb[3], lb[2], lb[1], lb[0]):
-            lines += [f"\tldi r16, {value}", "\tpush r16"]
+        for reg, value in enumerate(lb + rb, 16):
+            lines.append(f"\tldi r{reg}, {value}")
         lines += [
             f"\tcall {helper}",
-            "\tpop r16",
-            "\tpop r17",
-            "\tpop r18",
-            "\tpop r19",
             "\tin r20, 0x3d",
             "\tcp r20, r2",
             "\tbrne 7f",
