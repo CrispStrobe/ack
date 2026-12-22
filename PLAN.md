@@ -287,9 +287,11 @@ controls and receipts. Claim one target or profile at a time.
 - [ ] **T-AVR — Qualify and release the ATmega328P SDK platform.** The
   integer C platform installs with `make plat/atmega328p/+all`, and an
   extracted copy passes in avr8js. [AVR notes](NOTES-AVR.md) sections 17 to
-  22 have the measurements. Remaining, in order:
-  1. Reduce flash use. A program with `printf` and `qsort` takes 17 KB of 32.
-     Split `libem.s` into one archive member per helper group first.
+  23 have the measurements. Remaining, in order:
+  1. Flash use is down to 31% for the 102 CrispLib images, and all of them
+     fit. A program with `printf` and `qsort` takes 6 KB of 32. Replay the
+     CrispLib circuits with these images. What is left is mostly in calls and
+     jumps between modules, which the linker could shorten.
   2. Install `libelf-dev` and `libsimavr-dev` in the hosted matrix, so that
      its AVR rows stop skipping simavr.
   3. Decide whether the platform joins the default `all` and the releases.

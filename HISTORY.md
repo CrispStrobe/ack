@@ -10,6 +10,18 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-22 — Smaller AVR code
+
+AVR `mcg` now optimises a whole module before it writes the instructions.
+The 102 CrispLib images went from 2,724,962 to 833,200 bytes in total. All of
+them fit the ATmega328P; 21 did not. The SDK's `console.c` went from 17,227 to
+6,179 bytes and needs 28% fewer cycles.
+
+The work found two older errors. The shift of a long took its count as four
+bytes instead of two, and a `switch` in unreachable code did not assemble.
+The simulated circuits have not been replayed with the new images.
+[AVR notes](NOTES-AVR.md) section 23 has the details.
+
 ## 2026-12-22 — Installed ATmega328P C platform
 
 `make plat/atmega328p/+all` installs an integer C platform: startup, `libsys`,

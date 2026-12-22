@@ -16,7 +16,7 @@ byte, without a carriage return. The C library has no input, heap, files, time
 or floating point, and a program that needs one of them does not link. String
 literals and other constants use SRAM as well as flash.
 
-`printf` and `qsort` together make a 17 KB image. `avr_putc` and `write` are
+`printf` and `qsort` together make a 6 KB image. `avr_putc` and `write` are
 much smaller.
 
 Test an extracted copy of the installed SDK in avr8js:
@@ -77,7 +77,7 @@ The replays read `main`'s return word from r24:r25 at the linked
 `avr_terminal` loop and allow two UART frame times for pending output.
 `rom-literal.c` checks that a string literal reads back through an ordinary
 pointer. It prints `ROM\n` and returns 42, or 2 if the literal is wrong.
-The `driver-probe.c` fixture produced UART `AVR\n`, exit 42, 382 bytes of flash and 8 bytes
+The `driver-probe.c` fixture produced UART `AVR\n`, exit 42, 260 bytes of flash and 8 bytes
 of peak stack. Both replays reject an incorrect terminal PC, exit word or
 UART line. The avr8js replay also rejects missing EOF and non-HEX text.
 
@@ -126,8 +126,8 @@ final output byte.
 
 | Fixture | UART | Flash | Static SRAM | Peak stack |
 | --- | --- | ---: | ---: | ---: |
-| ACK EM BASIC `PRINT` | `AVR` | 326 B | 48 B | 10 B |
-| ACK Pascal external UART call | `P` | 350 B | 62 B | 14 B |
+| ACK EM BASIC `PRINT` | `AVR` | 318 B | 48 B | 10 B |
+| ACK Pascal external UART call | `P` | 322 B | 46 B | 14 B |
 
 These measurements use the small assembly runtime in
 `console-probe-runtime.s`. Its entry points implement the operations the two
@@ -173,8 +173,9 @@ Pascal language runtimes.
 Both board replays used CrispLib `25438d1` and bw-board `c35b7c38`. They
 predate constants in `.data`. With CrispLib `f25dda7` and its
 [prefix patch](../../doc/audit/2026-12-22/crisplib-avr-prefix.patch), BASIC
-takes 14,664 bytes of flash and 100 of SRAM, and Pascal 13,852 and 142. Both
-pass the same replay on both boards.
+took 14,664 bytes of flash and 100 of SRAM, and Pascal 13,852 and 142. Both
+passed the same replay on both boards. The present code generator makes them
+4,746 and 4,654 bytes, with 100 and 70 of SRAM. Those have not been replayed.
 
 ## Wired SPI and I²C devices
 

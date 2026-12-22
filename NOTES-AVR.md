@@ -1002,3 +1002,101 @@ builds them, they are the same size or up to 180 bytes larger. With it the
 `gpio-peripherals` BASIC image grew from 26,482 bytes at CrispLib `f53f707` to
 33,636 at `6426f56`. The BASIC images of all three pass on both boards when
 they are built with this code generator and CrispLib `b306bb0`.
+
+## 23. Code size, 22 December 2026
+
+A program with `printf` and `qsort` took 17,227 bytes of flash and takes
+6,179 now. The 102 CrispLib images take 31% of what they did.
+
+### Measurements
+
+`Before` is `b038e03`. The CrispLib images are `f25dda7` with the prefix patch:
+51 examples in BASIC and Pascal. Section 22 has the UART output, which is the
+same.
+
+| Program | Flash before | Flash now | Peak stack before | Peak stack now |
+| --- | ---: | ---: | ---: | ---: |
+| `minimal.c` | 408 B | 280 B | 20 B | 18 B |
+| `exit.c` | 2166 B | 760 B | 50 B | 42 B |
+| `console.c` | 17227 B | 6179 B | 502 B | 144 B |
+
+| CrispLib images | Before | Without sharing | Now |
+| --- | ---: | ---: | ---: |
+| Total | 2,724,962 B | 992,160 B | 833,200 B |
+| Median | 27,739 B | 9,837 B | 8,390 B |
+| Largest | 40,273 B | 14,785 B | 12,105 B |
+| Over 32,768 B, the flash | 21 | 0 | 0 |
+| Over 32,256 B, with a 512-byte boot loader | 22 | 0 | 0 |
+| Over 30,720 B, with a 2 KB boot loader | 27 | 0 | 0 |
+| `spi-sensors` BASIC | 36,248 B | 13,286 B | 9,522 B |
+| `sensor-snapshots` BASIC | 35,176 B | 12,820 B | 8,956 B |
+| `gpio-peripherals` BASIC | 33,456 B | 12,122 B | 10,114 B |
+
+[The full table](doc/audit/2026-12-22/avr-code-size.tsv) has every image.
+Static SRAM did not change in the three SDK programs.
+
+The code is also faster. `console.c` needs 58,164 cycles instead of 80,666
+when the UART never makes it wait. Over 55 generated C programs the old code
+took 4.0 times as many cycles (geometric mean; the smallest ratio is 1.65).
+
+### Design
+
+The table used to print AVR instructions one operation at a time, and nothing
+looked at them again. It now prints operations such as `ld2 r16, fp, -4`,
+listed at the top of `mach/avr/mcg/expand.c`. When the whole module has been
+read, these stages turn them into instructions:
+
+| File | Work |
+| --- | --- |
+| `expand.c` | reads the text into instructions on single bytes, and a flow graph |
+| `simplify.c` | value numbering, dead code, renaming to avoid moves, frame bytes kept in registers or sharing a place |
+| `lower.c` | frame or no frame, argument area, addresses in Z, compares |
+| `outline.c` | one copy of sequences that the module repeats |
+| `layout.c` | equal block ends, block order, branch sizes, output |
+
+`lower.c` tries each procedure without a frame, with a frame and stored
+arguments, and with a frame and pushed arguments, and keeps the smallest. In a
+frame, Y is the hardware SP, so every offset is positive and `ldd` and `std`
+reach 63 bytes. A procedure that `gto` can enter keeps Y at the EM frame base.
+
+Branches are sized within the module. Calls and jumps to other modules stay
+4 bytes, because the linker does not relax them.
+
+A shared sequence never touches SP, and may contain a call only as its last
+instruction, which becomes a jump. The procedure then finds its arguments at
+the usual place.
+
+The register interface of `libem` changed; `libem.s` describes it. The file
+still assembles as a whole, which CrispLib relies on. `libem.a` has a member
+for each `! member` line.
+
+The shared `mcg` has three new options that only the AVR table sets:
+`WORD_SHIFT_COUNT`, `PLATFORM_EMITS_CODE` and `PLATFORM_PARALLEL_MOVES`. For
+360 C files at word size 4 the Thumb output is the same as before. The other
+`mcg` targets were not compared.
+
+### Errors found on the way
+
+* A shift of a long took its count as four bytes from the stack, where EM has
+  a word. `shifts.c` returned 99 with the old code generator.
+* A `switch` in code that is never reached left a descriptor with labels that
+  did not exist, so the module did not assemble.
+
+One was left as it is. A statement that only reads a volatile object, such as
+`SPSR;`, produces no load, because the shared tree builder drops the unused
+value. The value has to be used.
+
+### Checks
+
+avr8js 0.21.1 ran everything; simavr was not available. The rows
+`atmega328p`, `atmega328p-driver-probe` and `atmega328p-sdk` pass. New fixtures
+in `mach/avr/tests` cover offsets around 63, arguments and results of many
+sizes, locals across a `longjmp`, branches around 128 bytes and 4 KB, and
+volatile stores. Each fixture except `landing.c` failed with a code generator
+that was broken on purpose at that point.
+
+Random C programs were compiled with avr-gcc and with ACK, and their output
+compared. The final code generator agreed on all of more than 1,300 programs.
+In a few, avr-gcc at `-O1` and `-O0` disagreed with each other, and ACK agreed
+with `-O0`. The programs have no function pointers, variable arguments,
+recursion or `setjmp`; the fixtures have those.
