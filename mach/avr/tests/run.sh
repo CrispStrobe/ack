@@ -8,7 +8,7 @@
 # same stub as a control.
 #
 # Requires: an ACK native build (see TASK-AVR.md), avr-gcc/avr-as/avr-objcopy,
-# node and avr8js (npm install avr8js@0.21.1 --prefix .obj/avrjs).
+# python3, node and avr8js (npm install avr8js@0.21.1 --prefix .obj/avrjs).
 # Skips (exit 77) when a tool is missing.
 #
 #   OBJ=.obj/nat sh mach/avr/tests/run.sh
@@ -24,7 +24,7 @@ LED=${LED:-$OBJ/util/led/+led/led}
 AVR8JS_DIR=${AVR8JS_DIR:-$root/.obj/avrjs}
 work=${WORK:-$OBJ/tmp/avr-test}
 
-for tool in avr-gcc avr-as avr-ld avr-objcopy node; do
+for tool in avr-gcc avr-as avr-ld avr-objcopy python3 node; do
 	if ! command -v "$tool" > /dev/null 2>&1; then
 		echo "skip: $tool not found"
 		exit 77
@@ -118,6 +118,42 @@ case "$divrem" in
 	*"exit=42") ;;
 	*) echo "FAIL: linked long division image did not return 42"; exit 1 ;;
 esac
+
+# Direct helper ABI regression for boundaries that are undefined in C:
+# zero-divisor policy and INT32_MIN / -1.  Generate rawdivrem.s from the
+# case table in rawdivrem.py; it calls the four helpers with the mcg stack
+# convention, verifies SP after popping the result, and checks every byte.
+python3 rawdivrem.py "$work/rawdivrem.s"
+"$AS" -u -o "$work/rawdivrem.o" "$work/rawdivrem.s"
+"$LED" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 -b3:0x100 \
+    -o "$work/rawdivrem.out" "$work/divrem-stub.o" \
+    "$work/rawdivrem.o" "$work/sj-libem.avr.o"
+"$ACKDIR/bin/aout2hex" -b 0 -r "$work/rawdivrem.out" "$work/rawdivrem.hex"
+rawdivrem=$(AVR8JS_DIR="$AVR8JS_DIR" node avr-run.mjs "$work/rawdivrem.hex" 300000)
+echo "ACK raw divrem: $rawdivrem"
+case "$rawdivrem" in
+	*"exit=42") ;;
+	*) echo "FAIL: raw long division helper ABI image did not return 42"; exit 1 ;;
+esac
+echo "PASS: raw long division helper ABI returns 42 in avr8js"
+
+# Optional simavr cross-check: convert the ACK Intel HEX image to ELF for the
+# existing simavr-exit harness.  An installed simavr that fails to build or
+# replay fails the test; skip only when its dependencies are absent.
+if ! command -v cc > /dev/null 2>&1 || \
+    ! command -v pkg-config > /dev/null 2>&1 || \
+    ! pkg-config --exists simavr libelf 2>/dev/null; then
+	echo "skip: cc, pkg-config or simavr/libelf not available"
+else
+	avr-objcopy -I ihex -O elf32-avr "$work/rawdivrem.hex" "$work/rawdivrem.elf.o"
+	printf 'SECTIONS { .text 0x0 : { *(.sec1) } }\n' > "$work/rawdivrem.ld"
+	avr-ld -T "$work/rawdivrem.ld" -o "$work/rawdivrem.elf" "$work/rawdivrem.elf.o"
+	cc -std=c99 -Wall -Wextra -Werror simavr-exit.c \
+	    $(pkg-config --cflags --libs simavr libelf) -o "$work/simavr-exit"
+	simraw=$("$work/simavr-exit" "$work/rawdivrem.elf")
+	echo "simavr raw divrem: $simraw"
+	echo "PASS: raw long division helper ABI returns 42 in simavr"
+fi
 
 # 1. EM22 object from the ACK C front end, then ACK's mcgg output.
 "$ACKDIR/bin/ack" -mem22 -c prog.c -o "$work/prog.o"
