@@ -702,3 +702,112 @@ startup-copy scheme, so the fixture uses character immediates only; C main is
 called directly without `__m_a_i_n`, argc/argv or `exit()`/atexit handling.
 The prototype keeps the platform opt-in and leaves the older division-test
 commit out of this branch.
+
+## 17. SDK boundary audit on Linux, 22 December 2026
+
+Source: main `e45a97f74a07f43b4d5ae85f33072e2713e25ecb`, tree
+`a23db144ab7594e47664795d3e1c57c21474b08f`. This revision contains ACK #498
+and #499.
+
+| Tool | Version |
+| --- | --- |
+| Host | Ubuntu 24.04.5 x86-64, Linux 6.8.0-155 |
+| Build | gcc 13.3.0, GNU Make 4.3, ninja 1.11.1, Lua 5.3.6, Python 3.12.3, bison 3.8.2, flex 2.6.4 |
+| Oracles | node 24.22.1, avr8js 0.21.1, avr-gcc 7.3.0, avr-as 2.26.20160125 |
+| simavr | 1.6+dfsg-3build2 with `libsimavr-dev`; `libelf-dev` is missing |
+
+### Build and matrix
+
+    $ sed 's/^PLATS = all$/PLATS = em22/' Makefile > $S/Makefile.em22
+    $ make -f $S/Makefile.em22 OBJ=.obj PREFIX=$PWD/.obj/staging \
+        NINJA='ninja -j3' +common plat/em22/+all mach/avr/+as mach/avr/+mcg
+    $ ln -s ../../avrjs .obj/avrjs
+    $ python3 scripts/target-matrix.py --platform atmega328p \
+        --platform atmega328p-driver-probe
+
+`OBJ` must be a relative path when bubblewrap is installed. An absolute path
+fails with `bwrap: Can't find source path`.
+
+| Check | Result |
+| --- | --- |
+| `atmega328p` in avr8js | PASS: setjmp 305 instructions, divrem 16522, raw divrem 15313, `mcg` 26, all exit 42 |
+| `atmega328p-driver-probe` in avr8js | PASS: `AVR\n`, exit 42, 382 bytes, checksum 0xbb2f, 8 bytes of stack |
+| simavr inside both rows | SKIP: `pkg-config --exists simavr libelf` fails without `libelf.pc` |
+| simavr harnesses built by hand | PASS: driver image 55118 cycles, raw divrem 17451 cycles, both exit 42 |
+| `tests/mach-avr/run-tests.py` | PASS: all checks; it expects the build under `.obj/nat` |
+| Startup control: `st X+, r1` in the `.data` copy | refused, `main` returned 1 |
+| ABI control: `ldd r24, Z+4` in `avr_putc` | refused, UART was four NUL bytes |
+
+The simavr harnesses only need the runtime library:
+
+    $ cc -std=c99 -Wall -Wextra -Werror plat/atmega328p/simavr-hex.c \
+        -I/usr/include/simavr -lsimavr -l:libelf.so.1 -o simavr-hex
+
+### What an installed platform needs
+
+| Part | State |
+| --- | --- |
+| Descriptor | `plat/atmega328p/descr` names the installed `as` and `mcg` paths. It links `libem.a` and probe objects, with no `c-ansi.o`, `libsys.a`, `libc.a`, `libend.a` or `-l` mapping. |
+| Build | There is no `plat/atmega328p/build.py` or `include/`, which every `ackcfile` depends on, and no `mach/avr/libem/build.py` or `mach/avr/libend/`. A new `plat/*/build.py` joins `PLATS = all` and the release staging tree. `build.py` removes `osxarm64` from that set, and AVR needs the same treatment. |
+| CRT | `boot.s` calls `main`. `head_ac.e` compiles to 112 bytes and needs `argc`, `argv` and `envp` on the stack, plus `main`, `exit`, `environ`, `_end` and `.ignmask`. |
+| libsys | `driver-runtime.s` has `avr_putc` and `__trap`. `exit.c` needs `_exit`; stdio also needs `write` and the other file calls. |
+| libend | `probe-begin.s` and `probe-end.s` define the section markers. `_end`, `_edata` and `_etext` are missing. |
+| libc | `libcc.ansi+all_<plat>` includes the math files, which `mcg` cannot compile, so AVR needs its own source list. The string files, `abs`, `atoi`, `strtol`, `exit`, `atexit`, `puts` and `malloc` compile and assemble. |
+
+Two code generation limits stop other libc files. Neither came from #498
+or #499.
+
+* `long f(long a) { return -a; }` does not assemble. `NEG.L` emits `sbci` on
+  r2-r5, which accepts only r16-r31. `doprnt.c` stops here.
+* `extern int x[]; ... x[1]` does not assemble. The assembler refuses
+  `hi8(x+2)` for an external symbol because the relocation would lose the low
+  byte of the addend. `flushbuf.c` stops here. It affects a constant offset
+  into any object defined in another module.
+
+### Flash constants
+
+The C front end puts string literals and switch descriptors in `.rom` and
+`const` objects in `.data`. `led` places `.rom` behind `.text` in flash, but
+`mcg` loads every pointer with `ld` or `lds`, which read SRAM. A C pointer
+does not record its address space, so using LPM for literals would break
+functions that accept both literals and buffers.
+
+The fixture for the first slice, `rom-literal.c`:
+
+```c
+extern void avr_putc(int c);
+
+static const char *literal = "ROM\n";
+static const int table[2] = { 0x1234, -2 };
+
+int main(void)
+{
+    volatile int index = 0;
+    const char *s = literal;
+
+    if (table[index] != 0x1234)
+        return 1;
+    if (s[index] != 'R')
+        return 2;
+    for (; index < 4; index++)
+        avr_putc(s[index]);
+    return 42;
+}
+```
+
+The prototype column filters the `mcg` output with
+`sed '5,$s/^\.sect \.rom$/.sect .data/'`. Lines 1 to 4 keep the section
+order that `led` relies on.
+
+| | Current layout | Prototype |
+| --- | --- | --- |
+| avr8js | exit 2, no UART | exit 42, `ROM\n`, 30214 instructions, 16 bytes of stack |
+| simavr | exit 2, no UART | exit 42, `ROM\n`, 55284 cycles |
+| Flash | 406 B | 406 B |
+| `.rom` / `.data` | 6 B / 6 B | 0 B / 12 B |
+
+The existing boot copy handles the moved bytes, so `boot.s`, `led` and
+`aout2hex` stay as they are. The change belongs in `section_to_str` in
+`mach/proto/mcg/data.c`, behind a hook that only AVR sets. Each literal then
+costs its size in SRAM. `errlist.c` alone would take 666 of the 2048 bytes,
+so the bounded libc should leave it out.

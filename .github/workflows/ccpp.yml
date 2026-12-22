@@ -91,6 +91,8 @@ jobs:
       run: python3 -B scripts/test-verify-native-package.py
     - name: Test SDK artifact selection across retries
       run: python3 -B scripts/test-sdk-artifact-downloads.py
+    - name: Test target matrix skip reporting
+      run: python3 -B scripts/test-target-matrix.py
     - name: Check Linux SDK dependencies with and without an optimizer library
       run: python3 -B scripts/test-linux-runtime.py
     - name: Check reproducible MIPS assembler tables

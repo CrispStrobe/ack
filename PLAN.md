@@ -29,14 +29,6 @@ owns cross-project dependencies.
 Use the [audit workflow](doc/AUDIT-WORKFLOW.md) for comparison, failure
 controls and receipts. Claim one target or profile at a time.
 
-- [ ] **AUD-AVR — Audit the ATmega328P driver and SDK boundary.**
-  **Claimed by Claude Opus 5.6 on the VPS**, branch
-  `audit/opus-avr-sdk-vps`. Replay the AVR runtime and opt-in driver
-  rows together against a source-matched Linux SDK. Independently confirm
-  one startup or ABI failure control. Trace the minimal installed integer
-  target contract through the driver, build rules, archives and flash
-  constant access. Close with a reproducible receipt and one first
-  implementation slice for T-AVR with a named fixture and acceptance check.
 - [ ] **AUD-PR — Review the next compiler or runtime change.** Pick one
   incoming PR or recent merge. Read the affected callers, reproduce one
   baseline case, verify candidate and applicable combined-tree output, and
@@ -300,6 +292,17 @@ controls and receipts. Claim one target or profile at a time.
   in avr8js and simavr. Record library exclusions and SRAM/stack limits.
   Qualify Nano/Uno physical boot and ATmega2560 memory, vectors and
   peripheral mapping in separate cells. Coordinate soft float with T-S4.
+  Take these slices in order. [AVR notes](NOTES-AVR.md) section 17 has
+  the fixture source and measurements.
+  1. Emit AVR `mcg` constants in `.data` so the boot copy places them in
+     SRAM. Add `plat/atmega328p/rom-literal.c` to `probe-driver.sh`. It must
+     return 2 before the change and print `ROM\n` and return 42 after it, in
+     avr8js and simavr. Output of the other `mcg` targets must not change.
+  2. Make a constant offset from another module's object assemble, and fix
+     `NEG.L` for r2-r5. Compile `extern int x[]; ... x[1]` and `-a` on a
+     `long`, link two modules and run them.
+  3. Register the platform with `libsys`, `libend` and a bounded `libc`, and
+     keep it out of the default `all` until an extracted SDK passes.
 - [ ] **T-THUMB — Qualify the next Cortex-M board.** Pick one of STM32F030,
   STM32F411 or micro:bit v2. Specify flash/SRAM, reset vectors, startup,
   IRQ and UART. Run a matching emulator image with dirty RAM and exit

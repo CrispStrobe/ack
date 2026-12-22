@@ -58,8 +58,9 @@ in SDK releases.
 
 * No full libc, stdio/printf/scanf, floating point, or soft-float; only the
   boot UART (`avr_putc`) and the current AVR `libem` helpers are linked.
-* `.rom` constants are not copied or read through LPM yet, so the fixture
-  avoids string literals and read-only tables; `.data`/`.bss` copy/clear is
+* `.rom` constants are not copied or read through LPM yet, so a program that
+  reads a string literal gets SRAM contents instead. The C front end puts
+  `const` objects in `.data`, and those work. `.data`/`.bss` copy/clear is
   covered by the fixture and `boot.s`.
 * ATmega328P at 16 MHz with USART0 at 9600 8N1 only; the CPU model sets
   RAMEND 0x08FF. No ATmega2560 memory map, boot loader protocol or stack
