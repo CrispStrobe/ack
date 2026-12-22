@@ -279,6 +279,8 @@ char* hop_render(struct hop* hop)
 						break;
 
 					case IR_LABEL:
+						if (symbol_exists(ir->u.lvalue))
+							symbol_get(ir->u.lvalue)->is_used = true;
 						appendf("%s", platform_label(ir->u.lvalue));
 						break;
 

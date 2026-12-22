@@ -1347,6 +1347,7 @@ static void insn_ivalue(int opcode, arith value)
             fprintf(outputfile, "// ACK lowered switch: %s\n", platform_label(descriptor->u.lvalue));
 #endif
 
+			symbol_get(descriptor->u.lvalue)->is_switch = true;
 			parse_csa(bb_get(descriptor->u.lvalue), &jumptable);
 			emit_jumptable(targetvalue, &jumptable);
             break;
@@ -1367,6 +1368,7 @@ static void insn_ivalue(int opcode, arith value)
             fprintf(outputfile, "// ACK lowered switch: %s\n", platform_label(descriptor->u.lvalue));
 #endif
 
+			symbol_get(descriptor->u.lvalue)->is_switch = true;
 			parse_csb(bb_get(descriptor->u.lvalue), &jumptable);
 			emit_jumptable(targetvalue, &jumptable);
             break;

@@ -133,6 +133,25 @@ case "$names" in
 esac
 echo "PASS: C functions named like instructions return 42 in avr8js"
 
+# Switches are lowered to compares, and their descriptors must not take SRAM.
+"$ACKDIR/bin/ack" -mem22 -c switch.c -o "$work/switch.o"
+"$MCG" "$work/switch.o" > "$work/switch.ack.s"
+if grep -q '[.]data[1248]' "$work/switch.ack.s"; then
+	echo "FAIL: unused switch descriptors were emitted"; exit 1
+fi
+"$AS" -u -o "$work/switch.avr.o" "$work/switch.ack.s"
+"$LED" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 \
+    -o "$work/switch.out" "$work/sj-stub.o" "$work/switch.avr.o" \
+    "$work/sj-libem.avr.o" "$work/sj-end.o"
+"$ACKDIR/bin/aout2hex" -b 0 -r "$work/switch.out" "$work/switch.hex"
+switch=$(AVR8JS_DIR="$AVR8JS_DIR" node avr-run.mjs "$work/switch.hex" 200000)
+echo "ACK switch: $switch"
+case "$switch" in
+	*"exit=42") ;;
+	*) echo "FAIL: linked switch image did not return 42"; exit 1 ;;
+esac
+echo "PASS: switches return 42 without descriptors in SRAM"
+
 # Compile and link calls to all four long division helpers. The fixture
 # checks signed truncation, remainder sign and the full unsigned range.
 "$ACKDIR/bin/ack" -mem22 -c divrem.c -o "$work/divrem.o"

@@ -52,6 +52,8 @@ struct symbol
 	bool is_defined : 1;
 	bool is_exported : 1;
 	bool is_proc : 1;
+	bool is_switch : 1; /* a descriptor that csa or csb read */
+	bool is_used : 1;   /* named by generated code */
 };
 
 enum
@@ -99,6 +101,7 @@ extern void data_block(const uint8_t* data, size_t datalen, size_t size, bool is
 extern void data_offset(const char* label, arith offset, bool is_ro);
 extern bool data_label_referenced(const char* name);
 extern void data_bss(arith size, int init);
+extern void data_write_constants(void);
 
 extern void tb_filestart(void);
 extern void tb_fileend(void);
