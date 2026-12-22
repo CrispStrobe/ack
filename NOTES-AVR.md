@@ -644,3 +644,47 @@ The assembler/relocation suite was re-run on the same tree:
     all checks passed
 
 Platform/driver integration and soft float remain separate tasks.
+
+## 16. Experimental ATmega328P ACK driver prototype
+
+The opt-in prototype in `plat/atmega328p/descr` stages a temporary `ACKDIR`
+overlay with the rebuilt AVR `mcg`/`as`, `em_led`, `aout2hex` and EM22
+include tree, then runs one driver command for an integer-only C fixture.
+The fixture verifies initialized `.data` and zero-initialized `.bss` with
+SRAM preset to `0xa5` in both emulators. The replays read the r24:r25 return
+word at the linked `avr_terminal` instruction and run for two more UART frame
+times before comparing the captured output.
+
+    $ OBJ=/path/to/build AVR8JS_DIR=/path/to/avr8js sh plat/atmega328p/probe-driver.sh
+    driver-probe.hex: 382 bytes from 0x0
+    driver symbols: probe_word/begdata=0x100 probe_bss=0x108 bss=0x108..0x10a
+    ATmega328P driver probe: UART "AVR\n", exit 42, 382 bytes flash,
+      checksum 0x0000bb2f, EOF ok, 8 bytes peak stack,
+      30084 instructions to terminal (46724 run)
+    PASS: avr8js replay refused wrong terminal PC, exit word and UART output
+    PASS: avr8js replay refused missing EOF and non-HEX text
+    simavr: cycles=55118 exit=42 uart="AVR\n" bytes=4
+    PASS: simavr replay refused wrong terminal PC, exit word and UART output
+
+The avr8js replay checks each Intel HEX record checksum, contiguous data
+within the 32 KiB flash boundary and the final EOF record. The simavr helper
+bounds the image to 32 KiB before loading it and captures bytes from simavr's
+UART output IRQ. An installed simavr that fails to compile or replay fails
+the probe. Missing compiler, pkg-config, libsimavr or libelf skips the simavr
+check. The target matrix runs the probe in the `atmega328p-driver-probe` row.
+
+The full runtime suite used a new temporary `WORK` directory with the rebuilt
+SDK.  `mach/avr/tests/run.sh` passed: setjmp 1538 bytes, instructions=305,
+exit=42; divrem 3340 bytes, instructions=16522, exit=42; ACK mcg 26/42 and
+avr-gcc 8/42.  `tests/mach-avr/run-tests.py` reported all checks passed.  The
+existing startup, console and frontend probes also passed: startup smoke 165
+bytes and 9.9964 ms, console BASIC 326 bytes (32 B SRAM, 10 B stack), console
+Pascal 350 bytes (46 B SRAM, 14 B stack), and both frontend objects assembled.
+
+Exact limitations: the descriptor is not installed by default and there is no
+`plat/atmega328p/build.py`; no full libc/stdio/scanf, float/soft-float,
+ATmega2560 map or stack guard; `.rom` constants still need a flash/LPM or
+startup-copy scheme, so the fixture uses character immediates only; C main is
+called directly without `__m_a_i_n`, argc/argv or `exit()`/atexit handling.
+The prototype keeps the platform opt-in and leaves the older division-test
+commit out of this branch.

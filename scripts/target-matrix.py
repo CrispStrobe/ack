@@ -222,6 +222,16 @@ PLATFORMS = [
         "note": "AVR images in avr8js",
     },
     {
+        "name": "atmega328p-driver-probe",
+        "targets": ["atmega328p", "avr"],
+        "requires": ["plat/atmega328p/probe-driver.sh",
+                     "{obj}/avrjs/node_modules/avr8js/package.json"],
+        "tools": ["node"],
+        "cmd": ["env", "ACKDIR={staging}", "OBJ={obj}", "AVR8JS_DIR={obj}/avrjs",
+                "sh", "plat/atmega328p/probe-driver.sh"],
+        "note": "Opt-in ACK driver to Intel HEX and exact UART/exit replay on ATmega328P",
+    },
+    {
         "name": "rp2040",
         "targets": ["rp2040"],
         "requires": ["tests/rp2040/run-tests.py"],

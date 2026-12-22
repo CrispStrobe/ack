@@ -22,6 +22,55 @@ node plat/atmega328p/replay-startup.mjs "$work/probe.hex" "$AVR8JS_DIR"
 The measured D9 pulse is 9.9964 ms. This 165-byte fixture uses one
 initialized byte and one zero-initialized byte of SRAM.
 
+## Experimental ACK driver prototype
+
+`plat/atmega328p/descr` and `probe-driver.sh` are an opt-in prototype for one
+ATmega328P ACK driver command. The script stages a temporary `ACKDIR` overlay
+from an existing ACK native build, assembles the platform boot/probe objects,
+and runs `ack -matmega328p -o driver-probe.hex driver-probe.c`; the ACK driver
+then runs `cpp`, `cem`, `opt`, `be` (`mcg`), `as`, `led` and `cv` (`aout2hex
+-b 0 -r`). The resulting Intel HEX image is replayed by `replay-driver.mjs`
+on avr8js and, when `cc`, `pkg-config`, libsimavr and libelf are installed, by
+`simavr-hex.c` on simavr. An installed simavr that fails to build or replay
+is a test failure; only absent dependencies skip the simavr check.
+
+```sh
+OBJ=/path/to/ack-build AVR8JS_DIR=/path/to/avr8js \
+    sh plat/atmega328p/probe-driver.sh
+```
+
+The fixture `driver-probe.c` is integer-only and emits `AVR\n` through the
+boot console (`avr_putc`). It also keeps an initialized word in `.data` and a
+zero-initialized word in `.bss` and returns distinct failure words if the
+boot copy and clear routines fail to produce `0x1234` and zero. Both replays
+fill SRAM with `0xa5` before reset so the fixture exercises both routines.
+The replays read `main`'s return word from r24:r25 at the linked
+`avr_terminal` loop and allow two UART frame times for pending output.
+The fixture produced UART `AVR\n`, exit 42, 382 bytes of flash and 8 bytes
+of peak stack. Both replays reject an incorrect terminal PC, exit word or
+UART line. The avr8js replay also rejects missing EOF and non-HEX text.
+
+The `atmega328p-driver-probe` row in the target matrix runs this same script
+with the staged host tools and pinned avr8js. The descriptor is opt-in. The
+default build still needs a platform build definition and installed
+`libsys`, `libc` and `libend` archives before it can include this target
+in SDK releases.
+
+* No full libc, stdio/printf/scanf, floating point, or soft-float; only the
+  boot UART (`avr_putc`) and the current AVR `libem` helpers are linked.
+* `.rom` constants are not copied or read through LPM yet, so the fixture
+  avoids string literals and read-only tables; `.data`/`.bss` copy/clear is
+  covered by the fixture and `boot.s`.
+* ATmega328P at 16 MHz with USART0 at 9600 8N1 only; the CPU model sets
+  RAMEND 0x08FF. No ATmega2560 memory map, boot loader protocol or stack
+  overflow guard is implemented.
+* C `main` is called directly by `boot.s`; there is no C runtime startup,
+  argc/argv, `exit()`/atexit processing, or return-value flush. The clean exit
+  convention is the boot terminal self-jump with `main`'s r24:r25 return word.
+* The prototype `simavr-hex.c` bounds HEX loads to the 32 KiB ATmega328P flash,
+  loads the exact bytes with `avr_loadcode`, captures UART output through
+  simavr's output IRQ event and waits for the final byte inside its budget.
+
 With the same native build, run
 `OBJ=/path/to/build sh plat/atmega328p/probe-frontends.sh` to compile
 and assemble one ACK Pascal external call and one ACK EM BASIC program
