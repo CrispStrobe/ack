@@ -811,3 +811,37 @@ The existing boot copy handles the moved bytes, so `boot.s`, `led` and
 `mach/proto/mcg/data.c`, behind a hook that only AVR sets. Each literal then
 costs its size in SRAM. `errlist.c` alone would take 666 of the 2048 bytes,
 so the bounded libc should leave it out.
+
+## 18. Constants in data space, 22 December 2026
+
+The `CONSTANTS_IN_DATA` option in `mach/avr/mcg/table` makes
+`mach/proto/mcg/data.c` place read-only data in `.data`. `boot.s`, `led` and
+`aout2hex` are unchanged. Two consumers had relied on flash constants:
+
+* `_prstr` in `console-probe-runtime.s` read the BASIC string descriptor with
+  `lpm`. It now uses `ld`.
+* `setjmp-stub.s` copied the setjmp descriptor from a fixed `.rom` address.
+  It now copies `.data` in the same way as `boot.s`.
+
+CrispLib `f25dda7` uses `lpm` only on hand-written `.rom` tables, which stay in
+flash, and in `ack-read-char.s`, which handles SRAM and flash addresses.
+
+| Check | Before | After |
+| --- | --- | --- |
+| `rom-literal.c` in avr8js and simavr | exit 2 | `ROM\n`, exit 42, 406 bytes |
+| `driver-probe.c` | 382 bytes, checksum 0xbb2f | the same |
+| Linked setjmp | 305 instructions, 1538 bytes | 310 instructions, 1380 bytes |
+| Console BASIC / Pascal static SRAM | 32 / 46 bytes | 48 / 62 bytes |
+| L293D BASIC / Pascal static SRAM | 60 / 54 bytes | 124 / 174 bytes |
+| EM22 libc modules that `mcg` compiles | 152 of 181 | 152 of 181, only section and alignment lines differ |
+| Thumb output for the same 181 modules | | identical |
+
+The two simavr runs used the harness built by hand in section 17.
+
+`mcg` turns a switch into compares but still emits its descriptor, which
+nothing reads. A switch with four cases wastes 14 bytes, now in SRAM:
+
+```c
+int f(int n) { switch (n) { case 1: return 10; case 2: return 20;
+               case 3: return 30; case 4: return 41; } return 0; }
+```

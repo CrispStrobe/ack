@@ -62,6 +62,18 @@ static const char* section_to_str(int section)
 	}
 }
 
+/* A backend whose loads cannot reach .rom (AVR reads flash only with LPM)
+ * sets CONSTANTS_IN_DATA; its startup code copies them to RAM. */
+static int constant_section(bool is_ro)
+{
+#ifdef MCGG_OPTION_CONSTANTS_IN_DATA
+	(void)is_ro;
+	return SECTION_DATA;
+#else
+	return is_ro ? SECTION_ROM : SECTION_DATA;
+#endif
+}
+
 static void align_to(int alignment)
 {
 	fprintf(outputfile, "\t.align %d\n", alignment);
@@ -114,7 +126,7 @@ void data_int(arith data, size_t size, bool is_ro)
 {
 	bool had_pending = (pending != NULL);
 
-	emit_header(is_ro ? SECTION_ROM : SECTION_DATA);
+	emit_header(constant_section(is_ro));
     assert((size == 1) || (size == 2) || (size == 4) || (size == 8));
 	if (!had_pending && size >= EM_wordsize)
 		align_to_word();
@@ -131,7 +143,7 @@ void data_float(const char* data, size_t size, bool is_ro)
 	bool had_pending = (pending != NULL);
 	int alignment = (int)size > (int)EM_wordsize ? (int)size : (int)EM_wordsize;
 
-	emit_header_aligned(is_ro ? SECTION_ROM : SECTION_DATA, alignment);
+	emit_header_aligned(constant_section(is_ro), alignment);
     assert((size == 4) || (size == 8));
 	if (!had_pending)
 		/* The frontend has already laid out an aggregate's fields and
@@ -155,7 +167,7 @@ void data_block(const uint8_t* data, size_t datalen, size_t size, bool is_ro)
     const uint8_t* end = data + datalen;
     const uint8_t* p = data;
 
-	emit_header(is_ro ? SECTION_ROM : SECTION_DATA);
+	emit_header(constant_section(is_ro));
 
     start = p = data;
     while (p < end)
@@ -203,7 +215,7 @@ void data_block(const uint8_t* data, size_t datalen, size_t size, bool is_ro)
 void data_offset(const char* label, arith offset, bool is_ro)
 {
 	bool had_pending = (pending != NULL);
-	int section = is_ro ? SECTION_ROM : SECTION_DATA;
+	int section = constant_section(is_ro);
 	int alignment = (int)EM_wordsize;
 
 #ifdef MCGG_OPTION_ALIGN_POINTER_DATA

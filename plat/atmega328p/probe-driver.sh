@@ -120,6 +120,17 @@ for malformed in no-eof non-hex; do
 done
 echo "PASS: avr8js replay refused missing EOF and non-HEX text"
 
+# String literals are data-space constants: main returns 2 when a literal does
+# not read back through an ordinary pointer.
+ACKDIR="$overlay" "$overlay/bin/ack" -matmega328p -t \
+    -o "$work/rom-literal.hex" "$platform/rom-literal.c"
+literal_hex=$("$staging/bin/anm" -n "$work/rom-literal.out" |
+    awk '$NF == "avr_terminal" { print $1; exit }')
+[ -n "$literal_hex" ] || { echo "FAIL: rom-literal has no terminal symbol"; exit 1; }
+literal_dec=$((0x$literal_hex))
+node "$platform/replay-driver.mjs" "$work/rom-literal.hex" "$avr8js" \
+    "$literal_dec" ROM 42
+
 # An installed simavr that fails to build or replay is a failure; skip only
 # when the compiler or simavr/libelf dependencies are genuinely absent.
 if ! command -v cc >/dev/null 2>&1 || ! command -v pkg-config >/dev/null 2>&1 || \
@@ -133,6 +144,8 @@ else
     simout=$("$work/simavr-hex" "$work/driver-probe.hex" \
         "$terminal_dec" AVR 42)
     echo "simavr: $simout"
+    litout=$("$work/simavr-hex" "$work/rom-literal.hex" "$literal_dec" ROM 42)
+    echo "simavr rom-literal: $litout"
     if "$work/simavr-hex" "$work/driver-probe.hex" \
         "$terminal_dec" AVR 43 >/dev/null 2>&1; then
         echo "FAIL: simavr accepted a wrong exit word"; exit 1

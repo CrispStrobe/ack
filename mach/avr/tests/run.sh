@@ -75,8 +75,8 @@ echo "PASS: setjmp and live-through long arithmetic compile"
 # Linked setjmp/longjmp image. The compiled setjmp.c uses blm, which mcg
 # turns into a call to libem's .bls4 helper. Assemble everything with ACK's
 # assembler (as -u makes the unresolved helper call external), link with
-# .text at 0 and .rom at 0x600 (the fixture stub copies that one-word
-# descriptor into SRAM), convert with aout2hex -r and execute in avr8js.
+# .text at 0 and .data at 0x100 (the fixture stub copies .data into SRAM),
+# convert with aout2hex -r and execute in avr8js.
 "$ACKDIR/bin/ack" -mem22 -c setjmp.c \
     -I"$root/lang/cem/libcc.ansi/headers" -o "$work/sj-test.o"
 "$MCG" "$work/sj-test.o" > "$work/sj-test.ack.s"
@@ -84,10 +84,11 @@ echo "PASS: setjmp and live-through long arithmetic compile"
 "$AS" -u -o "$work/sj-test.avr.o" "$work/sj-test.ack.s"
 "$AS" -u -o "$work/sj-libem.avr.o" "$root/mach/avr/libem/libem.s"
 "$AS" -u -o "$work/sj-stub.o" setjmp-stub.s
+"$AS" -u -o "$work/sj-end.o" "$root/plat/atmega328p/probe-end.s"
 "$LED" -a0:2 -a1:2 -a2:2 -a3:8 \
-    -b0:0 -b1:0x600 -b2:0x100 -b3:0x100 \
+    -b0:0 -b2:0x100 \
     -o "$work/sj.out" "$work/sj-stub.o" "$work/sj-test.avr.o" \
-    "$work/sj-lib.avr.o" "$work/sj-libem.avr.o"
+    "$work/sj-lib.avr.o" "$work/sj-libem.avr.o" "$work/sj-end.o"
 "$ACKDIR/bin/aout2hex" -b 0 -r "$work/sj.out" "$work/sj.hex"
 sj=$(AVR8JS_DIR="$AVR8JS_DIR" node avr-run.mjs "$work/sj.hex" 200000)
 echo "ACK setjmp: $sj"

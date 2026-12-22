@@ -10,6 +10,20 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-22 — AVR string literals in data space
+
+AVR `mcg` now puts constants in `.data`, and the boot code copies them to
+SRAM. `plat/atmega328p/rom-literal.c` returned 2 with the old code generator.
+It now prints `ROM\n` and returns 42 in avr8js and simavr, and the driver
+probe runs it. simavr was run by hand because `libelf.pc` is missing on the
+host. The other `mcg` backends do not set the option. Thumb output was
+identical for all 181 EM22 libc modules.
+
+Constants now use SRAM. The L293D Pascal image went from 54 to 174 bytes of
+static SRAM and the BASIC image from 60 to 124. Both still build with CrispLib
+`25438d1`, but the Brickwright motor replay was not repeated.
+[AVR notes](NOTES-AVR.md) section 18 has the details.
+
 ## 2026-12-22 — AVR SDK boundary audit on Linux
 
 The audit replayed ACK #498 and #499 together at main `e45a97f74`, tree

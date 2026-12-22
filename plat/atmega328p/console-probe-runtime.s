@@ -27,11 +27,11 @@ _prstr:
 	ldd r26, Z+3
 	ldd r27, Z+4
 	movw r30, r26
-	lpm r26, Z+
-	lpm r27, Z+
+	ld r26, Z+
+	ld r27, Z+
 	adiw r30, 2
-	lpm r20, Z+
-	lpm r21, Z+
+	ld r20, Z+
+	ld r21, Z+
 1:
 	mov r18, r20
 	or r18, r21

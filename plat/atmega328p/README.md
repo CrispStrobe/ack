@@ -46,7 +46,9 @@ boot copy and clear routines fail to produce `0x1234` and zero. Both replays
 fill SRAM with `0xa5` before reset so the fixture exercises both routines.
 The replays read `main`'s return word from r24:r25 at the linked
 `avr_terminal` loop and allow two UART frame times for pending output.
-The fixture produced UART `AVR\n`, exit 42, 382 bytes of flash and 8 bytes
+`rom-literal.c` checks that a string literal reads back through an ordinary
+pointer. It prints `ROM\n` and returns 42, or 2 if the literal is wrong.
+The `driver-probe.c` fixture produced UART `AVR\n`, exit 42, 382 bytes of flash and 8 bytes
 of peak stack. Both replays reject an incorrect terminal PC, exit word or
 UART line. The avr8js replay also rejects missing EOF and non-HEX text.
 
@@ -58,10 +60,9 @@ in SDK releases.
 
 * No full libc, stdio/printf/scanf, floating point, or soft-float; only the
   boot UART (`avr_putc`) and the current AVR `libem` helpers are linked.
-* `.rom` constants are not copied or read through LPM yet, so a program that
-  reads a string literal gets SRAM contents instead. The C front end puts
-  `const` objects in `.data`, and those work. `.data`/`.bss` copy/clear is
-  covered by the fixture and `boot.s`.
+* The compiler puts constants in `.data`, and `boot.s` copies them to SRAM,
+  so ordinary pointers can read string literals. Each literal uses SRAM as
+  well as flash. Hand-written `.rom` data stays in flash and needs LPM.
 * ATmega328P at 16 MHz with USART0 at 9600 8N1 only; the CPU model sets
   RAMEND 0x08FF. No ATmega2560 memory map, boot loader protocol or stack
   overflow guard is implemented.
@@ -83,8 +84,7 @@ Native BASIC and Pascal still need the platform description and their
 EM22 runtime and file startup. Pascal's default 1024-byte file buffers
 produce 2076 bytes of static storage in a small program with output,
 so the platform needs matched compact compiler and runtime buffer sizes.
-BASIC requires its console and string routines. The general target also
-needs a scheme for constants that the compiler addresses as ordinary data.
+BASIC requires its console and string routines.
 
 Build both fixtures from source and verify native UART output by running
 this from the ACK checkout.
@@ -99,12 +99,12 @@ final output byte.
 
 | Fixture | UART | Flash | Static SRAM | Peak stack |
 | --- | --- | ---: | ---: | ---: |
-| ACK EM BASIC `PRINT` | `AVR` | 326 B | 32 B | 10 B |
-| ACK Pascal external UART call | `P` | 350 B | 46 B | 14 B |
+| ACK EM BASIC `PRINT` | `AVR` | 326 B | 48 B | 10 B |
+| ACK Pascal external UART call | `P` | 350 B | 62 B | 14 B |
 
 These measurements use the small assembly runtime in
 `console-probe-runtime.s`. Its entry points implement the operations the two
-fixtures exercise, including reading a BASIC string descriptor from flash.
+fixtures exercise, including reading a BASIC string descriptor.
 
 ## Wired L293D motor probe
 
@@ -143,7 +143,9 @@ Pascal language runtimes.
 | ACK EM BASIC | 9,953 B | 60 B | 250.286 / 260.285 / 120.285 ms | 8.223 ms |
 | ACK Pascal | 9,177 B | 54 B | 250.273 / 260.272 / 120.272 ms | 8.207 ms |
 
-Both board replays used CrispLib `25438d1` and bw-board `c35b7c38`.
+Both board replays used CrispLib `25438d1` and bw-board `c35b7c38`. They
+predate constants in `.data`. Current builds use 124 bytes of static SRAM for
+BASIC and 174 bytes for Pascal, and the motor replay has not been repeated.
 
 ## Wired SPI and I²C devices
 
