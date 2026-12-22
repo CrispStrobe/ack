@@ -1,4 +1,4 @@
-#include <stdint.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include "sim_avr.h"
 #include "sim_elf.h"
@@ -29,7 +29,7 @@ int main(int argc, char **argv)
         if (pc < avr->flashend && avr->pc == pc &&
                 avr->flash[pc] == 0xff && avr->flash[pc + 1] == 0xcf) {
             unsigned result = avr->data[0x100] | (avr->data[0x101] << 8);
-            printf("cycles=%llu exit=%u\n", (unsigned long long)avr->cycle, result);
+            printf("cycles=%" PRIu64 " exit=%u\n", avr->cycle, result);
             passed = result == 42;
             break;
         }
