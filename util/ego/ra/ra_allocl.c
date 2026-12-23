@@ -196,9 +196,12 @@ static lset proc_inits(proc_p p, item_p item, bblock_p ini)
 {
 	lset s = Lempty_set();
 
-	if (item->it_type != LOCALVAR || item->i_t.it_off >= 0)
+	if (MUST_INIT(item, ini) && (item->it_type != LOCALVAR || item->i_t.it_off >= 0))
 	{
-		/* only local variables need not be initialized */
+		/* Only local variables need not be initialized, nor a
+		 * parameter whose value is not used: another item may
+		 * be in the register at that point.
+		 */
 		Ladd(ini, &s);
 	}
 	return s;
