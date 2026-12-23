@@ -1,8 +1,9 @@
 # ACK 0.1.0-rc.4 — draft release notes
 
 ACK 0.1.0-rc.4 fixes several errors that made the compiler produce wrong code,
-and adds targets for the ATmega328P and three Cortex-M boards. Programs built
-with rc.3 at `-O3` or `-O4`, for ARM, PowerPC or the 68000 family, should be rebuilt.
+and adds targets for the ATmega328P and three Cortex-M boards. Rebuild
+programs that were built with rc.3 if they use `-O3` or `-O4`, assign structs
+of a few bytes in C, or run on ARM, PowerPC or the 68000 family.
 
 ## Compiler errors fixed since rc.3
 
@@ -29,8 +30,9 @@ These errors are also in rc.3.
   the program could use the old value of a member.
 - **All targets, `-O2` and higher:** the compiler stopped at a function with
   more than 500 labels and at a file with more than 1000 functions.
-- **PowerPC:** the same at every level for larger structs, and for a `double`
-  in a union with an integer.
+- **PowerPC:** at every level, the program could use the old value of a member
+  after a copy of a larger struct, or of an integer in a union after a
+  `double` was stored there.
 - **68000 family:** some calculations with `long long` used an old value of a
   register, or a comparison left out its test.
 - **PowerPC:** at every level, a branch that compares an unsigned number with a
