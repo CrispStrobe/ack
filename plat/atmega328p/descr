@@ -1,9 +1,7 @@
-# Experimental ATmega328P ACK driver descriptor (opt-in prototype).
+# ATmega328P (Uno R3, Nano) at 16 MHz: integer C with the EM22 data model.
 #
-# This is the EM22/AVR data model with the existing AVR mcg/as and the
-# ATmega328P boot/console probe runtime.  It is not installed as a release
-# platform yet and does not provide a full C library, floating point or an
-# ATmega2560 memory map.
+# Flash is at 0 and SRAM at 0x100. The startup copies .data, which includes
+# the C constants, from behind the code (endrom) into SRAM.
 var w=2
 var wa=2
 var p=2
@@ -49,11 +47,13 @@ name led
 	mapflag -i SEPID=-b0:0
 	args {ALIGN} {SEPID?} \
 		(.e:{HEAD}={PLATFORMDIR}/boot.o) \
-		{PLATFORMDIR}/probe-begin.o \
+		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
 		-o > < \
-		{PLATFORMDIR}/driver-runtime.o \
-		{PLATFORMDIR}/libem.a \
-		{PLATFORMDIR}/probe-end.o
+		(.e:{TAIL}={PLATFORMDIR}/libc.a \
+		           {PLATFORMDIR}/libsys.a \
+		           {PLATFORMDIR}/libem.a \
+		           {PLATFORMDIR}/libsys.a \
+		           {PLATFORMDIR}/libend.a)
 	linker
 end
 

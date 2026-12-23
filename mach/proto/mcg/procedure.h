@@ -16,6 +16,8 @@ struct procedure
     int locals_size;
     int spills_size;
     int saved_size;
+    bool has_volatile; /* EM nop: some memory access is volatile */
+    ARRAYOF(struct local) volatiles; /* locals with a volatile access */
     bool save_all_registers; /* EM mes 11: nonlocal goto/coroutine boundary */
     int fp_to_ab; /* argument base (indexes up) */
     int fp_to_lb; /* locals base (indexes down) */

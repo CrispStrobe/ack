@@ -14,21 +14,29 @@
  *     (lret); both are volatile so nothing has to be saved around them.
  *   - r0 (tmp) and r1 are scratch: `mul` writes r1:r0, so nothing holds a
  *     value in r1.
- *   - X (r26:r27) and Z (r30:r31) are scratch pointers, Y (r28:r29) is the
- *     frame pointer and the base of every local.
+ *   - Z (r30:r31) is the scratch pointer, Y (r28:r29) is the frame pointer.
+ *     r10-r15 are not used.
  *   - only r16..r31 can take an 8-bit immediate (ldi/andi/ori/subi/sbci/cpi),
  *     so every allocatable *int* register lives there: r16-r27, six pairs.
  *     AVR is short of registers and meg's allocator has no reload for a
  *     spilled value used inside a basic block, so the width matters.
  *
- * Comparisons are done the 8-bit way: the compare pattern emits cp/cpc and
- * leaves the flags to its consumer, whose emit is inlined into the same hop,
- * so the flags survive.  `cr` and `ucr` are fragments (text) that mark the
- * signedness; the branch pattern picks brlt/brlo/brge/brsh accordingly.
+ * The emit strings are not AVR instructions.  They are the pseudo operations
+ * that expand.c describes, and the passes after it (avr.h) produce the
+ * instructions.  An operand register stands for its whole pair or quad.
+ *
+ * A compare and the jump or boolean that uses it are always in one hop: `cr`
+ * and `ucr` are fragments (text) that hold the compare and mark its
+ * signedness, and the consumer names the condition.
  */
 
 OPTIONS
     UNIQUE_SPILL_HOMES;
+    CONSTANTS_IN_DATA;
+    DROP_SWITCH_DESCRIPTORS;
+    PLATFORM_EMITS_CODE;
+    PLATFORM_PARALLEL_MOVES;
+    WORD_SHIFT_COUNT;
 
 REGISTERS
 
@@ -39,18 +47,17 @@ REGISTERS
     r24 named("r24", "r25")                                          int volatile iret;
     rx named("r26", "r27")                                           int volatile;
 
-    /* The long quads sit below r16 because they only ever see mov/add/adc:
-     * they are saved across calls by the prologue (l0) or hold a return
-     * value (lr). */
-    l0 named("r2", "r3", "r4", "r5")                                 long;
+    /* A long takes two of the pairs above, or a quad below r16 that has no
+     * instructions with a constant: l0 is saved by the prologue, and lr holds
+     * a long result. */
+    q16 named("r16", "r17", "r18", "r19") aliases(r16, r18)          long volatile;
+    q20 named("r20", "r21", "r22", "r23") aliases(r20, r22)          long volatile;
+    q24 named("r24", "r25", "r26", "r27") aliases(r24, rx)           long volatile;
     lr named("r6", "r7", "r8", "r9")                                 long volatile lret;
+    l0 named("r2", "r3", "r4", "r5")                                 long;
 
 DECLARATIONS
 
-    ubyteX;    /* the low 8 bits are valid, the rest is undefined */
-    ubyte0;    /* the low 8 bits are valid, the rest is zero */
-    ushortX;   /* the low 16 bits are valid, the rest is undefined */
-    ushort0;   /* the low 16 bits are valid, the rest is zero */
 
     address fragment;
     cr fragment;
@@ -62,128 +69,92 @@ PATTERNS
 
     PAIR(BLOCK.I, BLOCK.I);
 
-/* The EM stack.  One EM22 word is two AVR bytes: push high then low so the
- * value is in memory order, and pop low then high. */
+/* The EM stack: high byte first, so that the value is in memory order. */
 
     PUSH.I(in:(int)reg)
-        emit "push %in.1"
-        emit "push %in.0"
+        emit "push2 %in"
         cost 4;
 
     out:(int)reg = POP.I
-        emit "pop %out.0"
-        emit "pop %out.1"
+        emit "pop2 %out"
         cost 4;
 
     PUSH.L(in:(long)reg)
-        emit "push %in.3"
-        emit "push %in.2"
-        emit "push %in.1"
-        emit "push %in.0"
+        emit "push4 %in"
         cost 8;
 
     out:(long)reg = POP.L
-        emit "pop %out.0"
-        emit "pop %out.1"
-        emit "pop %out.2"
-        emit "pop %out.3"
+        emit "pop4 %out"
         cost 8;
 
 /* Return: the value has to be in the iret pair (r24:r25) or the lret quad. */
 
     SETRET.I(in:(iret)reg)
-        emit "! setret.i: the value is already in r24:r25"
+        emit "mov2 r24, %in"
+        emit "rets 2"
         cost 1;
 
     SETRET.L(in:(lret)reg)
-        emit "mov r6, %in.0"
-        emit "mov r7, %in.1"
-        emit "mov r8, %in.2"
-        emit "mov r9, %in.3"
+        emit "mov4 r6, %in"
+        emit "rets 4"
         cost 8;
 
-/* Stack pointer and frame pointer.  Y is the EM frame pointer and the base of
- * every local; SP lives in the I/O file, so it has to be loaded and stored
- * explicitly. */
+/* Stack pointer and frame pointer. */
 
     STACKADJUST.I(delta:CONST.I)
-        emit "in r0, 0x3f"
-        emit "cli"
-        emit "in r30, 0x3d"
-        emit "in r31, 0x3e"
-        emit "subi r30, lo8(0-$delta)"
-        emit "sbci r31, hi8(0-$delta)"
-        emit "out 0x3e, r31"
-        emit "out 0x3d, r30"
-        emit "out 0x3f, r0"
+        emit "asp $delta"
         cost 18;
 
     STACKADJUST.I(in:(int)reg)
-        emit "in r0, 0x3f"
-        emit "cli"
-        emit "in r30, 0x3d"
-        emit "in r31, 0x3e"
-        emit "add r30, %in.0"
-        emit "adc r31, %in.1"
-        emit "out 0x3e, r31"
-        emit "out 0x3d, r30"
-        emit "out 0x3f, r0"
+        emit "addsp %in"
         cost 18;
 
     STACKADJUST.I(NEG.I(in:(int)reg))
-        emit "in r0, 0x3f"
-        emit "cli"
-        emit "in r30, 0x3d"
-        emit "in r31, 0x3e"
-        emit "sub r30, %in.0"
-        emit "sbc r31, %in.1"
-        emit "out 0x3e, r31"
-        emit "out 0x3d, r30"
-        emit "out 0x3f, r0"
+        emit "subsp %in"
         cost 18;
 
+/* EM's stack pointer is the address of the top byte, but the hardware SP
+ * points at the free byte below it. */
+
     out:(int)reg = GETSP.I
-        emit "in %out.0, 0x3d"
-        emit "in %out.1, 0x3e"
-        cost 4;
+        emit "getsp %out"
+        cost 8;
 
     SETSP.I(in:(int)reg)
-        emit "in r0, 0x3f"
-        emit "cli"
-        emit "out 0x3e, %in.1"
-        emit "out 0x3d, %in.0"
-        emit "out 0x3f, r0"
-        cost 12;
+        emit "setsp %in"
+        cost 14;
+
+/* The frame base leaves the procedure: it becomes a static link. */
 
     out:(int)reg = GETFP.I
-        emit "movw %out, r28"
+        emit "getfp %out"
         cost 2;
 
     SETFP.I(in:(int)reg)
-        emit "movw r28, %in"
+        emit "setfp %in"
+        cost 2;
+
+/* `dch' gives the Y register of the caller, which `gto' puts back.  It is the
+ * caller's frame base only if the caller has a static link. */
+
+    out:(int)reg = CHAINFP.I(GETFP.I)
+        emit "ld2 %out, fp, 0"
         cost 2;
 
     out:(int)reg = CHAINFP.I(in:(int)reg)
-        emit "movw r30, %in"
-        emit "ld %out.0, Z+"
-        emit "ld %out.1, Z"
+        emit "ld2 %out, %in, 0"
         cost 6;
 
 /* The parameter base: the frame (2 bytes of frame pointer) and the return
- * address (2 bytes) that rcall pushed, so the first parameter is at Y+4; the
- * table cannot ask for fp_to_ab (%A is not a table fragment), so the layout
- * is fixed here and platform.c sets fp_to_ab = 4 to match. */
+ * address (2 bytes) come before the first parameter.  The table cannot ask for
+ * fp_to_ab (%A is not a table fragment), so platform.c has the same 4. */
 
     out:(int)reg = FPTOAB.I(GETFP.I)
-        emit "movw %out, r28"
-        emit "subi %out.0, lo8(-4)"
-        emit "sbci %out.1, hi8(-4)"
+        emit "lea %out, 4"
         cost 6;
 
     out:(int)reg = FPTOAB.I(in:(int)reg)
-        emit "movw %out, %in"
-        emit "subi %out.0, lo8(-4)"
-        emit "sbci %out.1, hi8(-4)"
+        emit "addk2 %out, %in, 4"
         cost 6;
 
     out:(int)reg = FPTOLB.I(in:(int)reg)
@@ -191,7 +162,7 @@ PATTERNS
         cost 1;
 
     out:(int)reg = FPTOLB.I(GETFP.I)
-        emit "movw %out, r28"
+        emit "getfp %out"
         cost 2;
 
     out:(int)reg = ANY.I
@@ -201,178 +172,79 @@ PATTERNS
         cost 1;
 
 /* ------------------------------------------------------------------ */
-/* Addressing modes                                                    */
-/*                                                                     */
-/* The AVR has no general "memory operand": the address has to be put   */
-/* into a pointer register first.  Z is the scratch pointer (it is not  */
-/* allocatable), and lds/sts take a 16-bit absolute address.            */
+/* Addressing modes: a base and an offset                              */
 /* ------------------------------------------------------------------ */
 
     address = addr:(int)reg
-        emit "movw r30, %addr";
+        emit "%addr, 0";
 
     address = ADD.I(addr:(int)reg, offset:CONST.I)
-        emit "movw r30, %addr; subi r30, lo8(0-$offset); sbci r31, hi8(0-$offset)";
+        emit "%addr, $offset";
 
     address = in:LOCAL.I
-        emit "movw r30, r28; subi r30, lo8(0-$in); sbci r31, hi8(0-$in)";
+        emit "fp, $in";
 
     address = ADD.I(addr:LABEL.I, offset:CONST.I)
-        emit "ldi r30, lo8($addr+$offset); ldi r31, hi8($addr+$offset)";
+        emit "$addr, $offset";
 
     address = addr:LABEL.I
-        emit "ldi r30, lo8($addr); ldi r31, hi8($addr)";
+        emit "$addr, 0";
+
+    address = addr:CONST.I
+        emit "0, $addr";
 
 /* ------------------------------------------------------------------ */
 /* Loads and stores                                                    */
 /* ------------------------------------------------------------------ */
 
     out:(int)reg = LOAD.I(addr:address)
-        emit "%addr"
-        emit "ld %out.0, Z+"
-        emit "ld %out.1, Z"
-        cost 4;
-
-    out:(int)reg = LOAD.I(addr:LABEL.I)
-        emit "lds %out.0, $addr"
-        emit "lds %out.1, $addr+1"
+        emit "ld2 %out, %addr"
         cost 4;
 
     out:(long)reg = LOAD.L(addr:address)
-        emit "%addr"
-        emit "ld %out.0, Z+"
-        emit "ld %out.1, Z+"
-        emit "ld %out.2, Z+"
-        emit "ld %out.3, Z"
+        emit "ld4 %out, %addr"
         cost 8;
 
-    out:(long)reg = LOAD.L(addr:LABEL.I)
-        emit "ldi r30, lo8($addr)"
-        emit "ldi r31, hi8($addr)"
-        emit "ld %out.0, Z+"
-        emit "ld %out.1, Z+"
-        emit "ld %out.2, Z+"
-        emit "ld %out.3, Z"
-        cost 8;
+/* A byte is always extended here, although a use may not need it: the
+ * instruction selector takes the first register that a value gets as its
+ * result, so an extension in a rule of its own would be lost for a value with
+ * several uses.  The later passes drop an extension that nothing reads. */
 
-    out:(int)ubyteX = LOADB.I(addr:address)
-        emit "%addr"
-        emit "ld %out.0, Z"
-        emit "clr %out.1"
-        cost 6;
-
-    out:(int)ubyteX = LOADB.I(addr:LABEL.I)
-        emit "lds %out.0, $addr"
-        emit "clr %out.1"
-        cost 6;
-
-    out:(int)ushortX = LOADH.I(addr:address)
-        emit "%addr"
-        emit "ld %out.0, Z+"
-        emit "ld %out.1, Z"
+    out:(int)reg = LOADB.I(addr:address)
+        emit "ld1 %out, %addr"
+        emit "zxh %out"
         cost 4;
 
-    out:(int)ushortX = LOADH.I(addr:LABEL.I)
-        emit "lds %out.0, $addr"
-        emit "lds %out.1, $addr+1"
+    out:(int)reg = LOADH.I(addr:address)
+        emit "ld2 %out, %addr"
         cost 4;
 
     STORE.I(addr:address, value:(int)reg)
-        emit "%addr"
-        emit "st Z+, %value.0"
-        emit "st Z, %value.1"
-        cost 4;
-
-    STORE.I(addr:LABEL.I, value:(int)reg)
-        emit "sts $addr, %value.0"
-        emit "sts $addr+1, %value.1"
+        emit "st2 %value, %addr"
         cost 4;
 
     STORE.L(addr:address, value:(long)reg)
-        emit "%addr"
-        emit "st Z+, %value.0"
-        emit "st Z+, %value.1"
-        emit "st Z+, %value.2"
-        emit "st Z, %value.3"
+        emit "st4 %value, %addr"
         cost 8;
 
-    STORE.L(addr:LABEL.I, value:(long)reg)
-        emit "ldi r30, lo8($addr)"
-        emit "ldi r31, hi8($addr)"
-        emit "st Z+, %value.0"
-        emit "st Z+, %value.1"
-        emit "st Z+, %value.2"
-        emit "st Z, %value.3"
-        cost 8;
-
-    STOREB.I(addr:address, value:(int)ubyteX)
-        emit "%addr"
-        emit "st Z, %value.0"
+    STOREB.I(addr:address, value:(int)reg)
+        emit "st1 %value, %addr"
         cost 4;
 
-    STOREB.I(addr:LABEL.I, value:(int)ubyteX)
-        emit "sts $addr, %value.0"
-        cost 4;
-
-    STOREH.I(addr:address, value:(int)ushortX)
-        emit "%addr"
-        emit "st Z+, %value.0"
-        emit "st Z, %value.1"
-        cost 4;
-
-    STOREH.I(addr:LABEL.I, value:(int)ushortX)
-        emit "sts $addr, %value.0"
-        emit "sts $addr+1, %value.1"
+    STOREH.I(addr:address, value:(int)reg)
+        emit "st2 %value, %addr"
         cost 4;
 
 /* ------------------------------------------------------------------ */
 /* Extensions and conversions                                          */
 /* ------------------------------------------------------------------ */
 
-/* Width-only coercions carry the value in the same register pair. */
-
-    out:(int)reg = in:(int)ubyteX
+    out:(int)reg = EXTENDB.I(in:(int)reg)
         with %out == %in
-        emit "clr %out.1"
-        cost 2;
-
-    out:(int)ubyteX = in:(int)reg
-        with %out == %in
-        cost 1;
-
-    out:(int)reg = in:(int)ushortX
-        with %out == %in
-        cost 1;
-
-    out:(int)ushortX = in:(int)reg
-        with %out == %in
-        cost 1;
-
-    out:(int)ubyte0 = in:(int)ubyteX
-        with %out == %in
-        emit "clr %out.1"
-        cost 2;
-
-    out:(int)ubyteX = in:(int)ubyte0
-        with %out == %in
-        cost 1;
-
-    out:(int)ushort0 = in:(int)ushortX
-        with %out == %in
-        cost 1;
-
-    out:(int)ushortX = in:(int)ushort0
-        with %out == %in
-        cost 1;
-
-    out:(int)reg = EXTENDB.I(in:(int)ubyteX)
-        with %out == %in
-        emit "clr %out.1"
-        emit "sbrc %out.0, 7"
-        emit "com %out.1"
+        emit "sxb %out, %in"
         cost 6;
 
-    out:(int)reg = EXTENDH.I(in:(int)ushortX)
+    out:(int)reg = EXTENDH.I(in:(int)reg)
         with %out == %in
         cost 1;
 
@@ -385,19 +257,11 @@ PATTERNS
         cost 1;
 
     out:(long)reg = FROMSI.L(in:(int)reg)
-        emit "mov %out.0, %in.0"
-        emit "mov %out.1, %in.1"
-        emit "clr %out.2"
-        emit "sbrc %in.1, 7"
-        emit "com %out.2"
-        emit "mov %out.3, %out.2"
+        emit "sx4 %out, %in"
         cost 12;
 
     out:(long)reg = FROMUI.L(in:(int)reg)
-        emit "mov %out.0, %in.0"
-        emit "mov %out.1, %in.1"
-        emit "clr %out.2"
-        emit "clr %out.3"
+        emit "zx4 %out, %in"
         cost 8;
 
     out:(long)reg = FROMSL.L(in:(long)reg)
@@ -409,42 +273,28 @@ PATTERNS
         cost 1;
 
     out:(int)reg = FROMUL.I(in:(long)reg)
-        emit "mov %out.0, %in.0"
-        emit "mov %out.1, %in.1"
+        emit "mov2 %out, %in"
         cost 4;
 
     out:(long)reg = FROMUL.L(in:CONST.L)
-        with corrupted(volatile)
-        emit "ldi r16, lo8($in)"
-        emit "ldi r17, hi8($in)"
-        emit "ldi r18, lo8($in >> 16)"
-        emit "ldi r19, hi8($in >> 16)"
-        emit "mov %out.0, r16"
-        emit "mov %out.1, r17"
-        emit "mov %out.2, r18"
-        emit "mov %out.3, r19"
+        emit "ldk4 %out, $in"
         cost 16;
 
     out:(int)reg = FROMSL.I(in:(long)reg)
-        emit "mov %out.0, %in.0"
-        emit "mov %out.1, %in.1"
+        emit "mov2 %out, %in"
         cost 4;
 
     out:(int)reg = FROML0.I(in:(long)reg)
-        emit "mov %out.0, %in.0"
-        emit "mov %out.1, %in.1"
+        emit "mov2 %out, %in"
         cost 4;
 
     out:(int)reg = FROML1.I(in:(long)reg)
-        emit "mov %out.0, %in.2"
-        emit "mov %out.1, %in.3"
+        emit "movb %out.0, %in.2"
+        emit "movb %out.1, %in.3"
         cost 4;
 
     out:(long)reg = FROMIPAIR.L(in1:(int)reg, in2:(int)reg)
-        emit "mov %out.0, %in1.0"
-        emit "mov %out.1, %in1.1"
-        emit "mov %out.2, %in2.0"
-        emit "mov %out.3, %in2.1"
+        emit "pair4 %out, %in1, %in2"
         cost 8;
 
 /* ------------------------------------------------------------------ */
@@ -452,9 +302,7 @@ PATTERNS
 /* ------------------------------------------------------------------ */
 
     out:(int)reg = in:LOCAL.I
-        emit "movw %out, r28"
-        emit "subi %out.0, lo8(0-$in)"
-        emit "sbci %out.1, hi8(0-$in)"
+        emit "lea %out, $in"
         cost 6;
 
 /* ------------------------------------------------------------------ */
@@ -466,66 +314,48 @@ PATTERNS
         cost 4;
 
     FARJUMP(addr:LABEL.I)
-        emit "jmp $addr"
+        emit "jsym $addr"
         cost 4;
 
     JUMP(dest:LABEL.I)
-        emit "jmp $dest"
+        emit "jsym $dest"
         cost 4;
 
-/* A jump through a register (a switch dispatch): the value is a *word*
- * address of code, which is what ijmp wants. */
+/* A jump through a register (gto). A code label is a byte address and ijmp
+ * takes a word address, as in the indirect calls below; lower.c converts. */
 
     JUMP(dest:(int)reg)
-        emit "movw r30, %dest"
-        emit "ijmp"
-        cost 4;
-
-/* Conditional branches.  The compare has already set the flags (its emit is
- * inlined just above), so only the branch is needed. */
+        emit "jmpr %dest"
+        cost 8;
 
     CJUMPEQ(value:cr, PAIR(true:BLOCK.I, false:BLOCK.I))
         emit "%value"
-        emit "breq 1f"
-        emit "jmp $false"
-        emit "1: jmp $true"
+        emit "jeq $true, $false"
         cost 10;
 
     CJUMPEQ(value:ucr, PAIR(true:BLOCK.I, false:BLOCK.I))
         emit "%value"
-        emit "breq 1f"
-        emit "jmp $false"
-        emit "1: jmp $true"
+        emit "jeq $true, $false"
         cost 10;
 
     CJUMPLT(value:cr, PAIR(true:BLOCK.I, false:BLOCK.I))
         emit "%value"
-        emit "brlt 1f"
-        emit "jmp $false"
-        emit "1: jmp $true"
+        emit "jlt $true, $false"
         cost 10;
 
     CJUMPLT(value:ucr, PAIR(true:BLOCK.I, false:BLOCK.I))
         emit "%value"
-        emit "brlo 1f"
-        emit "jmp $false"
-        emit "1: jmp $true"
+        emit "jltu $true, $false"
         cost 10;
 
     CJUMPLE(value:cr, PAIR(true:BLOCK.I, false:BLOCK.I))
         emit "%value"
-        emit "breq 1f"
-        emit "brlt 1f"
-        emit "jmp $false"
-        emit "1: jmp $true"
+        emit "jle $true, $false"
         cost 12;
 
     CJUMPLE(value:ucr, PAIR(true:BLOCK.I, false:BLOCK.I))
         emit "%value"
-        emit "breq 1f"
-        emit "brlo 1f"
-        emit "jmp $false"
-        emit "1: jmp $true"
+        emit "jleu $true, $false"
         cost 12;
 
 /* Calls.  Arguments are on the EM stack, so no register set-up is needed. */
@@ -547,26 +377,17 @@ PATTERNS
 
     CALL(dest:(int)reg)
         with corrupted(volatile)
-        emit "movw r30, %dest"
-        emit "lsr r31"
-        emit "ror r30"
-        emit "icall"
+        emit "callr %dest"
         cost 8;
 
     out:(iret)reg = CALL.I(dest:(int)reg)
         with corrupted(volatile)
-        emit "movw r30, %dest"
-        emit "lsr r31"
-        emit "ror r30"
-        emit "icall"
+        emit "callr %dest"
         cost 8;
 
     out:(lret)reg = CALL.L(dest:(int)reg)
         with corrupted(volatile)
-        emit "movw r30, %dest"
-        emit "lsr r31"
-        emit "ror r30"
-        emit "icall"
+        emit "callr %dest"
         cost 8;
 
 /* ------------------------------------------------------------------ */
@@ -574,16 +395,16 @@ PATTERNS
 /* ------------------------------------------------------------------ */
 
     cr = COMPARESI.I(left:(int)reg, right:(int)reg)
-        emit "cp %left.0, %right.0; cpc %left.1, %right.1";
+        emit "cmp2 %left, %right";
 
     ucr = COMPAREUI.I(left:(int)reg, right:(int)reg)
-        emit "cp %left.0, %right.0; cpc %left.1, %right.1";
+        emit "cmp2 %left, %right";
 
     cr = COMPARESI.I(left:(int)reg, right:CONST.I)
-        emit "cpi %left.0, lo8($right); ldi r30, hi8($right); cpc %left.1, r30";
+        emit "cmpk2 %left, $right";
 
     ucr = COMPAREUI.I(left:(int)reg, right:CONST.I)
-        emit "cpi %left.0, lo8($right); ldi r30, hi8($right); cpc %left.1, r30";
+        emit "cmpk2 %left, $right";
 
 /* Comparing a comparison with zero leaves the flags alone; the tristate value
  * of a compare is what the flags already say. */
@@ -600,13 +421,11 @@ PATTERNS
         when specific_constant(%right, 0)
         emit "%left";
 
-/* Propagate borrow from the low bytes to the high byte. */
-
     cr = COMPARESL.I(left:(long)reg, right:(long)reg)
-        emit "cp %left.0, %right.0; cpc %left.1, %right.1; cpc %left.2, %right.2; cpc %left.3, %right.3";
+        emit "cmp4 %left, %right";
 
     ucr = COMPAREUL.I(left:(long)reg, right:(long)reg)
-        emit "cp %left.0, %right.0; cpc %left.1, %right.1; cpc %left.2, %right.2; cpc %left.3, %right.3";
+        emit "cmp4 %left, %right";
 
 /* ------------------------------------------------------------------ */
 /* Booleans                                                            */
@@ -614,147 +433,84 @@ PATTERNS
 
     out:(int)reg = IFEQ.I(in:cr)
         emit "%in"
-        emit "brne 1f"
-        emit "ldi %out.0, 1"
-        emit "ldi %out.1, 0"
-        emit "rjmp 2f"
-        emit "1:"
-        emit "ldi %out.0, 0"
-        emit "ldi %out.1, 0"
-        emit "2:"
+        emit "seteq %out"
         cost 10;
 
     out:(int)reg = IFEQ.I(in:ucr)
         emit "%in"
-        emit "brne 1f"
-        emit "ldi %out.0, 1"
-        emit "ldi %out.1, 0"
-        emit "rjmp 2f"
-        emit "1:"
-        emit "ldi %out.0, 0"
-        emit "ldi %out.1, 0"
-        emit "2:"
+        emit "seteq %out"
         cost 10;
 
     out:(int)reg = IFLT.I(in:cr)
         emit "%in"
-        emit "brlt 1f"
-        emit "ldi %out.0, 0"
-        emit "ldi %out.1, 0"
-        emit "rjmp 2f"
-        emit "1:"
-        emit "ldi %out.0, 1"
-        emit "ldi %out.1, 0"
-        emit "2:"
+        emit "setlt %out"
         cost 10;
 
     out:(int)reg = IFLT.I(in:ucr)
         emit "%in"
-        emit "brlo 1f"
-        emit "ldi %out.0, 0"
-        emit "ldi %out.1, 0"
-        emit "rjmp 2f"
-        emit "1:"
-        emit "ldi %out.0, 1"
-        emit "ldi %out.1, 0"
-        emit "2:"
+        emit "setltu %out"
         cost 10;
 
     out:(int)reg = IFLE.I(in:cr)
         emit "%in"
-        emit "breq 3f"
-        emit "brge 1f"
-        emit "3: ldi %out.0, 1"
-        emit "ldi %out.1, 0"
-        emit "rjmp 2f"
-        emit "1:"
-        emit "ldi %out.0, 0"
-        emit "ldi %out.1, 0"
-        emit "2:"
+        emit "setle %out"
         cost 10;
 
     out:(int)reg = IFLE.I(in:ucr)
         emit "%in"
-        emit "breq 3f"
-        emit "brsh 1f"
-        emit "3: ldi %out.0, 1"
-        emit "ldi %out.1, 0"
-        emit "rjmp 2f"
-        emit "1:"
-        emit "ldi %out.0, 0"
-        emit "ldi %out.1, 0"
-        emit "2:"
+        emit "setleu %out"
         cost 10;
 
 /* ------------------------------------------------------------------ */
 /* 16-bit arithmetic. A result register may alias either operand.     */
 /* ------------------------------------------------------------------ */
 
-    out:(int)reg = ADD.I(left:(int)reg, right:(int)reg)
-        emit "movw r30, %left"
-        emit "add r30, %right.0"
-        emit "adc r31, %right.1"
-        emit "movw %out, r30"
-        cost 6;
+    #define ALU2(name, op) \
+        out:(int)reg = name(left:(int)reg, right:(int)reg) \
+            emit op " %out, %left, %right" \
+            cost 6;
 
-    out:(int)reg = ADD.I(left:(int)reg, right:CONST.I)
-        emit "movw %out, %left"
-        emit "subi %out.0, lo8(0-$right)"
-        emit "sbci %out.1, hi8(0-$right)"
-        cost 6;
+    #define ALU2K(name, op) \
+        out:(int)reg = name(left:(int)reg, right:CONST.I) \
+            emit op " %out, %left, $right" \
+            cost 6;
 
-    out:(int)reg = SUB.I(left:(int)reg, right:(int)reg)
-        emit "movw r30, %left"
-        emit "sub r30, %right.0"
-        emit "sbc r31, %right.1"
-        emit "movw %out, r30"
-        cost 6;
+    ALU2(ADD.I, "add2")
+    ALU2K(ADD.I, "addk2")
+    ALU2(SUB.I, "sub2")
+    ALU2(AND.I, "and2")
+    ALU2K(AND.I, "andk2")
+    ALU2(OR.I, "or2")
+    ALU2K(OR.I, "ork2")
+    ALU2(EOR.I, "eor2")
+    ALU2K(EOR.I, "eork2")
 
     out:(int)reg = SUB.I(left:(int)reg, right:CONST.I)
-        emit "movw %out, %left"
-        emit "subi %out.0, lo8($right)"
-        emit "sbci %out.1, hi8($right)"
+        emit "subk2 %out, %left, $right"
         cost 6;
 
-/* 16x16 -> 16 multiply: three 8x8 muls, the high half of the low product
- * coming from r1 of the last one. */
-
     out:(int)reg = MUL.I(left:(int)reg, right:(int)reg)
-        emit "mul %left.1, %right.0"
-        emit "mov r30, r0"
-        emit "mul %left.0, %right.1"
-        emit "add r30, r0"
-        emit "mul %left.0, %right.0"
-        emit "movw %out, r0"
-        emit "add %out.1, r30"
+        emit "mul2 %out, %left, %right"
         cost 14;
 
     out:(int)reg = MUL.I(left:(int)reg, right:CONST.I)
-        emit "ldi r30, lo8($right)"
-        emit "ldi r31, hi8($right)"
-        emit "mul %left.0, r31"
-        emit "mov r31, r0"
-        emit "mul %left.1, r30"
-        emit "add r31, r0"
-        emit "mul %left.0, r30"
-        emit "movw %out, r0"
-        emit "add %out.1, r31"
-        cost 18;
+        when constant_within_inclusive_range(%right, 0, 255)
+        emit "mulk2 %out, %left, $right"
+        cost 12;
 
-/* Division, modulo and the variable shifts go to a libem helper which takes
- * its operands from the EM stack and leaves the result there. */
+/* Division, modulo and the longer shifts go to a libem helper that takes its
+ * operands in r24:r25 and r22:r23 and returns the result in r24:r25. */
 
     #define INT2CALL(name, helper) \
         out:(int)reg = name(left:(int)reg, right:(int)reg) \
             with corrupted(volatile) \
-            emit "push %right.1" \
-            emit "push %right.0" \
-            emit "push %left.1" \
-            emit "push %left.0" \
-            emit "call " helper \
-            emit "pop %out.0" \
-            emit "pop %out.1" \
-            cost 30;
+            emit "hcall2 " helper ", %out, %left, %right" \
+            cost 14; \
+        \
+        out:(int)reg = name(left:(int)reg, right:CONST.I) \
+            with corrupted(volatile) \
+            emit "hcallk2 " helper ", %out, %left, $right" \
+            cost 14;
 
     INT2CALL(DIV.I, ".dvi2")
     INT2CALL(DIVU.I, ".dvu2")
@@ -766,190 +522,126 @@ PATTERNS
     INT2CALL(LSR.I, ".lsr2")
 
     out:(int)reg = NEG.I(left:(int)reg)
-        emit "movw %out, %left"
-        emit "com %out.1"
-        emit "neg %out.0"
-        emit "sbci %out.1, 0xff"
+        emit "neg2 %out, %left"
         cost 8;
 
     out:(int)reg = NOT.I(in:(int)reg)
-        emit "movw %out, %in"
-        emit "com %out.0"
-        emit "com %out.1"
+        emit "not2 %out, %in"
         cost 6;
 
-    out:(int)reg = AND.I(left:(int)reg, right:(int)reg)
-        emit "movw r30, %left"
-        emit "and r30, %right.0"
-        emit "and r31, %right.1"
-        emit "movw %out, r30"
-        cost 6;
+/* Shifts that are short without a loop. */
 
-    out:(int)reg = AND.I(left:(int)reg, right:CONST.I)
-        emit "movw %out, %left"
-        emit "andi %out.0, lo8($right)"
-        emit "andi %out.1, hi8($right)"
-        cost 6;
+    #define SHIFTK(name, op) \
+        out:(int)reg = name(left:(int)reg, right:CONST.I) \
+            when constant_within_inclusive_range(%right, 1, 3) \
+            emit op " %out, %left, $right" \
+            cost 8; \
+        \
+        out:(int)reg = name(left:(int)reg, right:CONST.I) \
+            when constant_within_inclusive_range(%right, 7, 12) \
+            emit op " %out, %left, $right" \
+            cost 8; \
+        \
+        out:(int)reg = name(left:(int)reg, right:CONST.I) \
+            when specific_constant(%right, 15) \
+            emit op " %out, %left, $right" \
+            cost 10;
 
-    out:(int)reg = OR.I(left:(int)reg, right:(int)reg)
-        emit "movw r30, %left"
-        emit "or r30, %right.0"
-        emit "or r31, %right.1"
-        emit "movw %out, r30"
-        cost 6;
-
-    out:(int)reg = OR.I(left:(int)reg, right:CONST.I)
-        emit "movw %out, %left"
-        emit "ori %out.0, lo8($right)"
-        emit "ori %out.1, hi8($right)"
-        cost 6;
-
-    out:(int)reg = EOR.I(left:(int)reg, right:(int)reg)
-        emit "movw r30, %left"
-        emit "eor r30, %right.0"
-        emit "eor r31, %right.1"
-        emit "movw %out, r30"
-        cost 6;
-
-    out:(int)reg = EOR.I(left:(int)reg, right:CONST.I)
-        emit "movw %out, %left"
-        emit "ldi r30, lo8($right)"
-        emit "eor %out.0, r30"
-        emit "ldi r30, hi8($right)"
-        emit "eor %out.1, r30"
-        cost 10;
-
-/* Shifts by a constant: `lsl lo / rol hi` shifts the pair left, `asr hi /
- * ror lo` shifts it right, arithmetically for ASR. */
-
-    out:(int)reg = ASL.I(left:(int)reg, right:CONST.I)
-        when specific_constant(%right, 1)
-        emit "movw %out, %left"
-        emit "lsl %out.0"
-        emit "rol %out.1"
-        cost 6;
-
-    out:(int)reg = LSL.I(left:(int)reg, right:CONST.I)
-        when specific_constant(%right, 1)
-        emit "movw %out, %left"
-        emit "lsl %out.0"
-        emit "rol %out.1"
-        cost 6;
-
-    out:(int)reg = ASR.I(left:(int)reg, right:CONST.I)
-        when specific_constant(%right, 1)
-        emit "movw %out, %left"
-        emit "asr %out.1"
-        emit "ror %out.0"
-        cost 6;
-
-    out:(int)reg = LSR.I(left:(int)reg, right:CONST.I)
-        when specific_constant(%right, 1)
-        emit "movw %out, %left"
-        emit "lsr %out.1"
-        emit "ror %out.0"
-        cost 6;
+    SHIFTK(ASL.I, "shl2")
+    SHIFTK(LSL.I, "shl2")
+    SHIFTK(ASR.I, "sar2")
+    SHIFTK(LSR.I, "shr2")
 
 /* ------------------------------------------------------------------ */
 /* 32-bit arithmetic                                                   */
 /* ------------------------------------------------------------------ */
 
-/* Long binary arithmetic uses a libem helper.  A direct in-register pattern
- * needs the output to alias the left operand; when that operand is live
- * through the instruction, the two long registers are both occupied and there
- * is no third long register for the output.  The helper takes both operands
- * from the EM stack and leaves the result there, so the output can reuse
- * whichever input register is free after the pushes. */
+    #define ALU4(name, op) \
+        out:(long)reg = name(left:(long)reg, right:(long)reg) \
+            emit op " %out, %left, %right" \
+            cost 16;
+
+    ALU4(ADD.L, "add4")
+    ALU4(SUB.L, "sub4")
+    ALU4(AND.L, "and4")
+    ALU4(OR.L, "or4")
+    ALU4(EOR.L, "eor4")
+
+    out:(long)reg = NEG.L(left:(long)reg)
+        emit "neg4 %out, %left"
+        cost 26;
+
+    out:(long)reg = NOT.L(in:(long)reg)
+        emit "not4 %out, %in"
+        cost 16;
+
+/* The long helpers take r16-r19 and r20-r23 and return r16-r19. */
 
     #define LONGCALL(name, helper) \
         out:(long)reg = name(left:(long)reg, right:(long)reg) \
             with corrupted(volatile) \
-            emit "push %right.3" \
-            emit "push %right.2" \
-            emit "push %right.1" \
-            emit "push %right.0" \
-            emit "push %left.3" \
-            emit "push %left.2" \
-            emit "push %left.1" \
-            emit "push %left.0" \
-            emit "call " helper \
-            emit "pop %out.0" \
-            emit "pop %out.1" \
-            emit "pop %out.2" \
-            emit "pop %out.3" \
-            cost 60;
-
-    LONGCALL(ADD.L, ".add4")
-    LONGCALL(SUB.L, ".sub4")
-
-    out:(long)reg = NEG.L(left:(long)reg)
-        emit "mov %out.0, %left.0"
-        emit "mov %out.1, %left.1"
-        emit "mov %out.2, %left.2"
-        emit "mov %out.3, %left.3"
-        emit "com %out.3"
-        emit "com %out.2"
-        emit "com %out.1"
-        emit "neg %out.0"
-        emit "sbci %out.1, 0xff"
-        emit "sbci %out.2, 0xff"
-        emit "sbci %out.3, 0xff"
-        cost 22;
-
-    out:(long)reg = NOT.L(in:(long)reg)
-        emit "mov %out.0, %in.0"
-        emit "mov %out.1, %in.1"
-        emit "mov %out.2, %in.2"
-        emit "mov %out.3, %in.3"
-        emit "com %out.0"
-        emit "com %out.1"
-        emit "com %out.2"
-        emit "com %out.3"
-        cost 16;
-
-    LONGCALL(AND.L, ".and4")
-    LONGCALL(OR.L, ".or4")
-    LONGCALL(EOR.L, ".eor4")
+            emit "hcall4 " helper ", %out, %left, %right" \
+            cost 24;
 
     LONGCALL(MUL.L, ".mu4")
     LONGCALL(DIV.L, ".dvi4")
     LONGCALL(DIVU.L, ".dvu4")
     LONGCALL(MOD.L, ".rmi4")
     LONGCALL(MODU.L, ".rmu4")
-    LONGCALL(ASL.L, ".asl4")
-    LONGCALL(LSL.L, ".asl4")
-    LONGCALL(ASR.L, ".asr4")
-    LONGCALL(LSR.L, ".lsr4")
+
+/* A shift count is an int, which the tree widens.  A constant count that is
+ * little more than a whole number of bytes needs no loop. */
+
+    #define LONGSHIFTK(name, op, low, high) \
+        out:(long)reg = name(left:(long)reg, FROMUI.L(right:CONST.I)) \
+            when constant_within_inclusive_range(%right, low, high) \
+            emit op " %out, %left, $right" \
+            cost 12;
+
+    #define LONGSHIFT(name, helper, op) \
+        out:(long)reg = name(left:(long)reg, right:(long)reg) \
+            with corrupted(volatile) \
+            emit "hcall4 " helper ", %out, %left, %right" \
+            cost 28; \
+        \
+        out:(long)reg = name(left:(long)reg, FROMUI.L(right:(int)reg)) \
+            with corrupted(volatile) \
+            emit "hcalls4 " helper ", %out, %left, %right" \
+            cost 24; \
+        \
+        out:(long)reg = name(left:(long)reg, FROMUI.L(right:CONST.I)) \
+            with corrupted(volatile) \
+            emit "hcallk4 " helper ", %out, %left, $right" \
+            cost 20; \
+        \
+        LONGSHIFTK(name, op, 1, 1) \
+        LONGSHIFTK(name, op, 8, 9) \
+        LONGSHIFTK(name, op, 16, 18) \
+        LONGSHIFTK(name, op, 24, 31)
+
+    LONGSHIFT(ASL.L, ".asl4", "shl4")
+    LONGSHIFT(LSL.L, ".asl4", "shl4")
+    LONGSHIFT(ASR.L, ".asr4", "sar4")
+    LONGSHIFT(LSR.L, ".lsr4", "shr4")
 
 /* ------------------------------------------------------------------ */
 /* Constants and addresses                                             */
 /* ------------------------------------------------------------------ */
 
     out:(int)reg = value:CONST.I
-        emit "ldi %out.0, lo8($value)"
-        emit "ldi %out.1, hi8($value)"
+        emit "ldk2 %out, $value"
         cost 4;
 
     out:(int)reg = value:LABEL.I
-        emit "ldi %out.0, lo8($value)"
-        emit "ldi %out.1, hi8($value)"
+        emit "lda %out, $value, 0"
         cost 4;
 
     out:(int)reg = value:BLOCK.I
-        emit "ldi %out.0, lo8($value)"
-        emit "ldi %out.1, hi8($value)"
+        emit "lda %out, $value, 0"
         cost 4;
 
     out:(long)reg = value:CONST.L
-        with corrupted(volatile)
-        emit "ldi r16, lo8($value)"
-        emit "ldi r17, hi8($value)"
-        emit "ldi r18, lo8($value >> 16)"
-        emit "ldi r19, hi8($value >> 16)"
-        emit "mov %out.0, r16"
-        emit "mov %out.1, r17"
-        emit "mov %out.2, r18"
-        emit "mov %out.3, r19"
+        emit "ldk4 %out, $value"
         cost 16;
 
 /* vim: set sw=4 ts=4 expandtab : */

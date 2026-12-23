@@ -4,6 +4,10 @@ import os
 from os.path import *
 from glob import glob
 
+# Platforms that a full build knows about but leaves out of +compiler, so that
+# they do not reach release archives. Build one with make plat/NAME/+all.
+OPT_IN_PLATS = {"atmega328p"}
+
 _plats = os.getenv("PLATS")
 if _plats == "all":
     PLATS = {dirname(p) for p in glob("*/build.py", root_dir="plat")}
@@ -13,6 +17,7 @@ if _plats == "all":
     export(name="osxarm64", deps=["plat/osxarm64+all"])
 else:
     PLATS = set(_plats.split(" "))
+    OPT_IN_PLATS = set()
 
 # The historical Algol frontends are real EM programs. Their bootstrap
 # uses the native EM interpreter, so any selected Algol target also needs this
@@ -72,8 +77,11 @@ export(
 
 export(
     name="compiler",
-    deps=([".+common"] + [f"plat/{p}+all" for p in PLATS]),
+    deps=([".+common"] + [f"plat/{p}+all" for p in PLATS if p not in OPT_IN_PLATS]),
 )
+
+for plat in OPT_IN_PLATS:
+    export(name=plat, deps=[f"plat/{plat}+all"])
 
 # The full checked EM interpreter is an optional POSIX host tool.
 export(name="em-interpreter", deps=["util/int+all"])

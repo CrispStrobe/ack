@@ -124,6 +124,58 @@ static void print_hops(char k)
     }
 }
 
+#ifdef MCGG_OPTION_PLATFORM_EMITS_CODE
+
+/* The platform reads the text of a whole procedure and writes the real
+ * instructions itself, from here or from platform_finish(). */
+static void emit_procedure(struct procedure* proc)
+{
+    static char* text;
+    static size_t size;
+    size_t length = 0;
+    int i, j, k;
+
+    #define APPEND(string) \
+        do { \
+            const char* s = (string); \
+            size_t n = strlen(s); \
+            if (length + n + 1 > size) \
+            { \
+                size = (length + n + 1) * 2; \
+                text = realloc(text, size); \
+                if (!text) \
+                    fatal("out of memory"); \
+            } \
+            memcpy(text + length, s, n + 1); \
+            length += n; \
+        } while (0)
+
+    for (i=0; i<dominance.preorder.count; i++)
+    {
+        struct basicblock* bb = dominance.preorder.item[i];
+
+        APPEND(platform_label(bb->name));
+        APPEND(":\n");
+        for (k=0; k<bb->aliases.count; k++)
+        {
+            struct blockalias* alias = bb->aliases.item[k];
+
+            if (!array_contains(&dominance.preorder, alias->block))
+            {
+                APPEND(platform_label(alias->name));
+                APPEND(":\n");
+            }
+        }
+        for (j=0; j<bb->hops.count; j++)
+            APPEND(hop_render(bb->hops.item[j]));
+    }
+    #undef APPEND
+
+    platform_emit_procedure(proc, text);
+}
+
+#else
+
 static void emit_procedure(struct procedure* proc)
 {
     int i, j, k;
@@ -156,6 +208,8 @@ static void emit_procedure(struct procedure* proc)
         }
     }
 }
+
+#endif
 
 static void write_cfg_graph(const char* name)
 {

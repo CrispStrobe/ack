@@ -135,12 +135,17 @@ static bblock_p init_point(item_p item)
 		b = t->t_bblock;
 		dom = (dom == (bblock_p)0 ? b : common_dom(dom, b));
 	}
-	while (IN_LOOP(dom))
+	while (dom != (bblock_p)0 && IN_LOOP(dom))
 	{
 		/* Find a dominator of dom (possibly
 		 * dom itself) that is outside any loop.
 		 */
 		dom = dom->b_idom;
+	}
+	if (dom == (bblock_p)0)
+	{
+		/* All uses are in a loop that cannot be reached. */
+		dom = curproc->p_start;
 	}
 	return dom;
 }
@@ -191,9 +196,12 @@ static lset proc_inits(proc_p p, item_p item, bblock_p ini)
 {
 	lset s = Lempty_set();
 
-	if (item->it_type != LOCALVAR || item->i_t.it_off >= 0)
+	if (MUST_INIT(item, ini) && (item->it_type != LOCALVAR || item->i_t.it_off >= 0))
 	{
-		/* only local variables need not be initialized */
+		/* Only local variables need not be initialized, nor a
+		 * parameter whose value is not used: another item may
+		 * be in the register at that point.
+		 */
 		Ladd(ini, &s);
 	}
 	return s;

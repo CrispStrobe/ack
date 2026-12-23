@@ -126,8 +126,8 @@ encoding is not a contiguous field.
 `mcg` emits `.sect .rom` for constants. On AVR, `.rom` data lives in flash
 (SRAM is needed for the stack), so a constant int read by the compiled code
 must be fetched with LPM through Z (or copied to SRAM at startup by the
-platform). The skeleton only uses constants as immediates (`ldi lo8/hi8`), so
-this is deferred to the platform work; `.data`/`.bss`/`.text`/`.rom` all
+platform). The backend now takes the second route: `CONSTANTS_IN_DATA` in
+`mach/avr/mcg/table` puts constants in `.data`, which `boot.s` copies; `.data`/`.bss`/`.text`/`.rom` all
 already exist in `mach/proto/mcg/data.c`.
 
 ## 8. Output, console, runners

@@ -10,6 +10,106 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-22 — Smaller AVR code
+
+AVR `mcg` now optimises a whole module before it writes the instructions.
+The 102 CrispLib images went from 2,724,962 to 833,200 bytes in total. All of
+them fit the ATmega328P; 21 did not. The SDK's `console.c` went from 17,227 to
+6,179 bytes and needs 28% fewer cycles.
+
+The work found two older errors. The shift of a long took its count as four
+bytes instead of two, and a `switch` in unreachable code did not assemble.
+The simulated circuits have not been replayed with the new images.
+[AVR notes](NOTES-AVR.md) section 23 has the details.
+
+## 2026-12-22 — Installed ATmega328P C platform
+
+`make plat/atmega328p/+all` installs an integer C platform: startup, `libsys`,
+`libem`, `libend` and a libc of 79 members with console output only. The
+default build leaves it out. `tests/atmega328p/run-sdk.sh` packs the SDK,
+extracts it in a new directory and compiles three programs there. They print
+the exact UART text and exit with the right status in avr8js, and in simavr
+when run by hand. `atmega328p-sdk` is a new target matrix row.
+
+The test found two errors in `longjmp` on AVR. It left SP one byte too high,
+and it jumped to a byte address where `ijmp` takes a word address. The old
+setjmp test returned 42 only because the wrong address happened to work.
+
+`mcg` also leaves out switch descriptors that nothing reads. Mean static SRAM
+of 90 CrispLib images fell from 367 to 271 bytes. It was 200 before constants
+moved to SRAM. The motor, I²C, SPI and GPIO images passed on simulated Uno and
+Nano circuits. Three BASIC images did so only with an older CrispLib, because
+CrispLib `f25dda7` makes them larger than the flash.
+[AVR notes](NOTES-AVR.md) sections 21 and 22 have the details.
+
+## 2026-12-22 — AVR prefix for C names
+
+AVR `mcg` now puts `_` in front of C names, as the Thumb, MIPS and PowerPC
+backends do. C functions named `add`, `swap` or `push` were instructions to
+the assembler and did not assemble. `mach/avr/tests/names.c` returns 42 in
+avr8js, and in simavr when run by hand. All 152 EM22 libc modules that `mcg`
+compiles now assemble.
+
+Assembly files that share names with C must use the prefix. CrispLib needs
+[this patch](doc/audit/2026-12-22/crisplib-avr-prefix.patch), made against
+`f25dda7`. With it, all 51 CrispLib AVR examples build, and the 102 images
+match those from before the rename apart from embedded source paths. The patch
+has not been applied to CrispLib. [AVR notes](NOTES-AVR.md) section 20 lists
+the edits.
+
+## 2026-12-22 — AVR cross-module offsets and long negation
+
+AVR code can now use a constant offset into an object from another module,
+such as `x[1]`, and can negate a `long`. Neither assembled before. The new
+two-module test in `mach/avr/tests/run.sh` returns 42 in avr8js, and in simavr
+when run by hand. Removing the address carry makes it return 7. Of the 152
+EM22 libc modules that `mcg` compiles, 151 now assemble, up from 141. The last
+one, `sleep.c`, fails because its name is an AVR instruction.
+[AVR notes](NOTES-AVR.md) section 19 has the details.
+
+## 2026-12-22 — AVR string literals in data space
+
+AVR `mcg` now puts constants in `.data`, and the boot code copies them to
+SRAM. `plat/atmega328p/rom-literal.c` returned 2 with the old code generator.
+It now prints `ROM\n` and returns 42 in avr8js and simavr, and the driver
+probe runs it. simavr was run by hand because `libelf.pc` is missing on the
+host. The other `mcg` backends do not set the option. Thumb output was
+identical for all 181 EM22 libc modules.
+
+Constants now use SRAM. The L293D Pascal image went from 54 to 174 bytes of
+static SRAM and the BASIC image from 60 to 124. Both still build with CrispLib
+`25438d1`, but the Brickwright motor replay was not repeated.
+[AVR notes](NOTES-AVR.md) section 18 has the details.
+
+## 2026-12-22 — AVR SDK boundary audit on Linux
+
+The audit replayed ACK #498 and #499 together at main `e45a97f74`, tree
+`a23db144a`, with tools built from that revision on Ubuntu 24.04 x86-64.
+The `atmega328p` and `atmega328p-driver-probe` rows passed in avr8js 0.21.1.
+The driver image was 382 bytes, printed exactly `AVR\n` and returned 42.
+The helper image was 2870 bytes and returned 42.
+
+Both rows skipped their simavr check because `libelf.pc` was missing, and
+the matrix reported a plain PASS. The hosted matrix does not install simavr,
+so its AVR rows skip the same check. The harnesses were built by hand against
+the installed simavr 1.6 and `libelf.so.1`. They returned 42 for the same
+two images. The driver harness also refused a wrong exit, UART line and
+terminal address.
+
+Storing zero in place of each `.data` byte during startup made the probe
+return 1. Reading the wrong argument byte in `avr_putc` sent four NUL bytes.
+The probe rejected both images for those reasons.
+
+`scripts/target-matrix.py` now repeats the checks a passing suite skipped,
+in the summary and in `skipped_checks` in the receipt. It also counts exit 77
+as SKIP. It previously reported that status as FAIL, although the AVR, Thumb
+and RP2040 suites use it for missing tools. `scripts/test-target-matrix.py`
+fails on the old runner and passes on the new one.
+
+The SDK trace found that string literals are read from the wrong address
+space. [AVR notes](NOTES-AVR.md) section 17 has the commands, the trace and
+the first T-AVR slice.
+
 ## 2026-12-22 — AVR driver probe and direct helper ABI tests
 
 [ACK #498](https://github.com/CrispStrobe/ack/pull/498) merged at

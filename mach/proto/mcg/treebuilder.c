@@ -629,7 +629,8 @@ static void insn_simple(int opcode)
 
         case op_nop:
         {
-            /* Emitted after a volatile access --- ignore. */
+            /* Emitted after a volatile access; see note_volatile(). */
+            current_proc->has_volatile = true;
             break;
         }
 
@@ -739,6 +740,22 @@ static void simple_alu2(int opcode, int size, int irop, const char* fallback)
     }
 }
 
+static void shift(int opcode, int size, int irop)
+{
+#ifdef MCGG_OPTION_WORD_SHIFT_COUNT
+    /* EM shifts consume a word-sized count, whatever they shift. */
+    if (size == 2 * EM_wordsize)
+    {
+        struct ir* right = convert(pop(EM_wordsize), EM_wordsize, size, IR_FROMUI);
+        struct ir* left = pop(size);
+
+        push(new_ir2(irop, size, left, right));
+        return;
+    }
+#endif
+    simple_alu2(opcode, size, irop, NULL);
+}
+
 static void logical_shift_right(int opcode, int size)
 {
 #ifdef MCGG_OPTION_WORD_LSR_COUNT
@@ -751,7 +768,7 @@ static void logical_shift_right(int opcode, int size)
         return;
     }
 #endif
-    simple_alu2(opcode, size, IR_LSR, NULL);
+    shift(opcode, size, IR_LSR);
 }
 
 static void rotate(int opcode, int size, int irop, int irop_reverse)
@@ -836,6 +853,9 @@ static struct ir* walk_static_chain(int level)
     return ir;
 }
 
+/* The value that the current asp removes was read from a volatile object. */
+static bool discards_volatile = false;
+
 static void insn_ivalue(int opcode, arith value)
 {
     switch (opcode)
@@ -845,14 +865,14 @@ static void insn_ivalue(int opcode, arith value)
         case op_mli: simple_alu2(opcode, value, IR_MUL, NULL); break;
         case op_dvi: simple_alu2(opcode, value, IR_DIV, NULL); break;
         case op_rmi: simple_alu2(opcode, value, IR_MOD, NULL); break;
-        case op_sli: simple_alu2(opcode, value, IR_ASL, NULL); break;
-        case op_sri: simple_alu2(opcode, value, IR_ASR, NULL); break;
+        case op_sli: shift(opcode, value, IR_ASL); break;
+        case op_sri: shift(opcode, value, IR_ASR); break;
         case op_ngi: simple_alu1(opcode, value, IR_NEG, NULL); break;
 
         case op_adu: simple_alu2(opcode, value, IR_ADD, NULL); break;
         case op_sbu: simple_alu2(opcode, value, IR_SUB, NULL); break;
         case op_mlu: simple_alu2(opcode, value, IR_MUL, NULL); break;
-        case op_slu: simple_alu2(opcode, value, IR_LSL, NULL); break;
+        case op_slu: shift(opcode, value, IR_LSL); break;
         case op_sru: logical_shift_right(opcode, value); break;
         case op_rmu: simple_alu2(opcode, value, IR_MODU, NULL); break;
         case op_dvu: simple_alu2(opcode, value, IR_DIVU, NULL); break;
@@ -1254,9 +1274,14 @@ static void insn_ivalue(int opcode, arith value)
                     while ((value > 0) && (stackptr > 0))
                     {
                         int s = peek(0);
+                        struct ir* ir;
+
                         if (s > value)
                             s = value;
-                        pop(s);
+                        ir = pop(s);
+                        /* Nobody wants the value, but the access must stay. */
+                        if (discards_volatile)
+                            appendir(ir);
                         value -= s;
                     }
 
@@ -1715,6 +1740,83 @@ static void insn_lvalue(int opcode, const char* label, arith offset)
     }
 }
 
+static void add_volatile(int offset, int size)
+{
+    struct local* local = calloc(1, sizeof(*local));
+
+    local->offset = offset;
+    local->size = size;
+    array_append(&current_proc->volatiles, local);
+}
+
+/* The instruction at i is a nop, which follows a volatile access.  If that was
+ * a direct access to a local, note which one.  An access through a pointer or
+ * to an external says nothing about the locals. */
+static void note_volatile(struct basicblock* bb, int i)
+{
+    #define EM(n) (bb->ems.item[n])
+    #define IS_LAL(n) ((n) >= 0 && EM(n)->opcode == op_lal)
+
+    /* The peephole optimiser can move the removal of the value to here. */
+    do
+        i--;
+    while (i >= 0 && EM(i)->opcode == op_asp);
+
+    /* A value can be stored more than once: a = b = c. */
+    for (bool again = false; i >= 0; i--)
+    {
+        int offset = EM(i)->paramtype == PARAM_IVALUE ? EM(i)->u.ivalue : 0;
+
+        switch (EM(i)->opcode)
+        {
+            case op_stl: case op_zrl: case op_inl: case op_del:
+                add_volatile(offset, EM_wordsize);
+                again = true;
+                continue;
+
+            case op_sdl:
+                add_volatile(offset, 2 * EM_wordsize);
+                again = true;
+                continue;
+
+            case op_lol:
+                if (!again)
+                    add_volatile(offset, EM_wordsize);
+                return;
+
+            case op_ldl:
+                if (!again)
+                    add_volatile(offset, 2 * EM_wordsize);
+                return;
+
+            case op_loi:
+            case op_sti:
+                if (!again && IS_LAL(i - 1))
+                    add_volatile(EM(i - 1)->u.ivalue, offset);
+                return;
+
+            case op_loe: case op_lde: case op_ste: case op_sde:
+            case op_ine: case op_dee: case op_zre: case op_lil:
+            case op_sil: case op_lof: case op_stf: case op_ldf:
+            case op_sdf: case op_blm:
+                return;
+
+            default:
+                break;
+        }
+        if (again)
+            return;
+        break;
+    }
+
+    /* Something else: any of them. */
+    add_volatile(-0x8000, 0x8000);
+    add_volatile(0, 0x7000);
+
+    #undef IS_LAL
+    #undef EM
+}
+
 static void generate_tree(struct basicblock* bb)
 {
     int i;
@@ -1732,11 +1834,15 @@ static void generate_tree(struct basicblock* bb)
         {
             case PARAM_NONE:
                 tracef('E', "\n");
+                if (em->opcode == op_nop)
+                    note_volatile(bb, i);
                 insn_simple(em->opcode);
                 break;
 
             case PARAM_IVALUE:
                 tracef('E', "value=%d\n", em->u.ivalue);
+                discards_volatile = em->opcode == op_asp && i > 0
+                    && bb->ems.item[i - 1]->opcode == op_nop;
                 insn_ivalue(em->opcode, em->u.ivalue);
                 break;
 

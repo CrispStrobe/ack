@@ -384,6 +384,9 @@ static void parse_pseu(void)
                     break;
 
                 case sof_ptyp:
+                    data_offset(strdup(em.em_dnam), em.em_off, ro);
+                    break;
+
                 case pro_ptyp:
                     data_offset(strdup(em.em_pnam), 0, ro);
                     break;
@@ -430,6 +433,10 @@ static void parse_pseu(void)
         }
 
 		case ps_end: /* procedure end */
+            /* `pro x,?' leaves the size of the locals to `end'. */
+            if (current_proc->locals_size < 0
+                && em.em_arg.ema_argtype == cst_ptyp)
+                current_proc->locals_size = em.em_cst;
             tb_procedure();
 
             current_proc = NULL;

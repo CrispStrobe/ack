@@ -6,8 +6,10 @@ repository files it needs (``requires``), the host programs it needs
 (``tools``) and the command that proves that target end to end.  An entry
 whose files or tools are absent is reported as SKIP with the reason, so this
 file can name targets whose support has not landed yet and start covering
-them the moment it does.  A target whose command fails is a FAIL, and the exit
-status is non-zero.
+them the moment it does.  A suite that exits 77 or 78 tested nothing and is a
+SKIP as well.  A suite that passes but prints `skip:` or `SKIP` lines left some
+of its checks out; the row stays a PASS and repeats those lines.  A target
+whose command fails is a FAIL, and the exit status is non-zero.
 
 Every command runs with the checkout as working directory and with
 ``ACKMATRIX_STAGING``, ``ACKMATRIX_OBJ`` and ``ACKMATRIX_PLATFORM`` in the
@@ -19,6 +21,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shlex
 import shutil
 import subprocess
@@ -232,6 +235,17 @@ PLATFORMS = [
         "note": "Opt-in ACK driver to Intel HEX and exact UART/exit replay on ATmega328P",
     },
     {
+        "name": "atmega328p-sdk",
+        "targets": ["atmega328p", "avr"],
+        "requires": ["tests/atmega328p/run-sdk.sh",
+                     "{staging}/share/ack/atmega328p/libc.a",
+                     "{obj}/avrjs/node_modules/avr8js/package.json"],
+        "tools": ["node"],
+        "cmd": ["env", "ACKDIR={staging}", "AVR8JS_DIR={obj}/avrjs",
+                "sh", "tests/atmega328p/run-sdk.sh"],
+        "note": "Installed C platform from an extracted SDK; build it with make plat/atmega328p/+all",
+    },
+    {
         "name": "rp2040",
         "targets": ["rp2040"],
         "requires": ["tests/rp2040/run-tests.py"],
@@ -240,6 +254,12 @@ PLATFORMS = [
         "note": "RP2040 UF2 images in rp2040js",
     },
 ]
+
+
+# Suites skip as a whole with 77 (the automake convention) or 78.
+SKIP_STATUSES = (77, 78)
+# "skip: reason" (shell suites) or "SKIP check reason" (Python suites).
+SKIPPED_CHECK = re.compile(r"^(?:skip:|SKIP ).*$", re.MULTILINE)
 
 
 def expand(command, mapping):
@@ -272,10 +292,14 @@ def run(entry, mapping, timeout, verbose):
     if result.stderr and (verbose or result.returncode):
         print(result.stderr.rstrip(), file=sys.stderr, flush=True)
     if result.returncode == 0:
+        skipped = SKIPPED_CHECK.findall(result.stdout + "\n" + result.stderr)
+        if skipped:
+            return {"status": "PASS", "seconds": seconds, "skipped_checks": skipped,
+                    "detail": skipped}
         return {"status": "PASS", "seconds": seconds}
-    if result.returncode == 78:
+    if result.returncode in SKIP_STATUSES:
         return {"status": "SKIP", "seconds": seconds,
-                "detail": (result.stdout + result.stderr).strip().splitlines()[-1:] or ["exit 78"]}
+                "detail": (result.stdout + result.stderr).strip().splitlines()[-1:] or ["exit %d" % result.returncode]}
     return {"status": "FAIL", "seconds": seconds, "exit": result.returncode,
             "detail": (result.stderr or result.stdout).strip().splitlines()[-6:]}
 

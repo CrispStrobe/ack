@@ -118,6 +118,10 @@ int main(int argc, char* const argv[])
      * symbol table is complete (we may need to refer to it). */
 
     symbol_walk(find_procedures_cb, NULL);
+    data_write_constants();
+#ifdef MCGG_OPTION_PLATFORM_EMITS_CODE
+    platform_finish();
+#endif
 
     if (outputfilename)
         fclose(outputfile);

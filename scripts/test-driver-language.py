@@ -42,6 +42,24 @@ def main():
                 if not path.stat().st_size:
                     raise RuntimeError(f"Compiler produced an empty {artifact}")
                 path.unlink()
+        # An attached "none" resets too: main.c keeps its own language.
+        subprocess.run([*driver, "-xpascal", "program", "-xnone", "-c.k", "main.c"],
+                       cwd=work, env=env, check=True, timeout=30)
+        for artifact in ("program.k", "main.k"):
+            (work / artifact).unlink()
+
+        # -v names an input that has no suffix as it is.
+        verbose = subprocess.run([*driver, "-v", "-c.k", "-xc", "helper"], cwd=work, env=env,
+                                 capture_output=True, check=True, timeout=30)
+        if b"(null)" in verbose.stdout + verbose.stderr:
+            raise RuntimeError(f"-v printed a missing suffix: {verbose!r}")
+        (work / "helper.k").unlink()
+
+        # A forced occam source finds dec.ocm in occam's include directory.
+        (work / "channels").write_bytes(
+            (Path(__file__).resolve().parents[1] / "tests/occam/channels.ocm").read_bytes())
+        subprocess.run([*driver, "-c.k", "-x", "occam", "channels"], cwd=work, env=env,
+                       check=True, timeout=30)
         original = (work / "helper").read_bytes()
         refused = subprocess.run([*driver, "-xc", "helper", "-x", "none", "main.c", "-o", "helper"],
                                  cwd=work, env=env, capture_output=True, timeout=30)
@@ -49,7 +67,7 @@ def main():
         if (refused.returncode == 0 or b"attempt to overwrite helper" not in diagnostics
                 or (work / "helper").read_bytes() != original):
             raise RuntimeError(f"Driver failed to protect an input pathname: {refused!r}")
-    print("EM44 driver language selection passed for -x none and both mixed input orders")
+    print("EM44 driver language selection passed for -x none, both mixed input orders, -v and occam")
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@
 #include	<string.h>
 #include	<alloc.h>
 #include	<assert.h>
+#include	<stdio.h>
 #include	<em_arith.h>
 #include	<em.h>
 #include	<em_label.h>
@@ -168,6 +169,19 @@ struct def *define(struct idf *id, struct scope *scope,
 	return MkDef(id, scope, kind);
 }
 
+/* A routine in the interface of a unit that has the name of a C routine of the
+ * runtime.  The unit and the programs that use it need the same link name, and
+ * not the C one.
+ */
+static char *unit_proc_name(struct idf *id)
+{
+	char buf[256];
+
+	snprintf(buf, sizeof(buf), "_u_%s", id->id_text);
+	C_exp(buf);
+	return strdup(buf);
+}
+
 void DoDirective(struct idf *directive, struct node *nd, struct type *tp,
 		struct scopelist *scl, int function)
 {
@@ -212,7 +226,12 @@ void DoDirective(struct idf *directive, struct node *nd, struct type *tp,
 
 		df->df_type = tp;
 		df->prc_vis = scl;
-		df->prc_name = gen_proc_name(nd->nd_IDF, inp);
+		if ((ImportingUnit || (compiling_unit && !unit_private && !ext))
+		    && proclevel <= 1
+		    && collides_with_runtime_sym(nd->nd_IDF->id_text))
+			df->prc_name = unit_proc_name(nd->nd_IDF);
+		else
+			df->prc_name = gen_proc_name(nd->nd_IDF, inp);
 		if (ext)
 		{
 			if (!(df->df_flags & D_EXTERNAL) && proclevel > 1)

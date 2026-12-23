@@ -268,7 +268,13 @@ void ch3cast(struct expr** expp, int oper, struct type* tp)
 	else if (tp->tp_fund == VOID)
 	{
 		/* easy again */
-		exp->ex_type = void_type;
+#ifndef LINT
+		if (exp->ex_lvalue && recurqual(oldtp, TQ_VOLATILE))
+			/* (void)v still reads v: make it (v, 0) */
+			*expp = new_oper(void_type, exp, ',', intexpr((arith)0, INT));
+		else
+#endif /* LINT */
+			exp->ex_type = void_type;
 	}
 	else if (is_arith_type(oldtp) && is_arith_type(tp))
 	{

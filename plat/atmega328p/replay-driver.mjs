@@ -76,13 +76,15 @@ cpu.data[1] = 0x7f;       // boot.s must clear the ABI zero register
 cpu.data.fill(0xa5, 0x0100, 0x0900); // Force .data copy and .bss clear to do work.
 let output = '';
 uart.onByteTransmit = byte => { output += String.fromCharCode(byte); };
-const expectedOutput = `${expectedLine}\n`;
+// An empty line argument means no output at all.
+const expectedOutput = expectedLine && `${expectedLine}\n`;
 
 let executed = 0;
 let terminalCycle;
 let terminalInstructions = 0;
 let lowestSP;
-const BUDGET = 500_000;
+let bootR1; // r1 at the first call from boot.s; ACK code uses r1 as scratch
+const BUDGET = 3_000_000;
 // Allow two 8N1 frames for a byte in the shift register and one in UDR0.
 const UART_SETTLE_CYCLES = 2 * 10 * 16 * (103 + 1);
 for (; executed < BUDGET; executed++) {
@@ -92,6 +94,8 @@ for (; executed < BUDGET; executed++) {
     cpu.tick();
     if (cpu.SP === 0x08ff || lowestSP !== undefined)
         lowestSP = Math.min(lowestSP ?? cpu.SP, cpu.SP);
+    if (bootR1 === undefined && lowestSP < 0x08ff)
+        bootR1 = cpu.data[1];
     if (terminalCycle === undefined && pc === terminalPC && cpu.pc === terminalPC && opcode === SELF_JUMP) {
         terminalCycle = cpu.cycles;
         terminalInstructions = executed + 1;
@@ -104,7 +108,7 @@ for (; executed < BUDGET; executed++) {
 
 assert.ok(terminalCycle !== undefined, `did not reach terminal PC 0x${terminalByte.toString(16)} within ${BUDGET} instructions`);
 assert.ok(cpu.cycles - terminalCycle >= UART_SETTLE_CYCLES, 'UART settle interval exceeded budget');
-assert.equal(cpu.data[1], 0, 'r1 must stay zero');
+assert.equal(bootR1, 0, 'boot.s must clear r1');
 const exitCode = cpu.data[24] | (cpu.data[25] << 8);
 assert.equal(exitCode, Number(expectedExit), 'main return word mismatch');
 assert.equal(output, expectedOutput, 'UART output mismatch');

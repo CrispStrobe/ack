@@ -13,6 +13,10 @@
  * mcg emits `.ltorg` at every block end, which is where those literals go.
  */
 
+OPTIONS
+
+    DROP_SWITCH_DESCRIPTORS;
+
 REGISTERS
 
     r0 int volatile iret;

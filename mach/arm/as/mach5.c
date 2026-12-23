@@ -189,7 +189,8 @@ void data(long opc, long ins, valu_t val, short typ)
 		int rs = (int) ((ins >> 16) & 0xF);
 		int scratch = scratchreg(rd, rs);
 
-		putaddr(MOV, (long) cond | ((long) scratch << 12), (long) val, 4);
+		putaddr(MOV, (long) cond | 0x02000000L | ((long) scratch << 12),
+		    (long) val, 4);
 		emit4(opc | (ins & ~0x02000000L) | (long) scratch);
 	}
 	return;

@@ -317,6 +317,9 @@ static void block_entry(bblock_p b, bblock_p prev)
 	 * was live at the end of prev, but dead at the beginning of b,
 	 * or v.v. If prev = 0 (i.e. begin of procedure), parameters were
 	 * live, normal local variables were dead.
+	 * This is done after b has been processed, as removing a useless
+	 * assignment may have removed the only use of a variable in b. So
+	 * look at the mark of the variable, not at L_IN(b).
 	 */
 
 	for (v = 1; v <= nrlocals; v++)
@@ -333,7 +336,7 @@ static void block_entry(bblock_p b, bblock_p prev)
 			{
 				was_live = Cis_elem(vn, L_OUT(prev));
 			}
-			is_live = Cis_elem(vn, L_IN(b));
+			is_live = IS_LIVE(loc);
 			if (was_live != is_live)
 			{
 				app_block(make_mesg((is_live ? ego_live : ego_dead), loc), b);
@@ -512,8 +515,6 @@ static void lv_mesg(proc_p p, bool mesgflag)
 
 	for (b = p->p_start; b != (bblock_p)0; b = b->b_next)
 	{
-		block_entry(b, prevb); /* generate message at head of block */
-		prevb = b;
 		if (!mesgflag)
 		{
 			init_live_dead(b);
@@ -552,6 +553,8 @@ static void lv_mesg(proc_p p, bool mesgflag)
 				}
 			}
 		}
+		block_entry(b, prevb); /* generate message at head of block */
+		prevb = b;
 	}
 }
 

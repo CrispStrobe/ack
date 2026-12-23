@@ -702,3 +702,448 @@ startup-copy scheme, so the fixture uses character immediates only; C main is
 called directly without `__m_a_i_n`, argc/argv or `exit()`/atexit handling.
 The prototype keeps the platform opt-in and leaves the older division-test
 commit out of this branch.
+
+## 17. SDK boundary audit on Linux, 22 December 2026
+
+Source: main `e45a97f74a07f43b4d5ae85f33072e2713e25ecb`, tree
+`a23db144ab7594e47664795d3e1c57c21474b08f`. This revision contains ACK #498
+and #499.
+
+| Tool | Version |
+| --- | --- |
+| Host | Ubuntu 24.04.5 x86-64, Linux 6.8.0-155 |
+| Build | gcc 13.3.0, GNU Make 4.3, ninja 1.11.1, Lua 5.3.6, Python 3.12.3, bison 3.8.2, flex 2.6.4 |
+| Oracles | node 24.22.1, avr8js 0.21.1, avr-gcc 7.3.0, avr-as 2.26.20160125 |
+| simavr | 1.6+dfsg-3build2 with `libsimavr-dev`; `libelf-dev` is missing |
+
+### Build and matrix
+
+    $ sed 's/^PLATS = all$/PLATS = em22/' Makefile > $S/Makefile.em22
+    $ make -f $S/Makefile.em22 OBJ=.obj PREFIX=$PWD/.obj/staging \
+        NINJA='ninja -j3' +common plat/em22/+all mach/avr/+as mach/avr/+mcg
+    $ ln -s ../../avrjs .obj/avrjs
+    $ python3 scripts/target-matrix.py --platform atmega328p \
+        --platform atmega328p-driver-probe
+
+`OBJ` must be a relative path when bubblewrap is installed. An absolute path
+fails with `bwrap: Can't find source path`.
+
+| Check | Result |
+| --- | --- |
+| `atmega328p` in avr8js | PASS: setjmp 305 instructions, divrem 16522, raw divrem 15313, `mcg` 26, all exit 42 |
+| `atmega328p-driver-probe` in avr8js | PASS: `AVR\n`, exit 42, 382 bytes, checksum 0xbb2f, 8 bytes of stack |
+| simavr inside both rows | SKIP: `pkg-config --exists simavr libelf` fails without `libelf.pc` |
+| simavr harnesses built by hand | PASS: driver image 55118 cycles, raw divrem 17451 cycles, both exit 42 |
+| `tests/mach-avr/run-tests.py` | PASS: all checks; it expects the build under `.obj/nat` |
+| Startup control: `st X+, r1` in the `.data` copy | refused, `main` returned 1 |
+| ABI control: `ldd r24, Z+4` in `avr_putc` | refused, UART was four NUL bytes |
+
+The simavr harnesses only need the runtime library:
+
+    $ cc -std=c99 -Wall -Wextra -Werror plat/atmega328p/simavr-hex.c \
+        -I/usr/include/simavr -lsimavr -l:libelf.so.1 -o simavr-hex
+
+### What an installed platform needs
+
+| Part | State |
+| --- | --- |
+| Descriptor | `plat/atmega328p/descr` names the installed `as` and `mcg` paths. It links `libem.a` and probe objects, with no `c-ansi.o`, `libsys.a`, `libc.a`, `libend.a` or `-l` mapping. |
+| Build | There is no `plat/atmega328p/build.py` or `include/`, which every `ackcfile` depends on, and no `mach/avr/libem/build.py` or `mach/avr/libend/`. A new `plat/*/build.py` joins `PLATS = all` and the release staging tree. `build.py` removes `osxarm64` from that set, and AVR needs the same treatment. |
+| CRT | `boot.s` calls `main`. `head_ac.e` compiles to 112 bytes and needs `argc`, `argv` and `envp` on the stack, plus `main`, `exit`, `environ`, `_end` and `.ignmask`. |
+| libsys | `driver-runtime.s` has `avr_putc` and `__trap`. `exit.c` needs `_exit`; stdio also needs `write` and the other file calls. |
+| libend | `probe-begin.s` and `probe-end.s` define the section markers. `_end`, `_edata` and `_etext` are missing. |
+| libc | `libcc.ansi+all_<plat>` includes the math files, which `mcg` cannot compile, so AVR needs its own source list. The string files, `abs`, `atoi`, `strtol`, `exit`, `atexit`, `puts` and `malloc` compile and assemble. |
+
+Two code generation limits stop other libc files. Neither came from #498
+or #499.
+
+* `long f(long a) { return -a; }` does not assemble. `NEG.L` emits `sbci` on
+  r2-r5, which accepts only r16-r31. `doprnt.c` stops here.
+* `extern int x[]; ... x[1]` does not assemble. The assembler refuses
+  `hi8(x+2)` for an external symbol because the relocation would lose the low
+  byte of the addend. `flushbuf.c` stops here. It affects a constant offset
+  into any object defined in another module.
+
+### Flash constants
+
+The C front end puts string literals and switch descriptors in `.rom` and
+`const` objects in `.data`. `led` places `.rom` behind `.text` in flash, but
+`mcg` loads every pointer with `ld` or `lds`, which read SRAM. A C pointer
+does not record its address space, so using LPM for literals would break
+functions that accept both literals and buffers.
+
+The fixture for the first slice, `rom-literal.c`:
+
+```c
+extern void avr_putc(int c);
+
+static const char *literal = "ROM\n";
+static const int table[2] = { 0x1234, -2 };
+
+int main(void)
+{
+    volatile int index = 0;
+    const char *s = literal;
+
+    if (table[index] != 0x1234)
+        return 1;
+    if (s[index] != 'R')
+        return 2;
+    for (; index < 4; index++)
+        avr_putc(s[index]);
+    return 42;
+}
+```
+
+The prototype column filters the `mcg` output with
+`sed '5,$s/^\.sect \.rom$/.sect .data/'`. Lines 1 to 4 keep the section
+order that `led` relies on.
+
+| | Current layout | Prototype |
+| --- | --- | --- |
+| avr8js | exit 2, no UART | exit 42, `ROM\n`, 30214 instructions, 16 bytes of stack |
+| simavr | exit 2, no UART | exit 42, `ROM\n`, 55284 cycles |
+| Flash | 406 B | 406 B |
+| `.rom` / `.data` | 6 B / 6 B | 0 B / 12 B |
+
+The existing boot copy handles the moved bytes, so `boot.s`, `led` and
+`aout2hex` stay as they are. The change belongs in `section_to_str` in
+`mach/proto/mcg/data.c`, behind a hook that only AVR sets. Each literal then
+costs its size in SRAM. `errlist.c` alone would take 666 of the 2048 bytes,
+so the bounded libc should leave it out.
+
+## 18. Constants in data space, 22 December 2026
+
+The `CONSTANTS_IN_DATA` option in `mach/avr/mcg/table` makes
+`mach/proto/mcg/data.c` place read-only data in `.data`. `boot.s`, `led` and
+`aout2hex` are unchanged. Two consumers had relied on flash constants:
+
+* `_prstr` in `console-probe-runtime.s` read the BASIC string descriptor with
+  `lpm`. It now uses `ld`.
+* `setjmp-stub.s` copied the setjmp descriptor from a fixed `.rom` address.
+  It now copies `.data` in the same way as `boot.s`.
+
+CrispLib `f25dda7` uses `lpm` only on hand-written `.rom` tables, which stay in
+flash, and in `ack-read-char.s`, which handles SRAM and flash addresses.
+
+| Check | Before | After |
+| --- | --- | --- |
+| `rom-literal.c` in avr8js and simavr | exit 2 | `ROM\n`, exit 42, 406 bytes |
+| `driver-probe.c` | 382 bytes, checksum 0xbb2f | the same |
+| Linked setjmp | 305 instructions, 1538 bytes | 310 instructions, 1380 bytes |
+| Console BASIC / Pascal static SRAM | 32 / 46 bytes | 48 / 62 bytes |
+| L293D BASIC / Pascal static SRAM | 60 / 54 bytes | 124 / 174 bytes |
+| EM22 libc modules that `mcg` compiles | 152 of 181 | 152 of 181, only section and alignment lines differ |
+| Thumb output for the same 181 modules | | identical |
+
+The two simavr runs used the harness built by hand in section 17.
+
+`mcg` turns a switch into compares but still emits its descriptor, which
+nothing reads. A switch with four cases wastes 14 bytes, now in SRAM:
+
+```c
+int f(int n) { switch (n) { case 1: return 10; case 2: return 20;
+               case 3: return 30; case 4: return 41; } return 0; }
+```
+
+## 19. Cross-module offsets and long negation, 22 December 2026
+
+This closes the two code generation limits listed in section 17.
+
+* **Offsets.** `lds` and `sts` hold a full address, so `int` and `char`
+  accesses use `lds x+2` directly. Other accesses load the label into Z and
+  then add the offset with `subi`/`sbci`, because an `hi8` relocation has no
+  room for the low byte of an addend. The assembler still refuses that form.
+* **Negation.** `NEG.L` complements the value and subtracts 0xffffffff, with
+  0xff in scratch r30, because r2-r9 take no immediates.
+
+`modules.c` and `modules-data.c` in `mach/avr/tests` are compiled separately
+and linked. `longs[63]` starts 252 bytes into an array at 0x106, so its
+address needs a carry.
+
+| Check | Result |
+| --- | --- |
+| Code generator before the change | `modules.ack.s` does not assemble |
+| After the change in avr8js | exit 42, 3984 instructions, 3956 bytes |
+| After the change in simavr, run by hand | exit 42, 5981 cycles |
+| Carry removed from the generated code | exit 7 |
+| EM22 libc modules that assemble | 141 of 152 before, 151 of 152 after |
+
+`sleep.c` still fails at `.extern sleep`. `platform_label` for AVR returns C
+names unchanged, so a name that is also an instruction, a register or an
+operator such as `lo8` is a syntax error. `add`, `swap`, `push`, `call` and
+`r1` all fail this way.
+
+## 20. Prefix for C names, 22 December 2026
+
+`platform_label` in `mach/avr/mcg/platform.c` now returns `_name` for C,
+Pascal and BASIC names. Names that start with a dot are unchanged. Assembly
+code follows these rules:
+
+* A routine that C calls is defined as `_name`, and a C function is called as
+  `_name`. A C name that already starts with `_` gets a second one, so BASIC's
+  `_prstr` is `__prstr`.
+* The boot console routine takes its byte in r24. It is now `.avr_putc`,
+  because `_avr_putc` is the assembly name of the C function `avr_putc`.
+* The reset label is `avr_start`, because `_start` is the assembly name of a
+  C function called `start`.
+* `avr_probe_init`, `avr_terminal`, `endrom` and the other section markers are
+  used only by assembly and tools, and keep their names.
+
+### CrispLib edits
+
+The [patch](doc/audit/2026-12-22/crisplib-avr-prefix.patch) applies to CrispLib
+`f25dda7`. CrispLib and ACK have to change together. `bmp280`, `gpio` and
+`oled-text` stop with undefined symbols when only ACK is updated.
+
+| File | Edit |
+| --- | --- |
+| `examples/circuit/atmega328p/ack-bmp280-entry.s` | `crisp_bmp280_decode` gets `_` |
+| `examples/circuit/atmega328p/ack-console-capture.s` | `crisp_atmega328p_console_put` gets `_`; `_avr_putc` and `_avr_uart_putc` become `.avr_putc` and `.avr_uart_putc` |
+| `examples/circuit/atmega328p/ack-gpio-phase.s` | `clstep` gets `_` |
+| `examples/circuit/atmega328p/ack-i2c-runtime.s` | `i2cok`, `i2cheld`, `i2cerror` and `crisp_atmega328p_circuit_init` get `_`; `_avr_uart_putc` becomes `.avr_uart_putc` |
+| `examples/circuit/atmega328p/ack-read-char.s` | `ack_avr_read_char` gets `_` |
+| `examples/circuit/atmega328p/ack-snapshot-runtime.s` | `sensorreport` and `crisp_atmega328p_circuit_init` get `_`; `_avr_putc` becomes `.avr_putc` |
+| `tools/build-atmega328p-ack-circuit.sh` | `liveok` gets `_`; both `sed` commands match `[.]avr_putc` and write `.avr_uart_putc` |
+| `tools/emit-oled-font.py` | `crisp_avr_glyph_row` gets `_` in the AVR output only |
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| `names.c` with the previous code generator | does not assemble |
+| `names.c` | exit 42 in avr8js, 505 instructions, and in simavr, 767 cycles |
+| CrispLib examples before and after the rename | 51 of 51 build; 93 of 102 images are identical and 9 differ only in a temporary source path |
+| L293D images before and after | BASIC is identical, Pascal differs only in the source path |
+| EM22 libc modules that assemble | 152 of 152 |
+
+These images show the cost of section 18. 90 of the 102 also build with the
+original code generator, and their mean static SRAM rose from 200 to 367
+bytes. The largest is the Pascal `sh1106-text` image, which went from 1190 to
+1390 bytes and leaves 658 for the stack.
+
+## 21. Switch descriptors, 22 December 2026
+
+`mcg` turns `csa` and `csb` into compares, so nothing reads their descriptors.
+The table option `DROP_SWITCH_DESCRIPTORS` holds labelled constants back until
+all code is generated, and leaves out a descriptor that no code, data word or
+other module names. Only AVR sets it.
+
+| Check | Result |
+| --- | --- |
+| `mach/avr/tests/switch.c` with the previous code generator | descriptors emitted, test fails |
+| `mach/avr/tests/switch.c` | no initialized data, exit 42 in avr8js and simavr |
+| Mean static SRAM of the 90 CrispLib images in section 20 | 367 to 271 bytes |
+| Pascal `sh1106-text` | 1390 to 1358 bytes |
+| Thumb `mcg` output for 181 libc modules | identical |
+
+## 22. Installed C platform, 22 December 2026
+
+`make plat/atmega328p/+all` installs the platform. `OPT_IN_PLATS` in
+`build.py` keeps it out of `+compiler` and `+all`, and so out of releases.
+
+| Part | Contents |
+| --- | --- |
+| `boot.o` | `boot.s` with the section start markers, calling `__m_a_i_n` instead of `_main` |
+| `c-ansi.o` | `head_avr.s`: `exit(main(0, NULL, NULL))` |
+| `libsys.a` | `write` to UART0 for descriptors 1 and 2, `avr_putc`, `_exit`, `errno`, trap stop |
+| `libem.a`, `libend.a` | `libem.s` as one member; end-of-section markers |
+| `libc.a` | the 79 members built from `BOUNDED_LIBC` in `lang/cem/libcc.ansi/build.py` |
+
+`_exit` stops at `avr_terminal` with the status in r24:r25. A trap stops at a
+different address. The libc has ctype, string, integer stdlib, `qsort`,
+`setjmp`, `atexit` and `printf` without floating point. It has no heap, input,
+files, time, signals, `assert`, `abort` or floating point. A program that uses
+one of these fails to link.
+
+### longjmp
+
+`setjmp` saves the address of the caller's top stack byte. The AVR's SP points
+one byte below that, and `gto` loaded the address into SP unchanged. `gto`
+also passed a byte address to `ijmp`, which takes a word address.
+`mach/avr/tests/setjmp.c` still returned 42, because the wrong address
+happened to work. The table now converts both. `stackptr.c` never returned
+with the old code generator and returns 42 now.
+
+`r1` is scratch in ACK's AVR code, and `mul` leaves a value there. The replay
+used to require zero in `r1` at the end of a program. It now checks `r1` at
+the first call from `boot.s`.
+
+### Measurements
+
+avr8js 0.21.1, with the SDK extracted in a new directory. simavr 1.6 gave the
+same output and status when run by hand.
+
+| Program | UART | Exit | Flash | Static SRAM | Peak stack |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `minimal.c` | none | 42 | 408 B | 4 B | 20 B |
+| `exit.c`: `longjmp`, then `exit` | `exit` | 9 | 2166 B | 36 B | 50 B |
+| `console.c`: `printf`, `qsort`, `atexit` | three exact lines | 42 | 17227 B | 470 B | 502 B |
+
+All 79 libc members link in one image with no undefined symbol. A program that
+calls `malloc` stops with an undefined symbol.
+
+### Circuit replays
+
+Images built with this code generator and the patched CrispLib `f25dda7` ran
+on the simulated Uno and Nano circuits of the CrispWright gallery `e870986fb`.
+Each verifier first passed with the images that the gallery publishes.
+
+| Circuit | BASIC | Pascal |
+| --- | --- | --- |
+| L293D motor | pass | pass |
+| DS1307, MCP23017, DS1621, ADXL345, SHT3x | pass | pass |
+| `spi-sensors`, `sensor-snapshots`, `gpio-peripherals` | larger than flash | pass |
+
+The three BASIC images are 33,456 to 36,248 bytes, and the chip has 32,768. In
+all, 21 of the 102 CrispLib images are too large, and their build does not
+report it. ACK is not the cause: where the generator from main `e45a97f74`
+builds them, they are the same size or up to 180 bytes larger. With it the
+`gpio-peripherals` BASIC image grew from 26,482 bytes at CrispLib `f53f707` to
+33,636 at `6426f56`. The BASIC images of all three pass on both boards when
+they are built with this code generator and CrispLib `b306bb0`.
+
+## 23. Code size, 22 December 2026
+
+A program with `printf` and `qsort` took 17,227 bytes of flash and takes
+6,179 now. The 102 CrispLib images take 31% of what they did.
+
+### Measurements
+
+`Before` is `b038e03`. The CrispLib images are `f25dda7` with the prefix patch:
+51 examples in BASIC and Pascal. Section 22 has the UART output, which is the
+same.
+
+| Program | Flash before | Flash now | Peak stack before | Peak stack now |
+| --- | ---: | ---: | ---: | ---: |
+| `minimal.c` | 408 B | 280 B | 20 B | 18 B |
+| `exit.c` | 2166 B | 760 B | 50 B | 42 B |
+| `console.c` | 17227 B | 6179 B | 502 B | 144 B |
+
+| CrispLib images | Before | Without sharing | Now |
+| --- | ---: | ---: | ---: |
+| Total | 2,724,962 B | 992,160 B | 833,200 B |
+| Median | 27,739 B | 9,837 B | 8,390 B |
+| Largest | 40,273 B | 14,785 B | 12,105 B |
+| Over 32,768 B, the flash | 21 | 0 | 0 |
+| Over 32,256 B, with a 512-byte boot loader | 22 | 0 | 0 |
+| Over 30,720 B, with a 2 KB boot loader | 27 | 0 | 0 |
+| `spi-sensors` BASIC | 36,248 B | 13,286 B | 9,522 B |
+| `sensor-snapshots` BASIC | 35,176 B | 12,820 B | 8,956 B |
+| `gpio-peripherals` BASIC | 33,456 B | 12,122 B | 10,114 B |
+
+[The full table](doc/audit/2026-12-22/avr-code-size.tsv) has every image.
+Static SRAM did not change in the three SDK programs.
+
+The code is also faster. `console.c` needs 58,164 cycles instead of 80,666
+when the UART never makes it wait. Over 55 generated C programs the old code
+took 4.0 times as many cycles (geometric mean; the smallest ratio is 1.65).
+
+### Design
+
+The table used to print AVR instructions one operation at a time, and nothing
+looked at them again. It now prints operations such as `ld2 r16, fp, -4`,
+listed at the top of `mach/avr/mcg/expand.c`. When the whole module has been
+read, these stages turn them into instructions:
+
+| File | Work |
+| --- | --- |
+| `expand.c` | reads the text into instructions on single bytes, and a flow graph |
+| `simplify.c` | value numbering, dead code, renaming to avoid moves, frame bytes kept in registers or sharing a place |
+| `lower.c` | frame or no frame, argument area, addresses in Z, compares |
+| `outline.c` | one copy of sequences that the module repeats |
+| `layout.c` | equal block ends, block order, branch sizes, output |
+
+`lower.c` tries each procedure without a frame, with a frame and stored
+arguments, and with a frame and pushed arguments, and keeps the smallest. In a
+frame, Y is the hardware SP, so every offset is positive and `ldd` and `std`
+reach 63 bytes. A procedure that `gto` can enter keeps Y at the EM frame base.
+
+Branches are sized within the module. Calls and jumps to other modules stay
+4 bytes, because the linker does not relax them.
+
+A shared sequence never touches SP, and may contain a call only as its last
+instruction, which becomes a jump. The procedure then finds its arguments at
+the usual place.
+
+The register interface of `libem` changed; `libem.s` describes it. The file
+still assembles as a whole, which CrispLib relies on. `libem.a` has a member
+for each `! member` line.
+
+The shared `mcg` has three new options that only the AVR table sets:
+`WORD_SHIFT_COUNT`, `PLATFORM_EMITS_CODE` and `PLATFORM_PARALLEL_MOVES`. For
+360 C files at word size 4 the Thumb output is the same as before. The other
+`mcg` targets were not compared.
+
+### Errors found on the way
+
+* A shift of a long took its count as four bytes from the stack, where EM has
+  a word. `shifts.c` returned 99 with the old code generator.
+* A `switch` in code that is never reached left a descriptor with labels that
+  did not exist, so the module did not assemble.
+
+* An `int` read through a pointer could take its second byte from the wrong
+  address. A load through a pointer keeps its base in `Z`, or else uses `Z` as
+  scratch. The simplifier gave the first load another base while the second
+  still needed `Z`. This was in the first version of the optimising stage; the
+  random programs of that time had no pointers to structures. `pointers.c`
+  returns 1 without the correction.
+* A statement that only reads a volatile object, such as `SPSR;`, produced no
+  load. Three places dropped it: the C front end for `*p;` and `(void)v;`, the
+  peephole optimiser for a word, and the shared tree builder for any size. The
+  front end now marks the access with `nop` before it removes the value, and
+  the tree builder keeps a load with that mark. `reads.c` has the cases.
+
+A review of the new code found more. `addresses.c` has the cases:
+
+* New with the size work: the result of a load overlapping its own address
+  register lost the high byte (`int *p = &x; return *p;`); an array of which
+  only the end address is taken was packed; an address below the locals was
+  moved like a spill; and a store to `p[65535u]` did not reach a later `p[-1]`.
+* Older, in the shared mcg: a pointer initialiser such as `int *pa = arr + 2;`
+  lost the offset, and in a function without a result on one path the arguments
+  of a last call were taken for that result.
+* Older, for AVR: `TCNT1 = v` wrote the low byte first. A numeric address and
+  one in a pointer variable now take the high byte first.
+* A volatile local could live in a register, and reads of it whose value is not
+  used were dropped. The C front end now gives no register message for it, on
+  every target, and the simplifier keeps the reads. `volatile.c` has both.
+* Older, for every target with `ego`: `ra` aborted in `common_dom` on some
+  programs at `-O4`. A block that cannot be reached, such as a statement before
+  the first `case` of a `switch`, has no dominator. `unreachable.c` has a case.
+
+### Checks
+
+avr8js 0.21.1 ran everything, and simavr 1.6 the images that have a check for
+it. The rows
+`atmega328p`, `atmega328p-driver-probe` and `atmega328p-sdk` pass. New fixtures
+in `mach/avr/tests` cover offsets around 63, arguments and results of many
+sizes, locals across a `longjmp`, branches around 128 bytes and 4 KB, and
+volatile stores. Each fixture except `landing.c` failed with a code generator
+that was broken on purpose at that point.
+
+Random C programs were compiled with avr-gcc and with ACK, and their output
+compared. The final code generator agreed on all of more than 1,300 programs.
+In a few, avr-gcc at `-O1` and `-O0` disagreed with each other, and ACK agreed
+with `-O0`. The programs have no function pointers, variable arguments,
+recursion or `setjmp`; the fixtures have those. After the pointer error, 200
+programs that reach structures through plain and volatile pointers agreed with
+avr-gcc; 23 of 34 such programs differed before.
+
+Three more independent emulators ran 79 random programs, and agreed with
+avr8js and avr-gcc on all of them. They also found the same 7 of 10 pointer
+programs wrong that avr8js did with the compiler before the correction.
+
+* [AVRemu](https://github.com/MuellerA/AVRemu) (MIT) prints each I/O access.
+  It drops the last byte of an image with an odd length; pad the image.
+* [Litz](https://github.com/Litz-Sim/litz) (Apache-2.0) 0.17.0, from the npm
+  package `@litz-sim/litz`. Its serial output is text: bytes that are not UTF-8
+  are replaced, so these were not compared.
+* [fastavr](https://github.com/squell/fastavr) (GPL-2.0), an x86 assembly core.
+  It has to be assembled for the ATmega328P, and its own `tester` needs a
+  32-bit C library.
+
+QEMU 8.2.2 (`qemu-system-avr -M uno`) runs the three SDK programs, but it is
+not usable as a check of larger programs: it can stop for ever at, or take the
+wrong side of, a skip such as `sbrs` directly after a call returns, where the
+others go on.

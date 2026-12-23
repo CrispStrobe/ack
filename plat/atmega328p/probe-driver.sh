@@ -36,10 +36,11 @@ for f in "$staging"/bin/*; do
     ln -s "$f" "$overlay/bin/"
 done
 for f in "$staging"/lib/ack/*; do
+    [ "${f##*/}" = atmega328p ] && continue
     ln -s "$f" "$overlay/lib/ack/"
 done
 ln -s "$staging/share/ack/include" "$overlay/share/ack/include"
-cp "$platform/descr" "$overlay/share/ack/descr/atmega328p"
+cp "$platform/probe-descr" "$overlay/share/ack/descr/atmega328p"
 cp "$staging/share/ack/descr/fe" "$overlay/share/ack/descr/fe"
 ln -s "$obj/mach/avr/+as/as" "$overlay/lib/ack/atmega328p/as"
 ln -s "$obj/mach/avr/+mcg/mcg" "$overlay/lib/ack/atmega328p/mcg"
@@ -50,9 +51,8 @@ for source in boot probe-begin probe-end driver-runtime; do
     "$as" -u -o "$work/$source.o" "$platform/$source.s"
     cp "$work/$source.o" "$overlay/share/ack/atmega328p/$source.o"
 done
-"$as" -u -o "$work/libem.o" "$platform/../../mach/avr/libem/libem.s"
-"$staging/bin/aal" qc "$work/libem.a" "$work/libem.o"
-cp "$work/libem.a" "$overlay/share/ack/atmega328p/libem.a"
+sh "$platform/../../mach/avr/libem/archive.sh" "$as" "$staging/bin/aal" \
+    "$overlay/share/ack/atmega328p/libem.a"
 
 # One driver command: cpp, cem, opt, be, as, led and cv (.out -> Intel HEX).
 # -t keeps driver-probe.out so the replay can resolve the boot terminal label.
@@ -71,8 +71,8 @@ symbol_hex() {
         awk -v name="$1" '$NF == name { print $1; exit }'
 }
 terminal_hex=$(symbol_hex avr_terminal)
-probe_word_hex=$(symbol_hex probe_word)
-probe_bss_hex=$(symbol_hex probe_bss)
+probe_word_hex=$(symbol_hex _probe_word)
+probe_bss_hex=$(symbol_hex _probe_bss)
 begdata_hex=$(symbol_hex begdata)
 enddata_hex=$(symbol_hex enddata)
 begbss_hex=$(symbol_hex begbss)
@@ -120,6 +120,17 @@ for malformed in no-eof non-hex; do
 done
 echo "PASS: avr8js replay refused missing EOF and non-HEX text"
 
+# String literals are data-space constants: main returns 2 when a literal does
+# not read back through an ordinary pointer.
+ACKDIR="$overlay" "$overlay/bin/ack" -matmega328p -t \
+    -o "$work/rom-literal.hex" "$platform/rom-literal.c"
+literal_hex=$("$staging/bin/anm" -n "$work/rom-literal.out" |
+    awk '$NF == "avr_terminal" { print $1; exit }')
+[ -n "$literal_hex" ] || { echo "FAIL: rom-literal has no terminal symbol"; exit 1; }
+literal_dec=$((0x$literal_hex))
+node "$platform/replay-driver.mjs" "$work/rom-literal.hex" "$avr8js" \
+    "$literal_dec" ROM 42
+
 # An installed simavr that fails to build or replay is a failure; skip only
 # when the compiler or simavr/libelf dependencies are genuinely absent.
 if ! command -v cc >/dev/null 2>&1 || ! command -v pkg-config >/dev/null 2>&1 || \
@@ -133,6 +144,8 @@ else
     simout=$("$work/simavr-hex" "$work/driver-probe.hex" \
         "$terminal_dec" AVR 42)
     echo "simavr: $simout"
+    litout=$("$work/simavr-hex" "$work/rom-literal.hex" "$literal_dec" ROM 42)
+    echo "simavr rom-literal: $litout"
     if "$work/simavr-hex" "$work/driver-probe.hex" \
         "$terminal_dec" AVR 43 >/dev/null 2>&1; then
         echo "FAIL: simavr accepted a wrong exit word"; exit 1

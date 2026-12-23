@@ -75,13 +75,14 @@ void substitute(FILE* lf, call_p c, line_p cal, line_p firstline)
 	line_p startscan, ncal;
 	short lastcid;
 	call_p nc;
+	bool result_used;
 
 	Ssubst++;
 	ab_off = -curproc->p_localbytes;
 	/* offset of temporaries for parameters
 	 * that are not expanded in line.
 	 */
-	chg_callseq(c, cal, &l);
+	result_used = chg_callseq(c, cal, &l);
 	/* Change the calling sequence; l points to the place
 	 * where the expanded text must be put
 	 */
@@ -100,7 +101,7 @@ void substitute(FILE* lf, call_p c, line_p cal, line_p firstline)
 		 */
 		lab = make_label(l, curproc);
 	}
-	modify(text, c, lab, ab_off, lb_off, curproc->p_nrlabels);
+	modify(text, c, lab, ab_off, lb_off, curproc->p_nrlabels, result_used);
 	curproc->p_nrlabels += c->cl_proc->P_ORGLABELS;
 	insert(text, l, firstline);
 	/* insert text; instructions are put after l, pseudos

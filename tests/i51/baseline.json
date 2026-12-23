@@ -49,7 +49,7 @@
    "result": "pass"
   },
   "stc12-pascal-console": {
-   "imageBytes": 3454,
+   "imageBytes": 3316,
    "result": "pass"
   },
   "stc12-pascal-empty": {
@@ -109,7 +109,7 @@
    "result": "pass"
   },
   "stc15-pascal-console": {
-   "imageBytes": 3481,
+   "imageBytes": 3343,
    "result": "pass"
   },
   "stc15-pascal-empty": {
@@ -173,7 +173,7 @@
    "result": "pass"
   },
   "stc15w-pascal-console": {
-   "imageBytes": 3503,
+   "imageBytes": 3349,
    "result": "pass"
   },
   "stc15w-pascal-empty": {
@@ -237,7 +237,7 @@
    "result": "pass"
   },
   "stc89-pascal-console": {
-   "imageBytes": 3465,
+   "imageBytes": 3311,
    "result": "pass"
   },
   "stc89-pascal-empty": {
@@ -274,6 +274,22 @@
     "sdccBytes": 1095,
     "sdccCycles": 6912
    },
+   "bugs/bug-207-cmi-cmp": {
+    "ack": "pass",
+    "ackBytes": 668,
+    "ackCycles": 768,
+    "sdcc": "pass",
+    "sdccBytes": 829,
+    "sdccCycles": 2432
+   },
+   "bugs/bug-282-negative-switch": {
+    "ack": "pass",
+    "ackBytes": 677,
+    "ackCycles": 768,
+    "sdcc": "pass",
+    "sdccBytes": 829,
+    "sdccCycles": 2496
+   },
    "bugs/bug-310-cpp-no-trailing-newline": {
     "ack": "pass",
     "ackBytes": 392,
@@ -290,6 +306,46 @@
     "sdccBytes": 969,
     "sdccCycles": 2624
    },
+   "bugs/dead-parameter-register": {
+    "ack": "pass",
+    "ackBytes": 1134,
+    "ackCycles": 1664,
+    "sdcc": "pass",
+    "sdccBytes": 1108,
+    "sdccCycles": 3840
+   },
+   "bugs/divide-operands": {
+    "ack": "pass",
+    "ackBytes": 1797,
+    "ackCycles": 8640,
+    "sdcc": "pass",
+    "sdccBytes": 2438,
+    "sdccCycles": 37952
+   },
+   "bugs/inline-unused-result": {
+    "ack": "pass",
+    "ackBytes": 888,
+    "ackCycles": 17728,
+    "sdcc": "pass",
+    "sdccBytes": 1105,
+    "sdccCycles": 28928
+   },
+   "bugs/removed-last-use": {
+    "ack": "pass",
+    "ackBytes": 1153,
+    "ackCycles": 1152,
+    "sdcc": "pass",
+    "sdccBytes": 1211,
+    "sdccCycles": 2816
+   },
+   "bugs/unreachable-switch": {
+    "ack": "pass",
+    "ackBytes": 1444,
+    "ackCycles": 1536,
+    "sdcc": "pass",
+    "sdccBytes": 910,
+    "sdccCycles": 2816
+   },
    "core/_dummy": {
     "ack": "pass",
     "ackBytes": 347,
@@ -298,6 +354,14 @@
     "sdccBytes": 698,
     "sdccCycles": 2304
    },
+   "core/addnegative": {
+    "ack": "pass",
+    "ackBytes": 833,
+    "ackCycles": 1216,
+    "sdcc": "pass",
+    "sdccBytes": 947,
+    "sdccCycles": 2752
+   },
    "core/andbool": {
     "ack": "pass",
     "ackBytes": 1552,
@@ -305,6 +369,14 @@
     "sdcc": "pass",
     "sdccBytes": 1727,
     "sdccCycles": 3904
+   },
+   "core/bigconstants": {
+    "ack": "pass",
+    "ackBytes": 992,
+    "ackCycles": 1152,
+    "sdcc": "pass",
+    "sdccBytes": 1019,
+    "sdccCycles": 2496
    },
    "core/brk": {
     "ack": "pass",
@@ -449,6 +521,14 @@
     "sdcc": "pass",
     "sdccBytes": 1635,
     "sdccCycles": 8640
+   },
+   "core/shiftoperand": {
+    "ack": "pass",
+    "ackBytes": 1514,
+    "ackCycles": 4032,
+    "sdcc": "pass",
+    "sdccBytes": 1326,
+    "sdccCycles": 3456
    },
    "core/structcopy": {
     "ack": "pass",
@@ -712,8 +792,8 @@
    },
    "i51/regargs6": {
     "ack": "pass",
-    "ackBytes": 3870,
-    "ackCycles": 21120,
+    "ackBytes": 3964,
+    "ackCycles": 21440,
     "sdcc": "build-failed"
    },
    "i51/reset": {

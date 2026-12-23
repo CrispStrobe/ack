@@ -41,6 +41,7 @@ struct vreg
 };
 
 typedef PMAPOF(struct hreg, struct vreg) register_assignment_t;
+typedef PMAPOF(struct hreg, struct hreg) hreg_copies_t;
 
 extern struct vreg* new_vreg(void);
 

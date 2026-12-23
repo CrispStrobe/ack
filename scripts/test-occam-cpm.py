@@ -42,8 +42,13 @@ COMMON = ('builtin.c', 'chan_strct.c', 'channel.c', 'co.c', 'now.c', 'ocrt.c',
 
 def command(argv, cwd, env, data=b''):
     row = {'argv': [str(p) for p in argv], 'stdinHex': data.hex()}
+    # Write the input before the program starts: it may ask at once whether a
+    # character is ready. The data is short enough for the buffer of the pipe.
+    read_fd, write_fd = os.pipe()
+    with os.fdopen(write_fd, 'wb') as writer:
+        writer.write(data)
     try:
-        run = subprocess.run(argv, cwd=cwd, env=env, input=data,
+        run = subprocess.run(argv, cwd=cwd, env=env, stdin=read_fd,
                              capture_output=True, timeout=30)
         row.update(exitCode=run.returncode, timedOut=False,
                    stdoutHex=run.stdout.hex(), stderrHex=run.stderr.hex())
@@ -51,6 +56,8 @@ def command(argv, cwd, env, data=b''):
         row.update(exitCode=None, timedOut=True,
                    stdoutHex=(error.stdout or b'').hex(),
                    stderrHex=(error.stderr or b'').hex())
+    finally:
+        os.close(read_fd)
     return row
 
 

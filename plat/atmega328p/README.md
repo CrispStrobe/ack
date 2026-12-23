@@ -1,4 +1,33 @@
-# ATmega328P startup qualification
+# ATmega328P platform
+
+## C programs
+
+This platform compiles integer C for a 16 MHz Uno R3 or classic Nano. The
+default build does not include it. Build and install it, then compile a
+program to Intel HEX:
+
+```sh
+make plat/atmega328p/+all
+ACKDIR=.obj/staging .obj/staging/bin/ack -matmega328p -O -o hello.hex hello.c
+```
+
+`printf`, `puts` and `write` send to UART0 at 9600 baud, 8N1. A newline is one
+byte, without a carriage return. The C library has no input, heap, files, time
+or floating point, and a program that needs one of them does not link. String
+literals and other constants use SRAM as well as flash.
+
+`printf` and `qsort` together make a 6 KB image. `avr_putc` and `write` are
+much smaller.
+
+Test an extracted copy of the installed SDK in avr8js:
+
+```sh
+ACKDIR=.obj/staging AVR8JS_DIR=.obj/avrjs sh tests/atmega328p/run-sdk.sh
+```
+
+[AVR notes](../../NOTES-AVR.md) section 22 lists the parts and measurements.
+
+## Startup qualification
 
 This freestanding startup example targets the 16 MHz Uno R3 and classic
 Nano CPU profile. The ACK assembler, linker and Intel HEX writer produce the
@@ -24,7 +53,7 @@ initialized byte and one zero-initialized byte of SRAM.
 
 ## Experimental ACK driver prototype
 
-`plat/atmega328p/descr` and `probe-driver.sh` are an opt-in prototype for one
+`plat/atmega328p/probe-descr` and `probe-driver.sh` are the earlier prototype of one
 ATmega328P ACK driver command. The script stages a temporary `ACKDIR` overlay
 from an existing ACK native build, assembles the platform boot/probe objects,
 and runs `ack -matmega328p -o driver-probe.hex driver-probe.c`; the ACK driver
@@ -46,21 +75,21 @@ boot copy and clear routines fail to produce `0x1234` and zero. Both replays
 fill SRAM with `0xa5` before reset so the fixture exercises both routines.
 The replays read `main`'s return word from r24:r25 at the linked
 `avr_terminal` loop and allow two UART frame times for pending output.
-The fixture produced UART `AVR\n`, exit 42, 382 bytes of flash and 8 bytes
+`rom-literal.c` checks that a string literal reads back through an ordinary
+pointer. It prints `ROM\n` and returns 42, or 2 if the literal is wrong.
+The `driver-probe.c` fixture produced UART `AVR\n`, exit 42, 260 bytes of flash and 8 bytes
 of peak stack. Both replays reject an incorrect terminal PC, exit word or
 UART line. The avr8js replay also rejects missing EOF and non-HEX text.
 
 The `atmega328p-driver-probe` row in the target matrix runs this same script
-with the staged host tools and pinned avr8js. The descriptor is opt-in. The
-default build still needs a platform build definition and installed
-`libsys`, `libc` and `libend` archives before it can include this target
-in SDK releases.
+with the staged host tools and pinned avr8js. These limits apply to the
+prototype.
 
 * No full libc, stdio/printf/scanf, floating point, or soft-float; only the
   boot UART (`avr_putc`) and the current AVR `libem` helpers are linked.
-* `.rom` constants are not copied or read through LPM yet, so the fixture
-  avoids string literals and read-only tables; `.data`/`.bss` copy/clear is
-  covered by the fixture and `boot.s`.
+* The compiler puts constants in `.data`, and `boot.s` copies them to SRAM,
+  so ordinary pointers can read string literals. Each literal uses SRAM as
+  well as flash. Hand-written `.rom` data stays in flash and needs LPM.
 * ATmega328P at 16 MHz with USART0 at 9600 8N1 only; the CPU model sets
   RAMEND 0x08FF. No ATmega2560 memory map, boot loader protocol or stack
   overflow guard is implemented.
@@ -82,8 +111,7 @@ Native BASIC and Pascal still need the platform description and their
 EM22 runtime and file startup. Pascal's default 1024-byte file buffers
 produce 2076 bytes of static storage in a small program with output,
 so the platform needs matched compact compiler and runtime buffer sizes.
-BASIC requires its console and string routines. The general target also
-needs a scheme for constants that the compiler addresses as ordinary data.
+BASIC requires its console and string routines.
 
 Build both fixtures from source and verify native UART output by running
 this from the ACK checkout.
@@ -98,12 +126,12 @@ final output byte.
 
 | Fixture | UART | Flash | Static SRAM | Peak stack |
 | --- | --- | ---: | ---: | ---: |
-| ACK EM BASIC `PRINT` | `AVR` | 326 B | 32 B | 10 B |
-| ACK Pascal external UART call | `P` | 350 B | 46 B | 14 B |
+| ACK EM BASIC `PRINT` | `AVR` | 318 B | 48 B | 10 B |
+| ACK Pascal external UART call | `P` | 322 B | 46 B | 14 B |
 
 These measurements use the small assembly runtime in
 `console-probe-runtime.s`. Its entry points implement the operations the two
-fixtures exercise, including reading a BASIC string descriptor from flash.
+fixtures exercise, including reading a BASIC string descriptor.
 
 ## Wired L293D motor probe
 
@@ -142,7 +170,12 @@ Pascal language runtimes.
 | ACK EM BASIC | 9,953 B | 60 B | 250.286 / 260.285 / 120.285 ms | 8.223 ms |
 | ACK Pascal | 9,177 B | 54 B | 250.273 / 260.272 / 120.272 ms | 8.207 ms |
 
-Both board replays used CrispLib `25438d1` and bw-board `c35b7c38`.
+Both board replays used CrispLib `25438d1` and bw-board `c35b7c38`. They
+predate constants in `.data`. With CrispLib `f25dda7` and its
+[prefix patch](../../doc/audit/2026-12-22/crisplib-avr-prefix.patch), BASIC
+took 14,664 bytes of flash and 100 of SRAM, and Pascal 13,852 and 142. Both
+passed the same replay on both boards. The present code generator makes them
+4,746 and 4,654 bytes, with 100 and 70 of SRAM. Those have not been replayed.
 
 ## Wired SPI and I²C devices
 
