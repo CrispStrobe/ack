@@ -259,27 +259,35 @@ static void memory(bool store, int width)
     if (nargs != 3)
         bad("address expected");
     base = args[1];
-    offset = (int)number(2);
+    /* p[-1] and p[65535u] are the same address. */
+    offset = (int16_t)number(2);
 
     if (!store && is_reg(base))
     {
-        /* The result may overlap the register pair that holds the address,
-         * which has to go to Z in any case. */
+        /* The result may overlap the register pair that holds the address.
+         * That pair is loaded last, and its low byte waits in r0. */
         int p = reg(1);
 
         if (width > 1 && p + 1 >= r && p < r + width)
         {
-            add(OP_MOV, 30, p, 0);
-            add(OP_MOV, 31, p + 1, 0);
-            if (offset < 0 || offset + width - 1 > 63)
-            {
-                avr_add_adjust(bb, 30, 31, offset & 0xffff);
-                offset = 0;
-            }
+            if (p < r || p + 1 >= r + width)
+                bad("result overlaps half of the address");
             for (i = 0; i < width; i++)
-                add(OP_LDP, r + i, 30, offset + i)->s2 = 31;
+                if (r + i != p && r + i != p + 1)
+                    add(OP_LDP, r + i, p, offset + i)->s2 = p + 1;
+            add(OP_LDP, 0, p, offset + p - r)->s2 = p + 1;
+            add(OP_LDP, p + 1, p, offset + p + 1 - r)->s2 = p + 1;
+            add(OP_MOV, p, 0, 0);
             return;
         }
+    }
+
+    if (store && strcmp(base, "0") == 0)
+    {
+        /* A 16-bit I/O register takes its high byte first. */
+        for (i = width - 1; i >= 0; i--)
+            add(OP_STG, 0, r + i, (offset + i) & 0xffff);
+        return;
     }
 
     for (i = 0; i < width; i++)

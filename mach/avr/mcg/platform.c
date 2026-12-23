@@ -33,8 +33,7 @@ static int registersize(uint32_t attrs)
 
 void platform_calculate_offsets(void)
 {
-    /* `pro x,?' leaves the size to `end', which mcg does not read.  Only the
-     * longjmp of the C library has it, and has no locals. */
+    /* Neither `pro' nor `end' gave a size. */
     if (current_proc->locals_size < 0)
         current_proc->locals_size = 0;
     /* The table repeats the 4, because it cannot see the %A fragment. */

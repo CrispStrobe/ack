@@ -221,7 +221,9 @@ static int pack_frame(void)
         {
             struct insn* insn = &b->code[j];
 
-            if (insn->op == OP_LEAF && insn->k < 0)
+            /* The end of the locals, up to the arguments at 4, is an address
+             * in them too. */
+            if (insn->op == OP_LEAF && insn->k < 4)
                 addressed = true;
             if ((insn->op == OP_LDF || insn->op == OP_STF) && insn->k < 0)
             {
@@ -362,7 +364,8 @@ static void make_frame(bool store_arguments)
             }
             if (insn->op != OP_LDF && insn->op != OP_STF && insn->op != OP_LEAF)
                 continue;
-            if (k < 0)
+            /* An address below the locals is not that of a spill. */
+            if (k < 0 && (insn->op != OP_LEAF || -k <= code->locals))
                 k = (-k <= slot_bytes && slot_map[-k]) ? slot_map[-k] : k;
             k += base;
             if (insn->op != OP_LEAF)

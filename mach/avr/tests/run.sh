@@ -195,7 +195,8 @@ run_fixture frames 20000000
 run_fixture calls 20000000
 run_fixture landing 20000000
 run_fixture pointers 20000000
-echo "PASS: frames, calls, landing and pointers return 42 in avr8js"
+run_fixture addresses 20000000
+echo "PASS: frames, calls, landing, pointers and addresses return 42 in avr8js"
 
 # Distances around what brcc reaches, and around what rjmp reaches.
 python3 -I branches.py $(seq 8 27) > "$work/near.c"
@@ -243,6 +244,19 @@ for optimise in -O0 -O; do
 	READS
 done
 echo "PASS: statements that only read a volatile object read it"
+
+# A 16-bit I/O register takes its high byte first.
+cat > "$work/io16.c" <<'EOF'
+void set(unsigned v) { *(volatile unsigned *)0x84 = v; }
+EOF
+"$ACKDIR/bin/ack" -mem22 -c "$work/io16.c" -o "$work/io16.o"
+"$MCG" "$work/io16.o" > "$work/io16.s"
+stores=$(grep '^sts' "$work/io16.s" | sed 's/^sts *\([^,]*\),.*/\1/' | tr '\n' ' ')
+case "$stores" in
+	"133 132 "|"0x85 0x84 ") ;;
+	*) echo "FAIL: io16: stores to $stores"; exit 1 ;;
+esac
+echo "PASS: 16-bit I/O registers take their high byte first"
 
 # Compile and link calls to all four long division helpers. The fixture
 # checks signed truncation, remainder sign and the full unsigned range.

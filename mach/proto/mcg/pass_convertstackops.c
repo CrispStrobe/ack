@@ -3,6 +3,15 @@
 static PMAPOF(struct basicblock, struct ir) pops;
 static PMAPOF(struct basicblock, struct ir) pushes;
 
+/* Does this change what is on top of the stack?  A call may read its
+ * arguments there, so a push before it is not the block's result. */
+static bool moves_stack(struct ir* ir)
+{
+    return ir->opcode == IR_PUSH || ir_find(ir, IR_POP)
+        || ir_find(ir, IR_STACKADJUST) || ir_find(ir, IR_SETSP)
+        || ir_find(ir, IR_GETSP) || ir_find(ir, IR_CALL);
+}
+
 static struct ir* get_last_push(struct basicblock* bb)
 {
     int i;
@@ -13,7 +22,7 @@ static struct ir* get_last_push(struct basicblock* bb)
 
         if (ir->opcode == IR_PUSH)
             return ir;
-        if (ir_find(ir, IR_POP))
+        if (moves_stack(ir))
             return NULL;
     }
 
@@ -29,12 +38,11 @@ static struct ir* get_first_pop(struct basicblock* bb)
         struct ir* irr;
         struct ir* ir = bb->irs.item[i];
 
-        if (ir->opcode == IR_PUSH)
-            return NULL;
-
         irr = ir_find(ir, IR_POP);
         if (irr)
             return irr;
+        if (moves_stack(ir))
+            return NULL;
     }
 
     return NULL;
