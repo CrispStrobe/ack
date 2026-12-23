@@ -1127,9 +1127,20 @@ recursion or `setjmp`; the fixtures have those. After the pointer error, 200
 programs that reach structures through plain and volatile pointers agreed with
 avr-gcc; 23 of 34 such programs differed before.
 
-QEMU 8.2.2 (`qemu-system-avr -M uno`) and
-[AVRemu](https://github.com/MuellerA/AVRemu) are further independent
-emulators. QEMU runs the three SDK programs, but it is not usable as a check of
-larger programs: it can stop for ever at, or take the wrong side of, a skip
-such as `sbrs` directly after a call returns, where avr8js and AVRemu go on.
-AVRemu drops the last byte of an image with an odd length; pad the image.
+Three more independent emulators ran 79 random programs, and agreed with
+avr8js and avr-gcc on all of them. They also found the same 7 of 10 pointer
+programs wrong that avr8js did with the compiler before the correction.
+
+* [AVRemu](https://github.com/MuellerA/AVRemu) (MIT) prints each I/O access.
+  It drops the last byte of an image with an odd length; pad the image.
+* [Litz](https://github.com/Litz-Sim/litz) (Apache-2.0) 0.17.0, from the npm
+  package `@litz-sim/litz`. Its serial output is text: bytes that are not UTF-8
+  are replaced, so these were not compared.
+* [fastavr](https://github.com/squell/fastavr) (GPL-2.0), an x86 assembly core.
+  It has to be assembled for the ATmega328P, and its own `tester` needs a
+  32-bit C library.
+
+QEMU 8.2.2 (`qemu-system-avr -M uno`) runs the three SDK programs, but it is
+not usable as a check of larger programs: it can stop for ever at, or take the
+wrong side of, a skip such as `sbrs` directly after a call returns, where the
+others go on.
