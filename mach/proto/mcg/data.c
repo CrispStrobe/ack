@@ -4,13 +4,14 @@
 static struct symbol* pending;
 static int current_section = SECTION_UNKNOWN;
 
-/* With DROP_SWITCH_DESCRIPTORS, the text of a labelled constant is held back
- * until all code has been generated, and is left out if nothing refers to it.
+/* With DROP_SWITCH_DESCRIPTORS, the text of all constants is held back, in
+ * order, until all code has been generated. A labelled one is left out if
+ * nothing refers to it.
  * That is the fate of a descriptor that csa or csb turned into compares. */
 
 struct constant
 {
-    struct symbol* symbol;
+    struct symbol* symbol; /* NULL if it has no label */
     char* text;
     size_t length;
 };
@@ -95,7 +96,7 @@ static bool is_unused(struct constant* constant)
 {
     struct symbol* symbol = constant->symbol;
 
-    return !symbol->is_used && !symbol->is_exported
+    return symbol && !symbol->is_used && !symbol->is_exported
         && !data_label_referenced(symbol->name);
 }
 
@@ -146,12 +147,12 @@ static const char* section_to_str(int section)
 	}
 }
 
-/* Start holding a labelled constant, or stop at anything else.  Unlabelled
- * constants belong to the object before them. */
+/* Start holding a constant, or stop at anything else.  An unlabelled constant
+ * belongs to the constant before it, if one directly precedes it. */
 static void hold_constant(bool is_ro)
 {
 #ifdef MCGG_OPTION_DROP_SWITCH_DESCRIPTORS
-	if (is_ro && !pending)
+	if (is_ro && held && !pending)
 		return;
 	if (is_ro)
 	{
@@ -159,6 +160,8 @@ static void hold_constant(bool is_ro)
 		if (!held)
 			fatal("out of memory");
 		held->symbol = pending;
+		if (!pending)
+			current_section = SECTION_UNKNOWN;
 		array_append(&constants, held);
 	}
 	else if (held)
