@@ -1094,6 +1094,19 @@ The shared `mcg` has three new options that only the AVR table sets:
   front end now marks the access with `nop` before it removes the value, and
   the tree builder keeps a load with that mark. `reads.c` has the cases.
 
+A review of the new code found more. `addresses.c` has the cases:
+
+* New with the size work: the result of a load overlapping its own address
+  register lost the high byte (`int *p = &x; return *p;`); an array of which
+  only the end address is taken was packed; an address below the locals was
+  moved like a spill; and a store to `p[65535u]` did not reach a later `p[-1]`.
+* Older, in the shared mcg: a pointer initialiser such as `int *pa = arr + 2;`
+  lost the offset, and in a function without a result on one path the arguments
+  of a last call were taken for that result.
+* Older, for AVR: `TCNT1 = v` wrote the low byte first. A numeric address now
+  takes the high byte first. A 16-bit register written through a pointer
+  variable still takes the low byte first.
+
 A volatile `int` local whose address is not taken can still live in a register.
 
 ### Checks
@@ -1113,3 +1126,10 @@ with `-O0`. The programs have no function pointers, variable arguments,
 recursion or `setjmp`; the fixtures have those. After the pointer error, 200
 programs that reach structures through plain and volatile pointers agreed with
 avr-gcc; 23 of 34 such programs differed before.
+
+QEMU 8.2.2 (`qemu-system-avr -M uno`) and
+[AVRemu](https://github.com/MuellerA/AVRemu) are further independent
+emulators. QEMU runs the three SDK programs, but it is not usable as a check of
+larger programs: it can stop for ever at, or take the wrong side of, a skip
+such as `sbrs` directly after a call returns, where avr8js and AVRemu go on.
+AVRemu drops the last byte of an image with an odd length; pad the image.
