@@ -5903,10 +5903,17 @@ with exact STACK
     gen move_l {post_inc4, sp}, dl0
 	return
 
+/* The second operand can use d0, so keep it in an address register while d0
+ * is loaded, unless it cannot use d0. */
 pat ret $1==8
-with any4 any4
+with any4 DLOCAL+consts4+dreg4
     gen move %1, dl0
 	move %2, dl1
+	return
+with any4 any4
+uses AA_REG=%2
+    gen move %1, dl0
+	move %a, dl1
 	return
 with exact any4 STACK
     gen move %1, dl0
