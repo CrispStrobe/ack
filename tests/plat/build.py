@@ -24,6 +24,8 @@ allsets = {
         "tests/plat/bugs/bug-60-mod-sign,mod,.mod",
         "tests/plat/bugs/divide-operands,c,.c",
         "tests/plat/bugs/unsigned-branch-constant,c,-O3,.c",
+        "tests/plat/bugs/struct-copy-overlap,c,-O3,.c",
+        "tests/plat/bugs/many-labels,c,-O3,.c",
     ],
     "core": [
         "tests/plat/core/aar,e,.e",
@@ -83,6 +85,7 @@ allsets = {
         "tests/plat/floats/from_d_to_ui,e,.c",
         "tests/plat/floats/from_si_to_d,e,.c",
         "tests/plat/floats/from_ui_to_d,e,.c",
+        "tests/plat/floats/union-store,e,.c",
     ],
     "long-long": [
         "tests/plat/long-long/lladdsub,e,.c",

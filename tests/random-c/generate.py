@@ -351,10 +351,23 @@ class Generator:
         self.line("int h0(int a, int b) { return a - b * 2; }")
         self.line("int h1(int a, int b) { return a * b + g0; }")
         self.line("int h2(int a, int b) { gs.a += a; return b ^ a; }")
+        self.copies = [self.copy(i) for i in range(2)]
         for i in range(self.int(3, 8)):
             self.function(i)
         self.main()
         return "\n".join(self.lines) + "\n"
+
+    def copy(self, i):
+        """Set a member of a small struct, copy over it and read it back."""
+        types = [self.pick(TYPES) for _ in range(self.int(1, 4))]
+        n = len(types)
+        members = " ".join(f"{t} m{j};" for j, t in enumerate(types))
+        self.line(f"struct C{i} {{ {members} }};")
+        self.line(f"static long c{i}(int x, struct C{i} *q) {{ struct C{i} t; "
+                  f"t.m{self.int(0, n - 1)} = x; t = *q; "
+                  f"{self.pick(['', f'q->m{self.int(0, n - 1)} += x; ', '*q = t; '])}"
+                  f"return {' * 3 + '.join(f'(long)t.m{j}' for j in range(n))}; }}")
+        return i, n
 
     def main(self):
         self.line("int main(void) {")
@@ -363,6 +376,10 @@ class Generator:
         self.line("  gs.d[0] = -4; gs.d[1] = 5; gs.d[2] = -6; gs.d[3] = 7;")
         self.line("  for (k = 0; k < 4; k++) { gt[k] = gs; gt[k].a = k * 77; gt[k].c -= k; }")
         self.line("  s0 = gs;")
+        for i, n in self.copies:
+            values = ", ".join(str(self.int(-120, 120)) for _ in range(n))
+            self.line(f"  {{ struct C{i} c = {{ {values} }}; "
+                      f"hex(c{i}({self.int(1, 99)}, &c)); hex(c.m{n - 1}); }}")
         self.line("  for (k = 0; k < 2; k++) {")
         s = Scope()
         s.vars = [("v0", "int", False)]

@@ -23,6 +23,12 @@ These errors are also in rc.3.
   sign. A member more than 4095 bytes into a structure did not assemble.
 - **ARM and 68000 family:** a function that returns a `long long` could return the
   same half twice.
+- **All targets, `-O3` and higher:** after a copy of a struct of two words,
+  the program could use the old value of a member.
+- **All targets, `-O2` and higher:** the compiler stopped at a function with
+  more than 500 labels and at a file with more than 1000 functions.
+- **PowerPC:** the same at every level for larger structs, and for a `double`
+  in a union with an integer.
 - **68000 family:** some calculations with `long long` used an old value of a
   register, or a comparison left out its test.
 - **PowerPC:** at every level, a branch that compares an unsigned number with a
