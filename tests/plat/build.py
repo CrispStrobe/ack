@@ -13,6 +13,7 @@ allsets = {
         "tests/plat/bugs/bug-164-faddrn,c,.c",
         "tests/plat/bugs/bug-282-negative-switch,c,.c",
         "tests/plat/bugs/unreachable-switch,c,-O3,.c",
+        "tests/plat/bugs/inline-unused-result,c,-O4,.c",
         "tests/plat/bugs/bug-207-cmi-cmp,c,-Ropt-n,.c",
         "tests/plat/bugs/bug-203-ego-sr,c,-O3,.c",
         "tests/plat/bugs/bug-22-inn,mod,.mod",

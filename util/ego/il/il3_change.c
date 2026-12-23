@@ -125,10 +125,12 @@ static void chg_actuals(call_p c, line_p cal)
 	}
 }
 
-static void rm_callpart(call_p c, line_p cal)
+static bool rm_callpart(call_p c, line_p cal)
 {
 	/* Remove the call part, consisting of a CAL,
 	 * an optional ASP and an optional LFR.
+	 * Return whether there was a LFR, i.e. whether the
+	 * caller uses the result.
 	 */
 
 	line_p l;
@@ -144,10 +146,12 @@ static void rm_callpart(call_p c, line_p cal)
 	if (INSTR(l->l_next) == op_lfr)
 	{
 		rem_line(l->l_next);
+		return true;
 	}
+	return false;
 }
 
-void chg_callseq(call_p c, line_p cal, line_p* l_out)
+bool chg_callseq(call_p c, line_p cal, line_p* l_out)
 {
 	/* Change the calling sequence. The actual parameter
 	 * expressions are changed (in line parameters are
@@ -158,7 +162,7 @@ void chg_callseq(call_p c, line_p cal, line_p* l_out)
 
 	chg_actuals(c, cal);
 	*l_out = PREV(cal); /* last instr. of new parameter part */
-	rm_callpart(c, cal);
+	return rm_callpart(c, cal);
 }
 
 /* make_label */
@@ -407,7 +411,7 @@ static void mod_instr(line_p l, call_p c, line_p lab, offset ab_off, offset lb_o
 	}
 }
 
-void modify(line_p text, call_p c, line_p lab, offset ab_off, offset lb_off, int lab_off)
+void modify(line_p text, call_p c, line_p lab, offset ab_off, offset lb_off, int lab_off, bool result_used)
 {
 	/* Modify the EM text of the called procedure.
 	 * References to locals and parameters are
@@ -416,15 +420,24 @@ void modify(line_p text, call_p c, line_p lab, offset ab_off, offset lb_off, int
 	 * are removed; instruction labels are changed, in
 	 * order to make them different from any label used
 	 * by the caller; some messages need to be changed too.
+	 * A RET leaves its result on the stack, where the LFR of
+	 * the caller put it; without LFR it has to be removed.
 	 * Note that the first line of the text is a dummy instruction.
 	 */
 
 	line_p l;
 	line_p next;
+	line_p asp;
 
 	for (l = text->l_next; l != (line_p)0; l = next)
 	{
 		next = l->l_next;
+		if (!result_used && INSTR(l) == op_ret && off_set(l) != 0)
+		{
+			asp = int_line(off_set(l));
+			asp->l_instr = op_asp;
+			appnd_line(asp, PREV(l));
+		}
 		/* This is rather tricky. An instruction like
 		 * LOL 2 may be replaced by a number of instructions
 		 * (if the parameter is expanded in line). This inserted

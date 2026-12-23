@@ -8,7 +8,7 @@
  *  I L 3 _ C H A N G E . C
  */
 
-void chg_callseq(call_p c, line_p cal, line_p* l_out);
+bool chg_callseq(call_p c, line_p cal, line_p* l_out);
 /*
  * Change the calling sequence of
  * the call c. The parameters are
@@ -25,7 +25,7 @@ line_p make_label(line_p l, proc_p p);
  * l contains a label. If this is not
  * already the case, create a new label.
  */
-void modify(line_p text, call_p c, line_p lab, offset ab_off, offset lb_off, int lab_off);
+void modify(line_p text, call_p c, line_p lab, offset ab_off, offset lb_off, int lab_off, bool result_used);
 /*
  * Modify the EM text of the called
  * procedure.
