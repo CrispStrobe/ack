@@ -54,6 +54,8 @@ def main():
     if args.only:
         srcs = [s for s in srcs
                 if (s.parent.name if s.name == "main.p" else s.stem) == args.only]
+        if not srcs:
+            p.error(f"no test is called {args.only}")
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         for src in srcs:

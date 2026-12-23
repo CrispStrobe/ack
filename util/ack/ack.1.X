@@ -253,6 +253,14 @@ Most frontends and backends use one or
 more run-time libraries.
 These flags tell \fIack\fP to include the libraries needed when
 a file with \fIsuffix\fP would be included in the arguments.
+.IP "\-x \fIlanguage\fP"
+Treat the files that follow as source files in \fIlanguage\fP, whatever their
+suffix, up to the next \fB\-x\fP.
+The languages are \fBc\fP, \fBpascal\fP, \fBmodula2\fP, \fBbasic\fP,
+\fBfortran\fP, \fBoccam\fP, \fBalgol68\fP, \fBem\fP and \fBassembler\fP.
+With \fBnone\fP the suffix decides again.
+The language can also be attached, as in \fB\-xc\fP.
+A \fB\-x\fP without one of these names is passed to the phases.
 .IP \-LIB
 This flag tells the peephole optimizer
 em_opt(6)

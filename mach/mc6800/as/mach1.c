@@ -10,4 +10,5 @@
 
 void branch(int opc, expr_t exp);
 void relo_byte(expr_t exp, int n);
+void page_align(int typ);
 

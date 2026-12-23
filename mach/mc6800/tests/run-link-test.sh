@@ -45,14 +45,14 @@ hexr() { tail -c +$(($2 + 1)) "$1" | head -c "$3" | od -An -tx1 | tr -d ' \n'; }
 	-o "$tmp/twomod.out" "$tmp/a.o" "$tmp/b.o"
 "$lod" "$tmp/twomod.out" "$tmp/twomod.img"
 
-# Every module starts on a 256-byte boundary (ALIGNSECT): a.text is at
-# 0x8000 and b.text at 0x8100.  a: ldaa #target.h (0x81), ldab #target.l
-# (0x00), jmp target; b: nop, ldaa #start.h (0x80), ldab #start.l (0x00), rts.
+# There is no gap between the modules: a.text is at 0x8000 and b.text at
+# 0x8007.  a: ldaa #target.h (0x80), ldab #target.l (0x07), jmp target;
+# b: nop, ldaa #start.h (0x80), ldab #start.l (0x00), rts.
 got_a=$(hexn "$tmp/twomod.img" 7)
-got_b=$(hexr "$tmp/twomod.img" 256 6)
-if [ "$got_a" != "8681c6007e8100" ] || [ "$got_b" != "018680c60039" ]; then
-	echo "twomod: expected 8681c6007e8100 at 0x8000 and 018680c60039 at 0x8100" >&2
-	echo "twomod: got      $got_a at 0x8000 and $got_b at 0x8100" >&2
+got_b=$(hexr "$tmp/twomod.img" 7 6)
+if [ "$got_a" != "8680c6077e8007" ] || [ "$got_b" != "018680c60039" ]; then
+	echo "twomod: expected 8680c6077e8007 at 0x8000 and 018680c60039 at 0x8007" >&2
+	echo "twomod: got      $got_a at 0x8000 and $got_b at 0x8007" >&2
 	exit 1
 fi
 echo "ok two-module link: $got_a / $got_b"
@@ -85,6 +85,21 @@ if [ "$got_set2" != "8682c60439" ]; then
 	exit 1
 fi
 echo "ok section-relative high byte: $got_set2"
+
+# --- the same with a small offset, after another module -------------------
+"$as" -o "$tmp/smallh.o" mach/mc6800/tests/smallh.s
+"$led" -a0:1 -a1:1 -a2:1 -a3:1 -a4:1 -a5:1 \
+	-b1:0x80e7 -b2:0x80f9 -o "$tmp/smallh.out" "$tmp/a.o" "$tmp/b.o" "$tmp/smallh.o"
+"$lod" "$tmp/smallh.out" "$tmp/smallh.img"
+# The three texts take 18 bytes; .rom follows at 0x80f9 and here is 8 bytes
+# into it, at 0x8101.
+got_small=$(hexr "$tmp/smallh.img" 13 5)
+if [ "$got_small" != "8681c60139" ]; then
+	echo "smallh: expected 8681c60139 (ldaa #0x81, ldab #0x01, rts)" >&2
+	echo "smallh: got      $got_small" >&2
+	exit 1
+fi
+echo "ok section-relative high byte without alignment: $got_small"
 
 # --- refusals ------------------------------------------------------------
 if "$as" -o "$tmp/bad.o" mach/mc6800/tests/bad-ext-off.s 2> "$tmp/bad.err"; then

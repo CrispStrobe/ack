@@ -55,7 +55,10 @@ SET_BOUNDS = ("#\n mes 2, EM_WSIZE, EM_PSIZE\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n
               " loc -1\n loc -1\n loc -1\n loc -1\n loc -1\n loc 0\n"
               " loc 8*EM_WSIZE + 8\n inn EM_WSIZE\n zeq *1\n bra *4\n"
               "1\n asp EM_WSIZE*5\n"
-              " loc 7\n loe word\n set\n loc -40\n inn EM_WSIZE\n zeq *2\n bra *4\n"
+              " loc 7\n loe word\n set\n loc -40\n inn EM_WSIZE\n zeq *5\n bra *4\n"
+              # -1 is not bit 7: neither when tested nor in a new set
+              "5\n loc 7\n loe word\n set\n loc -1\n inn EM_WSIZE\n zeq *6\n bra *4\n"
+              "6\n loc -1\n loe word\n set\n loc 0\n cmu EM_WSIZE\n zeq *2\n bra *4\n"
               "2\n loc -1\n loc -1\n loc -1\n loc -1\n loc -1\n"
               " loc 8*EM_WSIZE + 8\n loe word\n set\n asp EM_WSIZE\n"
               " loc -1\n cmu EM_WSIZE\n zeq *3\n bra *4\n"

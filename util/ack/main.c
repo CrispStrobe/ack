@@ -62,6 +62,7 @@ static const char* language_suffix(const char* name)
 
 static char* srcvar(void);
 static char* getsuffix(void);
+static char* orig_suffix; /* of the current source file */
 static void varinit(void);
 static void vieuwargs(int, char**);
 static void firstarg(char*);
@@ -153,6 +154,7 @@ int main(int argc, char** argv)
 			orig.p_keep = YES;
 			orig.p_keeps = NO;
 			orig.p_path = phase->t_origname;
+			orig_suffix = orig.p_path ? strrchr(orig.p_path, SUFCHAR) : (char*)0;
 			if (p_basename)
 				throws(p_basename);
 			if (orig.p_path)
@@ -182,7 +184,8 @@ static char* srcvar(void)
 
 static char* getsuffix(void)
 {
-	return strrchr(orig.p_path, SUFCHAR);
+	/* -x can give a file the suffix of another language. */
+	return orig_suffix;
 }
 
 static void varinit(void)
@@ -266,6 +269,11 @@ void vieuwargs(int argc, char** argv)
 			if (suffix != NULL)
 			{
 				forced_language = suffix;
+				continue;
+			}
+			if (strcmp(&argp[2], "none") == 0)
+			{
+				forced_language = NULL;
 				continue;
 			}
 		}
@@ -441,6 +449,7 @@ static int process(char* arg, const char* forced_suffix)
 		vprint("Processing %s\n", arg);
 #endif
 	p_suffix = forced_suffix ? forced_suffix : strrchr(arg, SUFCHAR);
+	orig_suffix = (char*)p_suffix;
 	orig.p_keep = YES; /* Don't throw away the original ! */
 	orig.p_keeps = NO;
 	orig.p_path = arg;

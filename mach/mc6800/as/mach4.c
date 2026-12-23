@@ -18,17 +18,19 @@ expr
                           if (($1.typ & S_TYP) != S_ABS) {
                                 /* Relocatable .l is fine: led adds the symbol's
                                  * address to the byte and keeps the low byte.
-                                 * .h needs a byte-half relocation.  A
-                                 * section-relative value (local label) is
-                                 * exact for any offset as long as led keeps the
-                                 * section 256-byte aligned.  For a symbol that
-                                 * led resolves by name (undefined external or
-                                 * common) the offset lives in the byte: offsets
-                                 * up to 255 use RELO1HC, which adds the byte to
-                                 * the symbol and takes the high byte, so the
-                                 * carry is exact; page-aligned offsets use
-                                 * RELO1HI.  Anything else cannot be expressed
-                                 * in one byte and is refused. */
+                                 * .h needs a byte-half relocation, and the
+                                 * offset lives in the byte.  Offsets up to 255
+                                 * use RELO1HC, which adds the byte to the
+                                 * symbol or section and takes the high byte,
+                                 * so the carry is exact; page-aligned offsets
+                                 * use RELO1HI.  A larger offset in a section
+                                 * (local label) also uses RELO1HI, which is
+                                 * exact if the module's part of that section
+                                 * starts on a page: page_align() asks for
+                                 * that, and led refuses the link otherwise.
+                                 * For a symbol that led resolves by name
+                                 * (undefined external or common) it cannot be
+                                 * expressed, and is refused. */
                                 if ($2 == 8) {
                                   if (($1.typ & S_TYP) == S_UND
                                       || ($1.typ & S_COM)) {
@@ -46,8 +48,13 @@ expr
                                                        "symbol plus an unaligned "
                                                        "offset above 255 cannot "
                                                        "be relocated");
-                                  } else
+                                  } else if ($1.val >= 0 && $1.val <= 0xFF) {
+                                        $$.val = $1.val;
+                                        $$.typ |= S_HCAR;
+                                  } else {
+                                        page_align($1.typ);
                                         $$.typ |= S_HBYTE;
+                                  }
                                 }
                           }
 #else
