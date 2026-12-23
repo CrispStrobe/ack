@@ -23,6 +23,8 @@ These errors are also in rc.3.
   sign. A member more than 4095 bytes into a structure did not assemble.
 - **ARM and 68000 family:** a function that returns a `long long` could return the
   same half twice.
+- **68000 family:** some calculations with `long long` used an old value of a
+  register, or a comparison left out its test.
 - **PowerPC:** at every level, a branch that compares an unsigned number with a
   constant from 0xffff8000 up used the wrong constant.
 - **All targets:** a `volatile` local variable could be kept in a register. It
