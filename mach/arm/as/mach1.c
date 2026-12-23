@@ -15,3 +15,7 @@ word_t calcshft(valu_t val, short typ, word_t styp);
 void rotateleft2(valu_t *x);
 void putaddr(long opc, long ins, long val, int count);
 int oursmall(int fitsmall, int gain);
+void emitins(long ins);
+void insend(void);
+void poolsymbol(const item_t* ip);
+void poolfinish(void);

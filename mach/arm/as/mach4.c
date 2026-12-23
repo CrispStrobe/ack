@@ -1,6 +1,10 @@
 /* $Id: mach4.c, v1.9 15-Mar-89 AJM */
 
-operation	: BRANCH optlink expr
+operation	: instruction
+			{insend();}
+		;
+
+instruction	: BRANCH optlink expr
 			{branch($1, $2, $3.val, $3.typ);}
 		| DATA1 optcond opts optp REG ',' REG ',' operand
 			{data($1,$2|$3|$4|$5<<12|$7<<16,$9.val,$9.typ);}
@@ -11,17 +15,17 @@ operation	: BRANCH optlink expr
 		| SDT optcond optb optt REG ',' address
 			{strldr($1,$2|$3|$4|$5<<12,$7, addtype);}
 		| BDT optcond REG optexc ',' reglist optpsr
-			{emit4($1|$2|$3<<16|$4|$6|$7);}
+			{emitins($1|$2|$3<<16|$4|$6|$7);}
 		| SWI optcond expr
-			{emit4($1|$2|$3.val);}
+			{emitins($1|$2|$3.val);}
 		| ADR optcond REG ',' expr
 			{calcadr($2,$3,$5.val,$5.typ);}
 		| MUL optcond REG ',' REG ',' REG
-			{emit4($1|$2|$3<<16|$5|$7<<8);}
+			{emitins($1|$2|$3<<16|$5|$7<<8);}
 		| MLA optcond REG ',' REG ',' REG ',' REG
-			{emit4($1|$2|$3<<16|$5|$7<<8|$9<<12);}
+			{emitins($1|$2|$3<<16|$5|$7<<8|$9<<12);}
 		| MULL optcond REG ',' REG ',' REG ',' REG
-			{emit4($1|$2|$5<<16|$3<<12|$7<<8|$9);}
+			{emitins($1|$2|$5<<16|$3<<12|$7<<8|$9);}
 		;
 
 optlink		: 	{$$=0;}

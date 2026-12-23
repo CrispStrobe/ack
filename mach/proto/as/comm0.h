@@ -72,6 +72,8 @@ _include	<string.h>
 
 #define	machstart(x)	/* nothing */
 #define	machfinish(x)	/* nothing */
+#define	machflush()	/* nothing; code that belongs at the end of the source */
+#define	machload(ip)	/* nothing; an expression uses this symbol */
 
 #define	SETBASE(sp)	((long)(sp)->s_base)
 
