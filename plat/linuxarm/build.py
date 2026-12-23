@@ -1,6 +1,7 @@
 from build.ab import export
 from build.ack import ackcfile
 from mach.proto.ncg.build import build_ncg
+from mach.proto.top.build import build_top
 from plat.build import build_plat_libs
 import importlib
 
@@ -8,6 +9,7 @@ build_as = importlib.import_module("mach.proto.as.build").build_as
 
 build_as(name="as", arch="arm")
 build_ncg(name="ncg", arch="arm")
+build_top(name="top", arch="arm")
 build_plat_libs(name="plat_libs", arch="arm", plat="linuxarm")
 
 ackcfile(name="boot", srcs=["./boot.s"], plat="linuxarm")
@@ -17,6 +19,7 @@ export(
     items={
         "$(PLATDEP)/linuxarm/as$(EXT)": ".+as",
         "$(PLATDEP)/linuxarm/ncg$(EXT)": ".+ncg",
+        "$(PLATDEP)/linuxarm/top$(EXT)": ".+top",
         "$(PLATIND)/descr/linuxarm": "./descr",
     },
 )

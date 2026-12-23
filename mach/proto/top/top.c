@@ -319,7 +319,7 @@ static bool split_operands(instr_p ip)
 	if (strcmp(ip->opc,"labdef") ==0) {
 		labeldef(ip);
 	} else {
-		for (i = 0; operand(ip,i) && op_separator(ip); i++);
+		for (i = 0; i < MAXOP && operand(ip,i) && op_separator(ip); i++);
 	}
 	res = remainder_empty(ip);
 	ip->state = (res ? DONE : JUNK);

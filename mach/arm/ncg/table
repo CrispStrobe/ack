@@ -38,9 +38,6 @@ PROPERTIES
 GENREG			/* All 16 user registers */
 VREG			/* General registers ncgg may allocate to values */
 REG			/* Allocatable registers */
-REG0			/* R0: a value that a jump leaves on the stack */
-LOWREG			/* a pair of these can be pushed together */
-HIGHREG
 PCPSR			/* PSW and PC */
 SREG
 STACKPOINTER
@@ -49,9 +46,11 @@ LINKREGISTER
 
 REGISTERS
 
-R0					:GENREG, VREG, REG, REG0, LOWREG .
-R1					:GENREG, VREG, REG, LOWREG .
-R2,R3,R8				:GENREG, VREG, REG, HIGHREG .
+/* The first word that is pushed gets the first register here. This way the
+   peephole optimizer can push several with one instruction. Registers with
+   the same properties count as one choice; the code generator tries every
+   choice, so more properties make it slow. */
+R8,R3,R2,R1,R0				:GENREG, VREG, REG .
 R4,R5,R6,R7,R9,R10			:GENREG, VREG regvar(reg_any).
 R11	               			:GENREG, SREG  .
 SP("R12")				:STACKPOINTER .
@@ -314,10 +313,6 @@ from LOCAL inreg(%ind)==reg_any to REG+GENREG
 from const4 minlegal(%num+1) to GENREG+LOCAL
 gen MVN %2, {fitcon, 0-%1.num-1}
 
-from const4 (minlegal(%num)) to GENREG+LOCAL
-gen MOV %2, {fitcon, 0-%1.num}
-    RSB %2, %2, {fitcon, 0}
-
 from const4 to GENREG+LOCAL    /* the assembler finds the shortest way */
       gen MOV %2, {fitcon, %1.num}
 
@@ -391,6 +386,28 @@ from LOCALBASE to STACK
 
 from STACKPOINTER to STACK
 	gen STMFD {autoid, SP}, {sp_reglist1, %1}
+
+/* Prefer a free register to R11. The peephole optimizer can push several
+   registers at once, and a later rule can use the value again. */
+from fitcon+const4 to STACK
+uses VREG
+	gen move %1, %a
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from addr_local legal(%ind) to STACK
+uses VREG
+	gen ADD %a, LB, {fitcon, %1.ind}
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from addr_external to STACK
+uses VREG
+	gen ADR %a, %1
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from address to STACK
+uses VREG
+	gen move %1, %a
+	    STMFD {autoid, SP}, {reglist1, %a}
 
 from REGcon to STACK
 	gen move %1, R11
@@ -2211,9 +2228,14 @@ kills ALL
 	gen labeldef $1				yields R0
 
 pat lab topeltsize($1)==4 && fallthrough($1)
-with REG0 STACK
+with address STACK
 kills ALL
-	gen labeldef $1				yields R0
+	gen move %1, R0
+	    labeldef $1				yields R0
+with REGcon STACK
+kills ALL
+	gen move %1, R0
+	    labeldef $1				yields R0
 
 pat lab topeltsize($1)!=4
 with STACK
@@ -2221,9 +2243,14 @@ kills ALL
 	gen labeldef $1
 
 pat bra topeltsize($1)==4
-with REG0 STACK
+with address STACK
 kills ALL
-	gen BAL {label, $1}
+	gen move %1, R0
+	    BAL {label, $1}
+with REGcon STACK
+kills ALL
+	gen move %1, R0
+	    BAL {label, $1}
 
 pat bra topeltsize($1)!=4
 with STACK
@@ -2302,13 +2329,7 @@ gen test %1
  *									*
  ************************************************************************/
 
-/* Push the last two arguments with one instruction. It stores the register
-   with the lowest number at the lowest address. */
 pat cal
-with LOWREG HIGHREG STACK
-kills ALL
-gen STMFD {autoid, SP}, {reglist2, %1, %2}
-    BAL_L {label, $1}
 with STACK
 kills ALL
 gen BAL_L {label, $1}
