@@ -10,6 +10,20 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-23 — Random C programs and ATmega328P in releases
+
+`scripts/test-random-c.py` compares ACK with GCC on random C programs: the
+32-bit Linux targets with `gcc -m32`, and the ATmega328P with `avr-gcc` in
+avr8js. Every push runs a fixed set of 40, and a weekly job runs 400 new ones.
+Programs of this kind had found six code generation errors that the other
+tests missed.
+
+A `switch` on a `long` now compiles for AVR. The ATmega328P platform is part of
+the default build and of releases, marked experimental, and the hosted target
+matrix installs simavr for its second check. The platform was missing from the
+Wasm catalog since #500, which would have stopped the Wasm build. The pull
+request check now covers that.
+
 ## 2026-12-22 — Smaller AVR code
 
 AVR `mcg` now optimises a whole module before it writes the instructions.

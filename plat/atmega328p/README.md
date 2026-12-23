@@ -2,8 +2,9 @@
 
 ## C programs
 
-This platform compiles integer C for a 16 MHz Uno R3 or classic Nano. The
-default build does not include it. Build and install it, then compile a
+This experimental platform compiles integer C for a 16 MHz Uno R3 or classic
+Nano. It has been tested in simulators and not yet on a board. Release packages
+and the default build include it. To build only this platform and compile a
 program to Intel HEX:
 
 ```sh

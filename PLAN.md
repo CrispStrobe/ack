@@ -284,19 +284,16 @@ controls and receipts. Claim one target or profile at a time.
 
 ### Embedded, retro and emulator lanes
 
-- [ ] **T-AVR — Qualify and release the ATmega328P SDK platform.** The
-  integer C platform installs with `make plat/atmega328p/+all`, and an
-  extracted copy passes in avr8js. [AVR notes](NOTES-AVR.md) sections 17 to
-  23 have the measurements. Remaining, in order:
-  1. Flash use is down to 31% for the 102 CrispLib images, and all of them
-     fit. A program with `printf` and `qsort` takes 6 KB of 32. Replay the
-     CrispLib circuits with these images. What is left is mostly in calls and
-     jumps between modules, which the linker could shorten.
-  2. Install `libelf-dev` and `libsimavr-dev` in the hosted matrix, so that
-     its AVR rows stop skipping simavr.
-  3. Decide whether the platform joins the default `all` and the releases.
-  4. Qualify Nano/Uno physical boot and ATmega2560 memory, vectors and
-     peripheral mapping in separate cells. Coordinate soft float with T-S4.
+- [ ] **T-AVR — Qualify the ATmega328P platform on boards.** The integer C
+  platform is in the default build and in releases from 0.1.0-rc.4, marked
+  experimental. An extracted copy passes in avr8js and simavr, and random C
+  programs match avr-gcc. [AVR notes](NOTES-AVR.md) sections 17 to 23 have the
+  measurements. Remaining, in order:
+  1. Boot a physical Uno R3 and Nano: startup, UART output and reset.
+  2. Shorten calls and jumps between modules in the linker. They are most of
+     the flash that could still be saved.
+  3. ATmega2560 memory, vectors and peripheral mapping. Coordinate soft float
+     with T-S4.
 - [ ] **T-THUMB — Qualify the next Cortex-M board.** Pick one of STM32F030,
   STM32F411 or micro:bit v2. Specify flash/SRAM, reset vectors, startup,
   IRQ and UART. Run a matching emulator image with dirty RAM and exit
