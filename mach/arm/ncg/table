@@ -26,6 +26,7 @@
 
 #define illegal(a)    !legal(a)
 #define minlegal(a)    (a < 0) && neglegal(a)
+#define half(a)        a >= 0-255 && a <= 255
 #define minillegal(a)  (a < 0) && !neglegal(a)
 
 EM_WSIZE=4
@@ -38,6 +39,8 @@ GENREG			/* All 16 user registers */
 VREG			/* General registers ncgg may allocate to values */
 REG			/* Allocatable registers */
 REG0			/* R0: a value that a jump leaves on the stack */
+LOWREG			/* a pair of these can be pushed together */
+HIGHREG
 PCPSR			/* PSW and PC */
 SREG
 STACKPOINTER
@@ -46,8 +49,9 @@ LINKREGISTER
 
 REGISTERS
 
-R0					:GENREG, VREG, REG, REG0 .
-R1,R2,R3,R8				:GENREG, VREG, REG .
+R0					:GENREG, VREG, REG, REG0, LOWREG .
+R1					:GENREG, VREG, REG, LOWREG .
+R2,R3,R8				:GENREG, VREG, REG, HIGHREG .
 R4,R5,R6,R7,R9,R10			:GENREG, VREG regvar(reg_any).
 R11	               			:GENREG, SREG  .
 SP("R12")				:STACKPOINTER .
@@ -209,6 +213,11 @@ STR  		 GENREG+REG:ro, REGrel+address:rw 		cost(4,4) .
 LDR_B  "LDR.B"   REG+GENREG:wo, address:rw 			cost(4,4) .
 LDR_B		 LOCAL:rw, rhs+mem4:ro				cost(4,4) .
 STR_B  "STR.B"   GENREG+REG:ro, address:rw 			cost(4,4) .
+/* The offset of these is at most 255 bytes. */
+LDRH		 REG+GENREG:wo, address:ro			cost(4,4) .
+LDRSB		 REG+GENREG:wo, address:ro			cost(4,4) .
+LDRSH		 REG+GENREG:wo, address:ro			cost(4,4) .
+STRH		 GENREG+REG:ro, address:rw			cost(4,4) .
 
 LDMFD 		 autoid:rw, reglist:wo 				cost(4,7) .
 STMFD 		 autoid:rw, reglist:ro 				cost(4,7) .
@@ -309,11 +318,8 @@ from const4 (minlegal(%num)) to GENREG+LOCAL
 gen MOV %2, {fitcon, 0-%1.num}
     RSB %2, %2, {fitcon, 0}
 
-from const4 to GENREG+LOCAL    /* general case */
-      gen MOV %2,     { fitcon,   %1.num & 0xFF}
-          ADD %2, %2, { fitcon,   %1.num & 0xFF00}
-          ADD %2, %2, { fitcon,   %1.num & 0xFF0000}
-          ADD %2, %2, { fitcon,   %1.num & 0xFF000000}
+from const4 to GENREG+LOCAL    /* the assembler finds the shortest way */
+      gen MOV %2, {fitcon, %1.num}
 
 from regconst (%ind > 0) && legal(%ind) to LOCAL inreg(%ind)==reg_any
 	gen ADD %2, %1
@@ -946,12 +952,59 @@ with exact regminrSreg
 uses VREG
 gen LDR_B %a, {regminrSregrel,%1.reg1,%1.S,%1.sreg,%1.reg2}	yields %a
 
+/* Bytes and halfwords near LB or a pointer. */
+pat lal loi loc loc cii half($1) && $2==1 && $3==1 && $4==4
+uses VREG
+gen LDRSB %a, {lb_local, $1}				yields %a
+
+pat adp loi loc loc cii half($1) && $2==1 && $3==1 && $4==4
+with GENREG
+uses reusing %1, VREG
+gen LDRSB %a, {regrel, %1, $1}				yields %a
+
+pat lal loi loc loc cii half($1) && $2==2 && $3==2 && $4==4
+uses VREG
+gen LDRSH %a, {lb_local, $1}				yields %a
+
+pat adp loi loc loc cii half($1) && $2==2 && $3==2 && $4==4
+with GENREG
+uses reusing %1, VREG
+gen LDRSH %a, {regrel, %1, $1}				yields %a
+
+pat lal loi half($1) && $2==2
+uses VREG
+gen LDRH %a, {lb_local, $1}				yields %a
+
+pat adp loi half($1) && $2==2
+with GENREG
+uses reusing %1, VREG
+gen LDRH %a, {regrel, %1, $1}				yields %a
+
+pat lal sti half($1) && $2==2
+with GENREG
+kills address
+gen STRH %1, {lb_local, $1}
+
+pat adp sti half($1) && $2==2
+with GENREG GENREG
+kills address
+gen STRH %2, {regrel, %1, $1}
+
+pat loi loc loc cii $1==1 && $2==1 && $3==4
+with GENREG
+uses reusing %1, VREG
+gen LDRSB %a, {regind, %1}				yields %a
+with exact regplusreg
+uses reusing %1, VREG
+gen LDRSB %a, {regregrel, %1.reg1, %1.reg2}		yields %a
+
 pat loi $1==2
 with GENREG
-uses VREG, VREG
-gen LDR_B %a, {regind, %1}
-    LDR_B %b, {regrel, %1, 1}
-    ADD %a,%a,{imS,%b,"LSL",8}	yields %a
+uses reusing %1, VREG
+gen LDRH %a, {regind, %1}				yields %a
+with exact regplusreg
+uses reusing %1, VREG
+gen LDRH %a, {regregrel, %1.reg1, %1.reg2}		yields %a
 
 pat loi $1==4
 with GENREG			yields {regind, %1}
@@ -994,11 +1047,11 @@ pat loi loc and $1==2 && $2>0 && $2<256  leaving loi 1 loc $2 and $3
 
 pat loi loc loc cii $1==2 && $2==2 && $3==4
 with GENREG
-uses VREG,VREG
-gen LDR_B %a, {regind, %1}
-    LDR_B %b, {regrel, %1, 1}
-    MOV   %b, {imS, %b, "LSL", 24}
-    ORR   %a, %a, {imS, %b, "ASR", 16}			yields %a
+uses reusing %1, VREG
+gen LDRSH %a, {regind, %1}				yields %a
+with exact regplusreg
+uses reusing %1, VREG
+gen LDRSH %a, {regregrel, %1.reg1, %1.reg2}		yields %a
 
 pat los
 with STACK
@@ -1127,9 +1180,7 @@ gen move {imS, %2, "LSR", 8}, %a
     STR_B %2, {regind, %1}
     STR_B %a, {regrel, %1, 1}
 */
-gen STR_B %2, {regind, %1}
-    MOV   %2, {imS, %2, "LSR", 8}
-    STR_B %2, {regrel, %1, 1}
+gen STRH %2, {regind, %1}
 /*with GENREG fitcon %2.num==0
 kills address
 gen STR_B %2, {regind, %1}
@@ -2251,7 +2302,13 @@ gen test %1
  *									*
  ************************************************************************/
 
+/* Push the last two arguments with one instruction. It stores the register
+   with the lowest number at the lowest address. */
 pat cal
+with LOWREG HIGHREG STACK
+kills ALL
+gen STMFD {autoid, SP}, {reglist2, %1, %2}
+    BAL_L {label, $1}
 with STACK
 kills ALL
 gen BAL_L {label, $1}

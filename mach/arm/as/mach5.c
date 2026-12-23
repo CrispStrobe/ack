@@ -391,7 +391,7 @@ void data(long opc, long ins, valu_t val, short typ)
 /* A plain number is the same in all passes. If it takes three instructions
    or more, a word in the literal pool is shorter. */
 
-	if (nsymbols == 0 && typ == S_ABS) {
+	if (nsymbols == 0 && typ == S_ABS && !adrflag) {
 		word_t cond = (word_t) (ins & 0xF0000000L);
 		int rd = (int) ((ins >> 12) & 0xF);
 		int rs = (int) ((ins >> 16) & 0xF);
@@ -401,6 +401,8 @@ void data(long opc, long ins, valu_t val, short typ)
 				litload((long) cond, rd, typ, val);
 				return;
 			}
+			putaddr(opc, ins, (long) val, 2);
+			return;
 		} else if (opc != MOV && opc != MVN && opc != ADD && opc != SUB) {
 			rs = scratchreg(rd, rs);
 			litload((long) cond, rs, typ, val);
@@ -676,6 +678,30 @@ void strldr(long opc, long ins, valu_t val, short typ)
 
 }
 
+
+/* LDRH, LDRSB, LDRSH and STRH. The address comes in the form that LDR and STR
+   use; these instructions have other fields for it. */
+void halfword(long opc, long cond, long reg, valu_t val, short typ)
+{
+	long address = (long) val;
+
+	if (!success) {		/* a label, not a register */
+		long base = (opc & 0x00100000L) ? reg : scratchreg((int) reg, (int) reg);
+
+		litload(cond, (int) base, typ, val);
+		address = 0x01000000L | (base << 16);
+	}
+	if (address & 0x02000000L) {	/* a register as offset */
+		if (address & 0xFF0)
+			serror("no shift possible here");
+		opc |= address & 0xF;
+	} else {
+		if (address & 0xF00)
+			serror("offset out of range");
+		opc |= 0x00400000L | (address & 0xF0) << 4 | (address & 0xF);
+	}
+	emitins(opc | cond | (address & 0x01AF0000L) | reg << 12);
+}
 
 /* This routine deals with ADR instructions.  The ARM does not have a
    'calculate effective address' instruction, so we use ADD, SUB, MOV or

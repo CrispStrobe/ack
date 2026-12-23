@@ -14,6 +14,8 @@ instruction	: BRANCH optlink expr
 			{data($1,$2|$3|$4|$5<<16,$7.val,$7.typ);}
 		| SDT optcond optb optt REG ',' address
 			{strldr($1,$2|$3|$4|$5<<12,$7, addtype);}
+		| HDT optcond REG ',' address
+			{halfword($1,$2,$3,$5,addtype);}
 		| BDT optcond REG optexc ',' reglist optpsr
 			{emitins($1|$2|$3<<16|$4|$6|$7);}
 		| SWI optcond expr

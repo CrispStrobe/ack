@@ -77,6 +77,9 @@ PROGRAMS = [
      "0 675 6\n"
      "-106 1620 7\n"
      "-212 2565 16\n"),
+    ("halfwords", "halfwords.c",
+     "64380 140257 47063\n27980 -87614 90086 -62829\n55 620718329\n"),
+    ("literal-pools", "literal-pools.c", "0 wrong\n"),
 ]
 
 

@@ -10,6 +10,7 @@ void data(long opc, long ins, valu_t val, short typ);
 int calcimm(word_t *opc, valu_t *val,short typ);
 word_t calcoffset(valu_t val);
 void strldr(long opc, long ins, valu_t val, short typ);
+void halfword(long opc, long cond, long reg, valu_t val, short typ);
 void calcadr(word_t ins, word_t reg, valu_t val, short typ);
 word_t calcshft(valu_t val, short typ, word_t styp);
 void rotateleft2(valu_t *x);
