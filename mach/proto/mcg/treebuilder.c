@@ -853,6 +853,9 @@ static struct ir* walk_static_chain(int level)
     return ir;
 }
 
+/* The value that the current asp removes was read from a volatile object. */
+static bool discards_volatile = false;
+
 static void insn_ivalue(int opcode, arith value)
 {
     switch (opcode)
@@ -1271,9 +1274,14 @@ static void insn_ivalue(int opcode, arith value)
                     while ((value > 0) && (stackptr > 0))
                     {
                         int s = peek(0);
+                        struct ir* ir;
+
                         if (s > value)
                             s = value;
-                        pop(s);
+                        ir = pop(s);
+                        /* Nobody wants the value, but the access must stay. */
+                        if (discards_volatile)
+                            appendir(ir);
                         value -= s;
                     }
 
@@ -1833,6 +1841,8 @@ static void generate_tree(struct basicblock* bb)
 
             case PARAM_IVALUE:
                 tracef('E', "value=%d\n", em->u.ivalue);
+                discards_volatile = em->opcode == op_asp && i > 0
+                    && bb->ems.item[i - 1]->opcode == op_nop;
                 insn_ivalue(em->opcode, em->u.ivalue);
                 break;
 

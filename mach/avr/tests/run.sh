@@ -194,7 +194,8 @@ echo "PASS: int and long shifts return 42 in avr8js"
 run_fixture frames 20000000
 run_fixture calls 20000000
 run_fixture landing 20000000
-echo "PASS: frames, calls and landing return 42 in avr8js"
+run_fixture pointers 20000000
+echo "PASS: frames, calls, landing and pointers return 42 in avr8js"
 
 # Distances around what brcc reaches, and around what rjmp reaches.
 python3 -I branches.py $(seq 8 27) > "$work/near.c"
@@ -215,6 +216,33 @@ if [ "$kept" != 4 ] || [ "$dropped" != 0 ]; then
 	exit 1
 fi
 echo "PASS: volatile locals keep their stores"
+
+# A statement that only reads a volatile object reads each byte once.  The
+# loads through SP+3 to SP+6 fetch the parameters.
+for optimise in -O0 -O; do
+	while read -r expect statement; do
+		"$ACKDIR/bin/ack" -mem22 $optimise "-DREAD=$statement" -c reads.c \
+		    -o "$work/reads.o" </dev/null
+		"$MCG" "$work/reads.o" > "$work/reads.s"
+		loads=$(grep '^ld[ds]* r\|^in r[0-9]*, 46' "$work/reads.s" |
+		    grep -c -v 'Z+[3-6]$' || true)
+		if [ "$loads" != "$expect" ]; then
+			echo "FAIL: reads: $optimise '$statement': $loads loads instead of $expect"
+			exit 1
+		fi
+	done <<-'READS'
+		1 SPSR
+		1 (void)SPSR
+		2 TCNT1
+		4 wide
+		1 *p
+		1 (void)*p
+		1 r->data
+		1 *p, 7
+		2 r->flag
+	READS
+done
+echo "PASS: statements that only read a volatile object read it"
 
 # Compile and link calls to all four long division helpers. The fixture
 # checks signed truncation, remainder sign and the full unsigned range.

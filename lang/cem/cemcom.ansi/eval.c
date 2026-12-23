@@ -55,6 +55,36 @@ static void ptr_add(arith size);
 static void truthvalue(int relop);
 static void compare(int relop, label lbl);
 
+/*	is_volatile() tells whether reading expr reads a volatile object.  A
+    bit field is read as the word it is in.
+*/
+static int is_volatile(struct expr* expr)
+{
+#ifndef NOBITFIELD
+	if (expr->ex_type->tp_fund == FIELD)
+	{
+		if (!expr->ex_lvalue
+		    || !((expr->ex_flags & EX_VOLATILE)
+		         || recurqual(expr->ex_type, TQ_VOLATILE)
+		         || recurqual(expr->ex_type->tp_up, TQ_VOLATILE)))
+			return 0;
+		expr->ex_type = word_type;
+		return 1;
+	}
+#endif /* NOBITFIELD */
+	return expr->ex_type->tp_size > 0 && recurqual(expr->ex_type, TQ_VOLATILE);
+}
+
+/*	drop_volatile() removes the value of a volatile object that has just been
+    read.  The nop comes first, or the peephole optimiser would see a load
+    of a value that is removed at once, and remove both.
+*/
+static void drop_volatile(arith size)
+{
+	C_nop();
+	C_asp(ATW(size));
+}
+
 /*	EVAL() is the main expression-tree evaluator, which turns
     any legal expression tree into EM code. parameters.h:
 
@@ -83,8 +113,11 @@ static void compare(int relop, label lbl);
 
 void EVAL(struct expr* expr, int val, int code, label true_label, label false_label)
 {
-	int vol = (code != true && recurqual(expr->ex_type, TQ_VOLATILE));
-	int gencode = code == true;
+	int vol = (code != true && val == RVAL && is_volatile(expr));
+	/* A computed volatile object, such as *p, must be read even if the value
+	   is not used.  A volatile Value is handled below. */
+	int discard = vol && expr->ex_class == Oper && expr->ex_lvalue;
+	int gencode = code == true || discard;
 
 	if (err_occurred)
 		return;
@@ -107,7 +140,8 @@ void EVAL(struct expr* expr, int val, int code, label true_label, label false_la
 			else if (vol)
 			{
 				load_val(expr, val);
-				C_asp(ATW(expr->ex_type->tp_size));
+				drop_volatile(expr->ex_type->tp_size);
+				return;
 			}
 			break;
 		case String: /* a string constant	*/
@@ -757,7 +791,9 @@ void EVAL(struct expr* expr, int val, int code, label true_label, label false_la
 		default:
 			crash("(EVAL) bad expression class");
 	}
-	if (val == RVAL && ((expr->ex_flags & EX_VOLATILE) || vol))
+	if (discard)
+		drop_volatile(expr->ex_type->tp_size);
+	else if (val == RVAL && ((expr->ex_flags & EX_VOLATILE) || vol))
 		C_nop();
 }
 

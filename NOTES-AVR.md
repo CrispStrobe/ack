@@ -1082,13 +1082,24 @@ The shared `mcg` has three new options that only the AVR table sets:
 * A `switch` in code that is never reached left a descriptor with labels that
   did not exist, so the module did not assemble.
 
-One was left as it is. A statement that only reads a volatile object, such as
-`SPSR;`, produces no load, because the shared tree builder drops the unused
-value. The value has to be used.
+* An `int` read through a pointer could take its second byte from the wrong
+  address. A load through a pointer keeps its base in `Z`, or else uses `Z` as
+  scratch. The simplifier gave the first load another base while the second
+  still needed `Z`. This was in the first version of the optimising stage; the
+  random programs of that time had no pointers to structures. `pointers.c`
+  returns 1 without the correction.
+* A statement that only reads a volatile object, such as `SPSR;`, produced no
+  load. Three places dropped it: the C front end for `*p;` and `(void)v;`, the
+  peephole optimiser for a word, and the shared tree builder for any size. The
+  front end now marks the access with `nop` before it removes the value, and
+  the tree builder keeps a load with that mark. `reads.c` has the cases.
+
+A volatile `int` local whose address is not taken can still live in a register.
 
 ### Checks
 
-avr8js 0.21.1 ran everything; simavr was not available. The rows
+avr8js 0.21.1 ran everything, and simavr 1.6 the images that have a check for
+it. The rows
 `atmega328p`, `atmega328p-driver-probe` and `atmega328p-sdk` pass. New fixtures
 in `mach/avr/tests` cover offsets around 63, arguments and results of many
 sizes, locals across a `longjmp`, branches around 128 bytes and 4 KB, and
@@ -1099,4 +1110,6 @@ Random C programs were compiled with avr-gcc and with ACK, and their output
 compared. The final code generator agreed on all of more than 1,300 programs.
 In a few, avr-gcc at `-O1` and `-O0` disagreed with each other, and ACK agreed
 with `-O0`. The programs have no function pointers, variable arguments,
-recursion or `setjmp`; the fixtures have those.
+recursion or `setjmp`; the fixtures have those. After the pointer error, 200
+programs that reach structures through plain and volatile pointers agreed with
+avr-gcc; 23 of 34 such programs differed before.

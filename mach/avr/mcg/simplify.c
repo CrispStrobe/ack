@@ -1190,7 +1190,7 @@ static bool rematerialize(struct insn* insn, int d, int v)
 
 /* Turn a pointer access into a direct one where the address is known, or
  * into one through an older copy of the pointer. */
-static void resolve_pointer(struct insn* insn, bool store)
+static void find_address(struct insn* insn, bool store)
 {
     int* lo = store ? &insn->d : &insn->s;
     int* hi = store ? &insn->d2 : &insn->s2;
@@ -1243,6 +1243,24 @@ static void resolve_pointer(struct insn* insn, bool store)
         }
     }
     best_pair(lo, hi);
+}
+
+/* An access through Z leaves Z alone, but the other forms may use it as
+ * scratch.  Keep the access if a later one still needs Z. */
+static void resolve_pointer(struct insn* insn, bool store)
+{
+    struct insn old = *insn;
+    bool oldchanged = changed;
+    regset_t uses, before, after;
+
+    avr_effects(insn, &uses, &before);
+    find_address(insn, store);
+    avr_effects(insn, &uses, &after);
+    if (after & ~before & PAIR(30) & insn->live)
+    {
+        *insn = old;
+        changed = oldchanged;
+    }
 }
 
 static bool flags_live(struct insn* insn)
