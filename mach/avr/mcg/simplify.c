@@ -685,6 +685,13 @@ static bool has_side_effects(struct code* code, struct insn* insn)
         case OP_LDXP:
             return code->has_volatile;
 
+        case OP_LDF:
+            return is_volatile_local(code, insn->k);
+
+        case OP_LDY:
+            /* The place in the frame is no longer known. */
+            return code->vlocals.count > 0;
+
         default:
             return false;
     }

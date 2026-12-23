@@ -120,29 +120,33 @@ bool dom(bblock_p b1, bblock_p b2)
 	return false;
 }
 
+static bool reachable(bblock_p b)
+{
+	/* Only the first block of a procedure has no dominator; any other block
+	 * without one cannot be reached.
+	 */
+
+	return dom(curproc->p_start, b);
+}
+
 bblock_p common_dom(bblock_p a, bblock_p b)
 {
 	/* find a basic block that dominates a as well as b;
 	 * note that a basic block also dominates itself.
+	 * A block that cannot be reached puts no restriction on the other.
 	 */
+
+	bblock_p d;
 
 	assert(a != (bblock_p)0);
 	assert(b != (bblock_p)0);
-	if (dom(a, b))
-	{
+	if (!reachable(a))
+		return b;
+	if (!reachable(b))
 		return a;
-	}
-	else
-	{
-		if (dom(b, a))
-		{
-			return b;
-		}
-		else
-		{
-			return common_dom(a->b_idom, b->b_idom);
-		}
-	}
+	for (d = a; !dom(d, b); d = d->b_idom)
+		;
+	return d;
 }
 
 #define R time_space_ratio

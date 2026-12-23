@@ -282,9 +282,18 @@ static void memory(bool store, int width)
         }
     }
 
+    if (store && is_reg(base))
+    {
+        /* This may be a 16-bit I/O register, which takes its high byte
+         * first. */
+        int p = reg(1);
+
+        for (i = width - 1; i >= 0; i--)
+            add(OP_STP, p, r + i, offset + i)->d2 = p + 1;
+        return;
+    }
     if (store && strcmp(base, "0") == 0)
     {
-        /* A 16-bit I/O register takes its high byte first. */
         for (i = width - 1; i >= 0; i--)
             add(OP_STG, 0, r + i, (offset + i) & 0xffff);
         return;
@@ -301,16 +310,8 @@ static void memory(bool store, int width)
         {
             int p = reg(1);
 
-            if (store)
-            {
-                insn = add(OP_STP, p, r + i, offset + i);
-                insn->d2 = p + 1;
-            }
-            else
-            {
-                insn = add(OP_LDP, r + i, p, offset + i);
-                insn->s2 = p + 1;
-            }
+            insn = add(OP_LDP, r + i, p, offset + i);
+            insn->s2 = p + 1;
         }
         else
         {

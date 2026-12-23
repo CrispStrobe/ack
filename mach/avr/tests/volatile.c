@@ -13,6 +13,16 @@ void keep(void)
     port = 3;
 }
 
+void keep_word(void)
+{
+    volatile int local;
+
+    local = 1;
+    local = 2;
+    local;
+    (void)local;
+}
+
 unsigned char drop(void)
 {
     unsigned char local;

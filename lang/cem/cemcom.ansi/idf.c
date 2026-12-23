@@ -614,6 +614,9 @@ void declare_formals(struct idf* idf, arith* fp)
 
 int regtype(struct type* tp)
 {
+	/* A volatile variable has to stay in memory. */
+	if (tp->tp_typequal & TQ_VOLATILE)
+		return -1;
 	switch (tp->tp_fund)
 	{
 		case SHORT:

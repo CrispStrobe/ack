@@ -1103,11 +1103,14 @@ A review of the new code found more. `addresses.c` has the cases:
 * Older, in the shared mcg: a pointer initialiser such as `int *pa = arr + 2;`
   lost the offset, and in a function without a result on one path the arguments
   of a last call were taken for that result.
-* Older, for AVR: `TCNT1 = v` wrote the low byte first. A numeric address now
-  takes the high byte first. A 16-bit register written through a pointer
-  variable still takes the low byte first.
-
-A volatile `int` local whose address is not taken can still live in a register.
+* Older, for AVR: `TCNT1 = v` wrote the low byte first. A numeric address and
+  one in a pointer variable now take the high byte first.
+* A volatile local could live in a register, and reads of it whose value is not
+  used were dropped. The C front end now gives no register message for it, on
+  every target, and the simplifier keeps the reads. `volatile.c` has both.
+* Older, for every target with `ego`: `ra` aborted in `common_dom` on some
+  programs at `-O4`. A block that cannot be reached, such as a statement before
+  the first `case` of a `switch`, has no dominator. `unreachable.c` has a case.
 
 ### Checks
 

@@ -210,13 +210,16 @@ echo "PASS: branches near their limits return 42 in avr8js"
 # Volatile locals keep their stores; other locals need no frame.
 "$ACKDIR/bin/ack" -mem22 -c volatile.c -o "$work/volatile.o"
 "$MCG" "$work/volatile.o" > "$work/volatile.s"
-kept=$(sed -n '/^_keep:/,/^_drop:/p' "$work/volatile.s" | grep -c '^st')
-dropped=$(sed -n '/^_drop:/,$p' "$work/volatile.s" | grep -c '^std\|^ldd' || true)
-if [ "$kept" != 4 ] || [ "$dropped" != 0 ]; then
-	echo "FAIL: volatile: $kept stores instead of 4, $dropped frame accesses"
+count() {
+	sed -n "/^_$1:/,/^ret\\|^jmp/p" "$work/volatile.s" | grep -c "$2" || true
+}
+kept="$(count keep '^st') $(count keep_word '^st') $(count keep_word '^ldd* r.*[YZ]')"
+dropped=$(count drop '^std\|^ldd')
+if [ "$kept" != "4 4 4" ] || [ "$dropped" != 0 ]; then
+	echo "FAIL: volatile: $kept accesses instead of 4 4 4, $dropped frame accesses"
 	exit 1
 fi
-echo "PASS: volatile locals keep their stores"
+echo "PASS: volatile locals keep their accesses"
 
 # A statement that only reads a volatile object reads each byte once.  The
 # loads through SP+3 to SP+6 fetch the parameters.
@@ -245,17 +248,28 @@ for optimise in -O0 -O; do
 done
 echo "PASS: statements that only read a volatile object read it"
 
-# A 16-bit I/O register takes its high byte first.
+# The global optimiser accepts blocks that cannot be reached; it used to abort.
+"$ACKDIR/bin/ack" -mem22 -O4 -c unreachable.c -o "$work/unreachable.o"
+"$MCG" "$work/unreachable.o" > "$work/unreachable.s"
+echo "PASS: code that cannot be reached compiles at -O4"
+
+# A 16-bit I/O register takes its high byte first, also through a pointer.
 cat > "$work/io16.c" <<'EOF'
 void set(unsigned v) { *(volatile unsigned *)0x84 = v; }
 EOF
-"$ACKDIR/bin/ack" -mem22 -c "$work/io16.c" -o "$work/io16.o"
-"$MCG" "$work/io16.o" > "$work/io16.s"
-stores=$(grep '^sts' "$work/io16.s" | sed 's/^sts *\([^,]*\),.*/\1/' | tr '\n' ' ')
-case "$stores" in
-	"133 132 "|"0x85 0x84 ") ;;
-	*) echo "FAIL: io16: stores to $stores"; exit 1 ;;
-esac
+cat > "$work/io16p.c" <<'EOF'
+void put(volatile unsigned *p, unsigned v) { *p = v; }
+EOF
+for name in io16 io16p; do
+	"$ACKDIR/bin/ack" -mem22 -c "$work/$name.c" -o "$work/$name.o"
+	"$MCG" "$work/$name.o" > "$work/$name.s"
+done
+stores=$(cat "$work/io16.s" "$work/io16p.s" | grep '^st' |
+    sed 's/^st[sd]* *\([^,]*\),.*/\1/' | tr '\n' ' ')
+if [ "$stores" != "133 132 Z+1 Z " ]; then
+	echo "FAIL: io16: stores to $stores"
+	exit 1
+fi
 echo "PASS: 16-bit I/O registers take their high byte first"
 
 # Compile and link calls to all four long division helpers. The fixture

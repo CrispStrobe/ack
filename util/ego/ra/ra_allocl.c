@@ -135,12 +135,17 @@ static bblock_p init_point(item_p item)
 		b = t->t_bblock;
 		dom = (dom == (bblock_p)0 ? b : common_dom(dom, b));
 	}
-	while (IN_LOOP(dom))
+	while (dom != (bblock_p)0 && IN_LOOP(dom))
 	{
 		/* Find a dominator of dom (possibly
 		 * dom itself) that is outside any loop.
 		 */
 		dom = dom->b_idom;
+	}
+	if (dom == (bblock_p)0)
+	{
+		/* All uses are in a loop that cannot be reached. */
+		dom = curproc->p_start;
 	}
 	return dom;
 }
