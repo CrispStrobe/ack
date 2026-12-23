@@ -78,8 +78,7 @@ build_descr("emvm", source="em22", cppflags="-DEMVM_WRAPPING_WORDS")
 build_descr("em24")
 build_descr("em44")
 build_descr("em44w", source="em44", cppflags="-DEM_POINTER_SIZE=8")
-# ARM uses the conservative 4/4 profile. Its backend handles register allocation.
-build_descr("arm", source="em44")
+build_descr("arm")
 build_descr("i51")
 
 cprogram(

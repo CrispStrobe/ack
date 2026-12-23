@@ -1,0 +1,114 @@
+#include "em_mnem.h"
+
+/* 32-bit ARM. The code generator keeps variables in R4-R7, R9 and R10. */
+
+word_size = 4;
+pointer_size = 4;
+
+register_allocation = {
+    registers = {
+        general = 6;
+        pointer = 0;
+        float = 0;
+        general_as_pointer = true;
+    };
+    scores = {
+        local_variable = (
+            {
+                from = "pointer"; to = "general";
+                rules = ( { when = "default"; time = 3; space = 4; } );
+            },
+            {
+                from = "general"; to = "general";
+                rules = ( { when = "default"; time = 3; space = 4; } );
+            }
+        );
+        local_address = (
+            {
+                from = "pointer"; to = "general";
+                rules = ( { when = "default"; time = 0; space = 0; } );
+            },
+            {
+                from = "general"; to = "general";
+                rules = ( { when = "default"; time = 0; space = 0; } );
+            }
+        );
+        constant = ( { when = "default"; time = -1; space = -1; } );
+        double_constant = ( { when = "default"; time = -1; space = -1; } );
+        global_address = ( { when = "default"; time = 3; space = 4; } );
+        procedure_address = ( { when = "default"; time = -1; space = -1; } );
+    };
+    opening_costs = {
+        local_variable = (
+            {
+                register_class = "pointer";
+                rules = ( { when = "default"; time = 3; space = 4; } );
+            },
+            {
+                register_class = "general";
+                rules = ( { when = "default"; time = 3; space = 4; } );
+            }
+        );
+        local_address = (
+            {
+                register_class = "pointer";
+                rules = ( { when = "default"; time = 1; space = 4; } );
+            },
+            {
+                register_class = "general";
+                rules = ( { when = "default"; time = 1; space = 4; } );
+            }
+        );
+        constant = ( { when = "default"; time = 1000; space = 1000; } );
+        double_constant = ( { when = "default"; time = 1000; space = 1000; } );
+        global_address = ( { when = "default"; time = 3; space = 4; } );
+        procedure_address = ( { when = "default"; time = 1000; space = 1000; } );
+    };
+    /* Indexed by the number of registers saved. One STMFD and one LDMFD
+     * save and restore them all. */
+    save_costs = (
+        { time = 0; space = 0; },
+        { time = 6; space = 8; },
+        { time = 8; space = 8; },
+        { time = 10; space = 8; },
+        { time = 12; space = 8; },
+        { time = 14; space = 8; },
+        { time = 16; space = 8; },
+        { time = 0; space = 0; }
+    );
+};
+
+constant_propagation = {
+    global_access = ( { when = "default"; time = 4; space = 2; } );
+    local_access = ( { when = "default"; time = 4; space = 2; } );
+};
+
+strength_reduction = {
+    overflow_harmful = true;
+    array_bounds_harmful = true;
+    shift_threshold = 0;
+};
+
+common_subexpressions = {
+    time = {
+        addressing_modes = [];
+        cheap_operations = [];
+        lexical_threshold = 1;
+        convert_remainder_to_division = false;
+        excluded_index_shift_counts = [];
+        forbidden_operations = [];
+    };
+    space = {
+        addressing_modes = [];
+        cheap_operations = [];
+        lexical_threshold = 1;
+        convert_remainder_to_division = false;
+        excluded_index_shift_counts = [];
+        forbidden_operations = [];
+    };
+    indirection_limit = 8;
+};
+
+stack_pollution = {
+    global_allowed = false;
+};

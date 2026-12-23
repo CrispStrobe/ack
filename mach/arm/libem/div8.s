@@ -18,29 +18,22 @@
 .sect .text
 
 .dvu8:
-	STMFD R12<, {R14}
-	MOV R10, #0			! unsigned
-	MOV R11, #0			! quotient
-	BAL.L 1F
+	MOV R11, #0			! unsigned, quotient
+	BAL 1F
 .rmu8:
-	STMFD R12<, {R14}
-	MOV R10, #0			! unsigned
-	MOV R11, #1			! remainder
-	BAL.L 1F
+	MOV R11, #16			! unsigned, remainder
+	BAL 1F
 .dvi8:
-	STMFD R12<, {R14}
-	MOV R10, #1			! signed
-	MOV R11, #0			! quotient
-	BAL.L 1F
+	MOV R11, #1			! signed, quotient
+	BAL 1F
 .rmi8:
-	STMFD R12<, {R14}
-	MOV R10, #1			! signed
-	MOV R11, #1			! remainder
-	BAL.L 1F
+	MOV R11, #17			! signed, remainder
+	BAL 1F
 1:
-	LDMFD R12<, {R14}		! caller's return address (pushed last, on top)
 	LDMFD R12<, {R0,R1,R2,R3}	! b0 b1 a0 a1
-	STMFD R12<, {R4,R5,R6,R7,R8,R9,R10,R11}
+	STMFD R12<, {R4,R5,R6,R7,R8,R9,R10}
+	AND R10, R11, #1		! signed?
+	MOV R11, R11, LSR#4		! remainder?
 
 	MOV R4, R0			! dividend into R0:R1,
 	MOV R5, R1			! divisor into R2:R3
@@ -124,7 +117,7 @@
 	RSB.S R0, R0, #0
 	RSC   R1, R1, #0
 3:
-	LDMFD R12<, {R4,R5,R6,R7,R8,R9,R10,R11}
+	LDMFD R12<, {R4,R5,R6,R7,R8,R9,R10}
 	MOV R15, R14
 
 9:
