@@ -42,7 +42,19 @@ static void hex(unsigned long v)
     text[length++] = '\n';
 }
 
-#ifdef REFERENCE
+#if defined(REFERENCE) && !defined(__i386__)
+
+extern long write(int, const void *, unsigned long);
+extern void _exit(int);
+
+static void end(void)
+{
+    if (write(1, text, length) != length)
+        _exit(1);
+    _exit(0);
+}
+
+#elif defined(REFERENCE)
 
 static int syscall3(int number, int a, const void *b, int c)
 {

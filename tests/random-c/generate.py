@@ -86,6 +86,8 @@ class Generator:
         def sub():
             return self.expr(s, depth - 1)
 
+        if k < .05:
+            return f"({sub()} * {self.int(-130, 130)})"
         if k < .45:
             return f"({sub()} {self.pick(['+', '-', '*', '&', '|', '^', '+', '-'])} {sub()})"
         if k < .55:
@@ -94,7 +96,8 @@ class Generator:
             count = str(self.int(0, 15)) if self.p() < .6 else f"({sub()}) & 15"
             return f"({sub()} {self.pick(['<<', '>>'])} ({count}))"
         if k < .69:
-            divisor = str(self.int(1, 99)) if self.p() < .6 else f"(({sub()}) & 63) + 1"
+            divisor = (str(self.pick([1, -1]) * self.int(2, 99)) if self.p() < .6
+                       else f"(({sub()}) & 63) + 1")
             return f"({sub()} {self.pick(['/', '%'])} ({divisor}))"
         if k < .77:
             return f"({self.pick(['-', '~', '!'])}({sub()}))"
@@ -181,10 +184,27 @@ class Generator:
             self.line(f"{pad}{self.pick(['wo', 'wol'])} = {self.expr(s, 1)};")
         elif k < .97:
             a = self.pick(s.arrays + self.arrays)
-            self.line(f"{pad}{{ {a[1]} *q = {a[0]} + {a[2]}; long u = 0; "
-                      f"while (q > {a[0]}) u = u * 3 + *--q; {self.lvalue(s)} ^= u; }}")
+            self.walk(s, a, pad)
         else:
             self.line(f"{pad}hex((long)({self.expr(s, 2)}));")
+
+    def walk(self, s, a, pad):
+        """Step a pointer through an array."""
+        type_, name, n = a[1], a[0], a[2]
+        step = self.int(1, 3)
+        times = (n - 1) // step
+        down = f"{type_} *q = {name} + {n - 1}; long u = 0; int j"
+        up = f"{type_} *q = {name}; long u = 0; int j"
+        text = self.pick([
+            f"{type_} *q = {name} + {n}; long u = 0; while (q > {name}) u = u * 3 + *--q",
+            f"{down}; for (j = 1; j < {n}; j++) u = u * 3 + *q--",
+            f"{up}; for (j = 1; j < {n}; j++) u = u * 3 + *q++",
+            f"{down}; for (j = 0; j < {times}; j++) {{ u = u * 3 + *q; q -= {step}; }}",
+            f"{up}; for (j = 0; j < {times}; j++) {{ u = u * 3 + *q; q += {step}; }}",
+            f"{down}; for (j = 1; j < {n}; j++) {{ u += *q; *q-- = u; }}",
+            f"{up}; {type_} **r = &q; for (j = 1; j < {n}; j++) u = u * 3 + *(*r)++; "
+            f"while (--j) u += *(*r)--"])
+        self.line(f"{pad}{{ {text}; {self.lvalue(s)} ^= u; }}")
 
     def addresses(self, s, type_, index):
         return ([f"&{v[0]}" for v in s.vars if v[1] == type_ and not v[2]]

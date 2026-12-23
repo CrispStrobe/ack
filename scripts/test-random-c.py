@@ -5,8 +5,9 @@
                      [--first 1] [--count 40] [--jobs 4]
 
 tests/random-c/generate.py writes the programs. Those for 32-bit targets are
-compared with gcc -m32, those for the ATmega328P with avr-gcc in avr8js. Each
-is built at every level in --levels. The reference is built twice, at -O0 and
+compared with gcc -m32, those for the ATmega328P with avr-gcc in avr8js.
+tests/random-c/generate64.py writes programs with long long for the targets that
+have it; they are compared with the host's gcc. Each is built at every level in --levels. The reference is built twice, at -O0 and
 -O2; a program on which the two differ is not used. Programs that fail are kept
 in --output, with the command to repeat them. A seed always gives the same
 program.
@@ -33,7 +34,17 @@ RUNNERS = {
 COMMON = ["-fwrapv", "-fno-strict-aliasing", "-w", f"-I{SOURCE}"]
 GCC = ["gcc", "-DREFERENCE", "-m32", "-ffreestanding", "-fno-pic", "-fno-stack-protector",
        "-fno-builtin", "-nostdlib", "-static", *COMMON]
+GCC64 = ["gcc", "-DREFERENCE", "-fno-builtin", *COMMON]
 AVR_GCC = ["avr-gcc", "-mmcu=atmega328p", *COMMON]
+
+AVR = ("atmega328p",)
+LONG_LONG = ("linux386", "linuxarm", "linux68k")
+# name, generator, compiler of the reference, platforms
+KINDS = [
+    ("c", "generate.py", GCC, tuple(p for p in RUNNERS if p not in AVR)),
+    ("c64", "generate64.py", GCC64, LONG_LONG),
+    ("avr", "generate.py", AVR_GCC, AVR),
+]
 
 
 def run(command, timeout, **kwargs):
@@ -60,12 +71,13 @@ class Tester:
         runner = [] if platform == "linux386" and self.args.native_i386 else [RUNNERS[platform]]
         return run([*runner, image], 30)
 
-    def reference(self, avr, directory):
+    def reference(self, compiler, directory):
         """The expected output, or None if there is no usable reference."""
+        avr = compiler is AVR_GCC
         results = []
         for level in ("-O0", "-O2"):
             image = directory / f"reference{level}"
-            status, text = run([*(AVR_GCC if avr else GCC), level, "-o", image,
+            status, text = run([*compiler, level, "-o", image,
                                 directory / "program.c"], 60)
             if status and avr and level == "-O0":
                 continue  # too large without optimization
@@ -81,47 +93,55 @@ class Tester:
             return None
         return results[0][1]
 
+    def compare(self, seed, platforms, directory, expected):
+        """Return the failures of one program."""
+        failures = []
+        environment = os.environ | {"ACKDIR": str(self.staging), "TMPDIR": str(directory)}
+        for platform in platforms:
+            avr = platform in AVR
+            for level in self.args.levels:
+                image = directory / (f"{platform}-O{level}" + (".hex" if avr else ""))
+                command = [self.staging / "bin/ack", f"-m{platform}", f"-O{level}",
+                           f"-I{SOURCE}", *(["-DRANDOM_AVR"] if avr else []),
+                           "-o", image, directory / "program.c"]
+                status, text = run(command, 120, cwd=directory, env=environment)
+                if status != 0:
+                    problem = "does not compile"
+                else:
+                    status, text = self.execute(platform, image)
+                    if status == 0 and text == expected:
+                        continue
+                    problem = "wrong output" if status == 0 else f"exit status {status}"
+                failures.append({"seed": seed, "platform": platform, "level": level,
+                                 "problem": problem,
+                                 "detail": text.decode(errors="replace")[-300:]
+                                 if problem != "wrong output" else "",
+                                 "command": " ".join(map(str, command))})
+        return failures
+
     def test(self, seed):
         """Return (checks, unusable references, failures)."""
         checks, unusable, failures = 0, [], []
-        directory = self.output / str(seed)
-        shutil.rmtree(directory, ignore_errors=True)
-        directory.mkdir(parents=True)
-        status, text = run([sys.executable, SOURCE / "generate.py", seed], 30)
-        if status != 0:
-            raise RuntimeError(f"generate.py {seed} failed: {text.decode()[-600:]}")
-        (directory / "program.c").write_bytes(text)
-        environment = os.environ | {"ACKDIR": str(self.staging), "TMPDIR": str(directory)}
-        for avr in (False, True):
-            platforms = [p for p in self.args.platform if (p == "atmega328p") == avr]
+        for name, generator, compiler, supported in KINDS:
+            platforms = [p for p in self.args.platform if p in supported]
             if not platforms:
                 continue
-            expected = self.reference(avr, directory)
+            directory = self.output / f"{seed}-{name}"
+            shutil.rmtree(directory, ignore_errors=True)
+            directory.mkdir(parents=True)
+            status, text = run([sys.executable, SOURCE / generator, seed], 30)
+            if status != 0:
+                raise RuntimeError(f"{generator} {seed} failed: {text.decode()[-600:]}")
+            (directory / "program.c").write_bytes(text)
+            expected = self.reference(compiler, directory)
             if expected is None:
-                unusable.append("avr-gcc" if avr else "gcc")
+                unusable.append(name)
                 continue
-            for platform in platforms:
-                for level in self.args.levels:
-                    image = directory / (f"{platform}-O{level}" + (".hex" if avr else ""))
-                    command = [self.staging / "bin/ack", f"-m{platform}", f"-O{level}",
-                               f"-I{SOURCE}", *(["-DRANDOM_AVR"] if avr else []),
-                               "-o", image, directory / "program.c"]
-                    checks += 1
-                    status, text = run(command, 120, cwd=directory, env=environment)
-                    if status != 0:
-                        problem = "does not compile"
-                    else:
-                        status, text = self.execute(platform, image)
-                        if status == 0 and text == expected:
-                            continue
-                        problem = "wrong output" if status == 0 else f"exit status {status}"
-                    failures.append({"seed": seed, "platform": platform, "level": level,
-                                     "problem": problem,
-                                     "detail": text.decode(errors="replace")[-300:]
-                                     if problem != "wrong output" else "",
-                                     "command": " ".join(map(str, command))})
-        if not failures:
-            shutil.rmtree(directory)
+            failed = self.compare(seed, platforms, directory, expected)
+            checks += len(platforms) * len(self.args.levels)
+            failures += failed
+            if not failed:
+                shutil.rmtree(directory)
         return checks, unusable, failures
 
 
@@ -138,7 +158,7 @@ def main():
     parser.add_argument("--avr8js", type=Path, default=ROOT / ".obj/avrjs")
     parser.add_argument("--output", type=Path, default=ROOT / ".obj/random-c")
     args = parser.parse_args()
-    args.platform = args.platform or ["linux386", "linuxarm", "linuxmips", "linuxppc"]
+    args.platform = args.platform or [p for p in RUNNERS if p not in AVR]
     args.levels = args.levels.split(",")
     args.native_i386 = shutil.which(RUNNERS["linux386"]) is None
 
@@ -157,7 +177,7 @@ def main():
             checks += n
             unusable += len(bad)
             for name in bad:
-                print(f"seed {seed}: no usable {name} reference", flush=True)
+                print(f"seed {seed}: no usable reference for {name}", flush=True)
             for f in failed:
                 print(f"FAIL seed {seed} {f['platform']} -O{f['level']}: {f['problem']}\n"
                       f"  {f['command']}\n  {f['detail'].strip()}", flush=True)
@@ -167,7 +187,7 @@ def main():
         {"first": args.first, "count": args.count, "platforms": args.platform,
          "levels": args.levels, "checks": checks, "unusableReferences": unusable,
          "failures": failures}, indent=2) + "\n")
-    print(f"{args.count} programs, {checks} checks, {len(failures)} failures, "
+    print(f"{args.count} seeds, {checks} checks, {len(failures)} failures, "
           f"{unusable} without a usable reference")
     if unusable * 4 > args.count * 2:
         sys.exit("too many programs without a reference")
