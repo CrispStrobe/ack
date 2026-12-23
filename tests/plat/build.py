@@ -66,6 +66,7 @@ allsets = {
         "tests/plat/core/sar,e,.e",
         "tests/plat/core/set,e,.e",
         "tests/plat/core/setjmp,c,.c",
+        "tests/plat/core/shiftoperand,e,.c",
         "tests/plat/core/structcopy,e,.c",
         "tests/plat/core/volatile,e,.c",
         "tests/plat/core/utf8,e,.c",

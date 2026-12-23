@@ -102,13 +102,13 @@ regplusreg	= {GENREG reg1; GENREG reg2;} 4
 regplusiSreg	= {GENREG reg1; ADDR S; INT shift; GENREG reg2;} 4
 			reg1 "," reg2 "," S "#" shift .
 regplusrSreg	= {GENREG reg1; ADDR S; GENREG sreg; GENREG reg2;} 4
-			reg1 "," reg2 "," S "," sreg .
+			reg1 "," reg2 "," S " " sreg .
 regminreg	= {GENREG reg1; GENREG reg2;} 4
 			reg1 "," reg2 .
 regminiSreg	= {GENREG reg1; ADDR S; INT shift; GENREG reg2;} 4
 			reg1 "," reg2 "," S "#" shift .
 regminrSreg	= {GENREG reg1; ADDR S; GENREG sreg; GENREG reg2;} 4
-			reg1 "," reg2 "," S "," sreg .
+			reg1 "," reg2 "," S " " sreg .
 
 REGlist1	= {REG reg1; } 4 
 			"{" reg1 "}" .
