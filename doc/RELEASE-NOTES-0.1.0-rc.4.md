@@ -23,6 +23,8 @@ These errors are also in rc.3.
   sign. A member more than 4095 bytes into a structure did not assemble.
 - **ARM and 68000 family:** a function that returns a `long long` could return the
   same half twice.
+- **All targets, C:** an assignment of a struct of one byte (or another size
+  below a word) copied nothing or crashed the program.
 - **All targets, `-O3` and higher:** after a copy of a struct of two words,
   the program could use the old value of a member.
 - **All targets, `-O2` and higher:** the compiler stopped at a function with

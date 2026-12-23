@@ -25,6 +25,7 @@ allsets = {
         "tests/plat/bugs/divide-operands,c,.c",
         "tests/plat/bugs/unsigned-branch-constant,c,-O3,.c",
         "tests/plat/bugs/struct-copy-overlap,c,-O3,.c",
+        "tests/plat/bugs/byte-struct-copy,c,.c",
         "tests/plat/bugs/many-labels,c,-O3,.c",
     ],
     "core": [
