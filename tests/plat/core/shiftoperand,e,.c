@@ -28,7 +28,8 @@ long sub_constant(long a)
     return r;
 }
 
-int main(void)
+/* Bypasses the CRT, so there's no stdio. */
+void _m_a_i_n(void)
 {
     ASSERT(add(100L, seven, two) == 128L);
     ASSERT(sub(100L, seven, two) == 72L);

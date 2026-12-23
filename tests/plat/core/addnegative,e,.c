@@ -11,7 +11,8 @@ long add(long x)
     return x + -94081L;
 }
 
-int main(void)
+/* Bypasses the CRT, so there's no stdio. */
+void _m_a_i_n(void)
 {
     g += -94081L;
     ASSERT(g == -94048L);

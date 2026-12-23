@@ -5,7 +5,8 @@
 
 long l = 0x12345678L;
 
-int main(void)
+/* Bypasses the CRT, so there's no stdio. */
+void _m_a_i_n(void)
 {
     register long a = l;
     register long b = l;
