@@ -44,8 +44,45 @@ long before_case(unsigned long p)
     return 0;
 }
 
+int in_else(int n)
+{
+    int r = n;
+
+    if (31)
+    {
+        r = r + 1;
+    }
+    else
+    {
+        g = 29;
+        switch (n >> (g & 15))
+        {
+            case 2:
+                r = 2;
+                break;
+            case 6:
+                r = 6;
+            case 5:
+                switch ((-31000 + 255) & 7)
+                {
+                    case 6:
+                        r += g;
+                        break;
+                    case 4:
+                        r = after_return(r);
+                        break;
+                }
+                break;
+            default:
+                r = 9;
+        }
+    }
+    return r;
+}
+
 int main(void)
 {
+    ASSERT(in_else(7) == 8);
     ASSERT(after_return(1) == 2);
     ASSERT(before_case(41) == 42);
     finished();

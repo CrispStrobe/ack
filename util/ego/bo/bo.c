@@ -21,6 +21,7 @@
 #include "ego/share/get.h"
 #include "ego/share/put.h"
 #include "ego/share/lset.h"
+#include "ego/share/cset.h"
 #include "ego/share/map.h"
 #include "ego/share/alloc.h"
 #include "ego/share/utils.h"
@@ -35,6 +36,7 @@ extern char em_flag[];
 #define oldbolpx(x) oldstruct(lpext_ra, x)
 
 static int Sbo; /* #optimizations found */
+static cset data_labels; /* labels of curproc that occur in data */
 
 #define DLINK(l1, l2)                                                                              \
 	l1->l_next = l2;                                                                               \
@@ -210,6 +212,40 @@ static void mv_code(bblock_p b1, bblock_p b2)
 	}
 }
 
+static cset find_data_labels(proc_p p)
+{
+	/* Find the labels that are used in data, i.e. in the descriptors
+	 * of switches. The descriptor of a switch that cannot be reached
+	 * may still be there, so that its labels must remain, although
+	 * no block that jumps to them is left.
+	 */
+
+	cset s = Cempty_set(p->p_nrlabels);
+	bblock_p b;
+	line_p l;
+	arg_p a;
+
+	for (b = p->p_start; b != (bblock_p)0; b = b->b_next)
+	{
+		for (l = b->b_start; l != (line_p)0; l = l->l_next)
+		{
+			if (TYPE(l) != OPLIST)
+				continue;
+			for (a = ARG(l); a != (arg_p)0; a = a->a_next)
+			{
+				if (a->a_type == ARGINSTRLAB)
+					Cadd(a->a_a.a_instrlab, &s);
+			}
+		}
+	}
+	return s;
+}
+
+static bool in_data(bblock_p b)
+{
+	return INSTR(b->b_start) == op_lab && Cis_elem(INSTRLAB(b->b_start), data_labels);
+}
+
 static void bo_switch(bblock_p b)
 {
 	bblock_p s, x;
@@ -219,7 +255,7 @@ static void bo_switch(bblock_p b)
 	if (Lnrelems(b->b_succ) == 1)
 	{
 		s = (bblock_p)Lelem(Lfirst(b->b_succ));
-		if (b->b_start != (line_p)0 && s->b_start != (line_p)0 && Lnrelems(s->b_pred) == 1
+		if (b->b_start != (line_p)0 && s->b_start != (line_p)0 && Lnrelems(s->b_pred) == 1 && !in_data(s)
 		    && (bra = last_code(b->b_start, true)) != (line_p)0 && INSTR(bra) == op_bra
 		    && (s->b_next == (bblock_p)0 || !Lis_elem(s->b_next, s->b_succ)
 		        || ((bra = last_code(s->b_start, true)) != (line_p)0
@@ -315,10 +351,12 @@ void bo_optimize(void* vp)
 	bo_extproc(p);
 	loop_blocks(p);
 	bo_loops(p);
+	data_labels = find_data_labels(p);
 	for (b = p->p_start; b != 0; b = b->b_next)
 	{
 		bo_switch(b);
 	}
+	Cdeleteset(data_labels);
 	bo_cleanproc(p);
 }
 
