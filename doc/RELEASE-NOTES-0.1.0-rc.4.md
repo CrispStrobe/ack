@@ -2,7 +2,7 @@
 
 ACK 0.1.0-rc.4 fixes several errors that made the compiler produce wrong code,
 and adds targets for the ATmega328P and three Cortex-M boards. Programs built
-with rc.3 at `-O3` or `-O4`, or for ARM, should be rebuilt.
+with rc.3 at `-O3` or `-O4`, for ARM or for PowerPC, should be rebuilt.
 
 ## Compiler errors fixed since rc.3
 
@@ -17,6 +17,8 @@ These errors are also in rc.3.
 - **ARM:** `%` with a negative dividend, adding a large negative constant, and
   `&`, `|` and `^` with a large constant gave wrong results. Some code with a
   shifted operand did not assemble.
+- **PowerPC:** at every level, a branch that compares an unsigned number with a
+  constant from 0xffff8000 up used the wrong constant.
 - **All targets:** a `volatile` local variable could be kept in a register. It
   now stays in memory, so such code can be slightly larger.
 - **MIPS and Thumb:** programs with an unreachable `switch` did not link.

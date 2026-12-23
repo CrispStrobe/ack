@@ -8,8 +8,8 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 
 ## v0.1.0-rc.4
 
-- Fix wrong code from the global optimizer at `-O3` and `-O4`, and on ARM and
-  MIPS.
+- Fix wrong code from the global optimizer at `-O3` and `-O4`, and on ARM,
+  MIPS and PowerPC.
 - Keep `volatile` locals in memory on all targets.
 - Add an experimental ATmega328P target for integer C.
 - **Changed:** C names in AVR assembly now start with `_`.

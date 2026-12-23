@@ -2018,11 +2018,11 @@ PATTERNS
 	pat ble    call bxx("ble", "bge")  /* second >= top */
 
 	proc cmu4zxx example cmu zeq
-		with REG CONST2 STACK
+		with REG UCONST2 STACK
 			gen
 				cmplwi %1, %2
 				bxx[2] {LABEL, $2}
-		with CONST2 REG STACK
+		with UCONST2 REG STACK
 			gen
 				cmplwi %2, %1
 				bxx[1] {LABEL, $2}
