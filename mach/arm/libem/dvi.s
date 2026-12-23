@@ -30,6 +30,7 @@ div2:	CMP R2,R1
 	RSB.EQ R3,R3,#0
 	CMP R4,#2
 	RSB.EQ R3,R3,#0
+	RSB.CS R2,R2,#0		! the remainder has the sign of the dividend
 	LDMFD R12<,{R4}
 	MOV R15,R14
 dbyzero:

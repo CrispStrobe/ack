@@ -27,6 +27,7 @@ allsets = {
         "tests/plat/core/and,e,.e",
         "tests/plat/core/andbool,e,.c",
         "tests/plat/core/andv,e,.e",
+        "tests/plat/core/bigconstants,e,.c",
         "tests/plat/core/brk,c,.c",
         "tests/plat/core/bss,e,.c",
         "tests/plat/core/bytediv,e,.c",
