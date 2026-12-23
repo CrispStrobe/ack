@@ -175,6 +175,10 @@ struct block
     int jump;         /* encoding of the final jump, see layout.c */
     bool visited;
     bool placed;
+    struct block* twin; /* the best block to merge the end with */
+    int twin_gain;
+    int twin_count;
+    bool changed;
     void* state;
     void* endstate;
 };

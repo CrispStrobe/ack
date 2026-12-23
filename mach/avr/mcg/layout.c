@@ -169,6 +169,79 @@ static int common_tail(struct block* a, struct block* b)
     return n;
 }
 
+/* The bytes that merging the ends of two blocks saves. */
+static int merge_gain(struct code* code, struct block* a, struct block* b,
+    int* count)
+{
+    int gain = 0;
+    int i;
+
+    if (!same_term(a, b))
+        return 0;
+    *count = common_tail(a, b);
+    for (i = 0; i < *count; i++)
+        gain += avr_insn_size(code, &a->code[a->count - 1 - i]);
+    if (a->term == TERM_RET)
+        gain += leave_size(code, a) - 2;
+    else if (a->term == TERM_JSYM || a->term == TERM_BR)
+        gain += 2;
+    if ((*count == a->count && !a->pinned && a != code->entry)
+        || (*count == b->count && !b->pinned && b != code->entry))
+        gain += 2;
+    return gain;
+}
+
+static void try_twin(struct code* code, struct block* a, struct block* b)
+{
+    int count;
+    int gain = merge_gain(code, a, b, &count);
+
+    if (gain > a->twin_gain
+        || (a->twin && gain == a->twin_gain && b->order < a->twin->order))
+    {
+        a->twin = b;
+        a->twin_gain = gain;
+        a->twin_count = count;
+    }
+}
+
+/* Find the best later block to merge each block with.  Only the pairs with a
+ * block that has changed are compared again, because a large switch has very
+ * many pairs. */
+static void find_twins(struct code* code)
+{
+    ARRAYOF(struct block) changed = { 0 };
+    int i, j;
+
+    for (i = 0; i < code->blocks.count; i++)
+    {
+        struct block* b = code->blocks.item[i];
+
+        b->order = i;
+        if (b->changed)
+            array_append(&changed, b);
+    }
+    for (i = 0; i < code->blocks.count; i++)
+    {
+        struct block* a = code->blocks.item[i];
+
+        if (a->changed || (a->twin && (a->twin->changed || !a->twin->visited)))
+        {
+            a->twin = NULL;
+            a->twin_gain = 2;
+            for (j = i + 1; j < code->blocks.count; j++)
+                try_twin(code, a, code->blocks.item[j]);
+        }
+        else
+            for (j = 0; j < changed.count; j++)
+                if (changed.item[j]->order > i)
+                    try_twin(code, a, changed.item[j]);
+    }
+    for (i = 0; i < changed.count; i++)
+        changed.item[i]->changed = false;
+    free(changed.item);
+}
+
 static void redirect(struct code* code, struct block* from, struct block* to)
 {
     int i;
@@ -177,6 +250,8 @@ static void redirect(struct code* code, struct block* from, struct block* to)
     {
         struct block* b = code->blocks.item[i];
 
+        if (b->t == from || b->f == from)
+            b->changed = true;
         if (b->t == from)
             b->t = to;
         if (b->f == from)
@@ -186,44 +261,29 @@ static void redirect(struct code* code, struct block* from, struct block* to)
 
 void avr_merge_tails(struct code* code)
 {
+    int i;
+
+    avr_find_prevs(code);
+    for (i = 0; i < code->blocks.count; i++)
+        code->blocks.item[i]->changed = true;
     for (;;)
     {
         struct block* besta = NULL;
-        struct block* bestb = NULL;
-        int bestgain = 2;
-        int bestcount = 0;
-        int i, j;
+        struct block* bestb;
+        int bestcount;
 
+        find_twins(code);
         for (i = 0; i < code->blocks.count; i++)
-            for (j = i + 1; j < code->blocks.count; j++)
-            {
-                struct block* a = code->blocks.item[i];
-                struct block* b = code->blocks.item[j];
-                int gain = 0;
-                int count, m;
+        {
+            struct block* a = code->blocks.item[i];
 
-                if (!same_term(a, b))
-                    continue;
-                count = common_tail(a, b);
-                for (m = 0; m < count; m++)
-                    gain += avr_insn_size(code, &a->code[a->count - 1 - m]);
-                if (a->term == TERM_RET)
-                    gain += leave_size(code, a) - 2;
-                else if (a->term == TERM_JSYM || a->term == TERM_BR)
-                    gain += 2;
-                if ((count == a->count && !a->pinned && a != code->entry)
-                    || (count == b->count && !b->pinned && b != code->entry))
-                    gain += 2;
-                if (gain > bestgain)
-                {
-                    besta = a;
-                    bestb = b;
-                    bestgain = gain;
-                    bestcount = count;
-                }
-            }
+            if (a->twin && (!besta || a->twin_gain > besta->twin_gain))
+                besta = a;
+        }
         if (!besta)
             break;
+        bestb = besta->twin;
+        bestcount = besta->twin_count;
 
         /* Make one of them the common tail, or split it off. */
         if (bestcount == bestb->count && !bestb->pinned && bestb != code->entry)
@@ -244,6 +304,7 @@ void avr_merge_tails(struct code* code)
             bestb->count -= bestcount;
             bestb->term = TERM_JMP;
             bestb->t = besta;
+            bestb->changed = true;
             bestb->f = NULL;
             avr_find_prevs(code);
             continue;
@@ -269,6 +330,7 @@ void avr_merge_tails(struct code* code)
             besta->term = bestb->term = TERM_JMP;
             besta->t = bestb->t = tail;
             besta->f = bestb->f = NULL;
+            besta->changed = bestb->changed = tail->changed = true;
             avr_find_prevs(code);
         }
     }
