@@ -18,7 +18,7 @@ static void insn_ivalue(int opcode, arith value);
 
 static void parse_csa(struct basicblock* data_bb, struct jumptable* table);
 static void parse_csb(struct basicblock* data_bb, struct jumptable* table);
-static void emit_jumptable(struct ir* targetvalue, struct jumptable* table);
+static void emit_jumptable(struct ir* targetvalue, int size, struct jumptable* table);
 
 static void reset_stack(void)
 {
@@ -272,6 +272,13 @@ static struct ir* compare(struct ir* left, struct ir* right,
             opcode, EM_wordsize,
             left, right
         );
+}
+
+/* Besides a word, a switch may have a long as its selector if words are
+ * shorter. Longer values do not fit the case values of a jump table. */
+static bool is_selector_size(int size)
+{
+    return size == EM_wordsize || (EM_wordsize == 2 && size == 4);
 }
 
 static struct ir* store(int size, struct ir* address, int offset, struct ir* value)
@@ -1358,11 +1365,11 @@ static void insn_ivalue(int opcode, arith value)
 
         case op_csa:
         {
-            if (value != EM_wordsize)
-                fatal("csa selector must be one EM word");
+            if (!is_selector_size(value))
+                fatal("csa selector must be one EM word, or a long");
             /* The descriptor address is pointer-sized; the selector is not. */
             struct ir* descriptor = pop(EM_pointersize);
-            struct ir* targetvalue = appendir(pop(EM_wordsize));
+            struct ir* targetvalue = appendir(pop(value));
             struct jumptable jumptable = {};
 
             if (descriptor->opcode != IR_LABEL)
@@ -1373,16 +1380,16 @@ static void insn_ivalue(int opcode, arith value)
 #endif
 
 			parse_csa(bb_get(descriptor->u.lvalue), &jumptable);
-			emit_jumptable(targetvalue, &jumptable);
+			emit_jumptable(targetvalue, value, &jumptable);
             break;
         }
 
         case op_csb:
         {
-            if (value != EM_wordsize)
-                fatal("csb selector must be one EM word");
+            if (!is_selector_size(value))
+                fatal("csb selector must be one EM word, or a long");
             struct ir* descriptor = pop(EM_pointersize);
-            struct ir* targetvalue = appendir(pop(EM_wordsize));
+            struct ir* targetvalue = appendir(pop(value));
             struct jumptable jumptable = {};
 
             if (descriptor->opcode != IR_LABEL)
@@ -1393,7 +1400,7 @@ static void insn_ivalue(int opcode, arith value)
 #endif
 
 			parse_csb(bb_get(descriptor->u.lvalue), &jumptable);
-			emit_jumptable(targetvalue, &jumptable);
+			emit_jumptable(targetvalue, value, &jumptable);
             break;
         }
 
@@ -1972,7 +1979,7 @@ static void parse_csb(struct basicblock* data_bb, struct jumptable* table)
 	}
 }
 
-static void emit_jumptable(struct ir* targetvalue, struct jumptable* jumptable)
+static void emit_jumptable(struct ir* targetvalue, int size, struct jumptable* jumptable)
 {
 	int i;
 
@@ -1987,11 +1994,7 @@ static void emit_jumptable(struct ir* targetvalue, struct jumptable* jumptable)
 		appendir(
 			new_ir2(
 				IR_CJUMPEQ, 0,
-				new_ir2(
-					IR_COMPARESI, EM_wordsize,
-					targetvalue,
-					new_wordir(value)
-				),
+				compare(targetvalue, new_constir(size, value), size, IR_COMPARESI),
 				new_ir2(
 					IR_PAIR, 0,
 					new_bbir(target),
