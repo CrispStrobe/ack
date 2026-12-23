@@ -1,0 +1,59 @@
+name: Random C programs
+
+# Compares ACK with GCC on new random programs once a week. The fixed set for
+# every change is in ccpp.yml and target-matrix.yml.
+on:
+  schedule:
+    - cron: '17 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      first:
+        description: 'First seed. Empty: seeds that no weekly run has used.'
+        type: string
+        default: ''
+      count:
+        description: Number of programs
+        type: string
+        default: '400'
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install build tools, GCC and emulators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bison flex lua5.3 libconfig-dev pkg-config python3-pip \
+            gcc-multilib qemu-user gcc-avr avr-libc binutils-avr nodejs npm
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+          npm install --prefix .obj/avrjs --ignore-scripts --no-audit --no-fund avr8js@0.21.1
+      - name: Build the compared platforms
+        run: |
+          sed -i 's/^PLATS = all$/PLATS = linux386 linuxarm linuxmips linuxppc linux68k atmega328p/' Makefile
+          make +compiler
+      - name: Compare with GCC
+        env:
+          FIRST: ${{ inputs.first }}
+          COUNT: ${{ inputs.count || '400' }}
+          RUN: ${{ github.run_number }}
+        run: >-
+          python3 scripts/test-random-c.py --staging .obj/staging
+          --platform linux386 --platform linuxarm --platform linuxmips
+          --platform linuxppc --platform linux68k --platform atmega328p
+          --first "${FIRST:-$((RUN * 1000))}" --count "$COUNT"
+      - name: Preserve the report and failing programs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-random-c-${{ github.run_number }}
+          path: .obj/random-c/
+          if-no-files-found: warn
