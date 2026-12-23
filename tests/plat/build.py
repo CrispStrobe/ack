@@ -22,6 +22,7 @@ allsets = {
         "tests/plat/bugs/bug-62-notvar_var,e,.c",
         "tests/plat/bugs/bug-310-cpp-no-trailing-newline,c,.c",
         "tests/plat/bugs/bug-60-mod-sign,mod,.mod",
+        "tests/plat/bugs/divide-operands,c,.c",
     ],
     "core": [
         "tests/plat/core/aar,e,.e",

@@ -48,7 +48,9 @@ int runphase(trf* phase)
 			vprint("%s", phase->t_name);
 			if (!phase->t_combine)
 			{
-				vprint(" %s%s\n", p_basename, strrchr(in.p_path, SUFCHAR));
+				char* suffix = strrchr(in.p_path, SUFCHAR);
+
+				vprint(" %s%s\n", p_basename, suffix ? suffix : "");
 			}
 			else
 			{

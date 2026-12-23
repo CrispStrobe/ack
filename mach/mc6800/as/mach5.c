@@ -24,6 +24,18 @@ void relo_byte(expr_t exp, int n)
 	else
 		newrelo(exp.typ, n);
 }
+
+/*
+ * The module's part of this section has to start on a page.  A module that
+ * does not ask for it is not padded.
+ */
+void page_align(int typ)
+{
+	sect_t *sp = &sect[(typ & S_TYP) - S_MIN];
+
+	while (sp->s_lign % 256 != 0)
+		sp->s_lign *= 2;
+}
 #endif
 
 void branch(int opc,expr_t exp)

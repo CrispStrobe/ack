@@ -18,7 +18,7 @@ void _sys_write_tty(unsigned char c)
 
 ssize_t write(int fd, const void* buffer, size_t count)
 {
-	if (fd == 1)
+	if (fd == 1 || fd == 2)
 	{
 		/* Write to the console. */
 
