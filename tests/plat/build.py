@@ -38,6 +38,7 @@ allsets = {
         "tests/plat/core/csa,e,.c",
         "tests/plat/core/csb,e,.c",
         "tests/plat/core/_dummy,e,.c",
+        "tests/plat/core/addnegative,e,.c",
         "tests/plat/core/dup,e,.e",
         "tests/plat/core/exg,e,.e",
         "tests/plat/core/foldcii,e,-O3,.c",

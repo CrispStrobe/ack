@@ -513,7 +513,7 @@ uses VREG
 from regconst minillegal(%ind)
 uses VREG
 	gen move {const4, 0-%ind}, %a
-	    SUB %a, %a, %reg			yields %a
+	    SUB %a, %reg, %a			yields %a
 
 from regconst
 uses VREG
