@@ -371,13 +371,15 @@ def main():
     only = set(args.only.split(",")) if args.only else None
 
     failures = 0
-    for name, source, expected in PROGRAMS:
-        if only and name not in only:
-            continue
+    # -O4 adds the global optimizer.
+    programs = [(name + level, level, source, expected)
+                for name, source, expected in PROGRAMS if not only or name in only
+                for level in ("-O", "-O4")]
+    for name, level, source, expected in programs:
         src = HERE / source
         exe = output / (name + ".exe")
         exe.unlink(missing_ok=True)
-        compiled = run([ack, "-m" + args.platform, "-O", "-o", exe, src], env, output)
+        compiled = run([ack, "-m" + args.platform, level, "-o", exe, src], env, output)
         if compiled.returncode != 0:
             failures += 1
             print("FAIL %s: compile failed\n%s" % (name, compiled.stderr))
@@ -398,10 +400,10 @@ def main():
             if executed.stderr:
                 print("  stderr:\n    " + executed.stderr.replace("\n", "\n    "))
     if failures:
-        print("\n%d of %d program(s) failed on %s"
-              % (failures, len(only or PROGRAMS), args.platform))
+        print("\n%d of %d test(s) failed on %s"
+              % (failures, len(programs), args.platform))
         return 1
-    print("\nall %d program(s) passed on %s" % (len(only or PROGRAMS), args.platform))
+    print("\nall %d test(s) passed on %s" % (len(programs), args.platform))
     return 0
 
 
