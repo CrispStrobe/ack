@@ -11,6 +11,8 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 - Do not load a global or a value behind a pointer again on ARM if it is still
   in a register.
 - Make ARM loops such as `while (n--)` shorter and faster.
+- Keep values of long expressions in free registers on ARM instead of on the
+  stack.
 
 ## v0.1.0-rc.7
 

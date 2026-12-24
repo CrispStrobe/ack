@@ -3410,6 +3410,120 @@ static void same_tests(void)
 	}
 }
 
+/* Return the line that takes back what line i pushes, if this is on every path
+ * and nothing else can see the value on the stack; or -1. */
+static int taken_back(int i)
+{
+	enum { SPAN = 200, UNKNOWN = -1 };
+	int depth[SPAN + 1];
+	int k, d = 0, n, lowest = i + 1, highest = i;
+	long long bytes;
+
+	for (k = 0; k <= SPAN; k++)
+		depth[k] = UNKNOWN;
+	for (k = i + 1; k < nlines && k - i <= SPAN; k++) {
+		const struct line *l = &line[k];
+
+		if (d == UNKNOWN)
+			d = depth[k - i];
+		if (d == UNKNOWN || (depth[k - i] != UNKNOWN && depth[k - i] != d))
+			return -1;
+		depth[k - i] = d;
+		if (l->kind == CALL || l->kind == RETURN || l->table)
+			return -1;
+		if (l->kind == BRANCH) {
+			if (l->to <= i || l->to - i > SPAN)
+				return -1;
+			if (depth[l->to - i] != UNKNOWN && depth[l->to - i] != d)
+				return -1;
+			depth[l->to - i] = d;
+			if (l->to > highest)
+				highest = l->to;
+			if (!l->conditional)
+				d = UNKNOWN;
+			continue;
+		}
+		n = l->nregs - 1;
+		if (l->kind == PUSH)
+			d += n;
+		else if (l->kind == POP) {
+			if (d == 0) {
+				if (n != 1 || highest > k)
+					return -1;
+				break;
+			}
+			d -= n;
+		} else if ((l->defs | l->uses) & BIT(SP)) {
+			if (!is(l, "ADD", 2) || l->reg[0] != SP || l->reg[1] != SP
+			    || !number(l, &bytes) || bytes < 0 || bytes % 4 != 0
+			    || bytes > 4 * d)
+				return -1;
+			d -= bytes / 4;
+		}
+		if (d < 0)
+			return -1;
+	}
+	if (k >= nlines || k - i > SPAN)
+		return -1;
+	for (n = 0; n < nlines; n++)
+		if ((n < i || n > k) && line[n].kind == BRANCH && line[n].to >= lowest
+		    && line[n].to <= k)
+			return -1;
+	return k;
+}
+
+/* Keep a value in a register that is free instead of on the stack. What the
+ * prologue saves is not such a value. */
+static void park(const struct frame *f)
+{
+	static const int order[] = { 3, 2, 1, 0, 8, 4, 5, 6, 7, 9, 10 };
+	int i, k, a, b, r;
+	unsigned changed, busy, n;
+	char s[2 * MAXTEXT];
+
+	for (i = f->body; i < nlines; i++) {
+		if (line[i].kind != PUSH || line[i].nregs != 2 || line[i].reg[1] >= SP
+		    || (k = taken_back(i)) < 0 || line[k].reg[1] >= SP)
+			continue;
+		a = line[i].reg[1];
+		b = line[k].reg[1];
+		/* the assembler can change R11 */
+		changed = BIT(11);
+		busy = line[i].live | BIT(11);
+		for (r = i + 1; r < k; r++) {
+			changed |= line[r].defs;
+			busy |= line[r].defs | line[r].uses | line[r].live;
+		}
+		if (!(changed & BIT(a)))
+			r = a;
+		else if (!(busy & BIT(b)))
+			r = b;
+		else {
+			r = -1;
+			for (n = 0; n < sizeof order / sizeof *order; n++)
+				if ((SCRATCH | f->saved) & ~busy & BIT(order[n])) {
+					r = order[n];
+					break;
+				}
+			if (r < 0)
+				continue;
+		}
+		if (r == b)
+			erase(k);
+		else {
+			sprintf(s, "MOV R%d,R%d", b, r);
+			set(&line[k], s);
+		}
+		if (r == a)
+			erase(i--);
+		else {
+			sprintf(s, "MOV R%d,R%d", r, a);
+			set(&line[i], s);
+		}
+		analyze();
+	}
+}
+
 static bool improve(void)
 {
 	struct frame f;
@@ -3447,6 +3561,11 @@ static bool improve(void)
 		;
 	small_numbers();
 	zeros();
+	if (prologue(&f)) {
+		park(&f);
+		while (remove_copies())
+			;
+	}
 	combine();
 	narrow_stores();
 	multiples();
