@@ -411,10 +411,8 @@ def native_build(source, jobs, targets, external_only=False):
     # Keep the independently tested CP/M runner available even in a package
     # explicitly selecting another target. It is not advertised for that target.
     native_targets = sorted(set(targets) | {"cpm"})
-    makefile, count = re.subn(r"^PLATS = all$", "PLATS = " + " ".join(native_targets),
-                             Path("Makefile").read_text(), flags=re.MULTILINE)
-    if count != 1:
-        raise RuntimeError("ACK platform build definition changed; review the target inventory")
+    plats_arg = "PLATS=" + " ".join(native_targets)
+    makefile_args = []
     if external_only:
         # Ask the native graph for the selected exports, allowing it to build
         # any host tools needed to *produce* the C libraries from source.
@@ -425,9 +423,12 @@ def native_build(source, jobs, targets, external_only=False):
         exports.update(external_em_runtime_paths(targets))
         goals = [str(NATIVE / "staging" / path) for path in sorted(exports)]
         goals.append("plat/cpm/emu/+emu")
-        makefile += ("\n.PHONY: external-em-package\nexternal-em-package: $(OBJ)/build.ninja\n"
-                     "\t$(NINJA) -f $(OBJ)/build.ninja " + " ".join(goals) + "\n")
-    (NATIVE / "Makefile").write_text(makefile)
+        wrapper = ("include Makefile\n\n"
+                   ".PHONY: external-em-package\n"
+                   "external-em-package: $(OBJ)/build.ninja\n"
+                   "\t$(NINJA) -f $(OBJ)/build.ninja " + " ".join(goals) + "\n")
+        (NATIVE / "Makefile").write_text(wrapper)
+        makefile_args = ["-f", str(NATIVE / "Makefile")]
     # Export only this build's outputs, including when a previous invocation
     # selected different targets. Native object caching remains available.
     if (NATIVE / "staging").exists():
@@ -442,7 +443,7 @@ def native_build(source, jobs, targets, external_only=False):
         missing.append("lua")
     if missing:
         raise RuntimeError("missing native dependencies: " + ", ".join(missing))
-    command = ["make", "-f", str(NATIVE / "Makefile"), "OBJ=" + str(NATIVE),
+    command = ["make", *makefile_args, plats_arg, "OBJ=" + str(NATIVE),
                "DEFAULT_PLATFORM=cpm", "PREFIX=" + str(source / NATIVE / "staging"),
                "LUA=" + lua, "PYTHON=" + sys.executable,
                "NINJA=ninja -j" + str(jobs), "AB_SANDBOX=no"]

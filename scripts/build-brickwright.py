@@ -33,19 +33,13 @@ def main():
         missing.append("lua (or lua5.3/lua5.4)")
     if missing:
         parser.error("missing build dependencies: " + ", ".join(missing))
-    makefile = (source / "Makefile").read_text()
-    makefile, count = re.subn(r"^PLATS = all$", "PLATS = msdos86 cpm", makefile,
-                              flags=re.MULTILINE)
-    if count != 1:
-        parser.error("upstream PLATS configuration changed; review before building")
     build = source / ".obj" / "brickwright"
     build.mkdir(parents=True, exist_ok=True)
-    (build / "Makefile").write_text(makefile)
     staging = build / "staging"
     receipt_path = staging / "share" / "ack" / "brickwright-build.json"
     receipt_path.unlink(missing_ok=True)
     # PREFIX must name staging: the installed driver locates its other tools here.
-    command = ["make", "-f", ".obj/brickwright/Makefile", "OBJ=.obj/brickwright",
+    command = ["make", "PLATS=msdos86 cpm", "OBJ=.obj/brickwright",
                "DEFAULT_PLATFORM=msdos86", "PREFIX=" + str(staging), "LUA=" + lua,
                "PYTHON=" + sys.executable, "NINJA=ninja -j" + str(args.jobs), "+compiler"]
     # Preserve the host temporary-directory policy. In particular, do not point

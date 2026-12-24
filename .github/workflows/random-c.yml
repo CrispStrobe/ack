@@ -37,9 +37,9 @@ jobs:
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
           npm install --prefix .obj/avrjs --ignore-scripts --no-audit --no-fund avr8js@0.21.1
       - name: Build the compared platforms
-        run: |
-          sed -i 's/^PLATS = all$/PLATS = linux386 linuxarm linuxmips linuxppc linux68k atmega328p mps2an385 microbit1/' Makefile
-          make +compiler
+        run: >-
+          make PLATS="linux386 linuxarm linuxmips linuxppc linux68k atmega328p mps2an385 microbit1"
+          +compiler
       - name: Compare with GCC
         env:
           FIRST: ${{ inputs.first }}
