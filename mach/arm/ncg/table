@@ -2339,7 +2339,8 @@ gen test %1
  ************************************************************************/
 
 /* When a value stays on the stack at a label, as after a ?: or a && in an
-   expression, every way to the label leaves it in R0. */
+   expression, every way to the label leaves it in R0. A "move" would
+   let ncg believe after the label that R0 has the value of this one way. */
 pat lab topeltsize($1)==4 && !fallthrough($1)
 kills ALL
 	gen labeldef $1				yields R0
@@ -2347,11 +2348,11 @@ kills ALL
 pat lab topeltsize($1)==4 && fallthrough($1)
 with address STACK
 kills ALL
-	gen move %1, R0
+	gen LDR R0, %1
 	    labeldef $1				yields R0
 with REGcon STACK
 kills ALL
-	gen move %1, R0
+	gen MOV R0, %1
 	    labeldef $1				yields R0
 
 pat lab topeltsize($1)!=4

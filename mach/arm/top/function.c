@@ -321,14 +321,14 @@ static bool is(const struct line *l, const char *op, int nregs)
 }
 
 /* An ALU instruction whose last operand is #n */
-static bool number(const struct line *l, long *n)
+static bool number(const struct line *l, long long *n)
 {
 	const char *p = strrchr(l->text, '#');
 	char *end;
 
 	if (p == 0 || p[-1] != ',')
 		return false;
-	*n = strtol(p + 1, &end, 10);
+	*n = strtoll(p + 1, &end, 10);
 	return end != p + 1 && *end == '\0';
 }
 
@@ -601,7 +601,7 @@ static void combine(void)
 {
 	char s[2 * MAXTEXT];
 	int i;
-	long n, m;
+	long long n, m;
 
 	for (i = 0; i + 1 < nlines; i++) {
 		struct line *a = &line[i], *b = &line[i + 1], *c = &line[i + 2];
@@ -610,7 +610,7 @@ static void combine(void)
 		/* MOV Rt,#n : RSB Rt,Rt,#0 */
 		if (is(a, "MOV", 1) && is(b, "RSB", 2) && b->reg[0] == t && b->reg[1] == t
 		    && number(a, &n) && number(b, &m) && m == 0 && n > 0) {
-			sprintf(s, "MOV R%d,#%ld", t, -n);
+			sprintf(s, "MOV R%d,#%lld", t, -n);
 			set(a, s);
 			erase(i + 1);
 			analyze();
@@ -884,7 +884,7 @@ static bool can_be_conditional(const struct line *l)
 {
 	const char *space = strchr(l->text, ' ');
 	const char *dot = strchr(l->text, '.');
-	long n;
+	long long n;
 
 	if ((l->kind != ALU && l->kind != LOAD && l->kind != STORE) || l->conditional
 	    || ((l->defs | l->uses) & (FLAGS | BIT(SP))) || (dot != 0 && dot < space))
@@ -1029,7 +1029,7 @@ static void joins(void)
 /* Division by a constant: Hacker's Delight, chapter 10. An unsigned divisor is
  * less than 2^31. */
 
-static bool magic_unsigned(unsigned long d, unsigned long *m, int *shift)
+static bool magic_unsigned(unsigned long long d, unsigned long long *m, int *shift)
 {
 	/* the smallest p for which 2^p / d, rounded up, is good enough */
 	unsigned long long two = 1ull << 32, q;
@@ -1040,12 +1040,12 @@ static bool magic_unsigned(unsigned long d, unsigned long *m, int *shift)
 		if (q * d - (two << p) <= (1ull << p))
 			break;
 	}
-	*m = (unsigned long) (q & 0xFFFFFFFFul);
+	*m = (unsigned long long) (q & 0xFFFFFFFFull);
 	*shift = p;
 	return q >= two;		/* the multiplier has 33 bits */
 }
 
-static long magic_signed(long d, int *shift)
+static long long magic_signed(long long d, int *shift)
 {
 	unsigned long long two31 = 1ull << 31, ad = d < 0 ? -(long long) d : d;
 	unsigned long long t = two31 + (d < 0), anc = t - 1 - t % ad;
@@ -1077,7 +1077,7 @@ static long magic_signed(long d, int *shift)
 	if (m >= (long long) two31)
 		m -= 1ll << 32;
 	*shift = p - 32;
-	return (long) (d < 0 ? -m : m);
+	return (long long) (d < 0 ? -m : m);
 }
 
 static int put(int at, const char *s)
@@ -1087,7 +1087,7 @@ static int put(int at, const char *s)
 }
 
 /* The value of MOV or MVN R,#n, as 32 bits with a sign */
-static bool loads_number(const struct line *l, long *n)
+static bool loads_number(const struct line *l, long long *n)
 {
 	bool not = is(l, "MVN", 1);
 
@@ -1104,7 +1104,7 @@ static void divisions(void)
 {
 	int i, at, x, hi, lo, tmp, shift;
 	unsigned live;
-	long d, m;
+	long long d, m;
 	bool is_signed, add;
 	char s[2 * MAXTEXT];
 
@@ -1141,7 +1141,7 @@ static void divisions(void)
 		tmp = x == 2 ? (hi == 1 ? 11 : 1) : 2;
 		if (is_signed) {
 			m = magic_signed(d, &shift);
-			sprintf(s, "MOV R%d,#%ld", lo, m);
+			sprintf(s, "MOV R%d,#%lld", lo, m);
 			at = put(at, s);
 			sprintf(s, "SMULL R%d,R%d,R%d,R%d", lo, hi, lo, x);
 			at = put(at, s);
@@ -1159,11 +1159,11 @@ static void divisions(void)
 			sprintf(s, "ADD R%d,R%d,R%d,LSR#31", hi, hi, hi);
 			at = put(at, s);
 		} else {
-			unsigned long u;
+			unsigned long long u;
 
-			add = magic_unsigned((unsigned long) d & 0xFFFFFFFFul, &u, &shift);
-			m = u > 0x7FFFFFFFul ? -(long) (0xFFFFFFFFul - u) - 1 : (long) u;
-			sprintf(s, "MOV R%d,#%ld", lo, m);
+			add = magic_unsigned((unsigned long long) d & 0xFFFFFFFFull, &u, &shift);
+			m = u > 0x7FFFFFFFull ? -(long long) (0xFFFFFFFFull - u) - 1 : (long long) u;
+			sprintf(s, "MOV R%d,#%lld", lo, m);
 			at = put(at, s);
 			sprintf(s, "UMULL R%d,R%d,R%d,R%d", lo, hi, lo, x);
 			at = put(at, s);
@@ -1180,7 +1180,7 @@ static void divisions(void)
 			}
 		}
 		if (live & BIT(2)) {
-			sprintf(s, "MOV R%d,#%ld", lo, d);
+			sprintf(s, "MOV R%d,#%lld", lo, d);
 			at = put(at, s);
 			sprintf(s, "MUL R%d,R%d,R%d", tmp, lo, hi);
 			at = put(at, s);
@@ -1265,7 +1265,7 @@ static void narrow_stores(void)
 static void known_tests(void)
 {
 	int i;
-	long n, m;
+	long long n, m;
 	bool taken;
 	char s[2 * MAXTEXT];
 
@@ -1344,7 +1344,7 @@ struct frame
 {
 	int body;		/* the first line after the prologue */
 	unsigned saved;		/* register variables */
-	long locals;
+	long long locals;
 };
 
 /* STMFD R12<,{..,R13,R14} : ADD R13,R12,#n, or
@@ -1352,7 +1352,7 @@ struct frame
 static bool prologue(struct frame *f)
 {
 	int i, k;
-	long n;
+	long long n;
 
 	f->saved = 0;
 	f->locals = 0;
@@ -1462,7 +1462,7 @@ static void save_registers(struct frame *f, unsigned saved)
 		i = put(0, "STMFD R12<,{R13,R14}");
 		i = put(i, "MOV R13,R12");
 		if (f->locals != 0) {
-			sprintf(s, "SUB R12,R12,#%ld", f->locals);
+			sprintf(s, "SUB R12,R12,#%lld", f->locals);
 			i = put(i, s);
 		}
 		if (saved != 0) {
@@ -1516,7 +1516,7 @@ static int pops(const char *name)
 static bool depths(const struct frame *f, int *depth)
 {
 	int i, d = 0, next;
-	long n;
+	long long n;
 	bool again, known;
 
 	for (i = 0; i < nlines; i++)
@@ -1600,7 +1600,7 @@ static void small_frame(struct frame *f)
 	int i, k, n, r, *depth = 0;
 	unsigned used = 0, keep;
 	bool frame = false, negative = false, leaf = true;
-	long offset, moved, limit;
+	long long offset, moved, limit;
 	char s[2 * MAXTEXT];
 
 	for (i = f->body; i < nlines; i++) {
@@ -1634,7 +1634,7 @@ static void small_frame(struct frame *f)
 				    || (l->kind != LOAD && l->kind != STORE)
 				    || p[strlen(p) - 1] != ']')
 					frame = true;
-				else if (atol(p + 4) < 0)
+				else if (atoll(p + 4) < 0)
 					negative = true;
 			}
 		}
@@ -1692,7 +1692,7 @@ static void small_frame(struct frame *f)
 		if (depth[i] < 0 || (l->kind != LOAD && l->kind != STORE) || p == 0
 		    || !(l->uses & BIT(FP)))
 			continue;
-		offset = atol(p + 4);
+		offset = atoll(p + 4);
 		limit = l->text[3] == ' ' || l->text[3] == '.' ? 4000 : 250;
 		if (offset + (offset < 0 ? 0 : moved) + f->locals + depth[i] > limit) {
 			free(depth);
@@ -1701,7 +1701,7 @@ static void small_frame(struct frame *f)
 	}
 	for (i = nlines - 1; i >= f->body; i--) {
 		struct line *l = &line[i];
-		long drop;
+		long long drop;
 
 		if (l->kind == RETURN) {
 			int d;
@@ -1723,7 +1723,7 @@ static void small_frame(struct frame *f)
 				masks(&line[i]);
 			}
 			if (drop != 0) {
-				sprintf(s, "ADD R12,R12,#%ld", drop);
+				sprintf(s, "ADD R12,R12,#%lld", drop);
 				insert(i, s);
 			}
 			continue;
@@ -1732,14 +1732,14 @@ static void small_frame(struct frame *f)
 			if (l->reg[k] == FP) {
 				char *p = strchr(l->text, '[');
 
-				offset = atol(p + 4);
+				offset = atoll(p + 4);
 				offset += (negative ? f->locals : 0) + (offset < 0 ? 0 : moved)
 				    + (depth[i] > 0 ? depth[i] : 0);
 				l->reg[k] = SP;
 				if (offset == 0)
 					strcpy(p + 2, "]");
 				else
-					sprintf(p + 2, ",#%ld]", offset);
+					sprintf(p + 2, ",#%lld]", offset);
 				masks(l);
 			}
 	}
@@ -1753,7 +1753,7 @@ static void small_frame(struct frame *f)
 		i = put(i, s);
 	}
 	if (negative && f->locals != 0) {
-		sprintf(s, "SUB R12,R12,#%ld", f->locals);
+		sprintf(s, "SUB R12,R12,#%lld", f->locals);
 		i = put(i, s);
 	}
 	f->body = i;

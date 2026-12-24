@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 static int wrong;
+static int last;
 
 static void same(const char *name, long a, long b)
 {
@@ -123,6 +124,31 @@ static int unsigned_tests(unsigned long a, unsigned long b)
 		+ (a >= b ? 128 : 0);
 }
 
+/* R0 has the value of the && and is not always the constant 0. */
+static int joined(int a, int b)
+{
+	volatile int zero = 9;
+
+	b += (a && b);
+	zero = 0;
+	return b * 10 + zero;
+}
+
+/* One way to the end is a switch where all cases do the same. */
+static int last_switch(int a)
+{
+	if (a) {
+		last = joined(a, 1);
+		switch (last) {
+		case 7: ;
+		case 900: ;
+		case 5000: ;
+		}
+	} else
+		last = joined(a, 2);
+	return last + a;
+}
+
 /* no calls: parameters and locals without a frame */
 static long leaf(int a, long b, short c, char d, int *p)
 {
@@ -163,6 +189,8 @@ int main(void)
 		unsigned_tests(0xffffffffUL, 1), unsigned_tests(7, 7));
 	printf("%ld ", leaf(6, 70001, -3, 'x', &x));
 	printf("%d %lld\n", x, wide(-5, 10000000000LL));
+	printf("%d %d ", joined(1, 2), joined(0, 2));
+	printf("%d %d\n", last_switch(1), last_switch(0));
 	printf("%d wrong\n", wrong);
 	return wrong != 0;
 }
