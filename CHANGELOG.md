@@ -8,6 +8,9 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 
 ## Unreleased
 
+- Fix wrong code on ARM at `-O2` and higher: a loop with a constant and the
+  address of a table could use the constant as the address, and crash. This
+  error is in rc.5 and rc.6.
 - Fix wrong code at `-O3` and higher on all targets: the value stored last in a
   `volatile` global was used instead of reading it again, so that
   `flag = 0; while (flag == 0);` never ended.

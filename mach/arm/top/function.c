@@ -1107,7 +1107,7 @@ static bool constant_first(int i, int first, int last)
 static void hoist(int first, int last, unsigned saved)
 {
 	int at = entry(first, last), i, k, r, use;
-	unsigned busy, available;
+	unsigned busy, available, changed;
 	char s[2 * MAXTEXT];
 
 	if (at < 0)
@@ -1151,11 +1151,15 @@ static void hoist(int first, int last, unsigned saved)
 		}
 		if (modified(i, use, r))
 			continue;
-		/* it can be there already */
-		for (k = at - 1; k >= 0 && k >= at - 6 && !ends_block(&line[k]); k--)
+		/* it can be there already, if nothing has overwritten it */
+		changed = 0;
+		for (k = at - 1; k >= 0 && k >= at - 6 && !ends_block(&line[k]); k--) {
 			if (line[k].kind == ALU && same_value(&line[k], l)
-			    && (available & BIT(line[k].reg[0] + 16)))
+			    && (available & BIT(line[k].reg[0] + 16))
+			    && !(changed & BIT(line[k].reg[0])))
 				break;
+			changed |= line[k].defs;
+		}
 		if (k < 0 || k < at - 6 || ends_block(&line[k])) {
 			static const int order[] = { 8, 3, 2, 1, 0, 14, 4, 5, 6, 7, 9, 10 };
 			unsigned n;

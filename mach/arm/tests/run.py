@@ -80,6 +80,12 @@ REPEATED = """\
 10 74565 100000 0 0 7 550 984 77
 12 74565 100000 0 0 9 550 1148 77
 """
+HOISTED = """\
+-74983
+-75041
+-75083
+-75 9 75 -39 87 0 82 1 
+"""
 PAIRS = """\
 0:80000000 0:80000000 2:fffffffd 0:0 125b2:800fee08 0:0 0:0 80000000
 0:1 ffffffff:ffffffff 1:0 0:0 ffffffff:0 0:80000000 0:0 0:0 ffffffff:ffffffff 80000000:0 0 0 1 0 1 0
@@ -335,6 +341,7 @@ PROGRAMS = [
     ("conditions", "conditions.c", CONDITIONS),
     ("ranges", "ranges.c", RANGES),
     ("leftover", "leftover.c", LEFTOVER),
+    ("hoisted", "hoisted.c", HOISTED),
     ("tails", "tails.c", TAILS),
     ("repeated", "repeated.c", REPEATED),
     ("pointers", "pointers.c", POINTERS),
