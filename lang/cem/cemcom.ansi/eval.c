@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include "parameters.h"
 #ifndef LINT
 
@@ -1178,6 +1179,12 @@ void load_cst(writh val, arith siz)
 		C_loc(val);
 	else if ((int)siz == (int)dword_size && (int)dword_size <= 4)
 		C_ldc(val);
+	else if ((int)siz == (int)dword_size && (int)word_size == 4 && dword_cst_by_word)
+	{
+		/* the low word ends up on top, at the lower address */
+		C_loc((arith)(int32_t)(val >> 32));
+		C_loc((arith)(int32_t)val);
+	}
 	else
 	{
 		label datlab;

@@ -53,6 +53,7 @@ extern void C_program(void); /* program.c */
 arith short_size = SZ_SHORT, word_size = SZ_WORD, dword_size = (2 * SZ_WORD), int_size = SZ_INT,
       long_size = SZ_LONG, lnglng_size = SZ_LNGLNG, float_size = SZ_FLOAT, double_size = SZ_DOUBLE,
       lngdbl_size = SZ_LNGDBL, pointer_size = SZ_POINTER;
+int dword_cst_by_word;
 
 int short_align = AL_SHORT, word_align = AL_WORD, int_align = AL_INT, long_align = AL_LONG,
     lnglng_align = AL_LNGLNG, float_align = AL_FLOAT, double_align = AL_DOUBLE,

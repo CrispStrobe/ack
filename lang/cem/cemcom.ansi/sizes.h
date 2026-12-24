@@ -10,6 +10,7 @@
 #ifndef NOCROSS
 extern arith short_size, word_size, dword_size, int_size, long_size, lnglng_size, float_size,
     double_size, lngdbl_size, pointer_size;
+extern int dword_cst_by_word; /* -Vc1: load a double-word constant as two words */
 
 extern arith max_int, max_unsigned; /* cstoper.c	*/
 #else /* NOCROSS */
@@ -23,6 +24,7 @@ extern arith max_int, max_unsigned; /* cstoper.c	*/
 #define double_size  ((arith)SZ_DOUBLE)
 #define lngdbl_size  ((arith)SZ_LNGDBL)
 #define pointer_size ((arith)SZ_POINTER)
+#define dword_cst_by_word 0
 
 #if SZ_INT == 2
 #define max_int      ((arith)32767)
