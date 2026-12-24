@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <em_spec.h>
+#include <em_mnem.h>
 #include "ego/share/types.h"
 #include "ego/share/mach.h"
 #include "ud.h"
@@ -403,6 +404,13 @@ static void clean_maps(void)
 	oldmap((void**)vardefs, nrvars);
 }
 
+static bool is_volatile(line_p l)
+{
+	/* The front end puts a nop after the use of a volatile variable. */
+
+	return l->l_next != (line_p)0 && INSTR(l->l_next) == op_nop;
+}
+
 static bool try_optim(line_p l, bblock_p b)
 {
 	/* Try copy propagation and constant propagation */
@@ -411,7 +419,11 @@ static bool try_optim(line_p l, bblock_p b)
 	offset val;
 	short defnr;
 
-	if (is_use(l) && (def = unique_def(l, b, &defnr)) != (line_p)0)
+	/* A volatile variable can have another value than the last one stored.
+	 * In v += 1, only the store has the mark.
+	 */
+	if (is_use(l) && !is_volatile(l) && (def = unique_def(l, b, &defnr)) != (line_p)0
+	    && !is_volatile(def))
 	{
 		if (is_copy(def))
 		{
