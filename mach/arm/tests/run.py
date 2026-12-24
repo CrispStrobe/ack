@@ -80,6 +80,7 @@ PROGRAMS = [
     ("halfwords", "halfwords.c",
      "64380 140257 47063\n27980 -87614 90086 -62829\n55 620718329\n"),
     ("literal-pools", "literal-pools.c", "0 wrong\n"),
+    ("division", "division.c", "155 values, 0 wrong\n"),
 ]
 
 

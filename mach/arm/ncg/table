@@ -24,6 +24,12 @@
 #define near(a)       ((a) > 0-4096 && (a) < 4096)
 #define offset(a)     ((a) > 0-2041 && (a) < 2041)
 
+/* powers of two from 2 to 1 << 30, and their logarithm */
+#define power2(a)     ((a > 1) && ((a & (a - 1)) == 0))
+#define bitif(a,m,b)  (((0 - (a & m)) >> 31) & b)
+#define log2(a)       (bitif(a,0x2AAAAAAA,1) + bitif(a,0x4CCCCCCC,2) + \
+			bitif(a,0x70F0F0F0,4) + bitif(a,0x7F00FF00,8) + \
+			bitif(a,0x7FFF0000,16))
 #define illegal(a)    !legal(a)
 #define minlegal(a)    (a < 0) && neglegal(a)
 #define half(a)        a >= 0-255 && a <= 255
@@ -404,6 +410,26 @@ uses VREG
 	gen ADR %a, %1
 	    STMFD {autoid, SP}, {reglist1, %a}
 
+from regconst (%ind > 0) && legal(%ind) to STACK
+uses VREG
+	gen ADD %a, %1.reg, {fitcon, %1.ind}
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from regconst minlegal(%ind) to STACK
+uses VREG
+	gen SUB %a, %1.reg, {fitcon, 0-%1.ind}
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from regplusreg to STACK
+uses VREG
+	gen ADD %a, %1.reg1, %1.reg2
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from regminreg to STACK
+uses VREG
+	gen SUB %a, %1.reg1, %1.reg2
+	    STMFD {autoid, SP}, {reglist1, %a}
+
 from address to STACK
 uses VREG
 	gen move %1, %a
@@ -441,6 +467,10 @@ from addr_external to STACK
 
 from regconst (%ind > 0) && legal(%ind) to STACK
 	gen ADD R11, %1.reg, {fitcon,%1.ind}
+	    STMFD {autoid, SP}, {reglist1, R11}
+
+from regconst minlegal(%ind) to STACK
+	gen SUB R11, %1.reg, {fitcon, 0-%1.ind}
 	    STMFD {autoid, SP}, {reglist1, R11}
 
 from regconst to STACK
@@ -1316,6 +1346,10 @@ with regS GENREG 			yields {regplusrSreg,%2, %1.S,
 with exact addr_external constant	yields {addr_external, %1.add+%2.num}
 with exact constant addr_external	yields {addr_external, %2.add+%1.num}
 
+pat loc sbi $2==4 && ($1 != 0-$1)
+with GENREG				yields {regconst, %1, 0-$1}
+with exact regconst			yields {regconst, %1.reg, %1.ind-$1}
+
 pat sbi $1==4
 with GENREG GENREG			yields {regminreg, %2, %1}
 with imS GENREG				yields {regminiSreg,%2,%1.S,
@@ -1397,6 +1431,22 @@ pat mli $1==4
 with GENREG GENREG
 uses VREG
 gen	MUL %a, %1, %2			yields %a
+
+/* Division by a power of two rounds to zero: add $1-1 to a negative value. */
+pat loc dvi power2($1) && $2==4
+with GENREG
+uses VREG
+gen MOV %a, {imS, %1, "ASR", 31}
+    ADD %a, %1, {imS, %a, "LSR", 32-log2($1)}
+    MOV %a, {imS, %a, "ASR", log2($1)}	yields %a
+
+pat loc rmi power2($1) && $2==4
+with GENREG
+uses VREG, VREG
+gen MOV %a, {imS, %1, "ASR", 31}
+    ADD %a, %1, {imS, %a, "LSR", 32-log2($1)}
+    MOV %b, {imS, %a, "ASR", log2($1)}
+    SUB %a, %1, {imS, %b, "LSL", log2($1)}	yields %a
 
 pat dvi $1==4
 with STACK
@@ -2357,6 +2407,18 @@ gen return
     LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 
 pat ret $1==4
+with exact regplusreg STACK
+kills ALL
+gen ADD R0, %1.reg1, %1.reg2
+    return
+    move LB, SP
+    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
+with exact regminreg STACK
+kills ALL
+gen SUB R0, %1.reg1, %1.reg2
+    return
+    move LB, SP
+    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 with address STACK
 kills ALL
 gen move %1, R0
