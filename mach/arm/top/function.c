@@ -3313,6 +3313,103 @@ static void share_tails(void)
 }
 
 /* The function is complete. */
+/* RSB Rt,Ra,#0 : ADD Rd,Rt,Rb is SUB Rd,Rb,Ra. */
+static void negations(void)
+{
+	int i, k, other;
+	long long n;
+	char s[MAXTEXT];
+
+	for (i = 0; i < nlines; i++) {
+		struct line *l = &line[i], *m;
+
+		if (!is(l, "RSB", 2) || l->conditional || !number(l, &n) || n != 0
+		    || l->reg[0] == l->reg[1])
+			continue;
+		k = last_use(i, l->reg[0]);
+		if (k <= i || modified(i, k, l->reg[0]))
+			continue;
+		m = &line[k];
+		if (!is(m, "ADD", 3) || m->conditional
+		    || strcmp(m->text, "ADD \1,\2,\3") != 0
+		    || m->reg[1] == m->reg[2])
+			continue;
+		other = m->reg[1] == l->reg[0] ? m->reg[2] : m->reg[1];
+		if (other >= SP || m->reg[0] >= SP || l->reg[1] >= SP)
+			continue;
+		for (n = i + 1; n < k; n++)
+			if ((line[n].uses & BIT(l->reg[0]))
+			    || (line[n].defs & BIT(l->reg[1])))
+				break;
+		if (n < k)
+			continue;
+		sprintf(s, "SUB R%d,R%d,R%d", m->reg[0], other, l->reg[1]);
+		set(m, s);
+		erase(i--);
+		analyze();
+	}
+}
+
+/* while (n--): MOV Rt,Rn : SUB Rn,Rn,#1 : CMP Rt,#0 : BNE. The subtraction
+ * has no borrow if n was not 0. */
+static void count_down(void)
+{
+	static const char *const from[] = { "NE", "EQ", "HI", "LS", "GT", "LE", 0 };
+	static const char *const to[] = { "CS", "CC", "CS", "CC", "GE", "LT" };
+	char condition[3], s[2 * MAXTEXT];
+	int i, k, target;
+	unsigned live;
+	long long n;
+
+	for (i = 0; i + 3 < nlines; i++) {
+		struct line *move = &line[i], *step = &line[i + 1];
+		struct line *b = &line[i + 3];
+
+		if (!is(move, "MOV", 2) || strcmp(move->text, "MOV \1,\2") != 0
+		    || move->conditional || move->reg[0] == move->reg[1]
+		    || !is(step, "SUB", 2) || step->conditional
+		    || step->reg[0] != move->reg[1] || step->reg[1] != move->reg[1]
+		    || !number(step, &n) || n != 1
+		    || !test_and_branch(i + 2, &n, condition) || n != 0
+		    || line[i + 2].reg[0] != move->reg[0]
+		    || (b->live & (FLAGS | BIT(move->reg[0])))
+		    || (k = find(condition, from)) < 0)
+			continue;
+		print(b, s);
+		memcpy(s + 1, to[k], 2);
+		target = b->to;
+		live = b->live;
+		set(b, s);
+		b->to = target;
+		b->live = live;
+		sprintf(s, "SUB.S R%d,R%d,#1", step->reg[0], step->reg[1]);
+		set(step, s);
+		erase(i + 2);
+		erase(i);
+		analyze();
+	}
+}
+
+/* The same comparison again after a branch */
+static void same_tests(void)
+{
+	int i, k;
+
+	for (i = 0; i + 2 < nlines; i++) {
+		if (line[i].kind != COMPARE || line[i].conditional)
+			continue;
+		for (k = i + 1; k < nlines && line[k].kind == BRANCH
+		    && line[k].conditional && !line[k].table; k++)
+			;
+		if (k > i + 1 && k < nlines && line[k].kind == COMPARE
+		    && !line[k].conditional && same_line(&line[i], &line[k])) {
+			erase(k);
+			analyze();
+			i--;
+		}
+	}
+}
+
 static bool improve(void)
 {
 	struct frame f;
@@ -3360,6 +3457,7 @@ static bool improve(void)
 	known_tests();
 	unused_labels();
 	pack();
+	negations();
 	/* Offer all registers to the loops. small_frame() returns the others. */
 	if (has_loop() && prologue(&f)) {
 		if (balanced(&f))
@@ -3375,6 +3473,8 @@ static bool improve(void)
 	share_tails();
 	conditional();
 	unused_labels();
+	count_down();
+	same_tests();
 	if (prologue(&f)) {
 		drop_later(&f);
 		small_frame(&f);
