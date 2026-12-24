@@ -2562,6 +2562,53 @@ static bool flags_of_result(int i)
 	return true;
 }
 
+/* [Rn] of a word or a byte, and not Rn itself */
+static bool plain_access(const struct line *l)
+{
+	return (l->kind == LOAD || l->kind == STORE) && l->nregs == 2 && !l->conditional
+	    && l->reg[0] != l->reg[1] && l->reg[1] != SP
+	    && (strcmp(l->text + 3, " \1,[\2]") == 0
+		|| strcmp(l->text + 3, ".B \1,[\2]") == 0);
+}
+
+/* Rn becomes Rn + n, 0 < |n| < 4096 */
+static bool steps(const struct line *l, long long *n)
+{
+	bool sub = is(l, "SUB", 2);
+
+	if ((!sub && !is(l, "ADD", 2)) || l->reg[0] != l->reg[1] || l->reg[0] == SP
+	    || !number(l, n) || *n <= 0 || *n >= 4096)
+		return false;
+	if (sub)
+		*n = -*n;
+	return true;
+}
+
+/* ADD Rn,Rn,#n : L: LDR Rd,[Rn], with BAL L before the loop: the access also
+ * goes to that place, and L behind it. Then it can step Rn. */
+static void step_in_loop(void)
+{
+	char s[2 * MAXTEXT];
+	long long n;
+	int i, k;
+
+	for (i = 0; i + 2 < nlines; i++) {
+		if (!steps(&line[i], &n) || line[i + 1].kind != LABEL
+		    || !plain_access(&line[i + 2]) || line[i + 2].reg[1] != line[i].reg[0]
+		    || references(i + 1) != 1)
+			continue;
+		for (k = 0; line[k].kind != BRANCH || line[k].to != i + 1; k++)
+			;
+		if (line[k].conditional || line[k].table)
+			continue;
+		print(&line[i + 2], s);
+		erase(i + 2);
+		insert(i + 1, s);
+		insert(k, s);
+		analyze();
+	}
+}
+
 static void shorten(void)
 {
 	int i;
@@ -2574,6 +2621,7 @@ static void shorten(void)
 			erase(i--);
 			analyze();
 		}
+	step_in_loop();
 	/* a jump to a return */
 	for (i = 0; i < nlines; i++)
 		if (line[i].kind == BRANCH && !line[i].conditional && !line[i].table
@@ -2675,6 +2723,15 @@ static void shorten(void)
 			erase(i + 1);
 		}
 	}
+	/* step, then load or store */
+	for (i = 0; i + 1 < nlines; i++)
+		if (steps(&line[i], &n) && plain_access(&line[i + 1])
+		    && line[i + 1].reg[1] == line[i].reg[0]) {
+			print(&line[i + 1], b);
+			sprintf(strchr(b, ']'), ",#%lld]<", n);
+			literal(&line[i], b);
+			erase(i + 1);
+		}
 }
 
 /* Add the branches of the switches. */
@@ -2740,6 +2797,7 @@ static bool improve(void)
 			save_registers(&f, SAVED);
 		loops(f.saved);
 		loops(f.saved);
+		narrow_stores();
 	}
 	while (remove_copies())
 		;

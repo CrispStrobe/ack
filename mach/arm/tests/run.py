@@ -63,6 +63,13 @@ TABLES = """\
 1380771360
 """
 
+STEPS = """\
+ahovcjqxelszgnubipwdkryfmtahov axurolifczw 30 0
+217 -1 1045849
+5 108 9
+209 211 1
+-75 29021 54 -26138 -73 -18065 56 -7688 -71 385 58 10762 -69 18835 60 29212 -67 -28251 
+"""
 HELPERS = """\
 -15 -1 ef4b54c5 4e15ad69 43 0 60 104
 -16 2 4bfd832e 6194c51d 103 0 60 109
@@ -169,6 +176,7 @@ PROGRAMS = [
     ("switches", "switches.c", SWITCHES),
     ("known", "known.c", KNOWN),
     ("helpers", "helpers.c", HELPERS),
+    ("steps", "steps.c", STEPS),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),
