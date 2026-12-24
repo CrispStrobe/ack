@@ -6,7 +6,7 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
-## Unreleased
+## v0.1.0-rc.7
 
 - Fix wrong code on ARM at `-O2` and higher: a loop with a constant and the
   address of a table could use the constant as the address, and crash. This
@@ -19,6 +19,9 @@ recorded in `util/ack/version.h`, and a release tag must match it.
   without a helper routine.
 - Make 64-bit arithmetic on ARM faster and shorter: variables of 64 bits can be
   in registers, and constants of 64 bits are no longer loaded from memory.
+
+See the [release notes](doc/RELEASE-NOTES-0.1.0-rc.7.md) for package verification
+and scope.
 
 ## v0.1.0-rc.6
 
@@ -44,9 +47,6 @@ covers all changes since rc.3.
 - **Changed:** C names in AVR assembly now start with `_`.
 - Add STM32F1, STM32F2 and micro:bit v1 targets for QEMU.
 - Compare random C programs with GCC in CI.
-
-See the [release notes](doc/RELEASE-NOTES-0.1.0-rc.6.md) for package verification
-and scope.
 
 ## v0.1.0-rc.3
 

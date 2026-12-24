@@ -1,18 +1,28 @@
-# ACK 0.1.0-rc.6 — draft release notes
+# ACK 0.1.0-rc.7 — draft release notes
 
-ACK 0.1.0-rc.6 fixes several errors that made the compiler produce wrong code,
-and adds targets for the ATmega328P and three Cortex-M boards. Rebuild
-programs that were built with rc.3 if they use `-O2` or higher, assign structs
-of a few bytes in C, or run on ARM, MIPS, PowerPC or the 68000 family.
+ACK 0.1.0-rc.7 fixes several errors that made the compiler produce wrong code,
+and adds targets for the ATmega328P and three Cortex-M boards. Rebuild programs
+that were built with rc.6 if they use `volatile` globals at `-O3` or `-O4`, or
+run on ARM. Rebuild programs that were built with rc.3 if they use `-O2` or
+higher, assign structs of a few bytes in C, or run on ARM, MIPS, PowerPC or the
+68000 family.
 
 The tag `v0.1.0-rc.4` exists, but no release was published for it.
 v0.1.0-rc.5 was published without compiler packages. Do not use it for ARM: at
 `-O1` and higher, a call could read its arguments from the wrong place on the
-stack. This version fixes that.
+stack.
+
+## Compiler errors fixed since rc.6
+
+- **`volatile` globals, all targets, `-O3` and higher:** the program could use
+  the value it stored last instead of reading the variable again. A loop such
+  as `flag = 0; while (flag == 0);` never ended. This error is also in rc.3.
+- **ARM, `-O2` and higher:** a loop that uses a constant and the address of a
+  table could use the constant as the address, and crash.
 
 ## Compiler errors fixed since rc.3
 
-These errors are also in rc.3.
+These errors are in rc.3 and were already fixed in rc.6.
 
 - **`-O4`, all targets:** if the result of a function was not used and the
   call was put in line, the result stayed on the stack.
@@ -74,7 +84,8 @@ The MC6800 assembler and code generator, Pascal names that C also uses, the
 
 ARM programs are smaller and run fewer instructions. Constants are in tables
 next to the code, functions save only the registers they change, and division
-no longer takes one step per bit.
+no longer takes one step per bit. Since rc.6, variables of 64 bits can be in
+registers, and paths with the same last lines share them.
 
 ## Changed: names in AVR assembly
 
@@ -87,7 +98,7 @@ to r15.
 
 ## Package verification
 
-The compiler reports `0.1.0-rc.6`. Download `SHA256SUMS` with the assets you
+The compiler reports `0.1.0-rc.7`. Download `SHA256SUMS` with the assets you
 use and verify the downloaded files. The [release guide](RELEASING.md) covers
 host requirements, extraction and runtime checks. See the
 [changelog](../CHANGELOG.md) for source changes.
