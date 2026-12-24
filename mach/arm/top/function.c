@@ -15,7 +15,8 @@
  * All other functions are written as they came.
  *
  * R12 is the stack pointer and R13 the frame pointer. R0-R3, R8, R11 and R14
- * can change in a call. The assembler uses no register of its own.
+ * can change in a call. The assembler puts the address in R11 to store in a
+ * variable, and constants that do not fit in an instruction, see uses_r11().
  */
 #include <ctype.h>
 #include <stdbool.h>
@@ -95,6 +96,34 @@ static void print(const struct line *l, char *out)
 	*out = '\0';
 }
 
+/* Does the assembler need R11 for this instruction? It takes another register,
+ * and destroys it, if R11 is an operand: legal() does not allow that. */
+static bool uses_r11(const struct line *l)
+{
+	const char *p;
+	unsigned long n;
+	int i;
+
+	if (l->kind == STORE)
+		return strchr(l->text, '[') == 0;
+	if ((l->kind != ALU && l->kind != COMPARE)
+	    || strncmp(l->text, "MOV", 3) == 0 || strncmp(l->text, "MVN", 3) == 0
+	    || strncmp(l->text, "ADR ", 4) == 0)
+		return false;
+	p = strrchr(l->text, '#');
+	if (p == 0 || (p > l->text + 4 && isupper((unsigned char) p[-1])))
+		return false;	/* only registers, or LSL#n */
+	if (!isdigit((unsigned char) p[1]) && p[1] != '-')
+		return true;
+	n = strtoll(p + 1, 0, 10) & 0xFFFFFFFFul;
+	for (i = 0; i < 16; i++) {
+		if (n <= 255)
+			return false;
+		n = (n << 2 | n >> 30) & 0xFFFFFFFFul;
+	}
+	return p[1] != '-' || strtoll(p + 1, 0, 10) < -255;
+}
+
 /* Compute the masks after a change of the registers. */
 static void masks(struct line *l)
 {
@@ -113,6 +142,8 @@ static void masks(struct line *l)
 		l->defs |= BIT(SP);
 		l->uses |= BIT(SP);
 	}
+	if (uses_r11(l))
+		l->defs |= BIT(11);
 	/* a base register that is stepped */
 	if ((l->kind == LOAD || l->kind == STORE) && strstr(l->text, "],") != 0)
 		l->defs |= BIT(l->reg[1]);
@@ -337,6 +368,12 @@ static bool number(const struct line *l, long long *n)
 /* Rd, Rm and shifts have limits in some instructions. */
 static bool legal(const struct line *l)
 {
+	int i;
+
+	if (uses_r11(l))
+		for (i = 0; i < l->nregs; i++)
+			if (l->reg[i] == 11)
+				return false;
 	if (strncmp(l->text, "MUL ", 4) == 0 || strncmp(l->text, "MLA ", 4) == 0)
 		return l->reg[0] != l->reg[1];
 	if (strncmp(l->text + 1, "MULL ", 5) == 0)
