@@ -107,6 +107,10 @@ PROGRAMS = [
      "-32777 441609 -75205\n-116222 400013766\n"),
     ("functions", "functions.c", FUNCTIONS),
     ("two-words", "two-words.c", TWO_WORDS),
+    ("list-order", "list-order.c",
+     "ffffffff cfd07000\n"
+     "fffffff6 afd07000\n"
+     "1 2 -69277 95075258 5\n"),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),

@@ -1761,6 +1761,23 @@ static bool balanced(const struct frame *f)
 	return good;
 }
 
+/* Can register to take the place of r? A list must stay in order. */
+static bool in_order(const struct frame *f, int r, int to)
+{
+	int i, k, a, b;
+
+	for (i = f->body; i < nlines; i++)
+		if (line[i].kind == PUSH || line[i].kind == POP)
+			for (k = 2; k < line[i].nregs; k++) {
+				a = line[i].reg[k - 1];
+				b = line[i].reg[k];
+				if ((a == r || b == r)
+				    && (a < b) != ((a == r ? to : a) < (b == r ? to : b)))
+					return false;
+			}
+	return true;
+}
+
 static void small_frame(struct frame *f)
 {
 	static const int order[] = { 3, 2, 1, 8, 0, 14 };
@@ -1816,7 +1833,7 @@ static void small_frame(struct frame *f)
 			if (!leaf)
 				continue;
 			for (n = 0; n < 6; n++)
-				if (!(used & BIT(order[n])))
+				if (!(used & BIT(order[n])) && in_order(f, r, order[n]))
 					break;
 			if (n == 6)
 				continue;

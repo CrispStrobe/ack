@@ -75,6 +75,8 @@ static short poolpass = -1;
 
 static const item_t *symbol;	/* last symbol in the expressions */
 static int nsymbols;		/* and how many there were */
+static ADDR_T symboldot;	/* where that was */
+static const sect_t *symbolsect;
 static long lastins, previns;	/* the last two instructions */
 
 static long *entry(struct longs *l, long i)
@@ -109,8 +111,21 @@ static int choice(int now)
 	return (int) *p;
 }
 
+/* Forget the symbols of a data directive before this instruction. */
+static void oldsymbols(void)
+{
+	if (DOTSCT != symbolsect || (DOTSCT != NULL && (ADDR_T) DOTVAL != symboldot)) {
+		symbol = 0;
+		nsymbols = 0;
+	}
+}
+
 void poolsymbol(const item_t *ip)
 {
+	oldsymbols();
+	symbolsect = DOTSCT;
+	if (DOTSCT != NULL)
+		symboldot = DOTVAL;
 	symbol = ip;
 	nsymbols++;
 }
@@ -140,6 +155,7 @@ static void litload(long cond, int reg, short typ, valu_t val)
 	int i;
 
 	poolstart();
+	oldsymbols();
 	if (DOTSCT == NULL)
 		nosect();
 	pp = &pools[DOTTYP - S_MIN];
@@ -397,7 +413,8 @@ void data(long opc, long ins, valu_t val, short typ)
 /* A plain number is the same in all passes. If it takes three instructions
    or more, a word in the literal pool is shorter. */
 
-	if (nsymbols == 0 && typ == S_ABS && !adrflag) {
+	oldsymbols();
+	if (choice(nsymbols == 0 && typ == S_ABS && !adrflag)) {
 		word_t cond = (word_t) (ins & 0xF0000000L);
 		int rd = (int) ((ins >> 12) & 0xF);
 		int rs = (int) ((ins >> 16) & 0xF);
