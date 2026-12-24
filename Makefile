@@ -68,7 +68,7 @@ ACKLDFLAGS =
 
 LUA ?= lua
 
-.PHONY: all check-quick check-arm check-wasm check-sanitize
+.PHONY: all check-quick check-arm check-avr check-wasm check-sanitize
 all: +all
 
 check-quick: +compiler +em-interpreter
@@ -76,6 +76,9 @@ check-quick: +compiler +em-interpreter
 
 check-arm: +compiler
 	$(PYTHON) scripts/ack-test.py --staging $(INSDIR) --suite arm
+
+check-avr: +compiler
+	$(PYTHON) scripts/ack-test.py --staging $(INSDIR) --suite avr
 
 check-wasm:
 	$(PYTHON) scripts/ack-test.py --staging $(INSDIR) --suite wasm

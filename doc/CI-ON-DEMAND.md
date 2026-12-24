@@ -15,6 +15,10 @@ Every non-draft pull request runs:
     `plat/linuxarm/**`, `mach/proto/top/**`, or `util/ego/**`. Builds
     `PLATS=linuxarm` and executes `mach/arm/tests/run.py` under `qemu-arm` with
     `ACK_ARM_TOP_VERIFY=1`, plus a bounded ARM random-C differential check.
+  - **`avr-check`**: runs automatically when a PR modifies `mach/avr/**`,
+    `plat/atmega328p/**`, `tests/mach-avr/**`, `tests/atmega328p/**`, or
+    `mach/proto/mcg/**`. Builds `PLATS=atmega328p` and runs the ATmega328P
+    driver probe and SDK tests under `avr8js`.
   - **`wasm-contracts`**: runs automatically when a PR modifies `wasm/**`,
     `tests/wasm/**`, or `scripts/generate-target-data-models.py`, verifying the
     Wasm JS/TS API and target catalog contracts.
@@ -40,6 +44,7 @@ or the `Makefile` convenience targets:
 python3 scripts/ack-test.py --list
 make PLATS="em44 em22" check-quick
 make PLATS="linuxarm" check-arm
+make PLATS="atmega328p" check-avr
 make check-wasm
 make check-sanitize
 ```

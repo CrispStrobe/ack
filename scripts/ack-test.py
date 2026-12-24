@@ -51,6 +51,10 @@ def suite_commands(staging: Path, output: Path):
                 "--output", str(output / "random-c-arm"),
             ]),
         ],
+        "avr": [
+            ("ATmega328P driver probe", ["sh", "plat/atmega328p/probe-driver.sh"]),
+            ("ATmega328P SDK tests", ["sh", "tests/atmega328p/run-sdk.sh"]),
+        ],
         "wasm": [
             ("Wasm build inventory", [py, "tests/wasm/build.py"]),
             ("Wasm data model metadata", [py, "tests/wasm/data_model.py"]),
@@ -101,6 +105,9 @@ def main():
     env = os.environ.copy()
     pydeps = str(ROOT / ".obj/python-deps")
     env["PYTHONPATH"] = pydeps + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env.setdefault("ACKDIR", str(args.staging.resolve()))
+    env.setdefault("OBJ", str(ROOT / ".obj"))
+    env.setdefault("AVR8JS_DIR", str(ROOT / ".obj/avrjs"))
 
     failures = []
     started = time.monotonic()
