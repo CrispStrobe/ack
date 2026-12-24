@@ -95,6 +95,15 @@ U many(U a, U b, U c, U d)
 	return a ^ b ^ c ^ d ^ e ^ f ^ g ^ h;
 }
 
+/* the low word directly before the negation */
+L negative(int i, L a, L b)
+{
+	do
+		a = -b;
+	while (i-- > 0);
+	return a;
+}
+
 /* constants, one word at a time */
 void numbers(L v)
 {
@@ -116,6 +125,7 @@ int main(void)
 
 		show(mix(v, w, i)); show(gcd(v, w)); show(taken(v, w)); show(in_memory(v));
 		show(many(v, w, v + w, 3)); show(sum(v >> 33));
+		show(negative(i, w, v));
 		printf("%x\n", words(v, w));
 		numbers(v);
 	}
