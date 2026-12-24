@@ -18,8 +18,13 @@ build_mcg(
     arch_cflags=["-Wall", "-Wextra", "-Wno-unused-parameter", "-Werror"],
     srcs=[
         "mach/avr/mcg/avr.h",
+        "mach/avr/mcg/simplify_internal.h",
         "mach/avr/mcg/expand.c",
+        "mach/avr/mcg/analysis.c",
+        "mach/avr/mcg/value.c",
+        "mach/avr/mcg/propagate.c",
         "mach/avr/mcg/simplify.c",
+        "mach/avr/mcg/slots.c",
         "mach/avr/mcg/lower.c",
         "mach/avr/mcg/layout.c",
         "mach/avr/mcg/outline.c",
