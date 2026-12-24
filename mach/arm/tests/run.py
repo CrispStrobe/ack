@@ -63,6 +63,13 @@ TABLES = """\
 1380771360
 """
 
+HELPERS = """\
+-15 -1 ef4b54c5 4e15ad69 43 0 60 104
+-16 2 4bfd832e 6194c51d 103 0 60 109
+-17 9 26809d11 87ac558e 163 0 60 121
+-18 20 79c478e7 fbd35da3 223 0 60 143
+-19 35 84bd9783 c1a1827a 283 0 60 178
+"""
 KNOWN = """\
 0 0 7fffffff ffffffff ffffffff ffffffff 12345677 10000ff 12 0 -1 3 -1 -1 -1 3 -1 -1
 0 0 7fffffff fffffffe 0 2 12345677 1000100 0 2 0 3 -1 -1 -1 3 -1 -1
@@ -161,6 +168,7 @@ PROGRAMS = [
     ("tables", "tables.c", TABLES),
     ("switches", "switches.c", SWITCHES),
     ("known", "known.c", KNOWN),
+    ("helpers", "helpers.c", HELPERS),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),

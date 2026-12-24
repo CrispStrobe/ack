@@ -133,6 +133,20 @@ static bool uses_r11(const struct line *l)
 	return p[1] != '-' || strtoll(p + 1, 0, 10) < -255;
 }
 
+/* Routines of mach/arm/libem that take everything from the stack. The table
+ * keeps nothing in a scratch register during a call of them. */
+static bool stack_only(const char *name)
+{
+	static const char *const names[] = {
+		".cai", ".los", ".sts", ".mli8", ".mlu8", ".dvi8", ".dvu8", ".rmi8", ".rmu8",
+		".adf4", ".adf8", ".sbf4", ".sbf8", ".mlf4", ".mlf8", ".dvf4", ".dvf8",
+		".ngf4", ".ngf8", ".cmf4", ".cmf8", ".fif4", ".fif8", ".fef4", ".fef8",
+		".cff4", ".cff8", ".cfi", ".cfu", ".cif4", ".cif8", ".cuf4", ".cuf8", 0
+	};
+
+	return find(name, names) >= 0;
+}
+
 /* Compute the masks after a change of the registers. */
 static void masks(struct line *l)
 {
@@ -159,7 +173,7 @@ static void masks(struct line *l)
 	/* A C function finds everything on the stack. Assembly routines may not. */
 	if (l->kind == CALL) {
 		l->uses |= BIT(SP) | BIT(FP);
-		if (l->target[0] == '_')
+		if (l->target[0] == '_' || stack_only(l->target))
 			l->defs |= SCRATCH | BIT(11) | BIT(LR);
 		else if (strcmp(l->target, ".dvu") == 0 || strcmp(l->target, ".dvi") == 0)
 			l->defs |= BIT(0) | BIT(1) | BIT(2) | BIT(3) | BIT(11) | BIT(LR);
