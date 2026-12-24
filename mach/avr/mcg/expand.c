@@ -110,7 +110,8 @@ struct code* avr_copy(struct code* from)
 
         *b = *old;
         b->code = malloc((old->max + 1) * sizeof(*b->code));
-        memcpy(b->code, old->code, old->count * sizeof(*b->code));
+        if (old->count > 0)
+            memcpy(b->code, old->code, old->count * sizeof(*b->code));
         memset(&b->prevs, 0, sizeof(b->prevs));
         b->slotin = b->slotout = NULL;
         b->state = b->endstate = NULL;

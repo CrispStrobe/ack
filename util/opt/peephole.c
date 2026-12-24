@@ -395,7 +395,7 @@ static eval_t compute(expr_p pexp)
 			res.e_v.e_con = leaf1.e_v.e_con % leaf2.e_v.e_con;
 			break;
 		case EX_LSHIFT:
-			res.e_v.e_con = leaf1.e_v.e_con << leaf2.e_v.e_con;
+			res.e_v.e_con = (offset)((unsigned long)leaf1.e_v.e_con << leaf2.e_v.e_con);
 			break;
 		case EX_RSHIFT:
 			/* Arithmetic right shift rounds negative values down. Shift a
@@ -406,7 +406,7 @@ static eval_t compute(expr_p pexp)
 				res.e_v.e_con = leaf1.e_v.e_con >> leaf2.e_v.e_con;
 			break;
 		case EX_UMINUS:
-			res.e_v.e_con = -leaf1.e_v.e_con;
+			res.e_v.e_con = (offset)(0UL - (unsigned long)leaf1.e_v.e_con);
 			break;
 		case EX_NOT:
 			res.e_v.e_con = !leaf1.e_v.e_con;
