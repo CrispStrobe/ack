@@ -88,6 +88,9 @@ IEEE single (4 bytes) and double (8 bytes) precision. For a target
 whose floating point is not IEEE, \fBm\fR as \fIc\fR parameter gives
 the number of mantissa bits of an 8-byte floating type in \fIm\fR
 (a 4-byte one has 24); there are no subnormal numbers then.
+With \fBc1\fR, a constant of two 4-byte words is loaded as two words
+instead of from memory. This is only right for a target that has the low
+word at the lower address.
 .IP \fB\-w\fR
 suppress warning messages.
 .IP \fB\-s\fR

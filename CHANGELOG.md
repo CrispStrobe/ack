@@ -11,6 +11,8 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 - Make ARM code shorter: share the last lines of two paths, do not load a
   constant again that is still in its register, and call through a pointer
   without a helper routine.
+- Make 64-bit arithmetic on ARM faster and shorter: variables of 64 bits can be
+  in registers, and constants of 64 bits are no longer loaded from memory.
 
 ## v0.1.0-rc.6
 
