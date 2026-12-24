@@ -224,6 +224,7 @@ struct output
 
 static ARRAYOF(struct output) outputs;
 
+#define MAXPRICE 5     /* loads and stores for a saved register */
 #define MAXPIECES 1000 /* outlined sequences in one module */
 
 void platform_emit_procedure(struct procedure* proc, char* text)
@@ -256,11 +257,24 @@ void platform_finish(void)
         ;
     for (i = 0; i < codes.count; i++)
     {
-        avr_use_registers(codes.item[i]);
-        avr_simplify(codes.item[i]);
-        avr_share_slots(codes.item[i]);
-        avr_simplify(codes.item[i]);
-        codes.item[i] = avr_lower(codes.item[i]);
+        struct code* best = NULL;
+        int price;
+
+        /* Without the registers that must be saved, and with them. */
+        for (price = 0; price <= MAXPRICE; price++)
+        {
+            struct code* code = avr_copy(codes.item[i]);
+
+            if (!avr_use_registers(code, price) && price)
+                continue;
+            avr_simplify(code);
+            avr_share_slots(code);
+            avr_simplify(code);
+            code = avr_lower(code);
+            if (!best || code->cost < best->cost)
+                best = code;
+        }
+        codes.item[i] = best;
     }
 
     count = codes.count;

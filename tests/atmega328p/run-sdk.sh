@@ -77,6 +77,10 @@ build exit -O
 replay exit exit 9
 build minimal -O
 replay minimal "" 42
+for level in 0 1; do
+    build saved -O$level
+    replay saved "230 11 16 1941885 281" 42
+done
 
 # Every libc member must link against this SDK alone.
 mkdir members

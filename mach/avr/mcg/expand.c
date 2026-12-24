@@ -881,7 +881,7 @@ static bool operation(const char* op)
         array_append(&code->vlocals, range);
     }
     else if (IS("saveall"))
-        code->saves = 4;
+        code->saves = true;
     else if (IS("volatile"))
         code->has_volatile = true;
     else if (IS("leave"))
