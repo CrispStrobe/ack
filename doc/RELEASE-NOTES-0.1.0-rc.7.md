@@ -17,6 +17,8 @@ stack.
 - **`volatile` globals, all targets, `-O3` and higher:** the program could use
   the value it stored last instead of reading the variable again. A loop such
   as `flag = 0; while (flag == 0);` never ended. This error is also in rc.3.
+- **ARM, `-O1` and higher:** a function with local variables on the stack could
+  lose the first value that it pushes, and change registers of its caller.
 - **ARM, `-O2` and higher:** a loop that uses a constant and the address of a
   table could use the constant as the address, and crash.
 

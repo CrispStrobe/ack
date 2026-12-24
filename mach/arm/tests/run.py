@@ -86,6 +86,11 @@ HOISTED = """\
 -75083
 -75 9 75 -39 87 0 82 1 
 """
+SAVEORDER = """\
+0 -45 273 619 4011 50380 600012
+1 3093 1036 1438 4025 51287 600035
+2 9235 2270 2728 4033 52698 600061
+"""
 PAIRS = """\
 0:80000000 0:80000000 2:fffffffd 0:0 125b2:800fee08 0:0 0:0 80000000
 0:1 ffffffff:ffffffff 1:0 0:0 ffffffff:0 0:80000000 0:0 0:0 ffffffff:ffffffff 80000000:0 0 0 1 0 1 0
@@ -342,6 +347,7 @@ PROGRAMS = [
     ("ranges", "ranges.c", RANGES),
     ("leftover", "leftover.c", LEFTOVER),
     ("hoisted", "hoisted.c", HOISTED),
+    ("saveorder", "saveorder.c", SAVEORDER),
     ("tails", "tails.c", TAILS),
     ("repeated", "repeated.c", REPEATED),
     ("pointers", "pointers.c", POINTERS),
