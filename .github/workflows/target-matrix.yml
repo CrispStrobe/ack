@@ -17,6 +17,8 @@ on:
     types: [labeled, synchronize]
   push:
     branches: [main, default]
+    paths-ignore:
+      - 'doc/**'
   workflow_call:
     inputs:
       macos-optional:
@@ -26,6 +28,13 @@ on:
 
 permissions:
   contents: read
+
+# A newer commit on main replaces the run of the previous one. Releases
+# call this workflow and are never cancelled.
+concurrency:
+  group: >-
+    target-matrix-${{ github.ref }}-${{ (github.event_name == 'push' && github.ref_type == 'branch') && 'push' || github.run_id }}
+  cancel-in-progress: true
 
 env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
@@ -105,11 +114,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install GNU make and the build libraries
         run: bash scripts/setup-macos-build.sh make bison flex lua libconfig pkg-config
-      - name: Build every platform
+      # Only what the next step and the unit tests need. release.yml builds
+      # every platform on macOS.
+      - name: Build the platforms this host can execute
         run: |
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
-          make
-          make plat/cpm/emu/+emu plat/pc86/emu/+emu plat/z80bench/emu/+emu
+          make +common +release-files +em-interpreter \
+            plat/em22/+all plat/em24/+all plat/em44/+all plat/cpm/+all \
+            plat/pc86/+all plat/z80bench/+all plat/emvm/+all \
+            modules/src/flt_arith/+test lang/cem/cpp.ansi/+test \
+            plat/em22/tests/+tests plat/cpm/tests/+tests plat/emvm/tests/+tests \
+            plat/pc86/tests/+tests plat/z80bench/tests/+tests \
+            plat/cpm/emu/+emu plat/pc86/emu/+emu plat/z80bench/emu/+emu
       - name: Run the targets this host can execute
         shell: bash
         run: |
@@ -153,10 +169,11 @@ jobs:
             mingw-w64-ucrt-x86_64-python
             mingw-w64-ucrt-x86_64-python-pip
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build every platform
+      # release.yml builds every platform on Windows.
+      - name: Build the win32 platform
         run: |
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
-          make AB_SANDBOX=no
+          make +common plat/win32/+all AB_SANDBOX=no
       # One invocation checks the same images structurally and natively.
       # The recorded EM44 outputs cover Windows hosts without em_int.
       - name: Check PE32 imports and run the win32 images natively
