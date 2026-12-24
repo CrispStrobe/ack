@@ -619,6 +619,22 @@ static bool gives(const struct line *l, int r)
 	    : computes(l) && l->reg[0] == r;
 }
 
+/* MOV.c Rs,#a ; MOV.d Rs,#b, where d is the opposite of c */
+static bool either_constant(int i, int r)
+{
+	char c[3] = "";
+	int k;
+
+	for (k = i; k < i + 2; k++)
+		if (strncmp(line[k].text, "MOV.", 4) != 0 || line[k].nregs != 1
+		    || line[k].reg[0] != r || line[k].text[6] != ' '
+		    || strncmp(line[k].text + 8, ",#", 2) != 0)
+			return false;
+	memcpy(c, line[i].text + 4, 2);
+	k = find(c, conditions);
+	return k >= 0 && strncmp(line[i + 1].text + 4, inverse[k], 2) == 0;
+}
+
 /* Copies between registers */
 static bool remove_copies(void)
 {
@@ -642,6 +658,16 @@ static bool remove_copies(void)
 		if (d >= FP || s >= FP || d == SP || s == SP)
 			continue;
 		if (d == s) {
+			erase(i--);
+			analyze();
+			changed = true;
+			continue;
+		}
+		if (i >= 2 && !(l->live & BIT(s)) && either_constant(i - 2, s)) {
+			for (k = i - 2; k < i; k++) {
+				line[k].reg[0] = d;
+				masks(&line[k]);
+			}
 			erase(i--);
 			analyze();
 			changed = true;
