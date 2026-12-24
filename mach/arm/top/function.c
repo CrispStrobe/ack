@@ -3051,6 +3051,81 @@ static bool switches(void)
 	return n == tables;
 }
 
+/* CMP Rn,#n with a number of its own, and the branch after it */
+static bool test_and_branch(int i, long long *n, char *condition)
+{
+	const struct line *b = &line[i + 1];
+
+	if (i + 1 >= nlines || !is(&line[i], "CMP", 1) || line[i].conditional
+	    || !number(&line[i], n) || *n < 0 || b->kind != BRANCH || !b->conditional
+	    || b->table || b->text[0] != 'B' || strlen(b->text) < 4 || b->text[3] != ' ')
+		return false;
+	memcpy(condition, b->text + 1, 2);
+	condition[2] = '\0';
+	return true;
+}
+
+/* a <= x && x <= b is one comparison: (unsigned)(x - a) <= b - a */
+static void ranges(void)
+{
+	static const int scratch[] = { 8, 3, 2, 1, 0 };
+	char low[3], high[3], s[2 * MAXTEXT];
+	long long a, b, n;
+	int i, k, r, t;
+
+	for (i = 0; i + 4 < nlines; i++) {
+		struct line *next = &line[i + 4];
+		const char *condition;
+		bool same;
+
+		if (!test_and_branch(i, &a, low) || !test_and_branch(i + 2, &b, high)
+		    || strcmp(low, "LT") != 0 || line[i].reg[0] != line[i + 2].reg[0]
+		    || (line[i + 3].live & FLAGS) || a > 255 || b - a > 255 || b <= a)
+			continue;
+		same = strcmp(line[i + 1].target, line[i + 3].target) == 0;
+		if (same && strcmp(high, "GT") == 0)
+			condition = "HI";
+		else if (same && strcmp(high, "GE") == 0)
+			condition = "CS";
+		else if (next->kind != LABEL || strcmp(next->target, line[i + 1].target) != 0)
+			continue;
+		else if (strcmp(high, "LE") == 0)
+			condition = "LS";
+		else if (strcmp(high, "LT") == 0)
+			condition = "CC";
+		else
+			continue;
+		r = t = line[i].reg[0];
+		if (a != 0) {
+			/* the difference may be needed anyway */
+			t = -1;
+			if (is(next, "SUB", 2) && next->reg[1] == r && next->reg[0] < SP
+			    && number(next, &n) && n == a
+			    && !(line[i + 3].live & BIT(next->reg[0]))) {
+				t = next->reg[0];
+				erase(i + 4);
+			} else if (!(line[i + 3].live & BIT(r)))
+				t = r;
+			for (k = 0; t < 0 && k < 5; k++)
+				if (!(line[i + 3].live & BIT(scratch[k])))
+					t = scratch[k];
+			if (t < 0)
+				continue;
+		}
+		sprintf(s, "B%s %s", condition, line[i + 3].target);
+		set(&line[i + 3], s);
+		sprintf(s, "CMP R%d,#%lld", t, b - a);
+		set(&line[i + 2], s);
+		erase(i + 1);
+		if (a != 0) {
+			sprintf(s, "SUB R%d,R%d,#%lld", t, r, a);
+			set(&line[i], s);
+		} else
+			erase(i);
+		analyze();
+	}
+}
+
 /* The function is complete. */
 static bool improve(void)
 {
@@ -3107,6 +3182,7 @@ static bool improve(void)
 		loops(f.saved);
 		narrow_stores();
 	}
+	ranges();
 	while (remove_copies())
 		;
 	conditional();
