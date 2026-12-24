@@ -131,7 +131,7 @@ struct code* avr_copy(struct code* from)
     return to;
 }
 
-static void NORETURN bad(const char* why)
+NORETURN static void bad(const char* why)
 {
     fatal("avr: %s in '%s' of %s", why, line, code->name);
 }

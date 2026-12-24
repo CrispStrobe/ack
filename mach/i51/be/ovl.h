@@ -818,7 +818,6 @@ static void ovl_fix(char* text, const char* name)
 		char* end = strchr(line, '\n');
 		char* s;
 		unsigned dst, src;
-		int n = 0;
 		if (end)
 			*end = 0;
 		if (ovl_movdd(line, &dst, &src)

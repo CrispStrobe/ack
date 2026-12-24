@@ -27,7 +27,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include <stdarg.h>
 #include "em_pseu.h"
 #include "em_mnem.h"
 #include "em_spec.h"
@@ -155,7 +154,7 @@ static int is_idata(struct e_instr* p)
 	if (p->em_argtype == sof_ptyp && !strncmp(p->em_dnam, ".Oi_", 4))
 		return 1; /* a byte local of a static variant (ovl.h) */
 	if (p->em_argtype == nof_ptyp)
-		return p->em_dlb >= 0 && p->em_dlb < niddlb && iddlb[p->em_dlb];
+		return p->em_dlb < niddlb && iddlb[p->em_dlb];
 	if (p->em_argtype == sof_ptyp)
 		return idata_suffix(p->em_dnam) || idata_name(p->em_dnam);
 	return 0;
@@ -206,7 +205,7 @@ static int rodata_name(const char* s)
 static int is_rodata(struct e_instr* p)
 {
 	if (p->em_argtype == nof_ptyp)
-		return p->em_dlb >= 0 && p->em_dlb < nrodlb && rodlb[p->em_dlb];
+		return p->em_dlb < nrodlb && rodlb[p->em_dlb];
 	if (p->em_argtype == sof_ptyp)
 		return nronames && rodata_name(p->em_dnam);
 	return 0;
@@ -216,7 +215,7 @@ static int is_rodata(struct e_instr* p)
 static int rodata_def(struct e_instr* p)
 {
 	if (p->em_type == EM_DEFDLB)
-		return p->em_dlb >= 0 && p->em_dlb < nrodlb && rodlb[p->em_dlb];
+		return p->em_dlb < nrodlb && rodlb[p->em_dlb];
 	return p->em_type == EM_DEFDNAM && nronames && rodata_name(p->em_dnam);
 }
 
@@ -2495,7 +2494,7 @@ static void rodata_scan(void)
 		if (p->em_type != EM_MNEM && p->em_type != EM_PSEU)
 			continue;
 		if (p->em_argtype == nof_ptyp)
-			k2 = p->em_dlb >= 0 && p->em_dlb < nlut ? lut[p->em_dlb] : -1;
+			k2 = p->em_dlb < nlut ? lut[p->em_dlb] : -1;
 		else
 			k2 = id_find(o, no, p);
 		if (k2 < 0)
@@ -2730,7 +2729,7 @@ static void idata_scan(void)
 		if (p->em_type != EM_MNEM && p->em_type != EM_PSEU)
 			continue;
 		if (p->em_argtype == nof_ptyp)
-			k2 = p->em_dlb >= 0 && p->em_dlb < nlut ? lut[p->em_dlb] : -1;
+			k2 = p->em_dlb < nlut ? lut[p->em_dlb] : -1;
 		else
 			k2 = id_find(o, no, p);
 		if (k2 < 0)
@@ -2938,8 +2937,8 @@ static int float_rom(long d, uint32_t* u)
 			struct e_instr* r = &body[i + 1];
 			float f;
 			if (r->em_type != EM_PSEU || r->em_opcode != ps_rom || r->em_argtype != fco_ptyp
-			    || r->em_size != 4 || body[i + 2].em_type == EM_PSEU
-			    && (body[i + 2].em_opcode == ps_rom || body[i + 2].em_opcode == ps_con))
+			    || r->em_size != 4 || (body[i + 2].em_type == EM_PSEU
+			    && (body[i + 2].em_opcode == ps_rom || body[i + 2].em_opcode == ps_con)))
 				return 0;
 			f = strtof(r->em_string, NULL);
 			memcpy(u, &f, 4);

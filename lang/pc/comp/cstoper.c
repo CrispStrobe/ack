@@ -284,7 +284,7 @@ void cstset(struct node *expp)
 		expp->nd_symb = INTEGER;
 
 		expp->nd_INT = (i >= 0 && set2 && i < (setsize * wrd_bits) &&
-				(set2[i/wrd_bits] & (1 << (i%wrd_bits))));
+				(set2[i/wrd_bits] & (arith)(1UL << (i%wrd_bits))));
 
 		if( set2 ) free((char *) set2);
 	}
@@ -905,13 +905,13 @@ void CutSize(struct node *expr)
 		}
 	}
 	else if( (remainder != 0 && remainder != ~full_mask[size]) ||
-	    		((o1 & full_mask[size]) == 1 << (size * 8 - 1)) )	{
+	    		((unsigned long)(o1 & full_mask[size]) == (1UL << (size * 8 - 1))) )	{
 		/* integers in [-maxint .. maxint] */
 		int nbits = (int) (sizeof(long) - size) * 8;
 
 		/* overflow(expr); */
 		/* sign bit of o1 in sign bit of mach_long */
-		o1 <<= nbits;
+		o1 = (arith)((unsigned long)o1 << nbits);
 		/* shift back to get sign extension */
 		o1 >>= nbits;
 	}

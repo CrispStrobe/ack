@@ -1873,26 +1873,6 @@ again:
 /* Compares                                                            */
 /* ------------------------------------------------------------------ */
 
-static enum cond opposite(enum cond cc)
-{
-    switch (cc)
-    {
-        case CC_EQ: return CC_NE;
-        case CC_NE: return CC_EQ;
-        case CC_LT: return CC_GE;
-        case CC_GE: return CC_LT;
-        case CC_LTU: return CC_GEU;
-        case CC_GEU: return CC_LTU;
-        case CC_LE: return CC_GT;
-        case CC_GT: return CC_LE;
-        case CC_LEU: return CC_GTU;
-        case CC_GTU: return CC_LEU;
-        case CC_MI: return CC_PL;
-        case CC_PL: return CC_MI;
-    }
-    return cc;
-}
-
 /* a cc b is b swapped(cc) a. */
 static enum cond swapped(enum cond cc)
 {

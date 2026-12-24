@@ -8,4 +8,8 @@ from mach.proto.mcg.build import build_mcg
 build_as = importlib.import_module("mach.proto.as.build").build_as
 build_as(name="as", arch="thumb")
 
-build_mcg(name="mcg", arch="thumb")
+build_mcg(
+    name="mcg",
+    arch="thumb",
+    arch_cflags=["-Wall", "-Wextra", "-Wno-unused-parameter", "-Werror"],
+)

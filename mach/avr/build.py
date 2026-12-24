@@ -15,6 +15,7 @@ build_as(name="as", arch="avr")
 build_mcg(
     name="mcg",
     arch="avr",
+    arch_cflags=["-Wall", "-Wextra", "-Wno-unused-parameter", "-Werror"],
     srcs=[
         "mach/avr/mcg/avr.h",
         "mach/avr/mcg/expand.c",

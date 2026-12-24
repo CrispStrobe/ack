@@ -440,7 +440,7 @@ expr	:	error
 				$$.typ = combine(S_ABS, $2.typ, 0);
 			}
 	|	'-' expr %prec '*'
-			{	$$.val = -$2.val;
+			{	$$.val = (valu_t)(-(uvalu_t)$2.val);
 				$$.typ = combine(S_ABS, $2.typ, 0);
 			}
 	|	'~' expr

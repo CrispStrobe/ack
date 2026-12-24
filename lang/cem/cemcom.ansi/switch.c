@@ -37,13 +37,17 @@ int density = DENSITY;
 
 static int compact(int nr, writh low, writh up)
 {
-	/*	Careful! up - low might not fit in an arith. And then,
-	    the test "up-low < 0" might also not work to detect this
-	    situation! Or is this just a bug in the M68020/M68000?
-	*/
-	writh diff = up - low;
+	/* Compute up - low in unsigned arithmetic so wide 64-bit switch ranges
+	 * never trigger signed overflow UB. */
+	unsigned long long diff;
+	unsigned long long max_signed = (~0ULL) >> 1;
 
-	return (nr == 0 || (diff >= 0 && diff / nr <= (density - 1)));
+	if (nr == 0)
+		return 1;
+	if (up < low)
+		return 0;
+	diff = (unsigned long long)up - (unsigned long long)low;
+	return diff <= max_signed && diff / (unsigned long long)nr <= (unsigned long long)(density - 1);
 }
 
 static struct switch_hdr* switch_stack = 0;
