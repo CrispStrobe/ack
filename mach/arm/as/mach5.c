@@ -784,6 +784,9 @@ void putaddr(long opc, long ins, long val, int count)
 
 	emitins(opc | ins | (val & 0x000000FF));
 
+	/* the other instructions add to the result of the first one */
+	ins &= ~0x000F0000L;
+
 	tmpval = (val & 0x0000FF00) >> 8 | 0x00000C00;
 
 /* Decide what to use for the additional instructions */

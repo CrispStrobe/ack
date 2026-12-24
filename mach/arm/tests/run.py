@@ -94,6 +94,8 @@ PROGRAMS = [
     ("literal-pools", "literal-pools.c", "0 wrong\n"),
     ("division", "division.c", "155 values, 0 wrong\n"),
     ("large-first", "large-first.c", "100001 -99998 123456795 400014 5 3\n0 1000000 -199983\n"),
+    ("wide-constants", "wide-constants.c",
+     "-32777 441609 -75205\n-116222 400013766\n"),
     ("functions", "functions.c", FUNCTIONS),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
