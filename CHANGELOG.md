@@ -8,6 +8,9 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 
 ## v0.1.0-rc.7
 
+- Fix wrong code on ARM at `-O1` and higher: a function with variables on the
+  stack could store the registers of its caller in the wrong order, and lose
+  the first value that it pushed. This error is in rc.5 and rc.6.
 - Fix wrong code on ARM at `-O2` and higher: a loop with a constant and the
   address of a table could use the constant as the address, and crash. This
   error is in rc.5 and rc.6.

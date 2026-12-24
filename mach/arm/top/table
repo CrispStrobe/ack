@@ -50,18 +50,19 @@ MOV R,R                       -> ;
 MOV R,S : MOV S,R             -> MOV R,S ;
 
 /* STMFD puts the lowest register at the lowest address, which is the one that
- * is pushed last. */
+ * is pushed last. The list of the registers that a function saves is not in
+ * order: compare with all of them. */
 STMFD R12<,A : STMFD R12<,B
 	{ below(B, A) && first(B, A, V) && last(B, A, W) }
                               -> STMFD R12<,V,W ;
 STMFD R12<,A : STMFD R12<,X,Y
-	{ below(Y, A) && last(Y, A, W) && first(Y, Y, V) }
+	{ below(X, A) && below(Y, A) && last(Y, A, W) && first(Y, Y, V) }
                               -> STMFD R12<,X,V,W ;
 STMFD R12<,X,Y : STMFD R12<,B
-	{ below(B, X) && first(B, X, V) && last(B, X, W) }
+	{ below(B, X) && below(B, Y) && first(B, X, V) && last(B, X, W) }
                               -> STMFD R12<,V,W,Y ;
 STMFD R12<,X,Y,Z : STMFD R12<,B
-	{ below(B, X) && first(B, X, V) && last(B, X, W) }
+	{ below(B, X) && below(B, Y) && below(B, Z) && first(B, X, V) && last(B, X, W) }
                               -> STMFD R12<,V,W,Y,Z ;
 LDMFD R12<,A : LDMFD R12<,B
 	{ below(A, B) && first(A, B, V) && last(A, B, W) }
@@ -76,18 +77,18 @@ STMFD R12<,A : ANY R,X,Y : STMFD R12<,B
 	{ below(B, A) && early(ANY, R, X, Y) && apart(R, A) }
                               -> ANY R,X,Y : STMFD R12<,A : STMFD R12<,B ;
 STMFD R12<,V,W : ANY R,X : STMFD R12<,B
-	{ below(B, V) && early(ANY, R, X, "") && apart(R, V) && apart(R, W) }
+	{ below(B, V) && early(ANY, R, X, "") && apart(R, V) && apart(R, W) && below(B, W) }
                               -> ANY R,X : STMFD R12<,V,W : STMFD R12<,B ;
 STMFD R12<,V,W : ANY R,X,Y : STMFD R12<,B
-	{ below(B, V) && early(ANY, R, X, Y) && apart(R, V) && apart(R, W) }
+	{ below(B, V) && early(ANY, R, X, Y) && apart(R, V) && apart(R, W) && below(B, W) }
                               -> ANY R,X,Y : STMFD R12<,V,W : STMFD R12<,B ;
 STMFD R12<,V,Z,W : ANY R,X : STMFD R12<,B
 	{ below(B, V) && early(ANY, R, X, "") && apart(R, V) && apart(R, Z)
-	  && apart(R, W) }
+	  && apart(R, W) && below(B, Z) && below(B, W) }
                               -> ANY R,X : STMFD R12<,V,Z,W : STMFD R12<,B ;
 STMFD R12<,V,Z,W : ANY R,X,Y : STMFD R12<,B
 	{ below(B, V) && early(ANY, R, X, Y) && apart(R, V) && apart(R, Z)
-	  && apart(R, W) }
+	  && apart(R, W) && below(B, Z) && below(B, W) }
                               -> ANY R,X,Y : STMFD R12<,V,Z,W : STMFD R12<,B ;
 
 /* Two words that were computed in the same register: use R11 for one. */
