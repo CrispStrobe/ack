@@ -22,6 +22,8 @@ recorded in `util/ack/version.h`, and a release tag must match it.
   without a helper routine.
 - Make 64-bit arithmetic on ARM faster and shorter: variables of 64 bits can be
   in registers, and constants of 64 bits are no longer loaded from memory.
+- Do not load a global or a value behind a pointer again on ARM if it is still
+  in a register.
 
 See the [release notes](doc/RELEASE-NOTES-0.1.0-rc.7.md) for package verification
 and scope.

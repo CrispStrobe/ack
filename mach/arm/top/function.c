@@ -68,6 +68,7 @@ static size_t rawlength, rawsize;
 static char *aside;		/* constants between the lines */
 static size_t asidelength, asidesize;
 static bool collecting, unknown, constants;
+static bool marked;		/* uses a volatile variable */
 static char (*cases)[16];	/* the labels in tables */
 static int ncases, casesize, tables;
 static bool three;		/* a result in R0, R1 and R2 is possible */
@@ -645,7 +646,7 @@ static bool remove_copies(void)
 		struct line *l = &line[i];
 		int d, s;
 
-		if (computes(l) && l->kind == ALU && !(l->live & l->defs)) {
+		if (computes(l) && (l->kind == ALU || !marked) && !(l->live & l->defs)) {
 			erase(i--);
 			analyze();
 			changed = true;
@@ -765,65 +766,165 @@ static int part(const struct line *l, long long *offset)
 	return strcmp(p, "]") != 0 ? 0 : i < 3 ? 1 : 2;
 }
 
-/* A value of the frame that is still in a register is not loaded again. Only
- * the frame: another word can change without a store in this function. */
+/* The operand of a load or store of one word is a label with an offset. */
+static bool named(const struct line *l, char *name, long long *offset)
+{
+	const char *s = l->text + 6, *p;
+	char *end;
+
+	if ((l->kind != LOAD && l->kind != STORE) || l->conditional || l->nregs != 1
+	    || strncmp(l->text, l->kind == LOAD ? "LDR \1," : "STR \1,", 6) != 0
+	    || (*s != '_' && !isalpha((unsigned char) *s)))
+		return false;
+	p = s + strcspn(s, "+-");
+	memcpy(name, s, p - s);
+	name[p - s] = '\0';
+	for (*offset = 0; *p != '\0'; p = end) {
+		*offset += strtoll(p, &end, 10);
+		if (end == p || (*end != '\0' && *end != '+' && *end != '-'))
+			return false;
+	}
+	return true;
+}
+
+/* A word or a part of one that is in a register: [Rn,#offset] or a name */
+struct known {
+	int base;		/* -1 for a name */
+	char name[MAXTEXT];
+	long long offset;
+	int bytes, reg;
+	int lost;		/* the line that changed the register, or 0 */
+	char op[6];
+};
+
+/* Which memory does this load or store use? */
+static bool place(const struct line *l, struct known *w)
+{
+	w->bytes = 4;
+	w->lost = 0;
+	w->name[0] = '\0';
+	w->reg = l->reg[0];
+	memcpy(w->op, l->text, 5);
+	w->op[5] = '\0';
+	if ((l->kind != LOAD && l->kind != STORE) || w->reg >= SP)
+		return false;
+	if (named(l, w->name, &w->offset)) {
+		w->base = -1;
+		return true;
+	}
+	w->base = l->reg[1];
+	if (word(l, l->kind, &w->offset))
+		return w->base != SP;
+	/* only the frame */
+	w->bytes = part(l, &w->offset);
+	return w->bytes != 0;
+}
+
+static bool same_base(const struct known *a, const struct known *b)
+{
+	return a->base == b->base && strcmp(a->name, b->name) == 0;
+}
+
+/* Can the store in w change the value a? */
+static bool may_change(const struct known *w, const struct known *a)
+{
+	if (same_base(w, a))
+		return a->offset + a->bytes > w->offset && a->offset < w->offset + w->bytes;
+	/* A name is not in the frame. A pointer can point to all. */
+	return !((w->base == FP && a->base == -1) || (w->base == -1 && a->base == FP));
+}
+
+/* Register r has no value from before line at up to line i. */
+static bool free_since(int at, int i, int r)
+{
+	int k;
+
+	for (k = at - 1; k < i; k++)
+		if (k < 0 || (line[k].live & BIT(r)) || (k >= at && (line[k].defs & BIT(r))))
+			return false;
+	return true;
+}
+
+/* A value of the memory that is still in a register is not loaded again. The
+ * code generator marks a volatile variable, but only once in v += 1: a function
+ * with a mark stays as it is.
+ *
+ * If something else is in the register by now, a copy is made before that,
+ * provided that the register of the load is free since then. */
 static void reuse_loads(void)
 {
-	enum { MAXKNOWN = 24 };
-	struct { long long offset; int reg, bytes; char op[6]; } known[MAXKNOWN];
-	int i, k, n = 0;
-	long long offset;
+	enum { MAXKNOWN = 32 };
+	static struct known known[MAXKNOWN], w;
+	int i, k, m, n = 0, start = 0;
 	char s[2 * MAXTEXT];
 
+	if (marked)
+		return;
+	analyze();
 	for (i = 0; i < nlines; i++) {
 		struct line *l = &line[i];
-		int bytes;
+		bool found;
 
-		if (l->kind == LABEL || l->kind == CALL || l->kind == RETURN
+		if (l->table || l->kind == LABEL || l->kind == CALL || l->kind == RETURN
 		    || (l->kind == BRANCH && !l->conditional)) {
 			n = 0;
+			start = i + 1;
 			continue;
 		}
-		bytes = word(l, l->kind, &offset) && l->reg[1] == FP
-		    && l->reg[0] < SP ? 4 : part(l, &offset);
-		if (l->kind == LOAD && bytes != 0) {
-			for (k = 0; k < n; k++)
-				if (known[k].offset == offset && known[k].bytes == bytes
-				    && (bytes == 4 || strncmp(l->text, known[k].op, 5) == 0))
-					break;
-			if (k < n) {
-				if (known[k].reg == l->reg[0]) {
-					erase(i--);
-					continue;
-				}
-				sprintf(s, "MOV R%d,R%d", l->reg[0], known[k].reg);
-				if (bytes < 4) {
-					/* the copy does not say that it is a part */
-					set(l, s);
-					for (k = 0; k < n; k++)
-						if (l->defs & BIT(known[k].reg))
-							known[k--] = known[--n];
+		found = place(l, &w);
+		if (l->kind == LOAD && found) {
+			for (k = -1, m = 0; m < n; m++)
+				if (same_base(&known[m], &w) && known[m].offset == w.offset
+				    && known[m].bytes == w.bytes
+				    && (w.bytes == 4 || strcmp(w.op, known[m].op) == 0)
+				    && (known[m].lost == 0 || free_since(known[m].lost, i, w.reg))
+				    && (k < 0 || known[k].lost != 0))
+					k = m;
+			if (k >= 0 && known[k].lost == 0 && known[k].reg == w.reg) {
+				erase(i--);
+				analyze();
+				continue;
+			}
+			if (k >= 0) {
+				sprintf(s, "MOV R%d,R%d", w.reg, known[k].reg);
+				if (known[k].lost != 0) {
+					erase(i);
+					insert(known[k].lost, s);
+					analyze();
+					/* the copy changes what is known: do this block again */
+					i = start - 1;
+					n = 0;
 					continue;
 				}
 				set(l, s);
+				analyze();	/* the register is used longer now */
+				/* the copy does not say that it is a part */
+				if (w.bytes < 4)
+					found = false;
 			}
 		} else if (l->kind == STORE) {
 			for (k = 0; k < n; k++)
-				if (bytes == 0 || (known[k].offset + known[k].bytes > offset
-					&& known[k].offset < offset + bytes))
+				if (!found || may_change(&w, &known[k]))
 					known[k--] = known[--n];
+			/* a register can have more bits than the part that is stored */
+			if (w.bytes < 4)
+				found = false;
 		}
 		for (k = 0; k < n; k++)
-			if (l->defs & BIT(known[k].reg))
+			if (known[k].base >= 0 && (l->defs & BIT(known[k].base)))
 				known[k--] = known[--n];
-		/* A register can have more bits than the part that is stored. */
-		if (n < MAXKNOWN && (bytes == 4 || (bytes != 0 && l->kind == LOAD))
-		    && (l->kind == STORE || l->kind == LOAD || l->kind == ALU)) {
-			known[n].offset = offset;
-			known[n].bytes = bytes;
-			memcpy(known[n].op, l->text, 5);
-			known[n++].reg = l->reg[0];
-		}
+			else if (known[k].lost == 0 && (l->defs & BIT(known[k].reg)))
+				known[k].lost = i;
+		if (found && n < MAXKNOWN && !(w.base >= 0 && (l->defs & BIT(w.base))))
+			known[n++] = w;
+		/* a copy of a pointer points to the same */
+		if (is(l, "MOV", 2) && strlen(l->text) == 7 && l->reg[0] < SP
+		    && l->reg[0] != l->reg[1])
+			for (k = n - 1; k >= 0 && n < MAXKNOWN; k--)
+				if (known[k].base == l->reg[1]) {
+					known[n] = known[k];
+					known[n++].base = l->reg[0];
+				}
 	}
 	analyze();
 }
@@ -1465,24 +1566,10 @@ static long long magic_signed(long long d, int *shift)
 	return (long long) (d < 0 ? -m : m);
 }
 
-/* The operand of a load of one word is a label with an offset. */
+/* A load from a name */
 static bool symbol(const struct line *l, char *name, long long *offset)
 {
-	const char *s = l->text + 5, *p;
-	char *end;
-
-	if (l->kind != LOAD || l->conditional || strncmp(l->text, "LDR \1,", 6) != 0
-	    || l->nregs != 1 || (*++s != '_' && !isalpha((unsigned char) *s)))
-		return false;
-	p = s + strcspn(s, "+-");
-	memcpy(name, s, p - s);
-	name[p - s] = '\0';
-	for (*offset = 0; *p != '\0'; p = end) {
-		*offset += strtoll(p, &end, 10);
-		if (end == p || (*end != '\0' && *end != '+' && *end != '-'))
-			return false;
-	}
-	return true;
+	return l->kind == LOAD && named(l, name, offset);
 }
 
 /* Constants of eight bytes in .rom that only this file knows */
@@ -3336,7 +3423,7 @@ static void flush(void)
 		fwrite(aside, 1, asidelength, stdout);
 	rawlength = asidelength = 0;
 	nlines = ncases = tables = 0;
-	collecting = unknown = constants = false;
+	collecting = unknown = constants = marked = false;
 }
 
 void function_end(void)
@@ -3444,6 +3531,11 @@ void function_line(const char *s)
 		collecting = true;
 		memset(forward, 0, sizeof forward);
 		memset(back, 0, sizeof back);
+	}
+	/* the mark of the code generator has no other use */
+	if (strcmp(s, "ORR R0,R0,#0\n") == 0) {
+		marked = true;
+		return;
 	}
 	append(&raw, &rawlength, &rawsize, s);
 	if (unknown)
