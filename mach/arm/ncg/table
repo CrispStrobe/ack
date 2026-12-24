@@ -631,6 +631,11 @@ pat lol			inreg($1)==reg_any
 pat lil			inreg($1)==reg_any
     yields {regind, regvar($1)}
 
+/* EGO copies a parameter to a register this way. */
+pat lol stl lol	$2==$3 && inreg($1)!=reg_any && inreg($2)==reg_any && near($1)
+    kills local %ind==$2
+    gen LDR {LOCAL, $2}, {lb_local, $1}		yields {LOCAL, $2}
+
 pat stl			inreg($1)==reg_any
 with exact const4
 kills local %ind==$1
@@ -2399,38 +2404,29 @@ pat lfr $1==8				yields R1 R0
 
 pat lfr $1==12				yields R2 R1 R0
 
+/* "return" writes the whole epilogue: regreturn() in mach.c. */
 pat ret $1==0
 with STACK
 kills ALL
 gen return
-    MOV SP, LB
-    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 
 pat ret $1==4
 with exact regplusreg STACK
 kills ALL
 gen ADD R0, %1.reg1, %1.reg2
     return
-    move LB, SP
-    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 with exact regminreg STACK
 kills ALL
 gen SUB R0, %1.reg1, %1.reg2
     return
-    move LB, SP
-    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 with address STACK
 kills ALL
 gen move %1, R0
     return
-    move LB, SP
-    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 with REGcon STACK
 kills ALL
 gen move %1, R0
     return
-    move LB, SP
-    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 
 /* The second operand can be in R0, so keep it in R11 while R0 is loaded. */
 pat ret $1==8
@@ -2439,24 +2435,18 @@ kills ALL
 gen move %1, R0
     move %2, R1
     return
-    move LB, SP
-    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 with REGcon REGcon STACK
 kills ALL
 gen move %2, R11
     move %1, R0
     move R11, R1
     return
-    move LB, SP
-    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 
 pat ret $1==12
 with STACK
 kills ALL
 gen LDMFD {autoid, SP}, {reglist3, R0, R1, R2}
     return
-    move LB, SP
-    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 
 
 /************************************************************************
