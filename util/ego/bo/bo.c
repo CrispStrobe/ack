@@ -144,7 +144,9 @@ static void bo_optloop(proc_p p, bblock_p b, bblock_p x, line_p bra, line_p bcc)
 		}
 		else
 		{
-			if ((em_flag[INSTR(l) - sp_fmnem] & EM_FLO) == FLO_T)
+			/* em_flag has no entry for a pseudo, such as the rom of a
+			 * constant before the first statement */
+			if (INSTR(l) <= sp_lmnem && (em_flag[INSTR(l) - sp_fmnem] & EM_FLO) == FLO_T)
 			{
 				oldline(bra);
 			}

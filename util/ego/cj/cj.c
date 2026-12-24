@@ -256,7 +256,10 @@ static bool try_tail(bblock_p b1, bblock_p b2)
 		b = b2;
 		l2 = PREV(l2);
 	}
-	assert(b != (bblock_p)0);
+	/* Neither block jumps if one falls through and the other ends in a case
+	 * instruction with one destination. */
+	if (b == (bblock_p)0)
+		return false;
 	while (same_instr(l1, l2))
 	{
 		cnt++;

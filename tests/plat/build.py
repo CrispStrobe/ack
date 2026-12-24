@@ -15,6 +15,7 @@ allsets = {
         "tests/plat/bugs/dead-parameter-register,c,-O3,.c",
         "tests/plat/bugs/removed-last-use,c,-O3,.c",
         "tests/plat/bugs/unreachable-switch,c,-O3,.c",
+        "tests/plat/bugs/useless-zero,c,-O3,.c",
         "tests/plat/bugs/inline-unused-result,c,-O4,.c",
         "tests/plat/bugs/bug-207-cmi-cmp,c,-Ropt-n,.c",
         "tests/plat/bugs/bug-203-ego-sr,c,-O3,.c",
@@ -28,6 +29,7 @@ allsets = {
         "tests/plat/bugs/byte-struct-copy,c,.c",
         "tests/plat/bugs/many-labels,c,-O3,.c",
         "tests/plat/bugs/two-values-between-blocks,c,-O3,.c",
+        "tests/plat/bugs/switch-same-cases,c,-O3,.c",
     ],
     "core": [
         "tests/plat/core/aar,e,.e",
@@ -95,6 +97,7 @@ allsets = {
         "tests/plat/long-long/llcmp,e,.c",
         "tests/plat/long-long/llconvert,e,.c",
         "tests/plat/long-long/lldivrem,e,.c",
+        "tests/plat/long-long/llfirstloop,e,-O3,.c",
         "tests/plat/long-long/llmul,e,.c",
         "tests/plat/long-long/llshift,e,.c",
         "tests/plat/long-long/llswitch,e,.c",

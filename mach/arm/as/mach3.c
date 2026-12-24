@@ -124,8 +124,8 @@
 
 /* ARMv4 long multiplies: RdLo,RdHi,Rs,Rm */
 {0,		MULL,		0x00800090,	"UMULL"},
-{0,		MULL,		0x00900090,	"SMULL"},
+{0,		MULL,		0x00C00090,	"SMULL"},
 {0,		MULL,		0x00A00090,	"UMLAL"},
-{0,		MULL,		0x00B00090,	"SMLAL"},
+{0,		MULL,		0x00E00090,	"SMLAL"},
 
 

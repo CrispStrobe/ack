@@ -1,10 +1,10 @@
-from build.ab import Rule, Target
+from build.ab import Rule, Targets
 from build.c import cprogram
 from util.topgen.build import topgen
 
 
 @Rule
-def build_top(self, name, arch):
+def build_top(self, name, arch, srcs: Targets = None):
     t = topgen(name=f"{self.localname}_topgen", src=f"mach/{arch}/top/table")
 
     cprogram(
@@ -16,5 +16,6 @@ def build_top(self, name, arch):
             "mach/proto/top/top.c",
             "mach/proto/top/top.h",
             t,
-        ],
+        ]
+        + (srcs or []),
     )
