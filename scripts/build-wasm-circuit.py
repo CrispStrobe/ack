@@ -31,9 +31,7 @@ def main():
     output = Path(".obj/circuit-wasm/runtime")
     for path in (build.NATIVE, output):
         path.mkdir(parents=True, exist_ok=True)
-    (build.NATIVE / "Makefile").write_text(Path("Makefile").read_text().replace(
-        "PLATS = all\n", "PLATS = em22 em44\n", 1))
-    build.run([make, "-f", str(build.NATIVE / "Makefile"), "+em-interpreter",
+    build.run([make, "PLATS=em22 em44", "+em-interpreter",
                "OBJ=" + str(build.NATIVE), "NINJA=ninja -j" + str(args.jobs),
                "AB_SANDBOX=no", "PYTHON=" + sys.executable,
                "PREFIX=" + str(source / build.NATIVE / "staging")])
