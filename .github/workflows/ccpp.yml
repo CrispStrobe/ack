@@ -30,6 +30,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       arm: ${{ steps.filter.outputs.arm }}
+      avr: ${{ steps.filter.outputs.avr }}
       wasm: ${{ steps.filter.outputs.wasm }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,14 +44,19 @@ jobs:
           echo "Changed files:"
           echo "$files"
           arm=false
+          avr=false
           wasm=false
           if echo "$files" | grep -Eq '^(mach/arm/|plat/linuxarm/|mach/proto/top/|util/ego/)'; then
             arm=true
+          fi
+          if echo "$files" | grep -Eq '^(mach/avr/|plat/atmega328p/|tests/mach-avr/|tests/atmega328p/|mach/proto/mcg/)'; then
+            avr=true
           fi
           if echo "$files" | grep -Eq '^(wasm/|tests/wasm/|scripts/generate-target-data-models\.py|scripts/target_data_model\.py)'; then
             wasm=true
           fi
           echo "arm=$arm" >> "$GITHUB_OUTPUT"
+          echo "avr=$avr" >> "$GITHUB_OUTPUT"
           echo "wasm=$wasm" >> "$GITHUB_OUTPUT"
 
   # The pull-request gate. It builds the compiler and the EM interpreter and
@@ -121,6 +127,32 @@ jobs:
       run: >-
         python3 scripts/test-random-c.py --staging .obj/staging
         --platform linuxarm --first 1 --count 20 --output .obj/random-c-arm
+
+  avr-check:
+    needs: changes
+    if: "${{ needs.changes.outputs.avr == 'true' }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: ./.github/actions/setup-linux-env
+      with:
+        extra-apt: gcc-multilib
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '22.16.0'
+    - name: Install avr8js simulator
+      run: npm install --prefix .obj/avrjs --ignore-scripts --no-audit --no-fund avr8js@0.21.1
+    - name: Build atmega328p toolchain
+      run: make PLATS="atmega328p" +compiler
+    - name: Run ATmega328P driver probe and SDK tests
+      env:
+        ACKDIR: ${{ github.workspace }}/.obj/staging
+        OBJ: ${{ github.workspace }}/.obj
+        AVR8JS_DIR: ${{ github.workspace }}/.obj/avrjs
+      run: |
+        sh plat/atmega328p/probe-driver.sh
+        sh tests/atmega328p/run-sdk.sh
 
   wasm-contracts:
     needs: changes
