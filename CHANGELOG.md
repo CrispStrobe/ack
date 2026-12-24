@@ -8,6 +8,9 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 
 ## Unreleased
 
+- Fix wrong code at `-O3` and higher on all targets: the value stored last in a
+  `volatile` global was used instead of reading it again, so that
+  `flag = 0; while (flag == 0);` never ended.
 - Make ARM code shorter: share the last lines of two paths, do not load a
   constant again that is still in its register, and call through a pointer
   without a helper routine.

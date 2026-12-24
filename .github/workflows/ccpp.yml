@@ -108,6 +108,8 @@ jobs:
         if-no-files-found: warn
     - name: make
       run: make
+    - name: Check accesses to volatile globals
+      run: python3 scripts/test-volatile.py --staging .obj/staging
     - name: Compare random C programs with GCC
       run: python3 scripts/test-random-c.py --staging .obj/staging --count 40
     - name: Preserve failing random C programs
