@@ -77,6 +77,16 @@ build exit -O
 replay exit exit 9
 build minimal -O
 replay minimal "" 42
+build board -O
+replay board "ACK self-test
+memory: ok
+int: ok
+long: ok
+struct: ok
+calls: ok
+qsort: ok
+longjmp: ok
+7 passed, 0 failed" 42
 for level in 0 1; do
     build saved -O$level
     replay saved "230 11 16 1941885 281" 42

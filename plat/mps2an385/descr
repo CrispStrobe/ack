@@ -57,8 +57,8 @@ name led
 	mapflag -l* LNAME={PLATFORMDIR}/lib*.a
 	mapflag -i SEPID=-b0:0
 	args {ALIGN} {SEPID?} \
-		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
 		(.e:{HEAD}={PLATFORMDIR}/boot.o) \
+		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
 		({RTS}:.mod={PLATFORMDIR}/modula2.o) \
 		({RTS}:.p={PLATFORMDIR}/pascal.o) \
 		-o > < \

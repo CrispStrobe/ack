@@ -26,6 +26,26 @@ Test an extracted copy of the installed SDK in avr8js:
 ACKDIR=.obj/staging AVR8JS_DIR=.obj/avrjs sh tests/atmega328p/run-sdk.sh
 ```
 
+### Test a real board
+
+`tests/atmega328p/board.c` checks arithmetic, division, `long`, structs, calls
+and `longjmp` on an Uno R3 or a classic Nano. It overwrites the program on the
+board. Nothing has to be connected to the pins.
+
+```sh
+ack -matmega328p -O -o board.hex tests/atmega328p/board.c
+avrdude -p m328p -c arduino -b 115200 -P /dev/ttyACM0 -U flash:w:board.hex:i
+```
+
+The port of a Nano is often `/dev/ttyUSB0`, and one with the old bootloader
+needs `-b 57600`. On macOS the port is `/dev/cu.usbmodem...` or
+`/dev/cu.usbserial...`, on Windows `COM3` or similar.
+
+Then open the port at 9600 baud, for example in the serial monitor of the
+Arduino IDE. Opening it restarts the program. It prints one line for each
+check and `7 passed, 0 failed`. The LED `L` stays on if all checks passed and
+blinks if one failed.
+
 [AVR notes](../../NOTES-AVR.md) section 22 lists the parts and measurements.
 
 ## Startup qualification
