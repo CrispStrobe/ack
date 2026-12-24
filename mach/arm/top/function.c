@@ -3132,6 +3132,62 @@ static void ranges(void)
 	}
 }
 
+/* An ordinary line that is the same in two places */
+static bool same_line(const struct line *a, const struct line *b)
+{
+	return a->kind != LABEL && a->kind != BRANCH && a->kind != RETURN
+	    && a->kind == b->kind && a->nregs == b->nregs && !a->table && !b->table
+	    && strcmp(a->text, b->text) == 0
+	    && memcmp(a->reg, b->reg, a->nregs * sizeof a->reg[0]) == 0;
+}
+
+/* X ; BAL L ; ... ; X ; L: needs X only once. */
+static void share_tails(void)
+{
+	static int names;
+	char s[2 * MAXTEXT], name[MAXTEXT];
+	int i, n, t;
+
+	for (i = 1; i < nlines; i++) {
+		if (line[i].kind != BRANCH || line[i].conditional || line[i].table)
+			continue;
+		t = line[i].to;
+		while (t > 0 && line[t - 1].kind == LABEL)
+			t--;
+		for (n = 0; i - n > 0 && t - n > 0; n++)
+			if (!same_line(&line[i - n - 1], &line[t - n - 1]))
+				break;
+		if (n > 0 && strlen(line[i].target) < 30) {
+			sprintf(name, "%sj%d", line[i].target, ++names);
+			sprintf(s, "BAL %s", name);
+			set(&line[i], s);
+			sprintf(s, "%s:", name);
+			insert(t - n, s);
+			if (t - n <= i)
+				i++;
+			while (n-- > 0)
+				erase(--i);
+			analyze();
+		}
+		/* Bcc A ; BAL L ; A: */
+		if (i > 0 && i + 1 < nlines && line[i - 1].kind == BRANCH
+		    && line[i - 1].conditional && !line[i - 1].table
+		    && line[i + 1].kind == LABEL
+		    && strcmp(line[i + 1].target, line[i - 1].target) == 0) {
+			memcpy(name, line[i - 1].text + 1, 2);
+			name[2] = '\0';
+			n = find(name, conditions);
+			if (n < 0)
+				continue;
+			sprintf(s, "B%s %s", inverse[n], line[i].target);
+			set(&line[i - 1], s);
+			erase(i--);
+			analyze();
+		}
+	}
+	unused_labels();
+}
+
 /* The function is complete. */
 static bool improve(void)
 {
@@ -3191,6 +3247,7 @@ static bool improve(void)
 	ranges();
 	while (remove_copies())
 		;
+	share_tails();
 	conditional();
 	unused_labels();
 	if (prologue(&f)) {
