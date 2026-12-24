@@ -3,7 +3,7 @@
 ACK 0.1.0-rc.4 fixes several errors that made the compiler produce wrong code,
 and adds targets for the ATmega328P and three Cortex-M boards. Rebuild
 programs that were built with rc.3 if they use `-O3` or `-O4`, assign structs
-of a few bytes in C, or run on ARM, PowerPC or the 68000 family.
+of a few bytes in C, or run on ARM, MIPS, PowerPC or the 68000 family.
 
 ## Compiler errors fixed since rc.3
 
@@ -39,6 +39,9 @@ These errors are also in rc.3.
   constant from 0xffff8000 up used the wrong constant.
 - **All targets:** a `volatile` local variable could be kept in a register. It
   now stays in memory, so such code can be slightly larger.
+- **MIPS and Thumb, `-O2` and higher:** if two values of an expression were
+  still needed after a condition with two equal results, the program could use
+  the first value for both.
 - **MIPS and Thumb:** programs with an unreachable `switch` did not link.
 
 The MC6800 assembler and code generator, Pascal names that C also uses, the
