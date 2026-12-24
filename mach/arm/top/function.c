@@ -2723,13 +2723,19 @@ static bool drops(const struct line *l, long long *n)
 
 static void drop_later(const struct frame *f)
 {
-	int i, k, j;
+	int i, k, j, *under;
+	bool alone;
 	long long n, m, depth;
 	char s[2 * MAXTEXT];
 
 	for (i = f->body; i < nlines; i++) {
 		if (!drops(&line[i], &n))
 			continue;
+		/* Is there anything under what it drops? That can be an argument
+		 * of the next call. */
+		under = malloc((nlines + 1) * sizeof *under);
+		alone = under != 0 && analyze() && depths(f, under) && under[i] == n;
+		free(under);
 		depth = 0;
 		for (k = i + 1; k < nlines; k++) {
 			struct line *l = &line[k];
@@ -2753,7 +2759,7 @@ static void drop_later(const struct frame *f)
 			} else if (l->kind == POP) {
 				depth -= 4 * (l->nregs - 1);
 			} else if (l->kind == CALL) {
-				if (pops(l->target) < 0)
+				if (pops(l->target) < 0 || (pops(l->target) == 0 && !alone))
 					break;
 				depth -= pops(l->target);
 			} else if (drops(l, &m)) {

@@ -8,6 +8,9 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 
 ## Unreleased
 
+- Fix wrong code on ARM at `-O1` and higher: a call could read its arguments
+  from the wrong place if one of them left an unused value on the stack, as in
+  `f(65 - (0 & x), y)`. v0.1.0-rc.5 has this error.
 - Make ARM code shorter and faster in loops, `switch` statements, 64-bit
   arithmetic and calls through pointers.
 
