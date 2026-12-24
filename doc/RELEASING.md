@@ -13,7 +13,15 @@ The inherited rolling `dev` release workflow has been retired.
 | Manual C/C++ CI dispatch | Linux, macOS and Windows artifacts | Tests the current checkout without publishing a release |
 | Manual compiler-packages dispatch with `tag` empty or a push to `ci/release-rehearsal-*` | Full rehearsal including both macOS architectures, Wasm and the target matrix | No release is published |
 | Manual compiler-packages dispatch with an existing release tag | Selected host or Wasm assets built from that tag | Replaces matching assets and updates `SHA256SUMS` on the existing release |
-| Push of a new version tag | Versioned GitHub release after the required jobs succeed | Rebuilds the tagged source, which must already be reachable from `main` |
+| Push of a new version tag | Versioned GitHub release after the required jobs succeed, and the macOS packages later | Rebuilds the tagged source, which must already be reachable from `main` |
+
+A release does not wait for a Mac runner. The `upload` job adds the macOS
+packages to the release when they are ready. If they fail, start the workflow
+again with the tag.
+
+**The message of the tagged commit must not contain `[skip ci]`.** GitHub then
+starts no workflow for the tag. A pull request that was merged with such a
+message has a parent with the same files: tag the head of the pull request.
 
 The rehearsal branch prefix opts into the full build on **every push**.
 Prefer a manual dispatch for a one-off check on `main`. Both routes stage the
@@ -45,8 +53,8 @@ The inventory covers the packages, manifests, checksum sidecars and
 `RELEASE-NOTES.md`, rendered from the draft matching `ACK_VERSION`
 in `util/ack/version.h`. Relative document links point to that build's
 exact source revision. The draft stays unchanged in the repository.
-The optional Mac job has
-a smaller matrix under the same filename. The native Windows checks
+A Mac job of the target
+matrix workflow has a smaller matrix under the same filename. The native Windows checks
 run separately and must also pass. See `missing.md` next to `files/`
 for optional assets absent from this build.
 

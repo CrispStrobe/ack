@@ -106,8 +106,8 @@ jobs:
     if: needs.source.outputs.upload == 'false'
     uses: ./.github/workflows/target-matrix.yml
     with:
-      # macOS assets are optional, so its target suites are too.
-      macos-optional: true
+      # A release does not wait for a Mac runner; build-macos tests there.
+      macos: false
 
   wasm:
     # Optional: the release goes out without it, and it can be added later
@@ -300,9 +300,10 @@ jobs:
           if-no-files-found: error
 
   stage:
-    needs: [source, targets, build-linux, build-windows, build-macos, wasm]
+    needs: [source, targets, build-linux, build-windows, wasm]
     # Rehearsals and tag pushes use the same read-only assembly.
-    # Linux, Windows and the matrix are required. Mac and Wasm are optional.
+    # Linux, Windows and the matrix are required. Wasm is optional. A Mac
+    # runner can take hours: upload adds those packages after the release.
     if: >-
       always() && !cancelled() &&
       needs.source.outputs.packages == 'true' && needs.source.outputs.upload != 'true' &&
@@ -383,10 +384,12 @@ jobs:
           prerelease: ${{ contains(needs.source.outputs.version, '-') }}
 
   upload:
-    needs: [source, build-linux, build-windows, build-macos, wasm]
+    needs: [source, build-linux, build-windows, build-macos, wasm, publish]
     # workflow_dispatch with a tag: add whatever built to that release and
-    # rewrite its SHA256SUMS. Nothing else uploads.
-    if: always() && needs.source.result == 'success' && needs.source.outputs.upload == 'true'
+    # rewrite its SHA256SUMS. After a tag push: add the macOS packages.
+    if: >-
+      always() && !cancelled() && needs.source.result == 'success' &&
+      (needs.source.outputs.upload == 'true' || needs.publish.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -394,7 +397,11 @@ jobs:
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
       SOURCE_REVISION: ${{ needs.source.outputs.revision }}
-      PLATFORMS: ${{ needs.source.outputs.platforms }}
+      PLATFORMS: >-
+        ${{ needs.source.outputs.upload == 'true' && needs.source.outputs.platforms ||
+            ',macos-x86_64,macos-arm64,' }}
+      # publish already released the other packages of a tag push
+      ARTIFACTS: ${{ needs.source.outputs.upload == 'true' && 'ack-release-*' || 'ack-release-darwin-*' }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
@@ -404,10 +411,11 @@ jobs:
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         continue-on-error: true
         with:
-          pattern: ack-release-*
+          pattern: ${{ env.ARTIFACTS }}
           path: .obj/packages
           merge-multiple: true
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        if: needs.source.outputs.upload == 'true'
         continue-on-error: true
         with:
           name: brickwright-ack-wasm
