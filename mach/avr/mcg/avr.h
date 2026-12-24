@@ -10,7 +10,11 @@
  * platform_emit_procedure() reads that text into the structures below:
  *
  *  expand.c    pseudo operations to single-byte instructions and a flow graph
- *  simplify.c  value propagation, dead code, register renaming, threading
+ *  analysis.c  instruction effects, private frame slots, flow graph, liveness
+ *  value.c     value numbering, cell tracking, instruction folding
+ *  propagate.c compare simplification, edge learning, jump threading
+ *  simplify.c  parameter homes, move hoisting, register coalescing, driver
+ *  slots.c     register promotion, frame slot sharing, dead static removal
  *  lower.c     frame or no frame, stack arguments, pointers, compares
  *  outline.c   sequences that a module repeats
  *  layout.c    tail merging, block order, branch sizes, printing
