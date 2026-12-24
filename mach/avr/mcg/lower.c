@@ -761,7 +761,7 @@ static void lower_compare(struct block* b)
     int* a = b->a;
     bool equality = b->cc == CC_EQ || b->cc == CC_NE;
     bool dead[4];
-    int i, t, held = -1;
+    int i, t = -1, held = -1;
     int borrowed = -1;
 
     #define KBYTE(n) ((int)((b->k >> (8 * (n))) & 0xff))

@@ -11,6 +11,7 @@ from build.c import cprogram
 # EM -> 8051 assembly (I51-PLAN M3.3).
 cprogram(
     name="be",
+    cflags=["-Wall", "-Wextra", "-Wno-unused-parameter", "-Werror"],
     srcs=["./be/be.c", "./be/ra.h", "./be/ovl.h", "./be/fold.h", "./be/case.h",
           "./be/dgc.h"],
     deps=[

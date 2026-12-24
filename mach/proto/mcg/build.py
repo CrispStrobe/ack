@@ -1,16 +1,43 @@
-from build.ab import Rule, Targets
-from build.c import cprogram
+from build.ab import Rule, Targets, filenamesof
+from build.c import clibrary, cprogram
 from util.mcgg.build import mcgg
 
 
 @Rule
-def build_mcg(self, name, arch, cflags=[], srcs=[], deps: Targets = []):
+def build_mcg(self, name, arch, cflags=[], arch_cflags=[], srcs=[], deps: Targets = []):
     tables = mcgg(
         name=f"{self.localname}/tables",
         srcs=[f"mach/{arch}/mcg/table"],
         cflags=cflags,
         deps=deps,
     )
+
+    mcg_deps = [
+        "h",
+        "modules/h",
+        "modules/src/flt_arith",
+        "modules/src/object",
+        "modules/src/em_data",
+        "modules/src/system",
+        "modules/src/em_code+lib_k",
+        "modules/src/read_em+lib_kv",
+        "modules/src/idf",
+        "util/mcgg+lib",
+    ] + deps
+
+    arch_srcs = [f"mach/{arch}/mcg/platform.c"] + list(srcs)
+    extra_srcs = arch_srcs
+    extra_deps = []
+    if arch_cflags:
+        tables_h = [f for f in filenamesof([tables]) if f.endswith(".h")]
+        arch_lib = clibrary(
+            name=f"{self.localname}_arch",
+            cflags=cflags + arch_cflags + ["-Imach/proto/mcg"],
+            srcs=arch_srcs + tables_h,
+            deps=mcg_deps + [tables],
+        )
+        extra_srcs = []
+        extra_deps = [arch_lib]
 
     cprogram(
         replaces=self,
@@ -52,23 +79,8 @@ def build_mcg(self, name, arch, cflags=[], srcs=[], deps: Targets = []):
             "mach/proto/mcg/mcg.h",
             "mach/proto/mcg/procedure.h",
             "mach/proto/mcg/reg.h",
-            f"mach/{arch}/mcg/platform.c",
             tables,
         ]
-        + srcs,
-        deps=(
-            [
-                "h",
-                "modules/h",
-                "modules/src/flt_arith",
-                "modules/src/object",
-                "modules/src/em_data",
-                "modules/src/system",
-                "modules/src/em_code+lib_k",
-                "modules/src/read_em+lib_kv",
-                "modules/src/idf",
-                "util/mcgg+lib",
-            ]
-            + deps
-        ),
+        + extra_srcs,
+        deps=mcg_deps + extra_deps,
     )

@@ -340,6 +340,7 @@ unsigned long dt_lduw(ptr addr)
 long dt_lds(ptr addr, size n)
 {
 	int i;
+	unsigned long ul;
 	long l;
 
 	LOG(("@g6 dt_lds(%lu, %lu)", addr, n));
@@ -355,11 +356,12 @@ long dt_lds(ptr addr, size n)
 #endif /* LOGGING */
 
 	addr += n - 2;
-	l = btos(data_loc(addr + 1));
+	ul = (unsigned long)(long)btos(data_loc(addr + 1));
 	for (i = n - 2; i >= 0; i--, addr--)
 	{
-		l = (l << 8) | btol(data_loc(addr));
+		ul = (ul << 8) | (unsigned long)btol(data_loc(addr));
 	}
+	l = (long)ul;
 	LOG(("@g6 dt_lds() returns %lu", l));
 	return (l);
 }
@@ -368,6 +370,7 @@ long dt_lds(ptr addr, size n)
 long dt_ldsw(ptr addr)
 {
 	int i;
+	unsigned long ul;
 	long l;
 
 	LOG(("@g6 dt_ldsw(%lu)", addr));
@@ -383,11 +386,12 @@ long dt_ldsw(ptr addr)
 #endif /* LOGGING */
 
 	addr += wsize - 2;
-	l = btos(data_loc(addr + 1));
+	ul = (unsigned long)(long)btos(data_loc(addr + 1));
 	for (i = wsize - 2; i >= 0; i--, addr--)
 	{
-		l = (l << 8) | btol(data_loc(addr));
+		ul = (ul << 8) | (unsigned long)btol(data_loc(addr));
 	}
+	l = (long)ul;
 	LOG(("@g6 dt_ldsw() returns %lu", l));
 	return (l);
 }

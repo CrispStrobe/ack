@@ -458,7 +458,7 @@ void initproc(void)
 	pstate.s_curpro = prp_cast 0;
 	pstate.s_fline = lnp_cast 0;
 	pstate.s_fdata = l_data;
-	pstate.s_locl = (locl_t(*)[])getarea(LOCLABSIZE * sizeof((*(pstate.s_locl))[0]));
+	pstate.s_locl = (locl_t(*)[LOCLABSIZE])getarea(LOCLABSIZE * sizeof((*(pstate.s_locl))[0]));
 	memset(chp_cast pstate.s_locl, 0, LOCLABSIZE * (unsigned)sizeof((*(pstate.s_locl))[0]));
 	if (memflg > 2)
 		memuse();
