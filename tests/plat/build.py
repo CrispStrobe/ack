@@ -27,6 +27,7 @@ allsets = {
         "tests/plat/bugs/struct-copy-overlap,c,-O3,.c",
         "tests/plat/bugs/byte-struct-copy,c,.c",
         "tests/plat/bugs/many-labels,c,-O3,.c",
+        "tests/plat/bugs/two-values-between-blocks,c,-O3,.c",
     ],
     "core": [
         "tests/plat/core/aar,e,.e",

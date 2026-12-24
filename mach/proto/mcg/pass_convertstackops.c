@@ -53,12 +53,13 @@ static void convert_block(struct basicblock* bb)
     int i, j;
     struct ir* ir;
 
-    pushes.count = pops.count = 0;
+    /* Each round takes one value off the stack. */
     for (;;)
     {
         struct ir* lastpush = get_last_push(bb);
         if (!lastpush)
             return;
+        pushes.count = pops.count = 0;
 
         /* Abort unless *every* successor block of this one starts with a pop
          * of the same size... */
