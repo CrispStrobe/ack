@@ -1,11 +1,14 @@
-# ACK 0.1.0-rc.5 — draft release notes
+# ACK 0.1.0-rc.6 — draft release notes
 
-ACK 0.1.0-rc.5 fixes several errors that made the compiler produce wrong code,
+ACK 0.1.0-rc.6 fixes several errors that made the compiler produce wrong code,
 and adds targets for the ATmega328P and three Cortex-M boards. Rebuild
 programs that were built with rc.3 if they use `-O2` or higher, assign structs
 of a few bytes in C, or run on ARM, MIPS, PowerPC or the 68000 family.
 
 The tag `v0.1.0-rc.4` exists, but no release was published for it.
+v0.1.0-rc.5 was published without compiler packages. Do not use it for ARM: at
+`-O1` and higher, a call could read its arguments from the wrong place on the
+stack. This version fixes that.
 
 ## Compiler errors fixed since rc.3
 
@@ -84,7 +87,7 @@ to r15.
 
 ## Package verification
 
-The compiler reports `0.1.0-rc.5`. Download `SHA256SUMS` with the assets you
+The compiler reports `0.1.0-rc.6`. Download `SHA256SUMS` with the assets you
 use and verify the downloaded files. The [release guide](RELEASING.md) covers
 host requirements, extraction and runtime checks. See the
 [changelog](../CHANGELOG.md) for source changes.
