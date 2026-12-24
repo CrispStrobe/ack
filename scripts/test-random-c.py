@@ -90,6 +90,8 @@ class Tester:
                                 directory / "program.c"], 60)
             if status and avr and level == "-O0":
                 continue  # too large without optimization
+            if any(m in text for m in (b"internal compiler error", b"confused by earlier errors")):
+                return None  # a bug of the reference compiler
             if status != 0:
                 raise RuntimeError(f"the reference compiler failed: {text.decode()[-600:]}")
             if avr:
