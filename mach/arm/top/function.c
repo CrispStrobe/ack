@@ -1562,15 +1562,90 @@ static bool loads_number(const struct line *l, long long *n)
 	return true;
 }
 
+/* n = (2 ** step + 1) * 2 ** scale, or with -step: (2 ** -step - 1) * 2 ** scale,
+ * or with step 0: 2 ** scale */
+static bool times(long long n, int *step, int *scale)
+{
+	int k;
+
+	if (n <= 0)
+		return false;
+	for (*scale = 0; (n & 1) == 0; n >>= 1)
+		++*scale;
+	*step = 0;
+	if (n == 1)
+		return true;
+	for (k = 1; k < 31; k++) {
+		if (n == (1LL << k) + 1) {
+			*step = k;
+			return true;
+		}
+		if (n == (1LL << k) - 1) {
+			*step = -k;
+			return true;
+		}
+	}
+	return false;
+}
+
+/* Is a signed number a multiple of 2 ** k? The low bits tell it.
+ * MOV Ra,Rx,ASR#31 : ADD Rb,Rx,Ra,LSR#32-k : MOV Rc,Rb,ASR#k :
+ * SUB Rd,Rx,Rc,LSL#k : CMP Rd,#0 : BEQ or BNE */
+static void multiples(void)
+{
+	char s[2 * MAXTEXT];
+	long long n;
+	int i, k, x;
+
+	for (i = 0; i + 5 < nlines; i++) {
+		struct line *l = &line[i];
+
+		if (!is(l, "MOV", 2) || strcmp(l->text + 7, ",ASR#31") != 0
+		    || !is(l + 1, "ADD", 3) || !is(l + 2, "MOV", 2) || !is(l + 3, "SUB", 3)
+		    || !is(l + 4, "CMP", 1) || !number(l + 4, &n) || n != 0
+		    || l[5].kind != BRANCH || (strncmp(l[5].text, "BEQ ", 4) != 0
+			&& strncmp(l[5].text, "BNE ", 4) != 0))
+			continue;
+		x = l->reg[1];
+		if (sscanf(l[2].text + 7, ",ASR#%d", &k) != 1 || k < 1 || k > 8)
+			continue;
+		sprintf(s, ",LSR#%d", 32 - k);
+		if (strcmp(l[1].text + 9, s) != 0)
+			continue;
+		sprintf(s, ",ASR#%d", k);
+		if (strcmp(l[2].text + 7, s) != 0)
+			continue;
+		sprintf(s, ",LSL#%d", k);
+		if (strcmp(l[3].text + 9, s) != 0)
+			continue;
+		if (l->reg[0] == x || l[1].reg[1] != x || l[1].reg[2] != l->reg[0]
+		    || l[2].reg[1] != l[1].reg[0] || l[1].reg[0] == x || l[2].reg[0] == x
+		    || l[3].reg[1] != x || l[3].reg[2] != l[2].reg[0]
+		    || l[4].reg[0] != l[3].reg[0]
+		    || (l[5].live & (FLAGS | BIT(l->reg[0]) | BIT(l[1].reg[0])
+			| BIT(l[2].reg[0]) | (l[3].reg[0] == x ? 0 : BIT(l[3].reg[0])))))
+			continue;
+		if (l[3].reg[0] == x && (l[5].live & BIT(x)))
+			continue;
+		sprintf(s, "TST R%d,#%d", x, (1 << k) - 1);
+		set(l + 4, s);
+		for (k = 3; k >= 0; k--)
+			erase(i + k);
+		analyze();
+	}
+}
+
 static void divisions(void)
 {
-	int i, at, x, hi, lo, tmp, shift;
+	int i, at, x, hi, lo, tmp, shift, step, scale;
 	unsigned live;
 	long long d, m;
 	bool is_signed, add;
 	char s[2 * MAXTEXT];
 
 	for (i = 2; i < nlines; i++) {
+		int rest = -1;
+
 		if (line[i].kind != CALL || (strcmp(line[i].target, ".dvu") != 0
 		    && strcmp(line[i].target, ".dvi") != 0) || line[i - 1].kind != PUSH)
 			continue;
@@ -1585,6 +1660,13 @@ static void divisions(void)
 		    && i > 2 && line[i - 3].kind == PUSH && line[i - 3].nregs == 2) {
 			at = i - 3;
 			x = line[i - 3].reg[1];
+		} else if (line[i - 1].nregs == 2 && line[i - 1].reg[1] == line[i - 2].reg[0]
+		    && i > 2 && line[i - 3].kind == PUSH && line[i - 3].nregs == 3
+		    && line[i - 3].reg[2] > line[i - 3].reg[1]) {
+			/* another value is pushed with the dividend */
+			at = i - 3;
+			x = line[i - 3].reg[1];
+			rest = line[i - 3].reg[2];
 		} else
 			continue;
 		if (x >= SP || (is_signed ? d > -2 && d < 2 : d < 2)
@@ -1596,6 +1678,10 @@ static void divisions(void)
 			continue;
 		while (i >= at)
 			erase(i--);
+		if (rest >= 0) {
+			sprintf(s, "STMFD R12<,{R%d}", rest);
+			at = put(at, s);
+		}
 
 		/* the call changed R0-R3 and R11 */
 		hi = x == 3 ? 1 : 3;
@@ -1641,7 +1727,20 @@ static void divisions(void)
 				at = put(at, s);
 			}
 		}
-		if (live & BIT(2)) {
+		if ((live & BIT(2)) && times(d, &step, &scale)) {
+			/* the divisor is (2 ** step +- 1) * 2 ** scale */
+			int from = hi;
+
+			if (step != 0) {
+				sprintf(s, "%s R%d,R%d,R%d,LSL#%d", step > 0 ? "ADD" : "RSB",
+				    tmp, hi, hi, step > 0 ? step : -step);
+				at = put(at, s);
+				from = tmp;
+			}
+			sprintf(s, scale > 0 ? "SUB R2,R%d,R%d,LSL#%d" : "SUB R2,R%d,R%d",
+			    x, from, scale);
+			at = put(at, s);
+		} else if (live & BIT(2)) {
 			sprintf(s, "MOV R%d,#%lld", lo, d);
 			at = put(at, s);
 			sprintf(s, "MUL R%d,R%d,R%d", tmp, lo, hi);
@@ -2836,6 +2935,7 @@ static bool improve(void)
 	zeros();
 	combine();
 	narrow_stores();
+	multiples();
 	joins();
 	while (remove_copies())
 		;
