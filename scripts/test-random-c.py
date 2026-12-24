@@ -5,7 +5,8 @@
                      [--first 1] [--count 40] [--jobs 4]
 
 tests/random-c/generate.py writes the programs. Those for 32-bit targets are
-compared with gcc -m32, those for the ATmega328P with avr-gcc in avr8js.
+compared with gcc -m32, those for the ATmega328P with avr-gcc in avr8js. The
+Cortex-M boards run in qemu-system-arm; they are only tested when named.
 tests/random-c/generate64.py writes programs with long long for the targets that
 have it; they are compared with the host's gcc. Each is built at every level in --levels. The reference is built twice, at -O0 and
 -O2; a program on which the two differ is not used. Programs that fail are kept
@@ -30,7 +31,11 @@ RUNNERS = {
     "linuxppc": "qemu-ppc",
     "linux68k": "qemu-m68k",
     "atmega328p": "node",
+    "mps2an385": "qemu-system-arm",
+    "microbit1": "qemu-system-arm",
 }
+# Cortex-M3 and Cortex-M0; the other Cortex-M platforms have the same compiler.
+BOARDS = {"mps2an385": "mps2-an385", "microbit1": "microbit"}
 COMMON = ["-fwrapv", "-fno-strict-aliasing", "-w", f"-I{SOURCE}"]
 GCC = ["gcc", "-DREFERENCE", "-m32", "-ffreestanding", "-fno-pic", "-fno-stack-protector",
        "-fno-builtin", "-nostdlib", "-static", *COMMON]
@@ -68,6 +73,10 @@ class Tester:
     def execute(self, platform, image):
         if platform == "atmega328p":
             return run([*self.avr, image], 60)
+        if platform in BOARDS:
+            return run(["qemu-system-arm", "-M", BOARDS[platform], "-display", "none",
+                        "-monitor", "none", "-serial", "none", "-semihosting-config",
+                        "enable=on,target=native", "-kernel", image], 60)
         runner = [] if platform == "linux386" and self.args.native_i386 else [RUNNERS[platform]]
         return run([*runner, image], 30)
 
@@ -100,9 +109,10 @@ class Tester:
         for platform in platforms:
             avr = platform in AVR
             for level in self.args.levels:
-                image = directory / (f"{platform}-O{level}" + (".hex" if avr else ""))
+                image = directory / (f"{platform}-O{level}" + (".hex" if avr else ".bin" if platform in BOARDS else ""))
                 command = [self.staging / "bin/ack", f"-m{platform}", f"-O{level}",
                            f"-I{SOURCE}", *(["-DRANDOM_AVR"] if avr else []),
+                           *(["-DRANDOM_SMALL"] if platform in BOARDS else []),
                            "-o", image, directory / "program.c"]
                 status, text = run(command, 120, cwd=directory, env=environment)
                 if status != 0:
@@ -158,7 +168,7 @@ def main():
     parser.add_argument("--avr8js", type=Path, default=ROOT / ".obj/avrjs")
     parser.add_argument("--output", type=Path, default=ROOT / ".obj/random-c")
     args = parser.parse_args()
-    args.platform = args.platform or [p for p in RUNNERS if p not in AVR]
+    args.platform = args.platform or [p for p in RUNNERS if p not in AVR and p not in BOARDS]
     args.levels = args.levels.split(",")
     args.native_i386 = shutil.which(RUNNERS["linux386"]) is None
 

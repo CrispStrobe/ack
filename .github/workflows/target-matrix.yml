@@ -76,10 +76,11 @@ jobs:
         run: >-
           python3 scripts/target-matrix.py --staging .obj/staging --obj .obj
           --receipt .obj/target-matrix/receipt.json | tee target-matrix.txt
-      - name: Compare random C programs on the ATmega328P with avr-gcc
+      - name: Compare random C programs on the ATmega328P and Cortex-M with GCC
         run: >-
           python3 scripts/test-random-c.py --staging .obj/staging
-          --platform atmega328p --count 30
+          --platform atmega328p --platform mps2an385 --platform microbit1
+          --count 30
       - name: Preserve the target matrix receipt
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

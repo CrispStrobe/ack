@@ -33,12 +33,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             bison flex lua5.3 libconfig-dev pkg-config python3-pip \
-            gcc-multilib qemu-user gcc-avr avr-libc binutils-avr nodejs npm
+            gcc-multilib qemu-user qemu-system-arm gcc-avr avr-libc binutils-avr nodejs npm
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
           npm install --prefix .obj/avrjs --ignore-scripts --no-audit --no-fund avr8js@0.21.1
       - name: Build the compared platforms
         run: |
-          sed -i 's/^PLATS = all$/PLATS = linux386 linuxarm linuxmips linuxppc linux68k atmega328p/' Makefile
+          sed -i 's/^PLATS = all$/PLATS = linux386 linuxarm linuxmips linuxppc linux68k atmega328p mps2an385 microbit1/' Makefile
           make +compiler
       - name: Compare with GCC
         env:
@@ -49,6 +49,7 @@ jobs:
           python3 scripts/test-random-c.py --staging .obj/staging
           --platform linux386 --platform linuxarm --platform linuxmips
           --platform linuxppc --platform linux68k --platform atmega328p
+          --platform mps2an385 --platform microbit1
           --first "${FIRST:-$((RUN * 1000))}" --count "$COUNT"
       - name: Preserve the report and failing programs
         if: always()

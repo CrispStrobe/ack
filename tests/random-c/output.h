@@ -27,7 +27,12 @@ static void end(void)
 
 #else
 
+#ifdef RANDOM_SMALL
+#define SIZE 540    /* for boards with little RAM: written when it is full */
+static void flush(void);
+#else
 #define SIZE 60000
+#endif
 static char text[SIZE];
 static int length;
 
@@ -36,7 +41,11 @@ static void hex(unsigned long v)
     int i;
 
     if (length + 9 > SIZE)
+#ifdef RANDOM_SMALL
+        flush();
+#else
         return;
+#endif
     for (i = 28; i >= 0; i -= 4)
         text[length++] = "0123456789abcdef"[(v >> i) & 15];
     text[length++] = '\n';
@@ -100,7 +109,7 @@ int write(int fd, const char *p, unsigned n);
 void exit(int status);
 
 /* In parts, as em22 and pipes may take less than everything at once. */
-static void end(void)
+static void flush(void)
 {
     int done = 0;
 
@@ -112,6 +121,12 @@ static void end(void)
             exit(1);
         done += n;
     }
+    length = 0;
+}
+
+static void end(void)
+{
+    flush();
     exit(0);
 }
 
