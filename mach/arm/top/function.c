@@ -173,7 +173,8 @@ static void masks(struct line *l)
 	/* A C function finds everything on the stack. Assembly routines may not. */
 	if (l->kind == CALL) {
 		l->uses |= BIT(SP) | BIT(FP);
-		if (l->target[0] == '_' || stack_only(l->target))
+		/* names of eight characters or more have no '_' in front */
+		if (l->target[0] != '.' || stack_only(l->target))
 			l->defs |= SCRATCH | BIT(11) | BIT(LR);
 		else if (strcmp(l->target, ".dvu") == 0 || strcmp(l->target, ".dvi") == 0)
 			l->defs |= BIT(0) | BIT(1) | BIT(2) | BIT(3) | BIT(11) | BIT(LR);
@@ -1441,7 +1442,7 @@ static bool symbol(const struct line *l, char *name, long long *offset)
 	char *end;
 
 	if (l->kind != LOAD || l->conditional || strncmp(l->text, "LDR \1,", 6) != 0
-	    || l->nregs != 1 || (*++s != '_' && *s != 'I'))
+	    || l->nregs != 1 || (*++s != '_' && !isalpha((unsigned char) *s)))
 		return false;
 	p = s + strcspn(s, "+-");
 	memcpy(name, s, p - s);
@@ -2376,7 +2377,7 @@ static int pops(const char *name)
 		return 8;
 	if (strcmp(name, "_Csa8") == 0 || strcmp(name, "_Csb8") == 0)
 		return 12;
-	if (*name == '_')
+	if (*name != '.')
 		return 0;	/* C: the caller takes them */
 	if (strcmp(name, ".cai") == 0)
 		return 4;
@@ -2487,6 +2488,19 @@ static bool in_order(const struct frame *f, int r, int to)
 	return true;
 }
 
+/* The address of a variable or parameter: ADD or SUB Rd,R13,#n */
+static bool frame_address(const struct line *l, long long *offset)
+{
+	/* LR can take the place of a saved register */
+	if ((!is(l, "ADD", 2) && !is(l, "SUB", 2)) || l->reg[1] != FP
+	    || (l->reg[0] >= SP && l->reg[0] != LR) || !number(l, offset))
+		return false;
+	if (l->text[0] == 'S')
+		*offset = -*offset;
+	return true;
+}
+
+
 static void small_frame(struct frame *f)
 {
 	static const int order[] = { 3, 2, 1, 8, 0, 14 };
@@ -2522,8 +2536,11 @@ static void small_frame(struct frame *f)
 			if (l->reg[k] == FP) {
 				char *p = strchr(l->text, '[');
 
-				/* only [R13,#n] */
-				if (p == 0 || p[1] != k + 1 || strncmp(p + 2, ",#", 2) != 0
+				/* only [R13,#n], and its address */
+				if (frame_address(l, &offset)) {
+					if (offset < 0)
+						negative = true;
+				} else if (p == 0 || p[1] != k + 1 || strncmp(p + 2, ",#", 2) != 0
 				    || (l->kind != LOAD && l->kind != STORE)
 				    || p[strlen(p) - 1] != ']')
 					frame = true;
@@ -2582,6 +2599,15 @@ static void small_frame(struct frame *f)
 		struct line *l = &line[i];
 		char *p = strchr(l->text, '[');
 
+		if (depth[i] >= 0 && frame_address(l, &offset)) {
+			/* one instruction must be able to add it */
+			offset += (offset < 0 ? 0 : moved) + (negative ? f->locals : 0) + depth[i];
+			if (offset < 0 || (offset > 255 && (offset % 4 != 0 || offset > 1020))) {
+				free(depth);
+				return;
+			}
+			continue;
+		}
 		if (depth[i] < 0 || (l->kind != LOAD && l->kind != STORE) || p == 0
 		    || !(l->uses & BIT(FP)))
 			continue;
@@ -2619,6 +2645,14 @@ static void small_frame(struct frame *f)
 				sprintf(s, "ADD R12,R12,#%lld", drop);
 				insert(i, s);
 			}
+			continue;
+		}
+		if (frame_address(l, &offset)) {
+			offset += (negative ? f->locals : 0) + (offset < 0 ? 0 : moved)
+			    + (depth[i] > 0 ? depth[i] : 0);
+			sprintf(s, offset == 0 ? "MOV R%d,R12" : "ADD R%d,R12,#%lld",
+			    l->reg[0], offset);
+			set(l, s);
 			continue;
 		}
 		for (k = 0; k < l->nregs; k++)
