@@ -4,7 +4,7 @@
  *
  * Reworked for 32-bit ARM (ARMv4 and later) with a separate linker:
  * relocatable output (RELOCATION, not ASLD), symbolic addresses are
- * materialised through an inline literal so that only 32-bit absolute
+ * loaded from a literal pool so that only 32-bit absolute
  * and ARM branch relocations are needed.
  */
 
@@ -25,28 +25,269 @@ static int scratchreg(int rd, int rs)
 }
 
 /*
- * Load the following literal word into a register:
+ * Literal pools.
  *
- *	LDR <reg>,[PC,#0]	; PC is the address of this instruction + 8
- *	B   .+8			; skip the literal (which sits at PC+? below)
- *	.long <value>
+ * An address or a large constant is a word near the code:
  *
- * The branch has a displacement of zero, so it continues at the
- * instruction after the literal.
+ *	LDR <reg>,[PC,#distance]
+ *
+ * The words of several instructions are collected and put behind a return or
+ * a branch, where the processor does not come. Instructions that need the
+ * same word share it. The distance is at most 4095, so when no such place
+ * comes in time, a branch around the words is made.
+ *
+ * Pass 1 decides where the pools go and which words are shared. In later
+ * passes the code can only shrink, so what is within reach stays so. The
+ * later passes repeat the decisions, which are numbered in order. Pass 2
+ * finds the address of each word and pass 3 uses it.
  */
-static void litload(word_t cond, int reg)
+
+#define POOLNEAR	2048	/* old enough to use a free place */
+#define POOLFAR		3800	/* make a place now */
+
+struct word {
+	const item_t *w_item;	/* the only symbol in the expression, or 0 */
+	valu_t w_offset;	/* added to that symbol */
+	short w_typ;		/* the word itself, for this pass */
+	valu_t w_val;
+	valu_t w_relonami;
+	long w_number;
+};
+
+static struct pool {
+	struct word *p_words;
+	int p_nwords;
+	int p_max;
+	ADDR_T p_first;		/* address of the first instruction using it */
+} pools[SECTMAX];
+
+/* A growing table of decisions or addresses. */
+struct longs {
+	long *l_tab;
+	long l_max;
+};
+
+static struct longs useword;	/* word used by each LDR */
+static struct longs wordaddr;	/* address of each word */
+static struct longs choices;	/* other decisions of pass 1 */
+static long nuses, nwords, nchoices;
+static short poolpass = -1;
+
+static const item_t *symbol;	/* last symbol in the expressions */
+static int nsymbols;		/* and how many there were */
+static long lastins, previns;	/* the last two instructions */
+
+static long *entry(struct longs *l, long i)
 {
-	emit4((long) cond | 0x059F0000L | ((long) reg << 12));
-	emit4((long) cond | 0x0A000000L);
+	if (i >= l->l_max) {
+		l->l_max = 2 * i + 256;
+		l->l_tab = realloc(l->l_tab, l->l_max * sizeof(long));
+		if (l->l_tab == 0)
+			fatal("out of memory");
+	}
+	return &l->l_tab[i];
 }
 
-/* The literal itself: an absolute address or constant, relocated. */
-static void litemit(short typ, valu_t val)
+static void poolstart(void)
 {
+	if (poolpass != pass) {
+		poolpass = pass;
+		nuses = nwords = nchoices = 0;
+		lastins = previns = 0;
+	}
+}
+
+/* Let pass 1 choose, and repeat the choice in the other passes. */
+static int choice(int now)
+{
+	long *p;
+
+	poolstart();
+	p = entry(&choices, nchoices++);
+	if (pass == PASS_1)
+		*p = now;
+	return (int) *p;
+}
+
+void poolsymbol(const item_t *ip)
+{
+	symbol = ip;
+	nsymbols++;
+}
+
+void emitins(long ins)
+{
+	poolstart();
+	previns = lastins;
+	lastins = ins & 0xFFFFFFFFL;
+	emit4(ins);
+}
+
+/* LDR reg,=val */
+static void litload(long cond, int reg, short typ, valu_t val)
+{
+	struct pool *pp;
+	struct word *wp = 0;
+	const item_t *item = 0;
+	valu_t offset = val;
+	long number, distance;
+	int i;
+
+	poolstart();
+	if (DOTSCT == NULL)
+		nosect();
+	pp = &pools[DOTTYP - S_MIN];
+	if (pass == PASS_1) {
+		int same = nsymbols == 0 && typ == S_ABS;
+
+		if (nsymbols == 1 && !(typ & S_DOT) && !(symbol->i_type & S_VAR)) {
+			item = symbol;
+			if ((item->i_type & S_TYP) != S_UND && !(item->i_type & S_COM))
+				offset = val - item->i_valu;
+			same = 1;
+		}
+		for (i = 0; same && i < pp->p_nwords; i++) {
+			struct word *q = &pp->p_words[i];
+
+			if (q->w_item == item && q->w_offset == offset
+			    && (item != 0 || q->w_typ == S_ABS)) {
+				wp = q;
+				break;
+			}
+		}
+		number = wp ? wp->w_number : nwords;
+		if (!same)
+			typ = S_UND;	/* never found again */
+		*entry(&useword, nuses) = number;
+	} else
+		number = *entry(&useword, nuses);
+	nuses++;
+
+	if (number == nwords) {
+		nwords++;
+		if (pp->p_nwords == pp->p_max) {
+			pp->p_max = 2 * pp->p_max + 32;
+			pp->p_words = realloc(pp->p_words,
+			    pp->p_max * sizeof(struct word));
+			if (pp->p_words == 0)
+				fatal("out of memory");
+		}
+		if (pp->p_nwords == 0)
+			pp->p_first = DOTVAL;
+		wp = &pp->p_words[pp->p_nwords++];
+		wp->w_item = item;
+		wp->w_offset = offset;
+		wp->w_typ = typ;
+		wp->w_val = val;
+		wp->w_relonami = relonami;
+		wp->w_number = number;
+	}
+	relonami = 0;
+
+	distance = 0;
+	if (pass == PASS_3) {
+		distance = *entry(&wordaddr, number) - (long) DOTVAL - 8;
+		if (distance < -4095 || distance > 4095)
+			serror("constant too far from its instruction");
+	}
+	if (distance < 0)
+		emitins(cond | 0x051F0000L | ((long) reg << 12) | -distance);
+	else
+		emitins(cond | 0x059F0000L | ((long) reg << 12) | distance);
+}
+
+/* Put the words of the current section here. */
+static void poolwords(void)
+{
+	struct pool *pp = &pools[DOTTYP - S_MIN];
+	int i;
+
+	for (i = 0; i < pp->p_nwords; i++) {
+		struct word *wp = &pp->p_words[i];
+
+		*entry(&wordaddr, wp->w_number) = (long) DOTVAL;
 #ifdef RELOCATION
-	newrelo((int) typ, RELO4);
+		relonami = wp->w_relonami;
+		newrelo((int) wp->w_typ, RELO4);
+		relonami = 0;
 #endif
-	emit4((long) val);
+		emit4((long) wp->w_val);
+	}
+	pp->p_nwords = 0;
+}
+
+/* See if a data instruction uses the program counter. Code such as
+ *	MOV R14,R15
+ *	MOV R15,R11
+ * counts the instructions that follow. */
+static int usespc(long ins)
+{
+	switch ((ins >> 25) & 7) {
+	case 0:
+		if ((ins & 0xF) == 15)
+			return 1;
+		/* FALLTHROUGH */
+	case 1:
+	case 2:
+		/* also as destination; the LDR of a literal is no problem */
+		return ((ins >> 12) & 0xF) == 15
+		    || (((ins >> 16) & 0xF) == 15 && (ins & 0x0F7F0000L) != 0x051F0000L);
+	case 3:
+		return (ins & 0xF) == 15 || ((ins >> 12) & 0xF) == 15
+		    || ((ins >> 16) & 0xF) == 15;
+	case 4:
+		return (ins & 0x8000) != 0;
+	default:
+		return 0;
+	}
+}
+
+/* After each instruction: is this the place for a pool? */
+void insend(void)
+{
+	struct pool *pp;
+	long age;
+	int leaves, place;
+
+	symbol = 0;
+	nsymbols = 0;
+	if (DOTSCT == NULL)
+		return;
+	poolstart();
+	pp = &pools[DOTTYP - S_MIN];
+	if (pp->p_nwords == 0)
+		return;
+	age = (long) (DOTVAL - pp->p_first) + 4 * pp->p_nwords;
+	leaves = (lastins & 0xFE108000L) == 0xE8108000L	/* LDM {..,R15} */
+	    || lastins == 0xE1A0F00EL			/* MOV R15,R14 */
+	    || (lastins & 0xFF000000L) == 0xEA000000L;	/* BAL */
+	place = 0;
+	if (!usespc(previns)) {
+		if (leaves && age > POOLNEAR)
+			place = 1;
+		else if (!usespc(lastins) && age > POOLFAR)
+			place = 2;
+	}
+	place = choice(place);
+	if (place == 2)
+		emit4(0xEA000000L | ((pp->p_nwords - 1) & 0xFFFFFF));
+	if (place)
+		poolwords();
+}
+
+/* At the end of the source, for all sections. */
+void poolfinish(void)
+{
+	int i;
+
+	poolstart();
+	for (i = 0; i < SECTMAX; i++) {
+		if (pools[i].p_nwords == 0)
+			continue;
+		switchsect(i + S_MIN);
+		align((valu_t) 4);
+		poolwords();
+	}
 }
 
 void branch(word_t brtyp, word_t link, valu_t val, short typ)
@@ -74,7 +315,7 @@ void branch(word_t brtyp, word_t link, valu_t val, short typ)
 #endif
 	}
 
-	emit4((long) brtyp | (long) link | offset);
+	emitins((long) brtyp | (long) link | offset);
 	return;
 }
 
@@ -84,36 +325,33 @@ void data(long opc, long ins, valu_t val, short typ)
 	int adrflag = 0;
 
 	if (typ == S_REG) {	/* The argument is a register */
-		emit4(opc | ins | (long) val);
+		emitins(opc | ins | (long) val);
 		return;
 	}
 
 /* An address or constant that is not known yet (or lives in another
-   section) is loaded from an inline literal.  ARMv4 has no single
+   section) is loaded from the literal pool.  ARMv4 has no single
    instruction that can hold an arbitrary 32-bit immediate, and the
    linker can only patch whole words. */
 
-	if ((typ & S_TYP) != S_ABS) {
+	if (choice((typ & S_TYP) != S_ABS)) {
 		word_t cond = (word_t) (ins & 0xF0000000L);
 		int rd = (int) ((ins >> 12) & 0xF);
 		int rs = (int) ((ins >> 16) & 0xF);
 
 		if (opc == 0xff || opc == MOV) {
-			litload(cond, rd);
-			litemit(typ, val);
+			litload((long) cond, rd, typ, val);
 			return;
 		}
 		if (opc == MVN) {
-			litload(cond, rd);
-			litemit(typ, val);
-			emit4((long) cond | 0x01E00000L | ((long) rd << 12) |
+			litload((long) cond, rd, typ, val);
+			emitins((long) cond | 0x01E00000L | ((long) rd << 12) |
 			    (long) rd);
 			return;
 		}
 		rs = scratchreg(rd, rs);
-		litload(cond, rs);
-		litemit(typ, val);
-		emit4(opc | ins | (long) rs);
+		litload((long) cond, rs, typ, val);
+		emitins(opc | ins | (long) rs);
 		return;
 	}
 
@@ -145,7 +383,30 @@ void data(long opc, long ins, valu_t val, short typ)
 
 	if ((typ & S_TYP) == S_ABS) {	/* An absolute value */
 		if (calcimm(&opc, &tmpval, typ)) {
-			emit4(opc | ins | (long) tmpval);
+			emitins(opc | ins | (long) tmpval);
+			return;
+		}
+	}
+
+/* A plain number is the same in all passes. If it takes three instructions
+   or more, a word in the literal pool is shorter. */
+
+	if (nsymbols == 0 && typ == S_ABS && !adrflag) {
+		word_t cond = (word_t) (ins & 0xF0000000L);
+		int rd = (int) ((ins >> 12) & 0xF);
+		int rs = (int) ((ins >> 16) & 0xF);
+
+		if (opc == MOV && !(ins & 0x00100000L)) {
+			if (val & 0xFFFF0000) {
+				litload((long) cond, rd, typ, val);
+				return;
+			}
+			putaddr(opc, ins, (long) val, 2);
+			return;
+		} else if (opc != MOV && opc != MVN && opc != ADD && opc != SUB) {
+			rs = scratchreg(rd, rs);
+			litload((long) cond, rs, typ, val);
+			emitins(opc | (ins & ~0x02000000L) | (long) rs);
 			return;
 		}
 	}
@@ -153,7 +414,7 @@ void data(long opc, long ins, valu_t val, short typ)
 	tmpval = val;
 	if (!adrflag) {		/* Don't do this for ADRs */
 		if (oursmall(calcimm(&opc, &tmpval, typ), 12)) {
-			emit4(opc | ins | (long) tmpval);
+			emitins(opc | ins | (long) tmpval);
 			return;
 		}
 	}
@@ -191,7 +452,7 @@ void data(long opc, long ins, valu_t val, short typ)
 
 		putaddr(MOV, (long) cond | 0x02000000L | ((long) scratch << 12),
 		    (long) val, 4);
-		emit4(opc | (ins & ~0x02000000L) | (long) scratch);
+		emitins(opc | (ins & ~0x02000000L) | (long) scratch);
 	}
 	return;
 }
@@ -295,17 +556,16 @@ void strldr(long opc, long ins, valu_t val, short typ)
 	long tmpval;
 
 /* An address that is not known yet (or lives in another section): load the
-   address itself from an inline literal, then use it as the base
+   address itself from the literal pool, then use it as the base
    register. */
 
-	if (typ != S_REG && (typ & S_TYP) != S_ABS) {
+	if (typ != S_REG && choice((typ & S_TYP) != S_ABS)) {
 		word_t cond = (word_t) (ins & 0xF0000000L);
 
 		reg = (ins & 0x0000F000L) >> 12;	/* register field */
 		if (opc == LDR) {
-			litload(cond, (int) reg);
-			litemit(typ, val);
-			emit4(opc | ins | (long) 0x01000000L | (reg << 16));
+			litload((long) cond, (int) reg, typ, val);
+			emitins(opc | ins | (long) 0x01000000L | (reg << 16));
 			return;
 		}
 
@@ -313,9 +573,8 @@ void strldr(long opc, long ins, valu_t val, short typ)
    scratch register as the base. */
 
 		reg2 = scratchreg((int) reg, (int) reg);
-		litload(cond, (int) reg2);
-		litemit(typ, val);
-		emit4(opc | ins | (long) 0x01000000L | (reg2 << 16));
+		litload((long) cond, (int) reg2, typ, val);
+		emitins(opc | ins | (long) 0x01000000L | (reg2 << 16));
 		return;
 	}
 
@@ -323,7 +582,7 @@ void strldr(long opc, long ins, valu_t val, short typ)
    bytes */
 
 	if (success) {
-		emit4(opc | ins | (long) val);
+		emitins(opc | ins | (long) val);
 		return;
 	}
 
@@ -333,13 +592,13 @@ void strldr(long opc, long ins, valu_t val, short typ)
 
 		tmpval = val - DOTVAL - 8;
 		if (oursmall((tmpval & 0xFFFFF000) == 0, 16)) {	/* If it's +ve */
-			emit4(opc | ins | tmpval | 0x018F0000);	/* PC rel, up bit */
+			emitins(opc | ins | tmpval | 0x018F0000);	/* PC rel, up bit */
 			return;
 		}
 
 		tmpval *= -1;
 		if (oursmall((tmpval & 0xFFFFF000) == 0, 16)) {	/* If it's -ve */
-			emit4(opc | ins | tmpval | 0x010F0000);	/* PC rel, no up bit */
+			emitins(opc | ins | tmpval | 0x010F0000);	/* PC rel, no up bit */
 			return;
 		}
 
@@ -353,16 +612,16 @@ void strldr(long opc, long ins, valu_t val, short typ)
 
 		if (oursmall((val & 0xFFFF0000) == 0, 8)) {
 			putaddr(opc, ins & 0xFFBFFFFF, (long) val, 2);
-			emit4(0x05100000 | ins | reg << 4);
+			emitins(0x05100000 | ins | reg << 4);
 			return;
 		}
 		if (oursmall((val & 0xFF000000) == 0, 4)) {
 			putaddr(opc, ins & 0xFFBFFFFF, (long) val, 3);
-			emit4(0x05100000 | ins | reg << 4);
+			emitins(0x05100000 | ins | reg << 4);
 			return;
 		}
 		putaddr(opc, ins & 0xFFBFFFFF, (long) val, 4);
-		emit4(0x05100000 | ins | reg << 4);
+		emitins(0x05100000 | ins | reg << 4);
 		return;
 	}
 
@@ -378,13 +637,13 @@ void strldr(long opc, long ins, valu_t val, short typ)
 
 		tmpval = val - DOTVAL - 8;
 		if (oursmall((tmpval & 0xFFFFF000) == 0, 24)) {	/* If it's +ve */
-			emit4(opc | ins | tmpval | 0x018F0000);	/* PC rel, up bit */
+			emitins(opc | ins | tmpval | 0x018F0000);	/* PC rel, up bit */
 			return;
 		}
 
 		tmpval *= -1;
 		if (oursmall((tmpval & 0xFFFFF000) == 0, 24)) {	/* If it's -ve */
-			emit4(opc | ins | tmpval | 0x010F0000);	/* PC rel, no up bit */
+			emitins(opc | ins | tmpval | 0x010F0000);	/* PC rel, no up bit */
 			return;
 		}
 
@@ -397,28 +656,52 @@ void strldr(long opc, long ins, valu_t val, short typ)
 		opc = 0x03A00000;	/* Set opc for putaddr */
 
 		if (oursmall((val & 0xFFFF0000) == 0, 8)) {
-			emit4(0xE92C0000 | 1 << reg2);
+			emitins(0xE92C0000 | 1 << reg2);
 			putaddr(opc, (ins & 0xFFBF0FFF) | reg2 << 12, (long) val, 2);
-			emit4(0x05000000 | ins | reg2 << 16);
-			emit4(0xE8BC0000 | 1 << reg2);
+			emitins(0x05000000 | ins | reg2 << 16);
+			emitins(0xE8BC0000 | 1 << reg2);
 			return;
 		}
 		if (oursmall((val & 0xFF000000) == 0, 4)) {
-			emit4(0xE92C0000 | 1 << reg2);
+			emitins(0xE92C0000 | 1 << reg2);
 			putaddr(opc, (ins & 0xFFBF0FFF) | reg2 << 12, (long) val, 3);
-			emit4(0x05000000 | ins | reg2 << 16);
-			emit4(0xE8BC0000 | 1 << reg2);
+			emitins(0x05000000 | ins | reg2 << 16);
+			emitins(0xE8BC0000 | 1 << reg2);
 			return;
 		}
-		emit4(0xE92C0000 | 1 << reg2);
+		emitins(0xE92C0000 | 1 << reg2);
 		putaddr(opc, (ins & 0xFFBF0FFF) | reg2 << 12, (long) val, 4);
-		emit4(0x05000000 | ins | reg2 << 16);
-		emit4(0xE8BC0000 | 1 << reg2);
+		emitins(0x05000000 | ins | reg2 << 16);
+		emitins(0xE8BC0000 | 1 << reg2);
 		return;
 	}
 
 }
 
+
+/* LDRH, LDRSB, LDRSH and STRH. The address comes in the form that LDR and STR
+   use; these instructions have other fields for it. */
+void halfword(long opc, long cond, long reg, valu_t val, short typ)
+{
+	long address = (long) val;
+
+	if (!success) {		/* a label, not a register */
+		long base = (opc & 0x00100000L) ? reg : scratchreg((int) reg, (int) reg);
+
+		litload(cond, (int) base, typ, val);
+		address = 0x01000000L | (base << 16);
+	}
+	if (address & 0x02000000L) {	/* a register as offset */
+		if (address & 0xFF0)
+			serror("no shift possible here");
+		opc |= address & 0xF;
+	} else {
+		if (address & 0xF00)
+			serror("offset out of range");
+		opc |= 0x00400000L | (address & 0xF0) << 4 | (address & 0xF);
+	}
+	emitins(opc | cond | (address & 0x01AF0000L) | reg << 12);
+}
 
 /* This routine deals with ADR instructions.  The ARM does not have a
    'calculate effective address' instruction, so we use ADD, SUB, MOV or
@@ -493,7 +776,7 @@ void putaddr(long opc, long ins, long val, int count)
 	long tmpval = val;
 	long reg = ins & 0x0000F000;
 
-	emit4(opc | ins | (val & 0x000000FF));
+	emitins(opc | ins | (val & 0x000000FF));
 
 	tmpval = (val & 0x0000FF00) >> 8 | 0x00000C00;
 
@@ -509,24 +792,24 @@ void putaddr(long opc, long ins, long val, int count)
 		opc = SUB;
 
 	if ((tmpval & 0x000000FF) != 0)
-		emit4(opc | ins | reg << 4 | tmpval);
+		emitins(opc | ins | reg << 4 | tmpval);
 	else
-		emit4(0xE1A00000);	/* No-op (MOV R0,R0; the NV condition is undefined from ARMv5 on) if a zero argument */
+		emitins(0xE1A00000);	/* No-op (MOV R0,R0; the NV condition is undefined from ARMv5 on) if a zero argument */
 
 	if (count == 3 || count == 4) {	/* Must use three or more instructions */
 		if ((val & 0xFFFF0000) != 0) {
 			tmpval = (val & 0x00FF0000) >> 16 | 0x00000800;
-			emit4(opc | ins | reg << 4 | tmpval);
+			emitins(opc | ins | reg << 4 | tmpval);
 		} else
-			emit4(0xE1A00000);	/* No-op (MOV R0,R0; the NV condition is undefined from ARMv5 on) */
+			emitins(0xE1A00000);	/* No-op (MOV R0,R0; the NV condition is undefined from ARMv5 on) */
 	}
 
 	if (count == 4) {	/* Must use four instructions */
 		if ((val & 0xFF000000) != 0) {
 			tmpval = (val & 0xFF000000) >> 24 | 0x00000400;
-			emit4(opc | ins | reg << 4 | tmpval);
+			emitins(opc | ins | reg << 4 | tmpval);
 		} else
-			emit4(0xE1A00000);	/* No-op (MOV R0,R0; the NV condition is undefined from ARMv5 on) */
+			emitins(0xE1A00000);	/* No-op (MOV R0,R0; the NV condition is undefined from ARMv5 on) */
 	}
 
 	return;

@@ -57,7 +57,7 @@ struct instruction {
 
 struct variable {
 	int	vstate;
-	char	value[MAXVARLEN];
+	char	value[(MAXVARLEN > MAXOPLEN ? MAXVARLEN : MAXOPLEN)+1];
 };
 
 /* vstate: */

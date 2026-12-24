@@ -23,6 +23,12 @@
 #undef VALWIDTH
 #define VALWIDTH	8
 
+/* Literal pools, see mach5.c */
+#undef machflush
+#define machflush()	poolfinish()
+#undef machload
+#define machload(ip)	poolsymbol(ip)
+
 #define S_REG		0xF
 #define S_NUM		0x8
 

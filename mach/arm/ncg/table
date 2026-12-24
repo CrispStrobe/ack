@@ -24,8 +24,15 @@
 #define near(a)       ((a) > 0-4096 && (a) < 4096)
 #define offset(a)     ((a) > 0-2041 && (a) < 2041)
 
+/* powers of two from 2 to 1 << 30, and their logarithm */
+#define power2(a)     ((a > 1) && ((a & (a - 1)) == 0))
+#define bitif(a,m,b)  (((0 - (a & m)) >> 31) & b)
+#define log2(a)       (bitif(a,0x2AAAAAAA,1) + bitif(a,0x4CCCCCCC,2) + \
+			bitif(a,0x70F0F0F0,4) + bitif(a,0x7F00FF00,8) + \
+			bitif(a,0x7FFF0000,16))
 #define illegal(a)    !legal(a)
 #define minlegal(a)    (a < 0) && neglegal(a)
+#define half(a)        a >= 0-255 && a <= 255
 #define minillegal(a)  (a < 0) && !neglegal(a)
 
 EM_WSIZE=4
@@ -45,8 +52,12 @@ LINKREGISTER
 
 REGISTERS
 
-R0,R1,R2,R3,R8,R9,R10			:GENREG, VREG, REG .
-R4,R5,R6,R7				:GENREG, VREG regvar(reg_any).
+/* The first word that is pushed gets the first register here. This way the
+   peephole optimizer can push several with one instruction. Registers with
+   the same properties count as one choice; the code generator tries every
+   choice, so more properties make it slow. */
+R8,R3,R2,R1,R0				:GENREG, VREG, REG .
+R4,R5,R6,R7,R9,R10			:GENREG, VREG regvar(reg_any).
 R11	               			:GENREG, SREG  .
 SP("R12")				:STACKPOINTER .
 LB("R13")				:LOCALBASE .
@@ -197,14 +208,21 @@ BLE  	 	 label 						cost(4,4) .
 BGE  		 label 						cost(4,4) .
 BHI  		 label 						cost(4,4) .
 BLO  		 label 						cost(4,4) .
+BCS  		 label 						cost(4,4) .
+BCC  		 label 						cost(4,4) .
 
 LDR  		 REG+LOCALBASE+GENREG+STACKPOINTER+PCPSR:wo, address:rw 	cost(4,4) .
 LDR		 LOCAL+GENREG:rw,
-			mem4+absolute+addr_external:ro		cost(4,4) .
+			address+addr_external:ro		cost(4,4) .
 STR  		 GENREG+REG:ro, REGrel+address:rw 		cost(4,4) .
 LDR_B  "LDR.B"   REG+GENREG:wo, address:rw 			cost(4,4) .
 LDR_B		 LOCAL:rw, rhs+mem4:ro				cost(4,4) .
 STR_B  "STR.B"   GENREG+REG:ro, address:rw 			cost(4,4) .
+/* The offset of these is at most 255 bytes. */
+LDRH		 REG+GENREG:wo, address:ro			cost(4,4) .
+LDRSB		 REG+GENREG:wo, address:ro			cost(4,4) .
+LDRSH		 REG+GENREG:wo, address:ro			cost(4,4) .
+STRH		 GENREG+REG:ro, address:rw			cost(4,4) .
 
 LDMFD 		 autoid:rw, reglist:wo 				cost(4,7) .
 STMFD 		 autoid:rw, reglist:ro 				cost(4,7) .
@@ -263,12 +281,15 @@ SUB		 LOCAL+GENREG:rw,
 SUB		 LOCAL:rw, LOCAL:ro, rhs:ro			cost(4,1).
 SUB  		 LOCAL+REG+GENREG:wo, LOCALBASE+GENREG:ro, 
 			constant+REGcon:ro  			cost(4,1) .
+SUB_S  "SUB.S"   LOCAL:rw:cc, LOCAL:ro, rhs:ro			cost(4,1) .
 SUB_S  "SUB.S"   REG+GENREG:wo:cc, GENREG:ro, REGcon:ro  	cost(4,1) .
 TEQ  		 GENREG+REG:ro, REGcon:ro kills :cc  		cost(4,1) .
 TST 		 REG+GENREG:ro, REGcon:ro kills :cc  		cost(4,1) .
 ADR 		 REG+LINKREGISTER+GENREG:wo,
 					addr_external+label:ro	cost(4,1) .
 LABEL  "" 	 label kills :cc 				cost(4,1) .
+
+MUL		 GENREG:wo, GENREG:ro, GENREG:ro		cost(4,6) .
 
 /* Dummy instructions for ncgg procedures : lxx is logical operator,	*/ 
 /* mxx is conditional move, bxx is conditional branch, rxx is arith-	*/
@@ -298,15 +319,8 @@ from LOCAL inreg(%ind)==reg_any to REG+GENREG
 from const4 minlegal(%num+1) to GENREG+LOCAL
 gen MVN %2, {fitcon, 0-%1.num-1}
 
-from const4 (minlegal(%num)) to GENREG+LOCAL
-gen MOV %2, {fitcon, 0-%1.num}
-    RSB %2, %2, {fitcon, 0}
-
-from const4 to GENREG+LOCAL    /* general case */
-      gen MOV %2,     { fitcon,   %1.num & 0xFF}
-          ADD %2, %2, { fitcon,   %1.num & 0xFF00}
-          ADD %2, %2, { fitcon,   %1.num & 0xFF0000}
-          ADD %2, %2, { fitcon,   %1.num & 0xFF000000}
+from const4 to GENREG+LOCAL    /* the assembler finds the shortest way */
+      gen MOV %2, {fitcon, %1.num}
 
 from regconst (%ind > 0) && legal(%ind) to LOCAL inreg(%ind)==reg_any
 	gen ADD %2, %1
@@ -379,6 +393,48 @@ from LOCALBASE to STACK
 from STACKPOINTER to STACK
 	gen STMFD {autoid, SP}, {sp_reglist1, %1}
 
+/* Prefer a free register to R11. The peephole optimizer can push several
+   registers at once, and a later rule can use the value again. */
+from fitcon+const4 to STACK
+uses VREG
+	gen move %1, %a
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from addr_local legal(%ind) to STACK
+uses VREG
+	gen ADD %a, LB, {fitcon, %1.ind}
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from addr_external to STACK
+uses VREG
+	gen ADR %a, %1
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from regconst (%ind > 0) && legal(%ind) to STACK
+uses VREG
+	gen ADD %a, %1.reg, {fitcon, %1.ind}
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from regconst minlegal(%ind) to STACK
+uses VREG
+	gen SUB %a, %1.reg, {fitcon, 0-%1.ind}
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from regplusreg to STACK
+uses VREG
+	gen ADD %a, %1.reg1, %1.reg2
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from regminreg to STACK
+uses VREG
+	gen SUB %a, %1.reg1, %1.reg2
+	    STMFD {autoid, SP}, {reglist1, %a}
+
+from address to STACK
+uses VREG
+	gen move %1, %a
+	    STMFD {autoid, SP}, {reglist1, %a}
+
 from REGcon to STACK
 	gen move %1, R11
 	    STMFD {autoid, SP}, {reglist1, R11}
@@ -411,6 +467,10 @@ from addr_external to STACK
 
 from regconst (%ind > 0) && legal(%ind) to STACK
 	gen ADD R11, %1.reg, {fitcon,%1.ind}
+	    STMFD {autoid, SP}, {reglist1, R11}
+
+from regconst minlegal(%ind) to STACK
+	gen SUB R11, %1.reg, {fitcon, 0-%1.ind}
 	    STMFD {autoid, SP}, {reglist1, R11}
 
 from regconst to STACK
@@ -581,9 +641,14 @@ gen MOV {LOCAL, $1}, %1
 with rhs-constant
 kills local %ind==$1
 	gen MOV {LOCAL, $1}, %1
-with mem4+absolute
+with address
 kills local %ind==$1
 	gen LDR {LOCAL, $1}, %1
+with regconst
+kills local %ind==$1
+	gen ADD {LOCAL, $1}, %1
+with exact STACK
+	gen LDMFD {autoid, SP}, {reglist1, regvar($1)}
 with regminreg
 kills local %ind == $1
 	gen SUB {LOCAL, $1}, %1
@@ -604,6 +669,32 @@ with GENREG
     kills /*all_except_con*/ address
     gen move %1, {regind, regvar($1)}
 
+
+/* i-- in a condition: the subtraction borrows only if i was 0. */
+pat lol dup dec stl zne	$1==$4 && $2==4 && inreg($1)==reg_any
+with STACK
+    kills local %ind==$1
+    gen SUB_S {LOCAL, $1}, {LOCAL, $1}, {fitcon, 1}
+	BCS {label, $5}
+
+pat lol dup dec stl zeq	$1==$4 && $2==4 && inreg($1)==reg_any
+with STACK
+    kills local %ind==$1
+    gen SUB_S {LOCAL, $1}, {LOCAL, $1}, {fitcon, 1}
+	BCC {label, $5}
+
+/* The old value goes to a register, not to the stack. */
+pat lol dup inc stl	$1==$4 && $2==4 && inreg($1)==reg_any
+    kills local %ind==$1
+    uses VREG
+    gen MOV %a, {LOCAL, $1}
+	ADD {LOCAL, $1}, {LOCAL, $1}, {fitcon, 1}	yields %a
+
+pat lol dup dec stl	$1==$4 && $2==4 && inreg($1)==reg_any
+    kills local %ind==$1
+    uses VREG
+    gen MOV %a, {LOCAL, $1}
+	SUB {LOCAL, $1}, {LOCAL, $1}, {fitcon, 1}	yields %a
 
 /* Increment, decrement, zero						*/
 pat inl			inreg($1)==reg_any
@@ -788,6 +879,12 @@ with GENREG
 kills GENREG
 gen STR_B %1, {regrelpi, regvar($1), $3}
 
+pat lol lol adp stl	$1==$2 && $2==$4 && offset($3) && inreg($1)==reg_any
+    kills local %ind==$1
+    uses VREG
+    gen MOV %a, {LOCAL, $1}
+	ADD {LOCAL, $1}, {regconst, regvar($1), $3}	yields %a
+
 /************************************************************************
  *									*
  * GROUP I :	Load Instructions					*
@@ -902,12 +999,59 @@ with exact regminrSreg
 uses VREG
 gen LDR_B %a, {regminrSregrel,%1.reg1,%1.S,%1.sreg,%1.reg2}	yields %a
 
+/* Bytes and halfwords near LB or a pointer. */
+pat lal loi loc loc cii half($1) && $2==1 && $3==1 && $4==4
+uses VREG
+gen LDRSB %a, {lb_local, $1}				yields %a
+
+pat adp loi loc loc cii half($1) && $2==1 && $3==1 && $4==4
+with GENREG
+uses reusing %1, VREG
+gen LDRSB %a, {regrel, %1, $1}				yields %a
+
+pat lal loi loc loc cii half($1) && $2==2 && $3==2 && $4==4
+uses VREG
+gen LDRSH %a, {lb_local, $1}				yields %a
+
+pat adp loi loc loc cii half($1) && $2==2 && $3==2 && $4==4
+with GENREG
+uses reusing %1, VREG
+gen LDRSH %a, {regrel, %1, $1}				yields %a
+
+pat lal loi half($1) && $2==2
+uses VREG
+gen LDRH %a, {lb_local, $1}				yields %a
+
+pat adp loi half($1) && $2==2
+with GENREG
+uses reusing %1, VREG
+gen LDRH %a, {regrel, %1, $1}				yields %a
+
+pat lal sti half($1) && $2==2
+with GENREG
+kills address
+gen STRH %1, {lb_local, $1}
+
+pat adp sti half($1) && $2==2
+with GENREG GENREG
+kills address
+gen STRH %2, {regrel, %1, $1}
+
+pat loi loc loc cii $1==1 && $2==1 && $3==4
+with GENREG
+uses reusing %1, VREG
+gen LDRSB %a, {regind, %1}				yields %a
+with exact regplusreg
+uses reusing %1, VREG
+gen LDRSB %a, {regregrel, %1.reg1, %1.reg2}		yields %a
+
 pat loi $1==2
 with GENREG
-uses VREG, VREG
-gen LDR_B %a, {regind, %1}
-    LDR_B %b, {regrel, %1, 1}
-    ADD %a,%a,{imS,%b,"LSL",8}	yields %a
+uses reusing %1, VREG
+gen LDRH %a, {regind, %1}				yields %a
+with exact regplusreg
+uses reusing %1, VREG
+gen LDRH %a, {regregrel, %1.reg1, %1.reg2}		yields %a
 
 pat loi $1==4
 with GENREG			yields {regind, %1}
@@ -950,11 +1094,11 @@ pat loi loc and $1==2 && $2>0 && $2<256  leaving loi 1 loc $2 and $3
 
 pat loi loc loc cii $1==2 && $2==2 && $3==4
 with GENREG
-uses VREG,VREG
-gen LDR_B %a, {regind, %1}
-    LDR_B %b, {regrel, %1, 1}
-    MOV   %b, {imS, %b, "LSL", 24}
-    ORR   %a, %a, {imS, %b, "ASR", 16}			yields %a
+uses reusing %1, VREG
+gen LDRSH %a, {regind, %1}				yields %a
+with exact regplusreg
+uses reusing %1, VREG
+gen LDRSH %a, {regregrel, %1.reg1, %1.reg2}		yields %a
 
 pat los
 with STACK
@@ -1083,9 +1227,7 @@ gen move {imS, %2, "LSR", 8}, %a
     STR_B %2, {regind, %1}
     STR_B %a, {regrel, %1, 1}
 */
-gen STR_B %2, {regind, %1}
-    MOV   %2, {imS, %2, "LSR", 8}
-    STR_B %2, {regrel, %1, 1}
+gen STRH %2, {regind, %1}
 /*with GENREG fitcon %2.num==0
 kills address
 gen STR_B %2, {regind, %1}
@@ -1204,6 +1346,10 @@ with regS GENREG 			yields {regplusrSreg,%2, %1.S,
 with exact addr_external constant	yields {addr_external, %1.add+%2.num}
 with exact constant addr_external	yields {addr_external, %2.add+%1.num}
 
+pat loc sbi $2==4 && ($1 != 0-$1)
+with GENREG				yields {regconst, %1, 0-$1}
+with exact regconst			yields {regconst, %1.reg, %1.ind-$1}
+
 pat sbi $1==4
 with GENREG GENREG			yields {regminreg, %2, %1}
 with imS GENREG				yields {regminiSreg,%2,%1.S,
@@ -1279,10 +1425,28 @@ uses VREG
 gen MOV %a, {imS, %1, "LSL", 2}
     ADD %a, %a, {imS, %1, "LSL", 3}	yields %a
 
+/* The result may not be in the register of the first operand before ARMv6,
+   so it gets a new one. */
 pat mli $1==4
-with STACK
-kills ALL
-gen	BAL_L {label, ".mli"}		yields R0
+with GENREG GENREG
+uses VREG
+gen	MUL %a, %1, %2			yields %a
+
+/* Division by a power of two rounds to zero: add $1-1 to a negative value. */
+pat loc dvi power2($1) && $2==4
+with GENREG
+uses VREG
+gen MOV %a, {imS, %1, "ASR", 31}
+    ADD %a, %1, {imS, %a, "LSR", 32-log2($1)}
+    MOV %a, {imS, %a, "ASR", log2($1)}	yields %a
+
+pat loc rmi power2($1) && $2==4
+with GENREG
+uses VREG, VREG
+gen MOV %a, {imS, %1, "ASR", 31}
+    ADD %a, %1, {imS, %a, "LSR", 32-log2($1)}
+    MOV %b, {imS, %a, "ASR", log2($1)}
+    SUB %a, %1, {imS, %b, "LSL", log2($1)}	yields %a
 
 pat dvi $1==4
 with STACK
@@ -1324,10 +1488,7 @@ pat sbu					leaving sbi $1
 pat loc mlu $1<11 && $1>0 && $2==4	leaving loc $1
 						mli 4
 
-pat mlu $1==4
-with STACK
-kills ALL
-gen	BAL_L {label, ".mlu"}		yields R0
+pat mlu $1==4				leaving mli 4
 
 pat mli $1==8
 kills ALL				/* the libem routine pops its arguments */
@@ -1449,43 +1610,39 @@ gen move %1, %a
 
 pat cmi $1==8
 with REGcon REGcon GENREG GENREG
-uses VREG, VREG, VREG
-gen move %1, %a
-    move %2, %b
-    CMP %4, %2
+uses VREG
+gen CMP %4, %2
     BGT {label, "1F"}
     BLT {label, "2F"}
     CMP %3, %1
     BHI {label, "1F"}
     BLO {label, "2F"}
-    move {fitcon, 0}, %c
+    move {fitcon, 0}, %a
     BAL {label, "3F"}
     LABEL {label, "1:"}
-    move {fitcon, 1}, %c
+    move {fitcon, 1}, %a
     BAL {label, "3F"}
     LABEL {label, "2:"}
-    MVN %c, {fitcon, 0}
-    LABEL {label, "3:"}			yields %c
+    MVN %a, {fitcon, 0}
+    LABEL {label, "3:"}			yields %a
 
 pat cmu $1==8
 with REGcon REGcon GENREG GENREG
-uses VREG, VREG, VREG
-gen move %1, %a
-    move %2, %b
-    CMP %4, %2
+uses VREG
+gen CMP %4, %2
     BHI {label, "1F"}
     BLO {label, "2F"}
     CMP %3, %1
     BHI {label, "1F"}
     BLO {label, "2F"}
-    move {fitcon, 0}, %c
+    move {fitcon, 0}, %a
     BAL {label, "3F"}
     LABEL {label, "1:"}
-    move {fitcon, 1}, %c
+    move {fitcon, 1}, %a
     BAL {label, "3F"}
     LABEL {label, "2:"}
-    MVN %c, {fitcon, 0}
-    LABEL {label, "3:"}			yields %c
+    MVN %a, {fitcon, 0}
+    LABEL {label, "3:"}			yields %a
 
 /************************************************************************
  *									*
@@ -1535,6 +1692,18 @@ pat sbs	$1==4				leaving sbi 4
 pat inc
 with GENREG				yields {regconst, %1, 1}
 with exact regconst			yields {regconst, %1.reg, %1.ind+1}
+
+pat lol dup inc stl $1==$4 && $2==4 && near($1)
+kills address-absolute
+uses VREG={lb_local,$1}, VREG
+gen ADD %b,%a,{fitcon,1}
+    move %b,{lb_local,$1}			yields %a
+
+pat lol dup dec stl $1==$4 && $2==4 && near($1)
+kills address-absolute
+uses VREG={lb_local,$1}, VREG
+gen SUB %b,%a,{fitcon,1}
+    move %b,{lb_local,$1}			yields %a
 
 pat inl
 kills address-absolute
@@ -1688,6 +1857,23 @@ gen EOR %a, %2, %1			yields %a
 with GENREG REGcon
 uses VREG
 gen EOR %a, %1, %2			yields %a
+
+/* A test of some bits needs no result */
+pat and zeq $1==4
+with REGcon GENREG STACK
+gen TST %2, %1
+    BEQ {label, $2}
+with GENREG REGcon STACK
+gen TST %1, %2
+    BEQ {label, $2}
+
+pat and zne $1==4
+with REGcon GENREG STACK
+gen TST %2, %1
+    BNE {label, $2}
+with GENREG REGcon STACK
+gen TST %1, %2
+    BNE {label, $2}
 
 pat com $1==4
 with REGcon
@@ -2085,7 +2271,38 @@ gen test %1
  *									*
  ************************************************************************/
 
-pat bra
+/* When a value stays on the stack at a label, as after a ?: or a && in an
+   expression, every way to the label leaves it in R0. */
+pat lab topeltsize($1)==4 && !fallthrough($1)
+kills ALL
+	gen labeldef $1				yields R0
+
+pat lab topeltsize($1)==4 && fallthrough($1)
+with address STACK
+kills ALL
+	gen move %1, R0
+	    labeldef $1				yields R0
+with REGcon STACK
+kills ALL
+	gen move %1, R0
+	    labeldef $1				yields R0
+
+pat lab topeltsize($1)!=4
+with STACK
+kills ALL
+	gen labeldef $1
+
+pat bra topeltsize($1)==4
+with address STACK
+kills ALL
+	gen move %1, R0
+	    BAL {label, $1}
+with REGcon STACK
+kills ALL
+	gen move %1, R0
+	    BAL {label, $1}
+
+pat bra topeltsize($1)!=4
 with STACK
 kills ALL
 	gen BAL {label, $1}
@@ -2190,6 +2407,18 @@ gen return
     LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 
 pat ret $1==4
+with exact regplusreg STACK
+kills ALL
+gen ADD R0, %1.reg1, %1.reg2
+    return
+    move LB, SP
+    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
+with exact regminreg STACK
+kills ALL
+gen SUB R0, %1.reg1, %1.reg2
+    return
+    move LB, SP
+    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 with address STACK
 kills ALL
 gen move %1, R0

@@ -7,7 +7,7 @@
 
 #include <stb.h>
 
-#define MAXREGVARS	4		/* max number of register variables */
+#define MAXREGVARS	6		/* max number of register variables */
 #define MAXREGNAMES	(6 * MAXREGVARS)
 
 struct reg_stuff

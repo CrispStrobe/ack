@@ -17,6 +17,7 @@
 
 valu_t load(const item_t* ip)
 {
+	machload(ip);
 #ifdef ASLD
 	int typ;
 

@@ -11,6 +11,7 @@
 %token <y_word> SHIFT
 %token <y_word> RRX
 %token <y_word> SDT
+%token <y_word> HDT
 %token <y_word> BYTE
 %token <y_word> TRANS
 %token <y_word> BDT

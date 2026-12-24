@@ -200,6 +200,7 @@ pass_1(int argc, char **argv)
 		parse("STDIN");
 	}
 #endif
+	machflush();
 	commfinish();
 	machfinish(PASS_1);
 #ifdef ASLD
@@ -442,6 +443,7 @@ pass_23(int n)
 		fatal("cannot rewind temporary token file in %s: %s",
 			sys_gettmpdir(), strerror(errno));
 	yyparse();
+	machflush();
 	commfinish();
 	machfinish(n);
 }
