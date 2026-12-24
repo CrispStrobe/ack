@@ -1942,6 +1942,53 @@ static void small_numbers(void)
 	}
 }
 
+/* Operations with 0, as one half of 64 bits often has them, and values that
+ * nothing uses */
+static void zeros(void)
+{
+	static const char *const same[] = { "ADD", "SUB", "ORR", "EOR", "BIC", 0 };
+	char s[2 * MAXTEXT], op[4];
+	long long n, offset;
+	int i;
+
+	for (i = nlines - 1; i >= 0; i--) {
+		struct line *l = &line[i];
+		bool frame = l->kind == LOAD && l->nregs == 2 && l->reg[1] == FP
+		    && (word(l, LOAD, &offset) || part(l, &offset) != 0);
+
+		if (l->conditional)
+			continue;
+		if (l->nregs > 0 && l->reg[0] < SP && (l->kind == ALU || frame)
+		    && computes(l) && !(l->live & BIT(l->reg[0]))) {
+			erase(i);
+			analyze();
+			continue;
+		}
+		if (l->kind != ALU || l->nregs != 2 || !number(l, &n) || n != 0
+		    || l->reg[0] >= SP || l->reg[1] >= SP)
+			continue;
+		memcpy(op, l->text, 3);
+		op[3] = '\0';
+		if (is(l, op, 2) && find(op, same) >= 0)
+			sprintf(s, "MOV R%d,R%d", l->reg[0], l->reg[1]);
+		else if (is(l, "AND", 2))
+			sprintf(s, "MOV R%d,#0", l->reg[0]);
+		else if (i > 0 && strncmp(l->text, "SBC.S ", 6) == 0
+		    && !(l->live & BIT(l->reg[0])) && is(&line[i - 1], "CMP", 1)
+		    && number(&line[i - 1], &n) && n == 0) {
+			/* no borrow from the low word */
+			sprintf(s, "CMP R%d,#0", l->reg[1]);
+			set(l, s);
+			erase(i - 1);
+			analyze();
+			continue;
+		} else
+			continue;
+		set(l, s);
+		analyze();
+	}
+}
+
 static void unused_labels(void)
 {
 	int i, k;
@@ -2782,6 +2829,11 @@ static bool improve(void)
 	while (remove_copies())
 		;
 	small_numbers();
+	zeros();
+	while (remove_copies())
+		;
+	small_numbers();
+	zeros();
 	combine();
 	narrow_stores();
 	joins();

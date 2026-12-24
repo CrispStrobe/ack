@@ -63,6 +63,25 @@ TABLES = """\
 1380771360
 """
 
+WIDE = """\
+0 3407b1a8 6925fe14 236
+88ce7425 10f0ff0d 7365d232 218
+ba4e2152 ec128817 33b8947 2005
+66a812ed 277ab03b a029794d 218
+b632980c d4183b2c 4aa469b7 218
+198c29dc d2064b70 c352eac9 154
+9a0493c2 3d16524d a1065e03 154
+2cc4db6a bcfa5941 fbdd80de 666
+13cc3621 1d448a0f 4c9ec405 666
+feaa0781 3324b39a c99b8da3 -853
+8ef60a22 f577063a 82932dc1 -853
+96eb05a0 a16f54e2 a19848c1 666
+caae467b d11d24a0 3cbfaab -853
+ad04a451 339be0a3 cd92a9b3 666
+776181b9 d7d10884 192e5e38 -853
+ddd33b94 4486b3cc a37931e7 666
+77174466 ffe6a94c 5327cc2b 666
+"""
 STEPS = """\
 ahovcjqxelszgnubipwdkryfmtahov axurolifczw 30 0
 217 -1 1045849
@@ -177,6 +196,7 @@ PROGRAMS = [
     ("known", "known.c", KNOWN),
     ("helpers", "helpers.c", HELPERS),
     ("steps", "steps.c", STEPS),
+    ("wide", "wide.c", WIDE),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),
