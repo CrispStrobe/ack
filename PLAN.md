@@ -285,7 +285,7 @@ controls and receipts. Claim one target or profile at a time.
 ### Embedded, retro and emulator lanes
 
 - [ ] **T-AVR — Qualify the ATmega328P platform on boards.** The integer C
-  platform is in the default build and in releases from 0.1.0-rc.4, marked
+  platform is in the default build and in releases from 0.1.0-rc.5, marked
   experimental. An extracted copy passes in avr8js and simavr, and random C
   programs match avr-gcc. [AVR notes](NOTES-AVR.md) sections 17 to 23 have the
   measurements. Remaining, in order:

@@ -1,9 +1,11 @@
-# ACK 0.1.0-rc.4 — draft release notes
+# ACK 0.1.0-rc.5 — draft release notes
 
-ACK 0.1.0-rc.4 fixes several errors that made the compiler produce wrong code,
+ACK 0.1.0-rc.5 fixes several errors that made the compiler produce wrong code,
 and adds targets for the ATmega328P and three Cortex-M boards. Rebuild
-programs that were built with rc.3 if they use `-O3` or `-O4`, assign structs
+programs that were built with rc.3 if they use `-O2` or higher, assign structs
 of a few bytes in C, or run on ARM, MIPS, PowerPC or the 68000 family.
+
+The tag `v0.1.0-rc.4` exists, but no release was published for it.
 
 ## Compiler errors fixed since rc.3
 
@@ -11,6 +13,10 @@ These errors are also in rc.3.
 
 - **`-O4`, all targets:** if the result of a function was not used and the
   call was put in line, the result stayed on the stack.
+- **All targets, `-O3` and higher:** a program could crash if a variable got a
+  value from a calculation that is always zero and was not used after that.
+- **All targets, `-O2` and higher:** a loop such as `while (n--)` with 8-byte
+  constants, as the first statement of a function, could run once too often.
 - **`-O3`, all targets:** two variables could get the same register while both
   were in use.
 - **`-O3`, all targets:** a `switch` in code that cannot be reached stopped
@@ -22,6 +28,8 @@ These errors are also in rc.3.
   element read and wrote the wrong places. Multiplication by 12 was wrong for
   negative and large numbers, and division by a negative constant lost its
   sign. A member more than 4095 bytes into a structure did not assemble.
+- **ARM:** adding or subtracting some constants that need two instructions
+  used the wrong register.
 - **ARM and 68000 family:** a function that returns a `long long` could return the
   same half twice.
 - **All targets, C:** an assignment of a struct of one byte (or another size
@@ -43,6 +51,8 @@ These errors are also in rc.3.
   still needed after a condition with two equal results, the program could use
   the first value for both.
 - **MIPS and Thumb:** programs with an unreachable `switch` did not link.
+- **`mps2an385`:** programs did not start, because the vector table was not first
+  in the image.
 
 The MC6800 assembler and code generator, Pascal names that C also uses, the
 `ack` driver, sets in the EM interpreter and constants in C were also corrected.
@@ -57,15 +67,24 @@ The MC6800 assembler and code generator, Pascal names that C also uses, the
 - `stm32f1`, `stm32f2` and `microbit1` build flash images that are tested in
   QEMU.
 
+## Shorter ARM code
+
+ARM programs are smaller and run fewer instructions. Constants are in tables
+next to the code, functions save only the registers they change, and division
+no longer takes one step per bit.
+
 ## Changed: names in AVR assembly
 
 C names now start with `_` in AVR assembly, as on the other targets. Assembly
 files that define or use a C function or variable must add the prefix: `foo` in
 C is `_foo` in assembly. Without it they do not link.
 
+An assembly function that C calls must also keep the values of r2 to r5 and r10
+to r15.
+
 ## Package verification
 
-The compiler reports `0.1.0-rc.4`. Download `SHA256SUMS` with the assets you
+The compiler reports `0.1.0-rc.5`. Download `SHA256SUMS` with the assets you
 use and verify the downloaded files. The [release guide](RELEASING.md) covers
 host requirements, extraction and runtime checks. See the
 [changelog](../CHANGELOG.md) for source changes.
