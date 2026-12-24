@@ -265,6 +265,8 @@ MOV_EQ "MOV.EQ"  GENREG+REG:wo, REGcon+const4:ro  		cost(4,1) .
 MOV_NE "MOV.NE"  REG+GENREG:wo, REGcon+const4:ro  		cost(4,1) .
 MOV_GE "MOV.GE"  REG+GENREG:wo, REGcon+const4:ro  		cost(4,1) .
 MOV_GT "MOV.GT"  REG+GENREG:wo, REGcon+const4:ro  		cost(4,1) .
+MOV_CC "MOV.CC"  GENREG+REG:wo, REGcon+const4:ro  		cost(4,1) .
+MOV_CS "MOV.CS"  GENREG+REG:wo, REGcon+const4:ro  		cost(4,1) .
 MOV_NV "MOV.NV"  GENREG+REG:wo, REGcon+const4:ro  		cost(4,1) .
 MOV_S  "MOV.S"   GENREG+REG:wo, REGcon+const4+regind:ro
 						kills :cc   	cost(4,1) .
@@ -277,6 +279,7 @@ RSB  		 GENREG+REG:wo, GENREG:ro, REGcon:ro  		cost(4,1) .
 RSB_S  "RSB.S"   REG+GENREG:wo:cc, GENREG:ro, REGcon:ro  	cost(4,1) .
 RSC  		 GENREG+REG:wo, GENREG:ro, REGcon:ro  		cost(4,1) .
 SBC  		 REG+GENREG:wo, GENREG:ro, REGcon:ro  		cost(4,1) .
+SBC_S  "SBC.S"   REG+GENREG:wo:cc, GENREG:ro, REGcon:ro  	cost(4,1) .
 SUB		 LOCAL+GENREG:rw,
 			regconst+shifts+regplusreg+regminreg:ro	cost(4,1).
 SUB		 LOCAL:rw, LOCAL:ro, rhs:ro			cost(4,1).
@@ -1557,6 +1560,50 @@ with GENREG GENREG
 gen RSB_S %1, %1, {fitcon, 0}
     RSC %2, %2, {fitcon, 0}		yields %2 %1
 
+/* Shifts of 64 bits by a constant. %1 is the low word. */
+pat loc sli $1==0 && $2==8
+with REGcon REGcon			yields %2 %1
+pat loc sli $1>0 && $1<32 && $2==8
+with GENREG GENREG
+gen MOV %2, {imS, %2, "LSL", $1}
+    ORR %2, %2, {imS, %1, "LSR", 32-$1}
+    MOV %1, {imS, %1, "LSL", $1}	yields %2 %1
+pat loc sli $1==32 && $2==8
+with GENREG GENREG			yields %1 {fitcon, 0}
+pat loc sli $1>32 && $1<64 && $2==8
+with GENREG GENREG
+gen MOV %1, {imS, %1, "LSL", $1-32}	yields %1 {fitcon, 0}
+
+pat loc slu $2==8			leaving loc $1 sli 8
+
+pat loc sru $1==0 && $2==8
+with REGcon REGcon			yields %2 %1
+pat loc sru $1>0 && $1<32 && $2==8
+with GENREG GENREG
+gen MOV %1, {imS, %1, "LSR", $1}
+    ORR %1, %1, {imS, %2, "LSL", 32-$1}
+    MOV %2, {imS, %2, "LSR", $1}	yields %2 %1
+pat loc sru $1==32 && $2==8
+with GENREG GENREG			yields {fitcon, 0} %2
+pat loc sru $1>32 && $1<64 && $2==8
+with GENREG GENREG
+gen MOV %2, {imS, %2, "LSR", $1-32}	yields {fitcon, 0} %2
+
+pat loc sri $1==0 && $2==8
+with REGcon REGcon			yields %2 %1
+pat loc sri $1>0 && $1<32 && $2==8
+with GENREG GENREG
+gen MOV %1, {imS, %1, "LSR", $1}
+    ORR %1, %1, {imS, %2, "LSL", 32-$1}
+    MOV %2, {imS, %2, "ASR", $1}	yields %2 %1
+pat loc sri $1==32 && $2==8
+with GENREG GENREG
+gen MOV %1, {imS, %2, "ASR", 31}	yields %1 %2
+pat loc sri $1>32 && $1<64 && $2==8
+with GENREG GENREG
+gen MOV %1, {imS, %2, "ASR", 31}
+    MOV %2, {imS, %2, "ASR", $1-32}	yields %1 %2
+
 pat sli $1==8
 with REGcon GENREG GENREG
 uses VREG, VREG
@@ -1613,6 +1660,121 @@ gen move %1, %a
     MOV %2, {regS, %3, "ASR", %b}
     MOV %3, {imS, %3, "ASR", 31}
     LABEL {label, "2:"}			yields %3 %2
+
+/* A comparison of 64 bits before a test: subtract with borrow. The flags N, V
+ * and C are right after it, but not Z, so > and <= exchange the operands. */
+pat cmi zlt $1==8
+with REGcon REGcon GENREG GENREG STACK
+gen CMP %3, %1
+    SBC_S %4, %4, %2
+    BLT {label, $2}
+
+pat cmi zge $1==8
+with REGcon REGcon GENREG GENREG STACK
+gen CMP %3, %1
+    SBC_S %4, %4, %2
+    BGE {label, $2}
+
+pat cmi zgt $1==8
+with GENREG GENREG GENREG GENREG STACK
+gen CMP %1, %3
+    SBC_S %2, %2, %4
+    BLT {label, $2}
+
+pat cmi zle $1==8
+with GENREG GENREG GENREG GENREG STACK
+gen CMP %1, %3
+    SBC_S %2, %2, %4
+    BGE {label, $2}
+
+pat cmu zlt $1==8
+with REGcon REGcon GENREG GENREG STACK
+gen CMP %3, %1
+    SBC_S %4, %4, %2
+    BLO {label, $2}
+
+pat cmu zge $1==8
+with REGcon REGcon GENREG GENREG STACK
+gen CMP %3, %1
+    SBC_S %4, %4, %2
+    BCS {label, $2}
+
+pat cmu zgt $1==8
+with GENREG GENREG GENREG GENREG STACK
+gen CMP %1, %3
+    SBC_S %2, %2, %4
+    BLO {label, $2}
+
+pat cmu zle $1==8
+with GENREG GENREG GENREG GENREG STACK
+gen CMP %1, %3
+    SBC_S %2, %2, %4
+    BCS {label, $2}
+
+pat cmi tlt $1==8
+with REGcon REGcon GENREG GENREG
+gen CMP %3, %1
+    SBC_S %4, %4, %2
+    MOV_LT %4, {fitcon, 1}
+    MOV_GE %4, {fitcon, 0}		yields %4
+
+pat cmi tge $1==8
+with REGcon REGcon GENREG GENREG
+gen CMP %3, %1
+    SBC_S %4, %4, %2
+    MOV_GE %4, {fitcon, 1}
+    MOV_LT %4, {fitcon, 0}		yields %4
+
+pat cmi tgt $1==8
+with GENREG GENREG GENREG GENREG
+gen CMP %1, %3
+    SBC_S %2, %2, %4
+    MOV_LT %2, {fitcon, 1}
+    MOV_GE %2, {fitcon, 0}		yields %2
+
+pat cmi tle $1==8
+with GENREG GENREG GENREG GENREG
+gen CMP %1, %3
+    SBC_S %2, %2, %4
+    MOV_GE %2, {fitcon, 1}
+    MOV_LT %2, {fitcon, 0}		yields %2
+
+pat cmu tlt $1==8
+with REGcon REGcon GENREG GENREG
+gen CMP %3, %1
+    SBC_S %4, %4, %2
+    MOV_CC %4, {fitcon, 1}
+    MOV_CS %4, {fitcon, 0}		yields %4
+
+pat cmu tge $1==8
+with REGcon REGcon GENREG GENREG
+gen CMP %3, %1
+    SBC_S %4, %4, %2
+    MOV_CS %4, {fitcon, 1}
+    MOV_CC %4, {fitcon, 0}		yields %4
+
+pat cmu tgt $1==8
+with GENREG GENREG GENREG GENREG
+gen CMP %1, %3
+    SBC_S %2, %2, %4
+    MOV_CC %2, {fitcon, 1}
+    MOV_CS %2, {fitcon, 0}		yields %2
+
+pat cmu tle $1==8
+with GENREG GENREG GENREG GENREG
+gen CMP %1, %3
+    SBC_S %2, %2, %4
+    MOV_CS %2, {fitcon, 1}
+    MOV_CC %2, {fitcon, 0}		yields %2
+
+pat cmi zeq $1==8			leaving cms 8 zeq $2
+pat cmi teq $1==8			leaving cms 8 teq
+pat cmi zne $1==8			leaving cms 8 zne $2
+pat cmi tne $1==8			leaving cms 8 tne
+pat cmu zeq $1==8			leaving cms 8 zeq $2
+pat cmu teq $1==8			leaving cms 8 teq
+pat cmu zne $1==8			leaving cms 8 zne $2
+pat cmu tne $1==8			leaving cms 8 tne
 
 pat cmi $1==8
 with REGcon REGcon GENREG GENREG
@@ -1896,6 +2058,11 @@ with GENREG GENREG
 uses VREG
 gen RSB %a, %1, {fitcon,32}		yields {regS, %2, "ROR", %a}
 
+pat and $1==8
+with REGcon REGcon GENREG GENREG
+gen AND %3, %3, %1
+    AND %4, %4, %2			yields %4 %3
+
 pat and $1>4
 with STACK
 kills ALL
@@ -1910,6 +2077,11 @@ gen move {const4,$1}, %b
     AND %c, %c, %d
     move %c, {st_regregrel, SP, %b}
     BNE {label, "1B"}
+
+pat ior $1==8
+with REGcon REGcon GENREG GENREG
+gen ORR %3, %3, %1
+    ORR %4, %4, %2			yields %4 %3
 
 pat ior $1>4
 with STACK
@@ -1942,6 +2114,11 @@ gen LDMFD {autoid, SP}, {reglist1, %b}
     BNE {label, "1B"}
 
 
+pat xor $1==8
+with REGcon REGcon GENREG GENREG
+gen EOR %3, %3, %1
+    EOR %4, %4, %2			yields %4 %3
+
 pat xor $1>4
 with STACK
 kills ALL
@@ -1956,6 +2133,11 @@ gen move {const4,$1}, %b
     EOR %c, %c, %d
     move %c, {st_regregrel, SP, %b}
     BNE {label, "1B"}
+
+pat com $1==8
+with GENREG GENREG
+gen MVN %1, %1
+    MVN %2, %2				yields %2 %1
 
 pat com $1>4
 with STACK
@@ -2258,6 +2440,12 @@ with GENREG REGcon
 gen EOR_S %1, %1, %2				yields %1
 with REGcon GENREG
 gen EOR_S %2, %2, %1				yields %2
+
+pat cms $1==8
+with REGcon REGcon GENREG GENREG
+gen EOR %3, %3, %1
+    EOR %4, %4, %2
+    ORR %3, %3, %4				yields %3
 
 pat cms $1!=4
 with STACK

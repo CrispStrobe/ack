@@ -21,10 +21,10 @@ on:
       - 'doc/**'
   workflow_call:
     inputs:
-      macos-optional:
-        description: Let macos-targets fail without failing the caller (release.yml)
+      macos:
+        description: Run macos-targets (not for release.yml)
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -101,14 +101,14 @@ jobs:
           if-no-files-found: warn
 
   macos-targets:
-    if: ${{ github.event_name != 'pull_request' ||
+    # Compare text: without a call the input is null, and null == false.
+    if: ${{ format('{0}', inputs.macos) != 'false' && (github.event_name != 'pull_request' ||
       (contains(github.event.pull_request.labels.*.name, 'ci:targets') &&
-       (github.event.action != 'labeled' || github.event.label.name == 'ci:targets')) }}
+       (github.event.action != 'labeled' || github.event.label.name == 'ci:targets'))) }}
     # The arm64 pool (macos-15) repeatedly failed to assign a runner at all;
     # these emulator suites do not depend on the host architecture. The
     # darwin-arm64 package itself is built and checked by release.yml.
     runs-on: macos-15-intel
-    continue-on-error: ${{ inputs.macos-optional == true }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

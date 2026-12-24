@@ -166,7 +166,7 @@ static int hash(queue w)
 */
 
 	for (sum=i=0,p=ip->opc;*p;i += 3)
-		sum += (*p++)<<(i&03);
+		sum += (unsigned char) *p++ << (i&03);
 	return(sum%128);
 }
 
@@ -214,6 +214,7 @@ static void set_opcode(instr_p ip)
 	qlim = q + MAX_OPC_LEN;
 	while(*p != OPC_TERMINATOR && *p != '\n') {
 		if (q == qlim) {
+			*q = '\0';	/* hash() reads it */
 			ip->state = JUNK;
 			return;
 		}

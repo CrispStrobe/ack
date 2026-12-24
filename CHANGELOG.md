@@ -6,7 +6,17 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
+## v0.1.0-rc.6
+
+- Fix wrong code on ARM at `-O1` and higher: a call could read its arguments
+  from the wrong place if one of them left an unused value on the stack, as in
+  `f(65 - (0 & x), y)`. v0.1.0-rc.5 has this error.
+- Make ARM code shorter and faster in loops, `switch` statements, 64-bit
+  arithmetic and calls through pointers.
+
 ## v0.1.0-rc.5
+
+This release has no compiler packages.
 
 The tag v0.1.0-rc.4 exists, but no release was published for it. This entry
 covers all changes since rc.3.
@@ -21,7 +31,7 @@ covers all changes since rc.3.
 - Add STM32F1, STM32F2 and micro:bit v1 targets for QEMU.
 - Compare random C programs with GCC in CI.
 
-See the [release notes](doc/RELEASE-NOTES-0.1.0-rc.5.md) for package verification
+See the [release notes](doc/RELEASE-NOTES-0.1.0-rc.6.md) for package verification
 and scope.
 
 ## v0.1.0-rc.3
