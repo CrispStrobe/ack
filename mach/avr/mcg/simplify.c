@@ -353,17 +353,17 @@ regset_t avr_term_uses(struct code* code, struct block* b)
                 u |= PAIR(6) | PAIR(8);
             u |= PAIR(28);
             if (code->lowered)
-                u |= PAIR(2) | PAIR(4);
+                u |= SAVED_REGS;
             break;
 
         case TERM_IJMP:
             /* A gto keeps the function result area. */
             u = R(b->a[0]) | R(b->a[1]) | PAIR(24) | PAIR(6) | PAIR(8)
-                | PAIR(28) | PAIR(2) | PAIR(4);
+                | PAIR(28) | SAVED_REGS;
             break;
 
         case TERM_JSYM:
-            u = PAIR(24) | PAIR(28) | PAIR(2) | PAIR(4);
+            u = PAIR(24) | PAIR(28) | SAVED_REGS;
             break;
 
         default:
@@ -2474,6 +2474,7 @@ static bool needs_high_register(enum op op)
         case OP_LDLO:
         case OP_LDHI:
         case OP_ADDW:
+        case OP_LEAF: /* becomes a move and OP_ADDW */
         case OP_SUBI:
         case OP_SBCI:
         case OP_ANDI:
@@ -2571,7 +2572,8 @@ static bool rename_insn(struct insn* insn, const int* from, const int* to,
         && (insn->s == 30 || insn->s == 31))
         goto no;
     if (needs_high_register(insn->op)
-        && (insn->d < 16 || (insn->op == OP_ADDW && insn->d2 < 16)))
+        && (insn->d < 16 || ((insn->op == OP_ADDW || insn->op == OP_LEAF)
+                && insn->d2 < 16)))
         goto no;
 
     /* Keep pairs together: they are cheaper to move and to adjust. */
@@ -2973,12 +2975,16 @@ static int copied_slot(struct block* b, int i)
  * other use as long as the byte is needed.  The byte variables of a program are
  * not register variables to mcg, and it may have spilled more than it had to.
  *
- * Calls change all the registers that are considered here, so this is only for
- * what is not needed across a call.  The moves that replace loads and stores
- * are for avr_simplify to remove.  Not with setjmp: see avr_share_slots. */
-void avr_use_registers(struct code* c)
+ * A byte that is needed across a call can only have one of SAVED_REGS, which
+ * the procedure has to save.  `price' says how many loads and stores a byte
+ * must save to be worth that; 0 is for never.  Returns whether it took one.
+ *
+ * The moves that replace loads and stores are for avr_simplify to remove.  Not
+ * with setjmp: see avr_share_slots. */
+bool avr_use_registers(struct code* c, int price)
 {
-    const regset_t usable = 0x0fff0000; /* r16 to r27 */
+    const regset_t usable = 0x0fff0000 | (price ? SAVED_REGS : 0);
+    regset_t taken = 0; /* of SAVED_REGS */
     uint8_t* live;
     uint8_t* conflict; /* n by n */
     regset_t* busy;    /* registers that the byte cannot have */
@@ -2986,19 +2992,29 @@ void avr_use_registers(struct code* c)
     int* uses;
     int* reg;
     struct block* first = NULL;
+    bool found = false;
     int n;
-    int i, j, m, r;
+    int i, j, m;
 
     code = c;
     if (code->uses_fp || code->saves)
-        return;
+        return false;
     for (i = 0; i < code->blocks.count; i++)
         if (code->blocks.item[i]->pinned)
-            return;
+            return false;
+    if (price)
+        for (i = 0; i < code->blocks.count; i++)
+            for (j = 0; j < code->blocks.item[i]->count; j++)
+            {
+                regset_t u, d;
+
+                avr_effects(&code->blocks.item[i]->code[j], &u, &d);
+                taken |= (u | d) & SAVED_REGS;
+            }
     avr_liveness(code);
     n = slot_count;
     if (!n || n > 2000)
-        return;
+        return false;
     live = calloc(n, 1);
     conflict = calloc((size_t)n * n, 1);
     busy = calloc(n, sizeof(*busy));
@@ -3071,8 +3087,10 @@ void avr_use_registers(struct code* c)
 
             if (reg[i] || gain <= 0)
                 continue;
-            for (r = 16; r < 28; r++)
+            for (m = 16; m < 44; m++)
             {
+                /* r16 to r27 before the ones that have to be saved */
+                int r = m < 28 ? m : m - 28;
                 int score;
                 int other = i + ((r & 1) ? -1 : 1);
 
@@ -3082,6 +3100,13 @@ void avr_use_registers(struct code* c)
                 /* Both bytes of an int in one pair. */
                 if (other >= 0 && other < n && reg[other] == (r ^ 1))
                     score += 6;
+                if (SAVED_REGS & R(r))
+                {
+                    if (!(taken & R(r)))
+                        score -= price * 4;
+                    if (score <= 1)
+                        continue;
+                }
                 if (score > bestscore)
                 {
                     best = i;
@@ -3093,6 +3118,11 @@ void avr_use_registers(struct code* c)
         if (best < 0)
             break;
         reg[best] = bestreg;
+        if (SAVED_REGS & R(bestreg))
+        {
+            taken |= R(bestreg);
+            found = true;
+        }
         for (m = 0; m < n; m++)
             if (conflict[(size_t)best * n + m])
                 busy[m] |= R(bestreg);
@@ -3152,6 +3182,7 @@ void avr_use_registers(struct code* c)
     free(wish);
     free(uses);
     free(reg);
+    return found;
 }
 
 /* Every spilled value has bytes of its own, also when one is only a copy of

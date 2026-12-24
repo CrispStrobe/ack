@@ -26,8 +26,9 @@ typedef uint64_t regset_t;
 #define FLAGS (FLAG_C | FLAG_Z)
 #define ALLREGS ((regset_t)0xffffffff)
 
-/* A called function may change everything but r2-r5 and Y. */
-#define VOLATILE_REGS (ALLREGS & ~(PAIR(2) | PAIR(4) | PAIR(28)))
+/* A called function may change everything but these and Y. */
+#define SAVED_REGS (PAIR(2) | PAIR(4) | PAIR(10) | PAIR(12) | PAIR(14))
+#define VOLATILE_REGS (ALLREGS & ~(SAVED_REGS | PAIR(28)))
 
 enum op
 {
@@ -211,8 +212,9 @@ struct code
     bool helpers;     /* .enter and .leave */
     bool lowered;
     int framesize;
-    int saves;        /* bytes of r2-r5 pushed on entry */
+    bool saves;       /* all of SAVED_REGS on entry */
     int size;
+    int cost;         /* the size, as avr_lower judges it */
 };
 
 /* expand.c */
@@ -233,7 +235,7 @@ extern void avr_find_prevs(struct code* code);
 extern void avr_liveness(struct code* code);
 extern void avr_flow(struct code* code);
 extern void avr_simplify(struct code* code);
-extern void avr_use_registers(struct code* code);
+extern bool avr_use_registers(struct code* code, int price);
 extern void avr_share_slots(struct code* code);
 extern bool avr_remove_dead_static(struct code** codes, int count);
 

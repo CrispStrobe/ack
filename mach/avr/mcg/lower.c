@@ -6,7 +6,7 @@
  * With a frame, Y is the hardware stack pointer after the frame is made:
  *
  *      Y+1         arguments of the calls this procedure makes
- *                  saved r2-r5
+ *                  saved registers (SAVED_REGS)
  *                  spills and locals
  *      Y+N+1       the caller's Y      (the EM frame base)
  *      Y+N+3       return address
@@ -331,11 +331,11 @@ static void make_frame(bool store_arguments)
     if (store_arguments && !at_base)
         area = convert_arguments();
     size = pack_frame();
-    saved = written_registers() & (PAIR(2) | PAIR(4));
+    saved = written_registers() & SAVED_REGS;
     if (code->saves)
-        saved = PAIR(2) | PAIR(4);
+        saved = SAVED_REGS;
     slot = area + 1;
-    for (r = 2; r <= 5; r++)
+    for (r = 2; r <= 15; r++)
         if (saved & R(r))
             area++;
     code->framesize = area + size;
@@ -397,7 +397,7 @@ static void make_frame(bool store_arguments)
         avr_add_adjust(prologue, 28, 29, code->framesize + 1);
         slot -= code->framesize + 1;
     }
-    for (r = 2; r <= 5; r++)
+    for (r = 2; r <= 15; r++)
         if (saved & R(r))
         {
             int here = slot++;
@@ -443,7 +443,8 @@ static bool frameless_possible(void)
             if (insn->op == OP_LEAF)
                 return false;
             if (insn->op == OP_LDF || insn->op == OP_STF)
-                if (insn->k < 4 || insn->k + depth > 58)
+                /* ldd reaches 63 bytes, and up to 10 registers are saved. */
+                if (insn->k < 4 || insn->k + depth > 52)
                     return false;
             depth += avr_stack_effect(insn, &known);
         }
@@ -464,12 +465,12 @@ static struct block* dropping_return(int depth)
 static void make_frameless(void)
 {
     struct block* prologue;
-    regset_t saved = written_registers() & (PAIR(2) | PAIR(4));
+    regset_t saved = written_registers() & SAVED_REGS;
     int i, r;
 
     code->framed = false;
     if (code->saves)
-        saved = PAIR(2) | PAIR(4);
+        saved = SAVED_REGS;
     code->framesize = 0;
 
     /* Returns are as short as jumps, and each knows its stack depth. */
@@ -499,7 +500,7 @@ static void make_frameless(void)
         return;
     add_prologue_block(&prologue);
     prologue->depth = 0;
-    for (r = 5; r >= 2; r--)
+    for (r = 15; r >= 2; r--)
         if (saved & R(r))
         {
             avr_add(prologue, OP_PUSH, 0, r, 0);
@@ -512,7 +513,7 @@ static void make_frameless(void)
         if (b == prologue)
             continue;
         if (b->term == TERM_RET)
-            for (r = 2; r <= 5; r++)
+            for (r = 2; r <= 15; r++)
                 if (saved & R(r))
                     avr_add(b, OP_POP, r, 0, 0);
         if (b->depth >= 0)
@@ -1136,7 +1137,6 @@ static int cost_of(struct code* c)
 struct code* avr_lower(struct code* original)
 {
     struct code* best = NULL;
-    int bestcost = 0;
     int way;
 
     for (way = 0; way < 3; way++)
@@ -1152,11 +1152,9 @@ struct code* avr_lower(struct code* original)
         else
             make_frame(way == 1);
         finish(code);
-        if (!best || cost_of(code) < bestcost)
-        {
+        code->cost = cost_of(code);
+        if (!best || code->cost < best->cost)
             best = code;
-            bestcost = cost_of(code);
-        }
     }
     return best;
 }

@@ -15,7 +15,8 @@
  *   - r0 (tmp) and r1 are scratch: `mul` writes r1:r0, so nothing holds a
  *     value in r1.
  *   - Z (r30:r31) is the scratch pointer, Y (r28:r29) is the frame pointer.
- *     r10-r15 are not used.
+ *     r10-r15 are not used here. simplify.c moves frame bytes to them and to
+ *     r2-r5, which a procedure saves if it uses them.
  *   - only r16..r31 can take an 8-bit immediate (ldi/andi/ori/subi/sbci/cpi),
  *     so every allocatable *int* register lives there: r16-r27, six pairs.
  *     AVR is short of registers and meg's allocator has no reload for a
