@@ -932,6 +932,56 @@ static bool unchanged(const struct line *l, int first, int last)
 	return !is(l, "MOV", 2) || strlen(l->text) != 7;
 }
 
+/* Line i adds what changes in the loop, and a load or store adds what does
+ * not: exchange them, so that hoist() can move the sum. */
+static bool constant_first(int i, int first, int last)
+{
+	int k, use, changing, fixed;
+	const char *sum, *address;
+	char s[2 * MAXTEXT], a[MAXTEXT];
+	struct line *l = &line[i], *m;
+	unsigned defs = 0;
+
+	if (!is(l, "ADD", 3) || l->conditional
+	    || strncmp(l->text, "ADD \1,\2,\3", 9) != 0)
+		return false;
+	sum = l->text + 9;
+	if (*sum != '\0' && strncmp(sum, ",LSL#", 5) != 0)
+		return false;
+	use = last_use(i, l->reg[0]);
+	if (use <= i || use > last || modified(i, use, l->reg[0]))
+		return false;
+	m = &line[use];
+	if ((m->kind != LOAD && m->kind != STORE) || m->nregs != 3 || m->conditional
+	    || (strncmp(m->text + 3, " \1,[\2,\3", 7) != 0
+		&& strncmp(m->text + 3, ".B \1,[\2,\3", 9) != 0))
+		return false;
+	address = strchr(m->text, '\3') + 1;
+	if (strcmp(address, "]") != 0 && strncmp(address, ",LSL#", 5) != 0)
+		return false;
+	changing = l->reg[2];
+	fixed = m->reg[2];
+	if (m->reg[1] != l->reg[0] || (m->kind == STORE && m->reg[0] == l->reg[0])
+	    || fixed == l->reg[0] || changing == l->reg[0] || changing == fixed)
+		return false;
+	for (k = i + 1; k < use; k++)
+		if ((line[k].uses & BIT(l->reg[0])) || (line[k].defs & BIT(changing)))
+			return false;
+	for (k = first; k <= last; k++)
+		defs |= line[k].defs;
+	if (!(defs & BIT(changing)) || (defs & (BIT(fixed) | BIT(l->reg[1])))
+	    || l->reg[1] == SP || fixed == SP)
+		return false;
+
+	sprintf(a, "%.*s", (int) strlen(address) - 1, address);
+	sprintf(s, "%.*s R%d,[R%d,R%d%s]", (int) strcspn(m->text, " "), m->text,
+	    m->reg[0], l->reg[0], changing, sum);
+	set(m, s);
+	sprintf(s, "ADD R%d,R%d,R%d%s", l->reg[0], l->reg[1], fixed, a);
+	set(l, s);
+	return true;
+}
+
 static void hoist(int first, int last, unsigned saved)
 {
 	int at = entry(first, last), i, k, r, use;
@@ -949,6 +999,9 @@ static void hoist(int first, int last, unsigned saved)
 	}
 	available = (SCRATCH | BIT(LR) | saved) & ~busy;
 
+	for (i = first; i <= last; i++)
+		if (constant_first(i, first, last))
+			analyze();
 	for (i = first; i <= last; i++) {
 		struct line *l = &line[i];
 
@@ -2194,6 +2247,34 @@ static void shorten(void)
 			literal(l, s);
 			erase(i + 1);
 			continue;
+		}
+		/* drop words into registers that are free */
+		if (drops(l, &n) && n > 0 && n <= 12
+		    && (next->kind == POP || next->kind == RETURN)
+		    && next->nregs > 1) {
+			unsigned regs = 0;
+			int lowest = next->reg[1], r;
+
+			for (r = 2; r < next->nregs; r++)
+				if (next->reg[r] < lowest)
+					lowest = next->reg[r];
+			for (r = lowest - 1; r >= 0 && n > 0; r--)
+				if ((SCRATCH & BIT(r))
+				    && !((next->live | next->uses | next->defs) & BIT(r))) {
+					regs |= BIT(r);
+					n -= 4;
+				}
+			if (n == 0) {
+				print(next, b);
+				strcpy(s, "LDMFD R12<,{");
+				for (r = 0; r < lowest; r++)
+					if (regs & BIT(r))
+						sprintf(s + strlen(s), "R%d,", r);
+				strcat(s, strchr(b, '{') + 1);
+				literal(next, s);
+				erase(i);
+				continue;
+			}
 		}
 		/* new arguments take the place of the old ones */
 		if (drops(l, &n) && next->kind == PUSH && n == 4 * (next->nregs - 1)) {
