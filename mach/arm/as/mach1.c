@@ -19,4 +19,5 @@ int oursmall(int fitsmall, int gain);
 void emitins(long ins);
 void insend(void);
 void poolsymbol(const item_t* ip);
+void poollabel(void);
 void poolfinish(void);

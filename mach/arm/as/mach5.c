@@ -115,6 +115,12 @@ void poolsymbol(const item_t *ip)
 	nsymbols++;
 }
 
+void poollabel(void)
+{
+	symbol = 0;
+	nsymbols = 0;
+}
+
 void emitins(long ins)
 {
 	poolstart();

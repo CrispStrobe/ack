@@ -28,6 +28,17 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 
 # name, source, exact stdout expected (see NOTES-ARM.md, "M3"/"M4")
+FUNCTIONS = """\
+10 3210000004
+1 2 3 4 100
+5 2 2 0 8 10 10 8 2 2 4 6 10 10 8 14 14
+916018959 -280401309
+18 18
+51 204 170
+83998 120 29999999995
+0 wrong
+"""
+
 PROGRAMS = [
     ("hello42", "hello42.c", "hello, world: 42\n"),
     ("hello48", "hello48.c", "hello, world: 48\n"),
@@ -81,6 +92,8 @@ PROGRAMS = [
      "64380 140257 47063\n27980 -87614 90086 -62829\n55 620718329\n"),
     ("literal-pools", "literal-pools.c", "0 wrong\n"),
     ("division", "division.c", "155 values, 0 wrong\n"),
+    ("large-first", "large-first.c", "100001 -99998 123456795 400014 5 3\n0 1000000 -199983\n"),
+    ("functions", "functions.c", FUNCTIONS),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),

@@ -9,7 +9,11 @@ build_as = importlib.import_module("mach.proto.as.build").build_as
 
 build_as(name="as", arch="arm")
 build_ncg(name="ncg", arch="arm")
-build_top(name="top", arch="arm")
+build_top(
+    name="top",
+    arch="arm",
+    srcs=["mach/arm/top/function.c", "mach/arm/top/function.h"],
+)
 build_plat_libs(name="plat_libs", arch="arm", plat="linuxarm")
 
 ackcfile(name="boot", srcs=["./boot.s"], plat="linuxarm")

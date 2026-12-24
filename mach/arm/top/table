@@ -10,6 +10,9 @@ LABEL_STARTER 'I';
 
 {
 #include <ctype.h>
+#include "function.h"
+#define WRITE_LINE(s)	function_line(s)
+#define WRITE_END()	function_end()
 static int first(const char *, const char *, char *);
 static int last(const char *, const char *, char *);
 static int below(const char *, const char *);

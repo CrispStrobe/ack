@@ -210,6 +210,7 @@ BHI  		 label 						cost(4,4) .
 BLO  		 label 						cost(4,4) .
 BCS  		 label 						cost(4,4) .
 BCC  		 label 						cost(4,4) .
+BLS  		 label 						cost(4,4) .
 
 LDR  		 REG+LOCALBASE+GENREG+STACKPOINTER+PCPSR:wo, address:rw 	cost(4,4) .
 LDR		 LOCAL+GENREG:rw,
@@ -2169,6 +2170,67 @@ gen RSB_S %a, %1, %2				yields %a
 with REGcon GENREG
 uses reusing %2, VREG=%2
 gen SUB_S %a, %2, %1				yields %a
+
+/* An unsigned comparison that a branch uses */
+pat cmu zlt $1==4
+with REGcon GENREG STACK
+	gen CMP %2, %1
+	    BLO {label, $2}
+with GENREG REGcon STACK
+	gen CMP %1, %2
+	    BHI {label, $2}
+
+pat cmp zlt			leaving cmu 4 zlt $2
+
+pat cmu zle $1==4
+with REGcon GENREG STACK
+	gen CMP %2, %1
+	    BLS {label, $2}
+with GENREG REGcon STACK
+	gen CMP %1, %2
+	    BCS {label, $2}
+
+pat cmp zle			leaving cmu 4 zle $2
+
+pat cmu zgt $1==4
+with REGcon GENREG STACK
+	gen CMP %2, %1
+	    BHI {label, $2}
+with GENREG REGcon STACK
+	gen CMP %1, %2
+	    BLO {label, $2}
+
+pat cmp zgt			leaving cmu 4 zgt $2
+
+pat cmu zge $1==4
+with REGcon GENREG STACK
+	gen CMP %2, %1
+	    BCS {label, $2}
+with GENREG REGcon STACK
+	gen CMP %1, %2
+	    BLS {label, $2}
+
+pat cmp zge			leaving cmu 4 zge $2
+
+pat cmu zeq $1==4
+with REGcon GENREG STACK
+	gen CMP %2, %1
+	    BEQ {label, $2}
+with GENREG REGcon STACK
+	gen CMP %1, %2
+	    BEQ {label, $2}
+
+pat cmp zeq			leaving cmu 4 zeq $2
+
+pat cmu zne $1==4
+with REGcon GENREG STACK
+	gen CMP %2, %1
+	    BNE {label, $2}
+with GENREG REGcon STACK
+	gen CMP %1, %2
+	    BNE {label, $2}
+
+pat cmp zne			leaving cmu 4 zne $2
 
 pat cmu $1==4
 with GENREG REGcon

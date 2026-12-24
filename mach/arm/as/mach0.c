@@ -28,6 +28,8 @@
 #define machflush()	poolfinish()
 #undef machload
 #define machload(ip)	poolsymbol(ip)
+/* The definition of a label is not part of the next instruction. */
+#define MACH_SYMBOL_VALUE(ip, value)	poollabel()
 
 #define S_REG		0xF
 #define S_NUM		0x8

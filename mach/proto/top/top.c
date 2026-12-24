@@ -47,9 +47,16 @@ static struct variable ANY;  /* ANY symbol matching any instruction */
 
 /* Opcode of first instruction not matched by current pattern */
 static char *REST;
+static char nothing[] = "";	/* at the end of the input */
 
 #include "gen.c.h"
 
+
+/* A table can send the output through a function of its own. */
+#ifndef WRITE_LINE
+#define WRITE_LINE(s)	fputs(s, stdout)
+#define WRITE_END()
+#endif
 
 /* Macros for efficiency: */
 
@@ -111,6 +118,7 @@ static void optimize(void)
 		fill_window(window,MIN_WINDOW_SIZE);
 	}
 	while (!empty(backup)) write_first(backup);
+	WRITE_END();
 }
 
 
@@ -182,7 +190,7 @@ static void write_first(queue w)
 {
 	instr_p ip = qhead(w);
 
-	fputs(ip->line, stdout);
+	WRITE_LINE(ip->line);
 	remove_head(w);
 	oldinstr(ip);
 }
@@ -237,7 +245,7 @@ static bool check_pattern(patdescr_p p, queue w)
 		}
 		ip = next(ip);
 	}
-	REST = ip->opc;
+	REST = ip != NULL ? ip->opc : nothing;
 	return true;
 }
 

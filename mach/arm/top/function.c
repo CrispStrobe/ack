@@ -1,0 +1,1875 @@
+/* Optimize a whole ARM function.
+ *
+ * The peephole optimizer gives its output to function_line(), which collects
+ * the lines of a function. If every line is one that this file knows, the
+ * function is improved with the registers' lifetimes:
+ *
+ * - what is the same each time is computed before a loop, not in it;
+ * - copies between registers disappear, MUL and ADD become MLA;
+ * - a division by a constant becomes a multiplication;
+ * - instructions that a branch skips become conditional;
+ * - the test of a loop goes to its end;
+ * - a function gets no frame pointer if the stack pointer is known everywhere,
+ *   and without calls it uses registers that need not be saved.
+ *
+ * All other functions are written as they came.
+ *
+ * R12 is the stack pointer and R13 the frame pointer. R0-R3, R8, R11 and R14
+ * can change in a call. The assembler uses no register of its own.
+ */
+#include <ctype.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "function.h"
+
+#define MAXREGS 20	/* register names in one line */
+#define MAXTEXT 160
+#define MAXLINES 20000
+
+#define BIT(r)	(1u << (r))
+#define FLAGS	BIT(16)
+#define SCRATCH	(BIT(0) | BIT(1) | BIT(2) | BIT(3) | BIT(8))
+#define SAVED	(BIT(4) | BIT(5) | BIT(6) | BIT(7) | BIT(9) | BIT(10))
+#define SP	12
+#define FP	13
+#define LR	14
+#define PC	15
+
+enum kind { ALU, COMPARE, LOAD, STORE, PUSH, POP, BRANCH, CALL, RETURN, LABEL };
+
+struct line
+{
+	char text[MAXTEXT];	/* a register is the character 1 + its index */
+	enum kind kind;
+	int nregs;
+	int reg[MAXREGS];
+	bool def[MAXREGS];	/* else it is used */
+	bool conditional;
+	unsigned defs, uses;	/* with FLAGS */
+	unsigned live;		/* after the line */
+	char target[MAXTEXT];	/* of a branch, or the name of a label */
+	int to;			/* the line of the target */
+};
+
+static struct line *line;
+static int nlines, size;
+static char *raw;		/* the lines as they came */
+static size_t rawlength, rawsize;
+static bool collecting, unknown;
+static bool three;		/* a result in R0, R1 and R2 is possible */
+
+static const char *const conditions[] = {
+	"EQ", "NE", "CS", "CC", "HS", "LO", "MI", "PL", "VS", "VC", "HI", "LS",
+	"GE", "LT", "GT", "LE", 0
+};
+static const char *const inverse[] = {
+	"NE", "EQ", "CC", "CS", "LO", "HS", "PL", "MI", "VC", "VS", "LS", "HI",
+	"LT", "GE", "LE", "GT", 0
+};
+
+static int find(const char *s, const char *const *list)
+{
+	int i;
+
+	for (i = 0; list[i] != 0; i++)
+		if (strcmp(s, list[i]) == 0)
+			return i;
+	return -1;
+}
+
+/* Text and registers */
+
+static void print(const struct line *l, char *out)
+{
+	const char *s;
+
+	for (s = l->text; *s; s++)
+		if (*s <= MAXREGS)
+			out += sprintf(out, "R%d", l->reg[*s - 1]);
+		else
+			*out++ = *s;
+	*out = '\0';
+}
+
+/* Compute the masks after a change of the registers. */
+static void masks(struct line *l)
+{
+	int i;
+
+	l->defs &= FLAGS;
+	l->uses &= FLAGS;
+	for (i = 0; i < l->nregs; i++) {
+		if (l->def[i])
+			l->defs |= BIT(l->reg[i]);
+		if (!l->def[i] || l->conditional)
+			l->uses |= BIT(l->reg[i]);
+	}
+	/* a list: the stack pointer is changed and used */
+	if (l->kind == PUSH || l->kind == POP) {
+		l->defs |= BIT(SP);
+		l->uses |= BIT(SP);
+	}
+	/* a base register that is stepped */
+	if ((l->kind == LOAD || l->kind == STORE) && strstr(l->text, "],") != 0)
+		l->defs |= BIT(l->reg[1]);
+	/* A C function finds everything on the stack. Assembly routines may not. */
+	if (l->kind == CALL) {
+		l->uses |= BIT(SP) | BIT(FP);
+		if (l->target[0] == '_')
+			l->defs |= SCRATCH | BIT(11) | BIT(LR);
+		else if (strcmp(l->target, ".dvu") == 0 || strcmp(l->target, ".dvi") == 0)
+			l->defs |= BIT(0) | BIT(1) | BIT(2) | BIT(3) | BIT(11) | BIT(LR);
+		else
+			l->uses |= SCRATCH | BIT(11);
+	}
+	if (l->kind == RETURN)
+		l->uses |= BIT(0) | BIT(1) | BIT(SP) | (three ? BIT(2) : 0);
+}
+
+static bool parse(const char *s, struct line *l)
+{
+	static const char *const alu[] = {
+		"MOV", "MVN", "ADD", "SUB", "RSB", "AND", "ORR", "EOR", "BIC", "ADC",
+		"SBC", "RSC", "MUL", "MLA", "UMULL", "SMULL", "ADR", 0
+	};
+	static const char *const compare[] = { "CMP", "CMN", "TEQ", "TST", 0 };
+	static const char *const load[] = { "LDR", "LDRH", "LDRSB", "LDRSH", 0 };
+	static const char *const store[] = { "STR", "STRH", 0 };
+	char word[MAXTEXT], op[8], back[2 * MAXTEXT], *p, *out;
+	const char *start = s, *t;
+	size_t n = strlen(s);
+	int k = 0;
+
+	memset(l, 0, sizeof *l);
+	l->to = -1;
+	if (n == 0 || n >= MAXTEXT - 1)
+		return false;
+	for (t = s; *t; t++)
+		if (!isprint((unsigned char) *t))
+			return false;
+
+	if (s[n - 1] == ':') {
+		if (*s != 'I' || strchr(s, ' ') != 0)
+			return false;
+		l->kind = LABEL;
+		strcpy(l->text, s);
+		memcpy(l->target, s, n - 1);
+		return true;
+	}
+
+	t = strchr(s, ' ');
+	if (t == 0 || t == s)
+		return false;
+	memcpy(word, s, t - s);
+	word[t - s] = '\0';
+
+	/* branches */
+	if (strcmp(word, "BAL.L") == 0 || strcmp(word, "BAL") == 0
+	    || (word[0] == 'B' && find(word + 1, conditions) >= 0)) {
+		strcpy(l->text, s);
+		strcpy(l->target, t + 1);
+		if (strcmp(word, "BAL.L") == 0) {
+			l->kind = CALL;
+			l->defs = FLAGS;
+		} else {
+			if (t[1] != 'I')
+				return false;
+			l->kind = BRANCH;
+			l->conditional = strcmp(word, "BAL") != 0;
+			l->uses = l->conditional ? FLAGS : 0;
+		}
+		masks(l);
+		return true;
+	}
+
+	/* the instruction, a condition, .S or .B */
+	p = strchr(word, '.');
+	if (p != 0)
+		*p++ = '\0';
+	if (strlen(word) >= sizeof op)
+		return false;
+	strcpy(op, word);
+	if (p != 0) {
+		if (strcmp(p, "S") == 0)
+			l->defs |= FLAGS;
+		else if (find(p, conditions) >= 0) {
+			l->conditional = true;
+			l->uses |= FLAGS;
+		} else if (strcmp(p, "B") != 0
+		    || (strcmp(op, "LDR") != 0 && strcmp(op, "STR") != 0))
+			return false;
+	}
+	if (find(op, alu) >= 0)
+		l->kind = ALU;
+	else if (find(op, compare) >= 0) {
+		l->kind = COMPARE;
+		l->defs |= FLAGS;
+	} else if (find(op, load) >= 0)
+		l->kind = LOAD;
+	else if (find(op, store) >= 0)
+		l->kind = STORE;
+	else if (strcmp(op, "STMFD") == 0)
+		l->kind = PUSH;
+	else if (strcmp(op, "LDMFD") == 0)
+		l->kind = POP;
+	else
+		return false;
+	if (strcmp(op, "ADC") == 0 || strcmp(op, "SBC") == 0 || strcmp(op, "RSC") == 0)
+		l->uses |= FLAGS;
+
+	/* the operands */
+	out = l->text;
+	memcpy(out, s, t - s);
+	out += t - s;
+	for (s = t; *s;) {
+		if (*s == 'R' && isdigit((unsigned char) s[1])
+		    && !isalnum((unsigned char) s[-1]) && s[-1] != '_' && s[-1] != '.') {
+			int r = strtol(s + 1, &p, 10);
+
+			if (r > 15 || k == MAXREGS || isalnum((unsigned char) *p) || *p == '_')
+				return false;
+			l->reg[k++] = r;
+			*out++ = k;
+			s = p;
+		} else
+			*out++ = *s++;
+	}
+	*out = '\0';
+	l->nregs = k;
+	/* the address of a label: a branch can go there that is not seen */
+	if (strcmp(op, "ADR") == 0 && start[strcspn(start, ",") + 1] == 'I')
+		return false;
+	if (k == 0 || l->text[t - start + 1] != 1)
+		return false;
+
+	if (l->kind == PUSH || l->kind == POP) {
+		if (l->reg[0] != SP || strncmp(t + 1, "R12<,{", 6) != 0 || k < 2
+		    || l->conditional)
+			return false;
+		if (l->kind == POP) {
+			for (k = 1; k < l->nregs; k++) {
+				l->def[k] = true;
+				if (l->reg[k] == PC)
+					l->kind = RETURN;
+				if (l->reg[k] == SP)
+					return false;
+			}
+		}
+	} else if (l->kind == ALU || l->kind == LOAD) {
+		l->def[0] = true;
+		if (strcmp(op, "UMULL") == 0 || strcmp(op, "SMULL") == 0) {
+			if (l->nregs != 4)
+				return false;
+			l->def[1] = true;
+		}
+		if (l->reg[0] == PC)
+			return false;
+	}
+	/* [Rn]< and the program counter are not expected */
+	if (l->kind != PUSH && l->kind != POP && l->kind != RETURN)
+		for (k = 0; k < l->nregs; k++)
+			if (l->reg[k] == PC)
+				return false;
+	if (l->kind != PUSH && l->kind != POP && l->kind != RETURN
+	    && strchr(l->text, '<') != 0)
+		return false;
+	/* the stepped register is the second */
+	if (strstr(l->text, "],") != 0 && (l->nregs != 2 || l->conditional))
+		return false;
+	masks(l);
+	print(l, back);
+	return strcmp(back, start) == 0;
+}
+
+static void set(struct line *l, const char *s)
+{
+	if (!parse(s, l)) {
+		fprintf(stderr, "arm function optimizer: bad line %s\n", s);
+		exit(1);
+	}
+}
+
+static void insert(int at, const char *s)
+{
+	if (nlines == size) {
+		size = size ? 2 * size : 256;
+		line = realloc(line, size * sizeof *line);
+		if (line == 0) {
+			fprintf(stderr, "out of memory\n");
+			exit(1);
+		}
+	}
+	memmove(line + at + 1, line + at, (nlines - at) * sizeof *line);
+	nlines++;
+	set(&line[at], s);
+}
+
+static void erase(int at)
+{
+	memmove(line + at, line + at + 1, (nlines - at - 1) * sizeof *line);
+	nlines--;
+}
+
+/* Is it this instruction, with this number of registers? */
+static bool is(const struct line *l, const char *op, int nregs)
+{
+	size_t n = strlen(op);
+
+	return l->nregs == nregs && strncmp(l->text, op, n) == 0 && l->text[n] == ' ';
+}
+
+/* An ALU instruction whose last operand is #n */
+static bool number(const struct line *l, long *n)
+{
+	const char *p = strrchr(l->text, '#');
+	char *end;
+
+	if (p == 0 || p[-1] != ',')
+		return false;
+	*n = strtol(p + 1, &end, 10);
+	return end != p + 1 && *end == '\0';
+}
+
+/* Rd, Rm and shifts have limits in some instructions. */
+static bool legal(const struct line *l)
+{
+	if (strncmp(l->text, "MUL ", 4) == 0 || strncmp(l->text, "MLA ", 4) == 0)
+		return l->reg[0] != l->reg[1];
+	if (strncmp(l->text + 1, "MULL ", 5) == 0)
+		return l->reg[0] != l->reg[1] && l->reg[0] != l->reg[3]
+		    && l->reg[1] != l->reg[3];
+	if ((l->kind == LOAD || l->kind == STORE) && strstr(l->text, "],") != 0)
+		return l->reg[0] != l->reg[1];
+	return true;
+}
+
+/* Lifetimes */
+
+/* Find the targets and the live registers. False if a target is missing. */
+static bool analyze(void)
+{
+	static int head[1024];
+	static int *link, links;
+	int i, k;
+	bool changed;
+
+	if (links < size) {
+		links = size;
+		link = realloc(link, links * sizeof *link);
+		if (link == 0) {
+			fprintf(stderr, "out of memory\n");
+			exit(1);
+		}
+	}
+	for (i = 0; i < 1024; i++)
+		head[i] = -1;
+#define HASH(s, h) { const char *q_; h = 0; for (q_ = s; *q_; q_++) h = h * 31 + (unsigned char) *q_; h %= 1024; }
+	for (i = 0; i < nlines; i++) {
+		unsigned h;
+
+		line[i].live = 0;
+		if (line[i].kind == LABEL) {
+			HASH(line[i].target, h);
+			link[i] = head[h];
+			head[h] = i;
+		}
+	}
+	for (i = 0; i < nlines; i++)
+		if (line[i].kind == BRANCH) {
+			unsigned h;
+
+			HASH(line[i].target, h);
+			for (k = head[h]; k >= 0; k = link[k])
+				if (strcmp(line[k].target, line[i].target) == 0)
+					break;
+			if (k < 0)
+				return false;
+			line[i].to = k;
+		}
+	do {
+		unsigned next = 0;	/* live before the next line */
+
+		changed = false;
+		for (i = nlines - 1; i >= 0; i--) {
+			struct line *l = &line[i];
+			unsigned out = 0;
+
+			if (l->kind == BRANCH) {
+				struct line *t = &line[l->to];
+
+				out = t->live;	/* a label uses nothing */
+				if (l->conditional)
+					out |= next;
+			} else if (l->kind != RETURN)
+				out = next;
+			if (out != l->live) {
+				l->live = out;
+				changed = true;
+			}
+			next = l->uses | (out & ~(l->conditional ? 0 : l->defs));
+		}
+	} while (changed);
+	return true;
+}
+
+static bool ends_block(const struct line *l)
+{
+	return l->kind == BRANCH || l->kind == RETURN || l->kind == LABEL
+	    || l->kind == CALL;
+}
+
+/* The value that line i puts in register r is only used in the same block.
+ * Return the last line that uses it, or -1. */
+static int last_use(int i, int r)
+{
+	int k, last = i;
+
+	for (k = i + 1; k < nlines; k++) {
+		struct line *l = &line[k];
+
+		if (ends_block(l))
+			break;
+		if (l->uses & BIT(r)) {
+			last = k;
+			/* the order of a list matters */
+			if ((l->kind == PUSH || l->kind == POP) && l->nregs > 2)
+				return -1;
+			if ((l->kind == LOAD || l->kind == STORE)
+			    && strstr(l->text, "],") != 0 && l->reg[1] == r)
+				return -1;
+		}
+		if ((l->defs & BIT(r)) && !l->conditional)
+			return last;
+		if (!(l->live & BIT(r)))
+			return last;
+	}
+	return -1;
+}
+
+/* Give the value of line i, last used in line last, another register. */
+static bool rename_value(int i, int last, int from, int to)
+{
+	int k, j;
+	bool good = true;
+	struct line *l;
+
+	line[i].reg[0] = to;
+	good = legal(&line[i]);
+	for (k = i + 1; k <= last; k++) {
+		l = &line[k];
+		for (j = 0; j < l->nregs; j++)
+			if (l->reg[j] == from && (!l->def[j] || l->conditional))
+				l->reg[j] = to + 32;
+		for (j = 0; j < l->nregs; j++)
+			if (l->reg[j] >= 32)
+				l->reg[j] -= 32;
+		if (!legal(l))
+			good = false;
+	}
+	for (k = i; k <= last; k++)
+		masks(&line[k]);
+	return good;
+}
+
+/* A conditional instruction changes the value of line i in register r. */
+static bool modified(int i, int last, int r)
+{
+	int k;
+
+	for (k = i + 1; k <= last; k++)
+		if (line[k].conditional && (line[k].defs & BIT(r)))
+			return true;
+	return false;
+}
+
+static struct line *copy;
+static int copies;
+
+static void save(int from, int to)
+{
+	if (copies < to - from + 1) {
+		copies = to - from + 1;
+		copy = realloc(copy, copies * sizeof *copy);
+		if (copy == 0) {
+			fprintf(stderr, "out of memory\n");
+			exit(1);
+		}
+	}
+	memcpy(copy, line + from, (to - from + 1) * sizeof *copy);
+}
+
+static void restore(int from, int to)
+{
+	memcpy(line + from, copy, (to - from + 1) * sizeof *copy);
+}
+
+/* Register to is not used from after line i up to line last, whose result may
+ * be put there. */
+static bool is_free(int i, int last, int to)
+{
+	int k;
+
+	for (k = i; k <= last; k++) {
+		if (k < last && (line[k].live & BIT(to)))
+			return false;
+		if (k > i && (line[k].uses & BIT(to)))
+			return false;
+		if (k > i && k < last && (line[k].defs & BIT(to)))
+			return false;
+	}
+	return true;
+}
+
+/* A line that only computes one register */
+static bool computes(const struct line *l)
+{
+	return (l->kind == ALU || (l->kind == LOAD && strstr(l->text, "],") == 0))
+	    && !l->conditional && l->reg[0] < SP && l->defs == BIT(l->reg[0]);
+}
+
+/* Copies between registers */
+static bool remove_copies(void)
+{
+	bool changed = false;
+	int i, k, last;
+
+	for (i = 0; i < nlines; i++) {
+		struct line *l = &line[i];
+		int d, s;
+
+		if (computes(l) && l->kind == ALU && !(l->live & l->defs)) {
+			erase(i--);
+			analyze();
+			changed = true;
+			continue;
+		}
+		if (!is(l, "MOV", 2) || strlen(l->text) != 7)
+			continue;
+		d = l->reg[0];
+		s = l->reg[1];
+		if (d >= FP || s >= FP || d == SP || s == SP)
+			continue;
+		if (d == s) {
+			erase(i--);
+			analyze();
+			changed = true;
+			continue;
+		}
+		/* s was computed for this: compute it in d */
+		if (!(l->live & BIT(s))) {
+			for (k = i - 1; k >= 0 && !ends_block(&line[k]); k--)
+				if ((line[k].defs | line[k].uses) & BIT(d)
+				    || line[k].defs & BIT(s))
+					break;
+			if (k >= 0 && computes(&line[k]) && line[k].reg[0] == s
+			    && !(line[k].defs & BIT(d)) && last_use(k, s) == i) {
+				save(k, i);
+				if (rename_value(k, i - 1, s, d)) {
+					erase(i--);
+					analyze();
+					changed = true;
+					continue;
+				}
+				restore(k, i);
+			}
+		}
+		/* use s where d is used */
+		last = last_use(i, d);
+		if (last > i && !modified(i, last, d)) {
+			for (k = i + 1; k < last; k++)
+				if (line[k].defs & BIT(s))
+					break;
+			if (k == last) {
+				save(i, last);
+				if (rename_value(i, last, d, s)) {
+					erase(i--);
+					analyze();
+					changed = true;
+					continue;
+				}
+				restore(i, last);
+			}
+		}
+	}
+	return changed;
+}
+
+/* Two or three instructions for which there is a shorter form */
+static void combine(void)
+{
+	char s[2 * MAXTEXT];
+	int i;
+	long n, m;
+
+	for (i = 0; i + 1 < nlines; i++) {
+		struct line *a = &line[i], *b = &line[i + 1], *c = &line[i + 2];
+		int t = a->nregs ? a->reg[0] : -1;
+
+		/* MOV Rt,#n : RSB Rt,Rt,#0 */
+		if (is(a, "MOV", 1) && is(b, "RSB", 2) && b->reg[0] == t && b->reg[1] == t
+		    && number(a, &n) && number(b, &m) && m == 0 && n > 0) {
+			sprintf(s, "MOV R%d,#%ld", t, -n);
+			set(a, s);
+			erase(i + 1);
+			analyze();
+			continue;
+		}
+		/* MUL Rt,Rx,Ry : ADD Rd,Rn,Rt */
+		if (is(a, "MUL", 3) && is(b, "ADD", 3) && strlen(b->text) == 9
+		    && (b->reg[1] == t) != (b->reg[2] == t)
+		    && (b->reg[0] == t || !(b->live & BIT(t)))) {
+			int add = b->reg[1] == t ? b->reg[2] : b->reg[1];
+			int x = a->reg[1], y = a->reg[2], d = b->reg[0];
+
+			if (d == x) {
+				x = y;
+				y = d;
+			}
+			if (d != x && d < SP && add < SP) {
+				sprintf(s, "MLA R%d,R%d,R%d,R%d", d, x, y, add);
+				set(a, s);
+				erase(i + 1);
+				analyze();
+				continue;
+			}
+		}
+		/* sign extension of a byte before a comparison with 0 */
+		if (i + 3 < nlines && is(a, "MOV", 2) && is(b, "MOV", 2) && is(c, "CMP", 1)
+		    && strcmp(a->text + 7, ",LSL#24") == 0
+		    && strcmp(b->text + 7, ",ASR#24") == 0
+		    && b->reg[0] == t && b->reg[1] == t && c->reg[0] == t
+		    && number(c, &n) && n == 0 && !(c->live & BIT(t))
+		    && line[i + 3].kind == BRANCH && !(line[i + 3].live & FLAGS)
+		    && (strncmp(line[i + 3].text, "BEQ ", 4) == 0
+			|| strncmp(line[i + 3].text, "BNE ", 4) == 0)) {
+			sprintf(s, "TST R%d,#255", a->reg[1]);
+			set(a, s);
+			erase(i + 2);
+			erase(i + 1);
+			analyze();
+		}
+	}
+}
+
+/* Use few registers for the values inside a block, to have some for loops. */
+static void pack(void)
+{
+	static const int order[] = { 8, 3, 2, 1, 0 };
+	int i, k, r, last;
+
+	for (i = 0; i < nlines; i++) {
+		if (!computes(&line[i]) && !(line[i].kind == LOAD && !line[i].conditional))
+			continue;
+		r = line[i].reg[0];
+		if (!(BIT(r) & SCRATCH) || (last = last_use(i, r)) <= i)
+			continue;
+		for (k = 0; order[k] != r; k++)
+			if (is_free(i, last, order[k])) {
+				save(i, last);
+				if (rename_value(i, last, r, order[k])) {
+					analyze();
+					break;
+				}
+				restore(i, last);
+			}
+	}
+}
+
+/* Loops */
+
+static bool same_value(const struct line *a, const struct line *b)
+{
+	int k;
+
+	for (k = 1; k < a->nregs; k++)
+		if (k >= b->nregs || a->reg[k] != b->reg[k])
+			return false;
+	return a->nregs == b->nregs && strcmp(a->text, b->text) == 0;
+}
+
+/* Lines first to last are a loop. If it is only entered from the line before
+ * it, return the place for what should be done once. */
+static int entry(int first, int last)
+{
+	int i, from = -1;
+
+	for (i = 0; i < nlines; i++)
+		if ((i < first || i > last) && line[i].kind == BRANCH
+		    && line[i].to >= first && line[i].to <= last) {
+			if (from >= 0)
+				return -1;
+			from = i;
+		}
+	if (first == 0)
+		return -1;
+	if (from < 0)
+		return line[first - 1].kind == RETURN || (line[first - 1].kind == BRANCH
+		    && !line[first - 1].conditional) ? -1 : first;
+	return from == first - 1 && !line[from].conditional ? from : -1;
+}
+
+/* The loop does not change what the line uses. */
+static bool unchanged(const struct line *l, int first, int last)
+{
+	int i, k;
+
+	for (k = 1; k < l->nregs; k++) {
+		if (l->reg[k] == SP)
+			return false;
+		for (i = first; i <= last; i++)
+			if (&line[i] != l && (line[i].defs & BIT(l->reg[k])))
+				return false;
+		if (l->reg[k] == l->reg[0])
+			return false;
+	}
+	/* a copy is no work */
+	return !is(l, "MOV", 2) || strlen(l->text) != 7;
+}
+
+static void hoist(int first, int last, unsigned saved)
+{
+	int at = entry(first, last), i, k, r, use;
+	unsigned busy, available;
+	char s[2 * MAXTEXT];
+
+	if (at < 0)
+		return;
+	busy = line[at].kind == BRANCH ? line[at].live : 0;
+	for (i = first; i <= last; i++) {
+		if (line[i].kind == CALL || line[i].kind == PUSH || line[i].kind == POP
+		    || line[i].kind == RETURN)
+			return;
+		busy |= line[i].defs | line[i].uses | line[i].live;
+	}
+	available = (SCRATCH | BIT(LR) | saved) & ~busy;
+
+	for (i = first; i <= last; i++) {
+		struct line *l = &line[i];
+
+		if (l->kind != ALU || !computes(l) || (l->uses & FLAGS)
+		    || !unchanged(l, first, last))
+			continue;
+		r = l->reg[0];
+		use = last_use(i, r);
+		if (use <= i) {
+			/* the only value of this register in the loop, as after an
+			 * inner loop was changed */
+			for (k = first; k <= last; k++)
+				if (k != i && (line[k].defs & BIT(r)))
+					break;
+			if (k > last && !((line[at].kind == BRANCH ? line[at].live
+			    : line[first].live) & BIT(r))) {
+				print(l, s);
+				erase(i);
+				insert(at, s);
+				at++;
+				first++;
+				analyze();
+			}
+			continue;
+		}
+		if (modified(i, use, r))
+			continue;
+		/* it can be there already */
+		for (k = at - 1; k >= 0 && k >= at - 6 && !ends_block(&line[k]); k--)
+			if (line[k].kind == ALU && same_value(&line[k], l)
+			    && (available & BIT(line[k].reg[0] + 16)))
+				break;
+		if (k < 0 || k < at - 6 || ends_block(&line[k])) {
+			static const int order[] = { 8, 3, 2, 1, 0, 14, 4, 5, 6, 7, 9, 10 };
+			unsigned n;
+
+			for (n = 0; n < sizeof order / sizeof *order; n++)
+				if (available & BIT(order[n]))
+					break;
+			if (n == sizeof order / sizeof *order)
+				continue;
+			k = order[n];
+			save(i, use);
+			if (!rename_value(i, use, r, k)) {
+				restore(i, use);
+				continue;
+			}
+			print(&line[i], s);
+			available = (available & ~BIT(k)) | BIT(k + 16);
+			erase(i);
+			insert(at, s);
+			at++;
+			first++;
+		} else {
+			k = line[k].reg[0];
+			save(i, use);
+			if (!rename_value(i, use, r, k)) {
+				restore(i, use);
+				continue;
+			}
+			erase(i);
+			last--;
+			i--;
+		}
+		analyze();
+	}
+}
+
+static void loops(unsigned saved)
+{
+	int i, span;
+
+	/* the inner loops first */
+	for (span = 1; span < nlines; span *= 2)
+		for (i = 0; i < nlines; i++)
+			if (line[i].kind == BRANCH && line[i].to < i
+			    && i - line[i].to >= span && i - line[i].to < 2 * span)
+				hoist(line[i].to, i, saved);
+}
+
+/* A few lines without calls: worth two more instructions */
+static bool short_loop(int first, int last)
+{
+	int i;
+
+	if (last - first > 30)
+		return false;
+	for (i = first; i <= last; i++)
+		if (line[i].kind == CALL || line[i].kind == RETURN)
+			return false;
+	return true;
+}
+
+/* L: compare : Bcc out : ... : BAL L : out:	The test goes to the end. */
+static void rotate(void)
+{
+	int i;
+
+	for (i = 0; i + 1 < nlines; i++) {
+		int top, c;
+		char s[2 * MAXTEXT], name[MAXTEXT];
+
+		bool near;
+
+		if (line[i].kind != BRANCH || line[i].conditional || line[i].to >= i)
+			continue;
+		top = line[i].to;
+		near = line[top + 2].to == i + 1;
+		if (top + 2 >= i || line[top + 2].kind != BRANCH || !line[top + 2].conditional
+		    || (!near && !short_loop(top, i)) || !(line[top + 1].defs & FLAGS)
+		    || line[top + 1].conditional || ends_block(&line[top + 1])
+		    || strlen(line[top].target) > 30)
+			continue;
+		memcpy(name, line[top + 2].text + 1, 2);
+		name[2] = '\0';
+		c = find(name, conditions);
+		if (c < 0)
+			continue;
+		sprintf(name, "%.30st", line[top].target);
+		print(&line[top + 1], s);
+		set(&line[i], s);
+		sprintf(s, "B%s %s", inverse[c], name);
+		insert(i + 1, s);
+		if (!near) {
+			sprintf(s, "BAL %s", line[top + 2].target);
+			insert(i + 2, s);
+		}
+		sprintf(s, "%s:", name);
+		insert(top + 3, s);
+		analyze();
+	}
+}
+
+/* A branch over a few instructions, or a choice between two of them: make them
+ * conditional. */
+static bool can_be_conditional(const struct line *l)
+{
+	const char *space = strchr(l->text, ' ');
+	const char *dot = strchr(l->text, '.');
+	long n;
+
+	if ((l->kind != ALU && l->kind != LOAD && l->kind != STORE) || l->conditional
+	    || ((l->defs | l->uses) & (FLAGS | BIT(SP))) || (dot != 0 && dot < space))
+		return false;
+	if (l->kind == ALU)
+		return strncmp(l->text, "ADR ", 4) != 0 && strstr(l->text, "MULL ") == 0
+		    && (!number(l, &n) || (n >= 0 && n <= 255));
+	return strchr(l->text, '[') != 0 && strstr(l->text, "],") == 0;
+}
+
+static void make_conditional(struct line *l, const char *condition)
+{
+	char s[2 * MAXTEXT], new[2 * MAXTEXT], *p;
+
+	print(l, s);
+	p = strchr(s, ' ');
+	*p = '\0';
+	sprintf(new, "%s.%s %s", s, condition, p + 1);
+	set(l, new);
+}
+
+static int references(int to)
+{
+	int i, n = 0;
+
+	for (i = 0; i < nlines; i++)
+		if (line[i].kind == BRANCH && line[i].to == to)
+			n++;
+	return n;
+}
+
+static void conditional(void)
+{
+	int i, k, a, b, c;
+	char name[3];
+
+	for (i = 0; i + 2 < nlines; i++) {
+		if (line[i].kind != BRANCH || !line[i].conditional || line[i].to <= i)
+			continue;
+		memcpy(name, line[i].text + 1, 2);
+		name[2] = '\0';
+		c = find(name, conditions);
+		if (c < 0)
+			continue;
+		for (a = i + 1; a < nlines && a <= i + 3 && can_be_conditional(&line[a]); a++)
+			;
+		if (a == i + 1 || a >= nlines)
+			continue;
+		if (line[i].to == a) {
+			for (k = i + 1; k < a; k++)
+				make_conditional(&line[k], inverse[c]);
+			erase(i);
+			analyze();
+			continue;
+		}
+		if (a > i + 3 || line[a].kind != BRANCH || line[a].conditional
+		    || line[i].to != a + 1 || references(a + 1) != 1)
+			continue;
+		for (b = a + 2; b < nlines && b <= a + 3 && can_be_conditional(&line[b]); b++)
+			;
+		if (b == a + 2 || b >= nlines || line[a].to != b)
+			continue;
+		for (k = i + 1; k < a; k++)
+			make_conditional(&line[k], inverse[c]);
+		for (k = a + 2; k < b; k++)
+			make_conditional(&line[k], conditions[c]);
+		erase(a + 1);
+		erase(a);
+		erase(i);
+		analyze();
+	}
+}
+
+/* Where branches meet, MOV Rd,Rs: compute the value in Rd in each of them. */
+static int source(int end, int d, int s)
+{
+	int k;
+
+	for (k = end; k >= 0 && !ends_block(&line[k]); k--) {
+		if (line[k].defs & BIT(s))
+			return computes(&line[k])
+			    && (line[k].defs & BIT(d)) == 0 ? k : -1;
+		if (((line[k].defs | line[k].uses) & BIT(d)) || line[k].kind == PUSH
+		    || line[k].kind == POP)
+			return -1;
+	}
+	return -1;
+}
+
+static void joins(void)
+{
+	int i, k, d, s, e, pass, n;
+
+	for (i = 1; i + 1 < nlines; i++) {
+		if (line[i].kind != LABEL || !is(&line[i + 1], "MOV", 2)
+		    || strlen(line[i + 1].text) != 7)
+			continue;
+		d = line[i + 1].reg[0];
+		s = line[i + 1].reg[1];
+		if (d >= SP || s >= SP || d == s || (line[i + 1].live & BIT(s)))
+			continue;
+		for (pass = n = 0; pass < 2; pass++) {
+			bool good = true;
+
+			for (k = 0; k < nlines && good; k++) {
+				if (k == i)
+					e = i - 1;
+				else if (line[k].kind == BRANCH && line[k].to == i) {
+					if (line[k].conditional)
+						good = false;
+					e = k - 1;
+				} else
+					continue;
+				if (k == i && (line[e].kind == RETURN
+				    || (line[e].kind == BRANCH && !line[e].conditional)))
+					continue;
+				e = good ? source(e, d, s) : -1;
+				if (e < 0)
+					good = false;
+				else if (pass == 1) {
+					int last = k - 1;
+
+					good = rename_value(e, last, s, d);
+				} else {
+					/* would it be legal? */
+					save(e, k - 1);
+					good = rename_value(e, k - 1, s, d);
+					restore(e, k - 1);
+					n++;
+				}
+			}
+			if (!good)
+				break;
+		}
+		if (pass == 2 && n > 0) {
+			erase(i + 1);
+			analyze();
+		}
+	}
+}
+
+/* Division by a constant: Hacker's Delight, chapter 10. An unsigned divisor is
+ * less than 2^31. */
+
+static bool magic_unsigned(unsigned long d, unsigned long *m, int *shift)
+{
+	/* the smallest p for which 2^p / d, rounded up, is good enough */
+	unsigned long long two = 1ull << 32, q;
+	int p;
+
+	for (p = 0;; p++) {
+		q = ((two << p) + d - 1) / d;		/* p + 32 bits */
+		if (q * d - (two << p) <= (1ull << p))
+			break;
+	}
+	*m = (unsigned long) (q & 0xFFFFFFFFul);
+	*shift = p;
+	return q >= two;		/* the multiplier has 33 bits */
+}
+
+static long magic_signed(long d, int *shift)
+{
+	unsigned long long two31 = 1ull << 31, ad = d < 0 ? -(long long) d : d;
+	unsigned long long t = two31 + (d < 0), anc = t - 1 - t % ad;
+	int p = 31;
+	unsigned long long delta, q1, r1, q2, r2;
+	long long m;
+
+	q1 = two31 / anc;
+	r1 = two31 - q1 * anc;
+	q2 = two31 / ad;
+	r2 = two31 - q2 * ad;
+	do {
+		p++;
+		q1 *= 2;
+		r1 *= 2;
+		if (r1 >= anc) {
+			q1++;
+			r1 -= anc;
+		}
+		q2 *= 2;
+		r2 *= 2;
+		if (r2 >= ad) {
+			q2++;
+			r2 -= ad;
+		}
+		delta = ad - r2;
+	} while (q1 < delta || (q1 == delta && r1 == 0));
+	m = (long long) (q2 + 1);
+	if (m >= (long long) two31)
+		m -= 1ll << 32;
+	*shift = p - 32;
+	return (long) (d < 0 ? -m : m);
+}
+
+static int put(int at, const char *s)
+{
+	insert(at, s);
+	return at + 1;
+}
+
+/* The value of MOV or MVN R,#n, as 32 bits with a sign */
+static bool loads_number(const struct line *l, long *n)
+{
+	bool not = is(l, "MVN", 1);
+
+	if ((!not && !is(l, "MOV", 1)) || !number(l, n))
+		return false;
+	if (not)
+		*n = ~*n;
+	if (*n > 0x7FFFFFFFL)
+		*n -= 0x7FFFFFFFL + 1L + 0x7FFFFFFFL + 1L;
+	return true;
+}
+
+static void divisions(void)
+{
+	int i, at, x, hi, lo, tmp, shift;
+	unsigned live;
+	long d, m;
+	bool is_signed, add;
+	char s[2 * MAXTEXT];
+
+	for (i = 2; i < nlines; i++) {
+		if (line[i].kind != CALL || (strcmp(line[i].target, ".dvu") != 0
+		    && strcmp(line[i].target, ".dvi") != 0) || line[i - 1].kind != PUSH)
+			continue;
+		is_signed = line[i].target[3] == 'i';
+		if (!loads_number(&line[i - 2], &d))
+			continue;
+		if (line[i - 1].nregs == 3 && line[i - 1].reg[1] == line[i - 2].reg[0]
+		    && line[i - 1].reg[2] > line[i - 1].reg[1]) {
+			at = i - 2;
+			x = line[i - 1].reg[2];
+		} else if (line[i - 1].nregs == 2 && line[i - 1].reg[1] == line[i - 2].reg[0]
+		    && i > 2 && line[i - 3].kind == PUSH && line[i - 3].nregs == 2) {
+			at = i - 3;
+			x = line[i - 3].reg[1];
+		} else
+			continue;
+		if (x >= SP || (is_signed ? d > -2 && d < 2 : d < 2)
+		    || d == -0x7FFFFFFFL - 1)
+			continue;
+		live = line[i].live;
+		/* the register of the divisor can be used after this */
+		if (live & BIT(line[i - 2].reg[0]) & ~(BIT(2) | BIT(3)))
+			continue;
+		while (i >= at)
+			erase(i--);
+
+		/* the call changed R0-R3 and R11 */
+		hi = x == 3 ? 1 : 3;
+		lo = x == 0 ? 11 : 0;
+		tmp = x == 2 ? (hi == 1 ? 11 : 1) : 2;
+		if (is_signed) {
+			m = magic_signed(d, &shift);
+			sprintf(s, "MOV R%d,#%ld", lo, m);
+			at = put(at, s);
+			sprintf(s, "SMULL R%d,R%d,R%d,R%d", lo, hi, lo, x);
+			at = put(at, s);
+			if (d > 0 && m < 0) {
+				sprintf(s, "ADD R%d,R%d,R%d", hi, hi, x);
+				at = put(at, s);
+			} else if (d < 0 && m > 0) {
+				sprintf(s, "SUB R%d,R%d,R%d", hi, hi, x);
+				at = put(at, s);
+			}
+			if (shift > 0) {
+				sprintf(s, "MOV R%d,R%d,ASR#%d", hi, hi, shift);
+				at = put(at, s);
+			}
+			sprintf(s, "ADD R%d,R%d,R%d,LSR#31", hi, hi, hi);
+			at = put(at, s);
+		} else {
+			unsigned long u;
+
+			add = magic_unsigned((unsigned long) d & 0xFFFFFFFFul, &u, &shift);
+			m = u > 0x7FFFFFFFul ? -(long) (0xFFFFFFFFul - u) - 1 : (long) u;
+			sprintf(s, "MOV R%d,#%ld", lo, m);
+			at = put(at, s);
+			sprintf(s, "UMULL R%d,R%d,R%d,R%d", lo, hi, lo, x);
+			at = put(at, s);
+			if (add) {
+				sprintf(s, "SUB R%d,R%d,R%d", lo, x, hi);
+				at = put(at, s);
+				sprintf(s, "ADD R%d,R%d,R%d,LSR#1", hi, hi, lo);
+				at = put(at, s);
+				shift--;
+			}
+			if (shift > 0) {
+				sprintf(s, "MOV R%d,R%d,LSR#%d", hi, hi, shift);
+				at = put(at, s);
+			}
+		}
+		if (live & BIT(2)) {
+			sprintf(s, "MOV R%d,#%ld", lo, d);
+			at = put(at, s);
+			sprintf(s, "MUL R%d,R%d,R%d", tmp, lo, hi);
+			at = put(at, s);
+			sprintf(s, "SUB R2,R%d,R%d", x, tmp);
+			at = put(at, s);
+		}
+		if (hi != 3 && (live & BIT(3))) {
+			sprintf(s, "MOV R3,R%d", hi);
+			at = put(at, s);
+		}
+		analyze();
+		i = at;
+	}
+}
+
+/* Only the low bits of a register are stored: do not clear the others. */
+static void narrow_stores(void)
+{
+	int i, k, t, x, bits;
+	char zero[16], left[16], right[2][16];
+	bool pair;
+
+	for (i = 1; i < nlines; i++) {
+		if (line[i].kind != STORE || line[i].conditional)
+			continue;
+		if (strncmp(line[i].text, "STR.B ", 6) == 0)
+			bits = 24;
+		else if (strncmp(line[i].text, "STRH ", 5) == 0)
+			bits = 16;
+		else
+			continue;
+		t = line[i].reg[0];
+		for (k = 1; k < line[i].nregs; k++)
+			if (line[i].reg[k] == t)
+				break;
+		if (k < line[i].nregs)
+			continue;
+		for (k = i - 1; k >= 0 && !ends_block(&line[k])
+		    && !((line[k].defs | line[k].uses) & BIT(t)); k--)
+			;
+		if (k < 0 || !is(&line[k], bits == 24 && strncmp(line[k].text, "AND", 3) == 0
+		    ? "AND" : "MOV", 2) || line[k].reg[0] != t || last_use(k, t) != i)
+			continue;
+		sprintf(zero, ",#255");
+		sprintf(left, ",LSL#%d", bits);
+		sprintf(right[0], ",ASR#%d", bits);
+		sprintf(right[1], ",LSR#%d", bits);
+		x = line[k].reg[1];
+		pair = false;
+		if (strcmp(line[k].text + 7, zero) == 0 && line[k].text[0] == 'A')
+			;
+		else if ((strcmp(line[k].text + 7, right[0]) == 0
+			|| strcmp(line[k].text + 7, right[1]) == 0) && k > 0
+		    && is(&line[k - 1], "MOV", 2) && strcmp(line[k - 1].text + 7, left) == 0
+		    && line[k - 1].reg[0] == x && (x == t || !(line[k].live & BIT(x)))) {
+			pair = true;
+			x = line[k - 1].reg[1];
+		} else
+			continue;
+		{
+			int j;
+
+			for (j = k + 1; j < i; j++)
+				if (line[j].defs & BIT(x))
+					break;
+			if (j < i || x >= SP)
+				continue;
+		}
+		line[i].reg[0] = x;
+		masks(&line[i]);
+		erase(k);
+		i--;
+		if (pair) {
+			erase(k - 1);
+			i--;
+		}
+		analyze();
+	}
+}
+
+/* The first test of a loop that counts: MOV R,#n : CMP R,#m : Bcc */
+static void known_tests(void)
+{
+	int i;
+	long n, m;
+	bool taken;
+	char s[2 * MAXTEXT];
+
+	for (i = 0; i + 2 < nlines; i++) {
+		struct line *b = &line[i + 2];
+
+		if (!loads_number(&line[i], &n) || !is(&line[i + 1], "CMP", 1)
+		    || line[i + 1].reg[0] != line[i].reg[0] || !number(&line[i + 1], &m)
+		    || b->kind != BRANCH || !b->conditional || (b->live & FLAGS))
+			continue;
+		if (strncmp(b->text, "BGE ", 4) == 0)
+			taken = n >= m;
+		else if (strncmp(b->text, "BGT ", 4) == 0)
+			taken = n > m;
+		else if (strncmp(b->text, "BLE ", 4) == 0)
+			taken = n <= m;
+		else if (strncmp(b->text, "BLT ", 4) == 0)
+			taken = n < m;
+		else if (strncmp(b->text, "BEQ ", 4) == 0)
+			taken = n == m;
+		else if (strncmp(b->text, "BNE ", 4) == 0)
+			taken = n != m;
+		else
+			continue;
+		if (taken) {
+			sprintf(s, "BAL %s", b->target);
+			set(b, s);
+		} else
+			erase(i + 2);
+		erase(i + 1);
+		analyze();
+	}
+}
+
+/* Labels that no branch uses would only hide what is next to each other. */
+static void unused_labels(void)
+{
+	int i, k;
+	bool *used = calloc(nlines + 1, sizeof *used);
+
+	if (used == 0)
+		return;
+	for (i = 0; i < nlines; i++)
+		if (line[i].kind == BRANCH) {
+			/* of several labels, use the last */
+			for (k = line[i].to; k + 1 < nlines && line[k + 1].kind == LABEL; k++)
+				;
+			if (k != line[i].to) {
+				strcpy(strchr(line[i].text, ' ') + 1, line[k].target);
+				strcpy(line[i].target, line[k].target);
+				line[i].to = k;
+			}
+			used[k] = true;
+		}
+	for (i = k = 0; i < nlines; i++)
+		if (line[i].kind != LABEL || used[i])
+			line[k++] = line[i];
+	nlines = k;
+	free(used);
+	analyze();
+}
+
+/* The frame */
+
+static bool has(const struct line *l, int r)
+{
+	int i;
+
+	for (i = 1; i < l->nregs; i++)
+		if (l->reg[i] == r)
+			return true;
+	return false;
+}
+
+struct frame
+{
+	int body;		/* the first line after the prologue */
+	unsigned saved;		/* register variables */
+	long locals;
+};
+
+/* STMFD R12<,{..,R13,R14} : ADD R13,R12,#n, or
+ * STMFD R12<,{R13,R14} : MOV R13,R12 : SUB R12,R12,#n : STMFD R12<,{..} */
+static bool prologue(struct frame *f)
+{
+	int i, k;
+	long n;
+
+	f->saved = 0;
+	f->locals = 0;
+	if (nlines < 3 || line[0].kind != PUSH || !has(&line[0], FP) || !has(&line[0], LR))
+		return false;
+	for (k = 1; k < line[0].nregs; k++)
+		if (line[0].reg[k] < SP)
+			f->saved |= BIT(line[0].reg[k]);
+	n = 4 * (line[0].nregs - 3);
+	i = 1;
+	if (line[0].nregs == 3) {
+		if (!is(&line[1], "MOV", 2) || line[1].reg[0] != FP || line[1].reg[1] != SP)
+			return false;
+	} else {
+		if (!is(&line[1], "ADD", 2) || line[1].reg[0] != FP || line[1].reg[1] != SP
+		    || !number(&line[1], &f->locals) || f->locals != n)
+			return false;
+		f->locals = 0;
+	}
+	i = 2;
+	if (is(&line[i], "SUB", 2) && line[i].reg[0] == SP && line[i].reg[1] == SP) {
+		if (!number(&line[i], &f->locals))
+			return false;
+		i++;
+		if (f->saved == 0 && i < nlines && line[i].kind == PUSH) {
+			for (k = 1; k < line[i].nregs; k++)
+				f->saved |= BIT(line[i].reg[k]);
+			if (f->saved & ~SAVED)
+				f->saved = 0;
+			else
+				i++;
+		}
+	}
+	f->body = i;
+	return (f->saved & ~SAVED) == 0;
+}
+
+/* Lines of the epilogue that ends in line i */
+static int epilogue(int i, const struct frame *f)
+{
+	int k;
+	unsigned regs = 0;
+
+	for (k = 1; k < line[i].nregs; k++)
+		regs |= BIT(line[i].reg[k]);
+	if (regs == (f->saved | BIT(FP) | BIT(PC)) && f->saved != 0)
+		return 1;
+	if (regs != (BIT(FP) | BIT(PC)) || i < 2 || !is(&line[i - 1], "MOV", 2)
+	    || line[i - 1].reg[0] != SP || line[i - 1].reg[1] != FP)
+		return 0;
+	if (f->saved == 0)
+		return 2;
+	if (line[i - 2].kind != POP)
+		return 0;
+	for (k = 1, regs = 0; k < line[i - 2].nregs; k++)
+		regs |= BIT(line[i - 2].reg[k]);
+	return regs == f->saved ? 3 : 0;
+}
+
+static void list(char *s, unsigned regs)
+{
+	int r;
+
+	for (r = 0; r < 16; r++)
+		if (regs & BIT(r))
+			s += sprintf(s, "%sR%d", s[-1] == '{' ? "" : ",", r);
+	strcpy(s, "}");
+}
+
+/* Give the function another list of registers to save. */
+static void save_registers(struct frame *f, unsigned saved)
+{
+	int i, n, regs = 0;
+	unsigned r;
+	char s[2 * MAXTEXT];
+
+	if (saved == f->saved)
+		return;
+	for (r = saved; r != 0; r &= r - 1)
+		regs++;
+	for (i = nlines - 1; i >= f->body; i--) {
+		if (line[i].kind != RETURN)
+			continue;
+		for (n = epilogue(i, f); n > 0; n--)
+			erase(i--);
+		i++;
+		n = i;
+		if (saved != 0) {
+			strcpy(s, "LDMFD R12<,{");
+			list(s + strlen(s), f->locals == 0 ? saved | BIT(FP) | BIT(PC) : saved);
+			n = put(n, s);
+		}
+		if (saved == 0 || f->locals != 0) {
+			n = put(n, "MOV R12,R13");
+			put(n, "LDMFD R12<,{R13,R15}");
+		}
+	}
+	for (i = 0; i < f->body; i++)
+		erase(0);
+	if (f->locals == 0 && saved != 0) {
+		strcpy(s, "STMFD R12<,{");
+		list(s + strlen(s), saved | BIT(FP) | BIT(LR));
+		i = put(0, s);
+		sprintf(s, "ADD R13,R12,#%d", 4 * regs);
+		i = put(i, s);
+	} else {
+		i = put(0, "STMFD R12<,{R13,R14}");
+		i = put(i, "MOV R13,R12");
+		if (f->locals != 0) {
+			sprintf(s, "SUB R12,R12,#%ld", f->locals);
+			i = put(i, s);
+		}
+		if (saved != 0) {
+			strcpy(s, "STMFD R12<,{");
+			list(s + strlen(s), saved);
+			i = put(i, s);
+		}
+	}
+	f->body = i;
+	f->saved = saved;
+	analyze();
+}
+
+/* A loop without calls */
+static bool has_loop(void)
+{
+	int i, k;
+
+	for (i = 0; i < nlines; i++)
+		if (line[i].kind == BRANCH && line[i].to < i) {
+			for (k = line[i].to; k < i && line[k].kind != CALL; k++)
+				;
+			if (k == i)
+				return true;
+		}
+	return false;
+}
+
+/* The bytes that a routine takes from the stack, or -1 */
+static int pops(const char *name)
+{
+	static const char *const none[] = {
+		".adf", ".sbf", ".mlf", ".dvf", ".ngf", ".cmf", ".cff", ".cif", ".cfi",
+		".cuf", ".cfu", 0
+	};
+	int i;
+
+	if (*name == '_')
+		return 0;	/* C: the caller takes them */
+	if (strcmp(name, ".cai") == 0)
+		return 4;
+	if (strcmp(name, ".dvi") == 0 || strcmp(name, ".dvu") == 0)
+		return 8;
+	for (i = 0; none[i] != 0; i++)
+		if (strncmp(name, none[i], 4) == 0)
+			return 0;
+	return -1;
+}
+
+/* Find for each line how many bytes are on the stack below the frame. */
+static bool depths(const struct frame *f, int *depth)
+{
+	int i, d = 0, next;
+	long n;
+	bool again, known;
+
+	for (i = 0; i < nlines; i++)
+		depth[i] = -1;
+	depth[f->body] = 0;
+	do {
+		again = false;
+		known = false;
+		for (i = f->body; i < nlines; i++) {
+			const struct line *l = &line[i];
+
+			if (known) {
+				if (depth[i] >= 0 && depth[i] != d)
+					return false;
+				depth[i] = d;
+			} else if (depth[i] < 0)
+				continue;
+			known = true;
+			d = next = depth[i];
+			if (l->kind == RETURN) {
+				known = false;
+				continue;
+			}
+			/* in an epilogue */
+			if ((l->kind == POP && i + 2 < nlines && line[i + 2].kind == RETURN
+				&& epilogue(i + 2, f) == 3)
+			    || (i + 1 < nlines && line[i + 1].kind == RETURN
+				&& epilogue(i + 1, f) >= 2))
+				continue;
+			if (l->kind == PUSH)
+				next += 4 * (l->nregs - 1);
+			else if (l->kind == POP)
+				next -= 4 * (l->nregs - 1);
+			else if (l->kind == CALL) {
+				if (pops(l->target) < 0)
+					return false;
+				next -= pops(l->target);
+			} else if (l->defs & BIT(SP)) {
+				if (!is(l, "ADD", 2) || l->reg[1] != SP || !number(l, &n)
+				    || n < 0 || n % 4 != 0)
+					return false;
+				next -= n;
+			}
+			if (next < 0)
+				return false;
+			d = next;
+			if (l->kind == BRANCH) {
+				if (depth[l->to] < 0) {
+					depth[l->to] = d;
+					if (l->to < i)
+						again = true;
+				} else if (depth[l->to] != d)
+					return false;
+				known = l->conditional;
+			}
+		}
+	} while (again);
+	return true;
+}
+
+/* Can registers be restored from the stack pointer at each return? Without
+ * saved registers, arguments of a call can still be on the stack. */
+static bool balanced(const struct frame *f)
+{
+	int i, n, *depth = malloc((nlines + 1) * sizeof *depth);
+	bool good = depth != 0 && (f->saved != 0 || depths(f, depth));
+
+	for (i = f->body; good && i < nlines; i++)
+		if (line[i].kind == RETURN) {
+			n = epilogue(i, f);
+			if (n == 0 || (f->saved == 0 && depth[i - n + 1] > 0))
+				good = false;
+		}
+	free(depth);
+	return good;
+}
+
+static void small_frame(struct frame *f)
+{
+	static const int order[] = { 3, 2, 1, 8, 0, 14 };
+	int i, k, n, r, *depth = 0;
+	unsigned used = 0, keep;
+	bool frame = false, negative = false, leaf = true;
+	long offset, moved, limit;
+	char s[2 * MAXTEXT];
+
+	for (i = f->body; i < nlines; i++) {
+		if (line[i].kind == CALL)
+			leaf = false;
+		if (line[i].kind == RETURN && epilogue(i, f) == 0)
+			return;
+	}
+	for (i = f->body; i < nlines; i++) {
+		struct line *l = &line[i];
+
+		/* the epilogue is not part of the body */
+		for (n = 0; n < 3 && i + n < nlines; n++)
+			if (line[i + n].kind == RETURN && epilogue(i + n, f) == n + 1)
+				break;
+		if (n < 3 && i + n < nlines) {
+			i += n;
+			continue;
+		}
+		for (k = 0; k < l->nregs; k++) {
+			used |= BIT(l->reg[k]);
+			if (l->reg[k] == SP && l->kind != PUSH && l->kind != POP
+			    && (l->kind != STORE || k == 0) && (l->kind != LOAD || k == 0)
+			    && !(l->defs & BIT(SP)))
+				frame = true;	/* its value is used */
+			if (l->reg[k] == FP) {
+				char *p = strchr(l->text, '[');
+
+				/* only [R13,#n] */
+				if (p == 0 || p[1] != k + 1 || strncmp(p + 2, ",#", 2) != 0
+				    || (l->kind != LOAD && l->kind != STORE)
+				    || p[strlen(p) - 1] != ']')
+					frame = true;
+				else if (atol(p + 4) < 0)
+					negative = true;
+			}
+		}
+	}
+
+	/* registers that need not be saved */
+	keep = f->saved;
+	for (r = 4; r <= 10; r++) {
+		if (!(keep & BIT(r)))
+			continue;
+		if (used & BIT(r)) {
+			if (!leaf)
+				continue;
+			for (n = 0; n < 6; n++)
+				if (!(used & BIT(order[n])))
+					break;
+			if (n == 6)
+				continue;
+			for (i = f->body; i < nlines; i++) {
+				for (k = 0; k < line[i].nregs; k++)
+					if (line[i].reg[k] == r && line[i].kind != RETURN
+					    && !(line[i].kind == POP && i + 2 < nlines
+						&& line[i + 2].kind == RETURN
+						&& epilogue(i + 2, f) == 3))
+						line[i].reg[k] = order[n];
+				masks(&line[i]);
+			}
+			used |= BIT(order[n]);
+		}
+		keep &= ~BIT(r);
+	}
+	analyze();
+	save_registers(f, keep);
+	if (frame)
+		return;
+
+	/* no frame pointer: find the parameters from the stack pointer */
+	depth = malloc((nlines + 1) * sizeof *depth);
+	if (depth == 0 || !depths(f, depth)) {
+		free(depth);
+		return;
+	}
+	keep = f->saved;
+	if (keep != 0 || !leaf || (used & BIT(LR)))
+		keep |= BIT(LR);
+	moved = -8;
+	for (r = 0; r < 16; r++)
+		if (keep & BIT(r))
+			moved += 4;
+	/* The registers were below the variables. Now they are above them. */
+	for (i = f->body; i < nlines; i++) {
+		struct line *l = &line[i];
+		char *p = strchr(l->text, '[');
+
+		if (depth[i] < 0 || (l->kind != LOAD && l->kind != STORE) || p == 0
+		    || !(l->uses & BIT(FP)))
+			continue;
+		offset = atol(p + 4);
+		limit = l->text[3] == ' ' || l->text[3] == '.' ? 4000 : 250;
+		if (offset + (offset < 0 ? 0 : moved) + f->locals + depth[i] > limit) {
+			free(depth);
+			return;
+		}
+	}
+	for (i = nlines - 1; i >= f->body; i--) {
+		struct line *l = &line[i];
+		long drop;
+
+		if (l->kind == RETURN) {
+			int d;
+
+			n = epilogue(i, f);
+			d = depth[i - n + 1];
+			while (--n > 0)
+				erase(i--);
+			drop = (negative ? f->locals : 0) + (d > 0 ? d : 0);
+			if (keep != 0) {
+				strcpy(s, "LDMFD R12<,{");
+				list(s + strlen(s), (keep & ~BIT(LR)) | BIT(PC));
+				set(&line[i], s);
+			} else {
+				memset(&line[i], 0, sizeof *line);
+				line[i].kind = RETURN;
+				line[i].to = -1;
+				strcpy(line[i].text, "MOV R15,R14");
+				masks(&line[i]);
+			}
+			if (drop != 0) {
+				sprintf(s, "ADD R12,R12,#%ld", drop);
+				insert(i, s);
+			}
+			continue;
+		}
+		for (k = 0; k < l->nregs; k++)
+			if (l->reg[k] == FP) {
+				char *p = strchr(l->text, '[');
+
+				offset = atol(p + 4);
+				offset += (negative ? f->locals : 0) + (offset < 0 ? 0 : moved)
+				    + (depth[i] > 0 ? depth[i] : 0);
+				l->reg[k] = SP;
+				if (offset == 0)
+					strcpy(p + 2, "]");
+				else
+					sprintf(p + 2, ",#%ld]", offset);
+				masks(l);
+			}
+	}
+	free(depth);
+	for (i = 0; i < f->body; i++)
+		erase(0);
+	i = 0;
+	if (keep != 0) {
+		strcpy(s, "STMFD R12<,{");
+		list(s + strlen(s), keep);
+		i = put(i, s);
+	}
+	if (negative && f->locals != 0) {
+		sprintf(s, "SUB R12,R12,#%ld", f->locals);
+		i = put(i, s);
+	}
+	f->body = i;
+	analyze();
+}
+
+/* The function is complete. */
+static bool improve(void)
+{
+	struct frame f;
+	char s[2 * MAXTEXT];
+	int i;
+
+	if (unknown || nlines == 0 || nlines > MAXLINES
+	    || (line[nlines - 1].kind != RETURN && (line[nlines - 1].kind != BRANCH
+		|| line[nlines - 1].conditional))
+	    || !analyze() || !prologue(&f))
+		return false;
+	/* only this puts a part of the result in R2 */
+	three = false;
+	for (i = 0; i < nlines; i++)
+		if (line[i].kind == POP && line[i].nregs == 4 && line[i].reg[3] == 2)
+			three = true;
+	for (i = 0; i < nlines; i++)
+		if (line[i].kind == RETURN) {
+			line[i].uses = 0;
+			masks(&line[i]);
+		}
+	unused_labels();
+	divisions();
+	while (remove_copies())
+		;
+	combine();
+	narrow_stores();
+	joins();
+	while (remove_copies())
+		;
+	rotate();
+	known_tests();
+	unused_labels();
+	pack();
+	/* Offer all registers to the loops. small_frame() returns the others. */
+	if (has_loop() && prologue(&f)) {
+		if (balanced(&f))
+			save_registers(&f, SAVED);
+		loops(f.saved);
+		loops(f.saved);
+	}
+	while (remove_copies())
+		;
+	conditional();
+	unused_labels();
+	if (prologue(&f))
+		small_frame(&f);
+	for (i = 0; i < nlines; i++) {
+		print(&line[i], s);
+		puts(s);
+	}
+	return true;
+}
+
+static void flush(void)
+{
+	if (!improve())
+		fwrite(raw, 1, rawlength, stdout);
+	rawlength = 0;
+	nlines = 0;
+	collecting = unknown = false;
+}
+
+void function_end(void)
+{
+	if (collecting)
+		flush();
+}
+
+void function_line(const char *s)
+{
+	size_t n = strlen(s);
+	char text[MAXTEXT];
+
+	/* a function starts with its frame and ends before a directive or the
+	 * label of something else */
+	if (collecting && *s != 'I' && !isupper((unsigned char) *s))
+		flush();
+	if (!collecting) {
+		if (strncmp(s, "STMFD R12<,{", 12) != 0 || strstr(s, "R13,R14}") == 0) {
+			fputs(s, stdout);
+			return;
+		}
+		collecting = true;
+	}
+	if (rawlength + n + 1 > rawsize) {
+		rawsize = 2 * (rawlength + n + 1);
+		raw = realloc(raw, rawsize);
+		if (raw == 0) {
+			fprintf(stderr, "out of memory\n");
+			exit(1);
+		}
+	}
+	memcpy(raw + rawlength, s, n + 1);
+	rawlength += n;
+	if (unknown)
+		return;
+	if (n == 0 || n >= MAXTEXT || s[n - 1] != '\n' || nlines > MAXLINES) {
+		unknown = true;
+		return;
+	}
+	memcpy(text, s, n - 1);
+	text[n - 1] = '\0';
+	{
+		struct line l;
+
+		if (!parse(text, &l))
+			unknown = true;
+		else
+			insert(nlines, text);
+	}
+}
