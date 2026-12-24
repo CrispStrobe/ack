@@ -197,7 +197,10 @@ def check(description, header):
     }
     if not instructions:
         raise SchemaError(f"no EM instruction definitions found in {header}")
-    validate(config, schema(instructions, config["word_size"]))
+    rules = schema(instructions, config["word_size"])
+    if "split_double_variables" in config:
+        rules["split_double_variables"] = boolean
+    validate(config, rules)
     if config["pointer_size"] not in (config["word_size"], 2 * config["word_size"]):
         fail("pointer_size", config.lines["pointer_size"],
              "must equal word_size or twice word_size")

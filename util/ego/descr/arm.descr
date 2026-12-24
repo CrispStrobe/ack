@@ -5,6 +5,9 @@
 word_size = 4;
 pointer_size = 4;
 
+/* Keep the two words of a 64-bit variable in registers of their own. */
+split_double_variables = true;
+
 register_allocation = {
     registers = {
         general = 6;

@@ -206,6 +206,12 @@ next_option: /* to allow combined one-char options */
 						else
 							flt_unordered_compare = sz;
 						break;
+					case 'c': /* load double-word constants by word, low word first in memory */
+						if (sz != 0 && sz != 1)
+							error("-Vc expects 0 or 1");
+						else
+							dword_cst_by_word = sz;
+						break;
 					case 'r': /* adjust bitfields right	*/
 #ifndef NOBITFIELD
 						options['r'] = 1;

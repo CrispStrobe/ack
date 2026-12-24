@@ -726,7 +726,7 @@ pat lol dec stl		inreg($1)==reg_any && inreg($3)==reg_any
     kills local %ind==$3
     gen SUB {LOCAL, $3}, {LOCAL, $1}, {fitcon, 1}
 
-pat lol ngi stl 	inreg($1)==reg_any && inreg($3)==reg_any
+pat lol ngi stl 	inreg($1)==reg_any && inreg($3)==reg_any && $2==4
     kills local %ind==$3
     gen RSB {LOCAL, $3}, {LOCAL, $1}, {fitcon, 0}
 

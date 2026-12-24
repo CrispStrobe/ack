@@ -80,6 +80,24 @@ REPEATED = """\
 10 74565 100000 0 0 7 550 984 77
 12 74565 100000 0 0 9 550 1148 77
 """
+PAIRS = """\
+0:80000000 0:80000000 2:fffffffd 0:0 125b2:800fee08 0:0 0:0 80000000
+0:1 ffffffff:ffffffff 1:0 0:0 ffffffff:0 0:80000000 0:0 0:0 ffffffff:ffffffff 80000000:0 0 0 1 0 1 0
+0:ffffffff 0:1 5:fffffff6 0:1 46ae7:229fe5 0:0 ffffffff:ffffffff ffffffff
+0:2 0:0 1:1 0:0 ffffffff:1 0:80000001 1234567:89abcdef 0:1 ffffffff:ffffffff 80000000:0 0 0 1 0 1 0
+fffffff9:fffffffc 0:1 3:fffffffe 20807ff:fffffffc 24f41:f1408 1:fffffffb 0:1 1
+0:0 ffffffff:fffffffe 0:ffffffff ffffffff:0 ffffffff:ffffffff ffffffff:7fffffff fedcba98:76543211 7fffffff:80000001 ffffffff:ffffffff 80000000:0 1 0 1 0 0 1
+ffffffff:fffffffe 0:80000000 fffffff5:7ffffffd 0:83060400 fffbda03:fee08 0:0 ffffffff:80000000 ffffffff
+0:80000001 0:7fffffff 1:80000000 0:0 ffffffff:80000000 0:0 c4d5e6f7:80000000 0:80000000 ffffffff:ffffffff 80000000:0 0 0 1 1 0 0
+b7119350:480e32db 0:f 6cd97a4:26c54304 1:60c07fc 1cdf1a7d:4425b87d 0:0 ffffffff:1 88888888
+1:0 0:fffffffe 1:ffffffff 0:0 ffffffff:ffffffff 0:7fffffff 88888887:76543211 0:80000001 ffffffff:ffffffff 80000000:0 0 0 1 0 0 0
+fffffc9a:0 1:0 a:fffffffd 1:60c0800 e7704:fee08 0:0 ffffffff:0 0
+1:1 0:ffffffff 2:0 1:0 ffffffff:0 1:80000000 89abcdef:0 1:0 ffffffff:ffffffff 80000000:0 0 1 1 0 0 0
+ffffcb39:ffffe27a 0:1 1:3 20807fe:f9f3f800 fff4cc90:346cc7 1:fffffffb 1:0 1
+ffffffff:1 fffffffe:ffffffff 0:0 ffffffff:0 ffffffff:0 ffffffff:80000000 76543211:0 7fffffff:0 ffffffff:ffffffff 80000000:0 1 0 0 0 0 0
+ffffffff:ffffd1a7 0:f a437967:ea4bcdf4 12a26b8:51eb851c eb507b37:3bc3d0cd 0:1b4e819 fedcba98:76543211 0
+1234567:89abcdf0 1234567:89abcdee 1234568:89abcdef 1234567:0 ffffffff:89abcdef 1234567:9abcdef dca5e208:90f2a521 1234567:80000001 ffffffff:ffffffff 80000000:0 0 1 1 0 0 0
+"""
 TAILS = """\
 -3 1 15 0 0 0 48
 -2 1 57 0 0 -1294967296 1374
@@ -320,6 +338,7 @@ PROGRAMS = [
     ("tails", "tails.c", TAILS),
     ("repeated", "repeated.c", REPEATED),
     ("pointers", "pointers.c", POINTERS),
+    ("pairs", "pairs.c", PAIRS),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),
@@ -352,13 +371,15 @@ def main():
     only = set(args.only.split(",")) if args.only else None
 
     failures = 0
-    for name, source, expected in PROGRAMS:
-        if only and name not in only:
-            continue
+    # -O4 adds the global optimizer.
+    programs = [(name + level, level, source, expected)
+                for name, source, expected in PROGRAMS if not only or name in only
+                for level in ("-O", "-O4")]
+    for name, level, source, expected in programs:
         src = HERE / source
         exe = output / (name + ".exe")
         exe.unlink(missing_ok=True)
-        compiled = run([ack, "-m" + args.platform, "-O", "-o", exe, src], env, output)
+        compiled = run([ack, "-m" + args.platform, level, "-o", exe, src], env, output)
         if compiled.returncode != 0:
             failures += 1
             print("FAIL %s: compile failed\n%s" % (name, compiled.stderr))
@@ -379,10 +400,10 @@ def main():
             if executed.stderr:
                 print("  stderr:\n    " + executed.stderr.replace("\n", "\n    "))
     if failures:
-        print("\n%d of %d program(s) failed on %s"
-              % (failures, len(only or PROGRAMS), args.platform))
+        print("\n%d of %d test(s) failed on %s"
+              % (failures, len(programs), args.platform))
         return 1
-    print("\nall %d program(s) passed on %s" % (len(only or PROGRAMS), args.platform))
+    print("\nall %d test(s) passed on %s" % (len(programs), args.platform))
     return 0
 
 
