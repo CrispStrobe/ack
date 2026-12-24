@@ -624,6 +624,7 @@ int regtype(struct type* tp)
 			return tp->tp_size == word_size ? reg_any : -1;
 		case INT:
 		case LONG:
+		case LNGLNG:
 			return reg_any;
 		case FLOAT:
 		case DOUBLE:

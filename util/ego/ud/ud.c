@@ -30,6 +30,7 @@
 #include "ud_defs.h"
 #include "ud_const.h"
 #include "ud_copy.h"
+#include "ud_split.h"
 
 /* core allocation macros */
 #define newudbx()  (bext_p) newstruct(bext_ud)
@@ -41,10 +42,14 @@ int Svalue, Svariable;
 
 cond_p globl_cond_tab, local_cond_tab;
 
+static int split_variables; /* split double-word variables? */
+
 static void ud_machinit(config_t* config)
 {
 	globl_cond_tab = mach_condtab(mach_setting(config, "constant_propagation.global_access"));
 	local_cond_tab = mach_condtab(mach_setting(config, "constant_propagation.local_access"));
+	/* optional: most machines do without */
+	config_lookup_bool(config, "split_double_variables", &split_variables);
 }
 
 static bool test_cond(short cond, offset val)
@@ -502,6 +507,8 @@ void ud_optimize(void* vp)
 
 	if (IS_ENTERED_WITH_GTO(p))
 		return;
+	if (split_variables)
+		split_doubles(p);
 	ud_extend(p);
 	locals = (local_p*)0;
 	vardefs = (cset*)0;
