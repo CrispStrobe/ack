@@ -12,7 +12,18 @@ build_ncg(name="ncg", arch="arm")
 build_top(
     name="top",
     arch="arm",
-    srcs=["mach/arm/top/function.c", "mach/arm/top/function.h"],
+    extra_cflags=["-Wall", "-Wextra", "-Wshadow", "-Werror"],
+    srcs=[
+        "mach/arm/top/function.c",
+        "mach/arm/top/function.h",
+        "mach/arm/top/fn_internal.h",
+        "mach/arm/top/fn_parse.c",
+        "mach/arm/top/fn_reg.c",
+        "mach/arm/top/fn_loop.c",
+        "mach/arm/top/fn_arith.c",
+        "mach/arm/top/fn_frame.c",
+        "mach/arm/top/fn_verify.c",
+    ],
 )
 build_plat_libs(name="plat_libs", arch="arm", plat="linuxarm")
 

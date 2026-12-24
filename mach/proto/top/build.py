@@ -1,15 +1,27 @@
 from build.ab import Rule, Targets
-from build.c import cprogram
+from build.c import clibrary, cprogram
 from util.topgen.build import topgen
 
 
 @Rule
-def build_top(self, name, arch, srcs: Targets = None):
+def build_top(self, name, arch, srcs: Targets = None, extra_cflags=None):
     t = topgen(name=f"{self.localname}_topgen", src=f"mach/{arch}/top/table")
+
+    extra_srcs = list(srcs or [])
+    extra_deps = []
+    if extra_srcs and extra_cflags:
+        extra_lib = clibrary(
+            name=f"{self.localname}_extra",
+            cflags=list(extra_cflags),
+            srcs=extra_srcs,
+        )
+        extra_srcs = []
+        extra_deps = [extra_lib]
 
     cprogram(
         replaces=self,
-        deps=["modules/src/data"],
+        cflags=[f"-Imach/{arch}/top"],
+        deps=["modules/src/data"] + extra_deps,
         srcs=[
             "mach/proto/top/queue.c",
             "mach/proto/top/queue.h",
@@ -17,5 +29,5 @@ def build_top(self, name, arch, srcs: Targets = None):
             "mach/proto/top/top.h",
             t,
         ]
-        + (srcs or []),
+        + extra_srcs,
     )
