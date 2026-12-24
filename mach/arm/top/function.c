@@ -3132,6 +3132,39 @@ static void ranges(void)
 	}
 }
 
+/* MOV Rd,#n where Rd is already n */
+static void repeated_numbers(void)
+{
+	bool known[SP];
+	long long value[SP], n;
+	int i, r;
+
+	memset(known, 0, sizeof known);
+	for (i = 0; i < nlines; i++) {
+		struct line *l = &line[i];
+
+		if (l->kind == LABEL || l->kind == CALL || l->table) {
+			memset(known, 0, sizeof known);
+			continue;
+		}
+		if (loads_number(l, &n) && !l->conditional && !(l->defs & FLAGS)
+		    && l->reg[0] < SP) {
+			r = l->reg[0];
+			if (known[r] && value[r] == n) {
+				erase(i--);
+				continue;
+			}
+			known[r] = true;
+			value[r] = n;
+			continue;
+		}
+		for (r = 0; r < SP; r++)
+			if (l->defs & BIT(r))
+				known[r] = false;
+	}
+	analyze();
+}
+
 /* An ordinary line that is the same in two places */
 static bool same_line(const struct line *a, const struct line *b)
 {
@@ -3247,6 +3280,7 @@ static bool improve(void)
 	ranges();
 	while (remove_copies())
 		;
+	repeated_numbers();
 	share_tails();
 	conditional();
 	unused_labels();
