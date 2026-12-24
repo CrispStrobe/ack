@@ -28,6 +28,7 @@ allsets = {
         "tests/plat/bugs/byte-struct-copy,c,.c",
         "tests/plat/bugs/many-labels,c,-O3,.c",
         "tests/plat/bugs/two-values-between-blocks,c,-O3,.c",
+        "tests/plat/bugs/switch-same-cases,c,-O3,.c",
     ],
     "core": [
         "tests/plat/core/aar,e,.e",
@@ -95,6 +96,7 @@ allsets = {
         "tests/plat/long-long/llcmp,e,.c",
         "tests/plat/long-long/llconvert,e,.c",
         "tests/plat/long-long/lldivrem,e,.c",
+        "tests/plat/long-long/llfirstloop,e,-O3,.c",
         "tests/plat/long-long/llmul,e,.c",
         "tests/plat/long-long/llshift,e,.c",
         "tests/plat/long-long/llswitch,e,.c",

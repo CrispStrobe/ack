@@ -40,7 +40,7 @@ class Generator:
         return (f"({sub()} {self.pick(['<', '>', '==', '>=', '<=', '!='])} {sub()}"
                 f" ? {sub()} : {sub()})")
 
-    def program(self, functions=10):
+    def program(self, functions=10, loops=4):
         lines = ['#include "output.h"', "typedef long long L;",
                  "static void hex64(L v) { hex((unsigned long)(int)(v >> 32)); "
                  "hex((unsigned long)(int)v); }",
@@ -52,10 +52,19 @@ class Generator:
             lines.append(f"L f{n}(int i, L a, L *p, L b) {{ L t = {self.expr(2, ['a', 'b'])}; "
                          f"{middle} return "
                          f"{self.expr(self.rnd.randint(1, 3), ['a', 'b', 't'])}; }}")
+        # the optimizers have to keep the way to the test of a first statement
+        for n in range(loops):
+            body = f"a = {self.expr(2, ['a', 'b'])};"
+            loop = self.pick([f"while (i--) {body}", f"for (; i > 0; i--) {body}",
+                              f"while (i > 0) {{ {body} i--; }}",
+                              f"do {body} while (i-- > 0);"])
+            lines.append(f"L w{n}(int i, L a, L *p, L b) {{ {loop} return a; }}")
         lines.append("int main(void) { int k; for (k = 0; k < 3; k++) {")
         for n in range(functions):
             lines.append(f"  hex64(f{n}(k * 7 + {n}, g[k] * {self.rnd.randint(-9, 9)}, g, "
                          f"{self.rnd.randint(-10**12, 10**12)}LL));")
+        for n in range(loops):
+            lines.append(f"  hex64(w{n}(k * 2, g[k], g, {self.rnd.randint(-10**12, 10**12)}LL));")
         lines.append("  hex64(g0); hex64(g[0]); hex64(g[1]); hex64(g[2]); hex64(g[3]);")
         lines.append("  } end(); return 0; }")
         return "\n".join(lines) + "\n"
