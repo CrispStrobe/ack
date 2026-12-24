@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
+#include <string.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -113,9 +114,13 @@ void init_ofiles(int firsttime)
 {
 	if (!firsttime)
 	{
+		size_t len;
+
 		fclose(mess_fp); /* old message file */
 		mess_fp = 0;
-		sprintf(mess_file, "%s_%ld", mess_file, mess_id);
+		len = strlen(mess_file);
+		if (len < sizeof(mess_file))
+			snprintf(mess_file + len, sizeof(mess_file) - len, "_%ld", mess_id);
 	}
 
 	/* Create messagefile */

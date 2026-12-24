@@ -28,8 +28,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--obj", type=Path, default=ROOT / ".obj/san",
                         help="Build object directory for sanitized host tools")
-    parser.add_argument("--plats", default="em44 linuxarm",
-                        help="Space-separated platforms to build (default: 'em44 linuxarm')")
+    parser.add_argument("--plats", default="em44 linuxarm atmega328p",
+                        help="Space-separated platforms to build (default: 'em44 linuxarm atmega328p')")
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1),
                         help="Parallel Ninja jobs")
     parser.add_argument("--skip-build", action="store_true",
@@ -71,6 +71,7 @@ def main():
     work = obj / "san-work"
     work.mkdir(parents=True, exist_ok=True)
     run_env = env | {"ACKDIR": str(staging)}
+    plats = set(args.plats.split())
 
     # Exercise C, Pascal, and Modula-2 across optimization levels on EM44.
     for opt in ("-O0", "-O1", "-O2", "-O3", "-O4", "-O6"):
@@ -87,8 +88,26 @@ def main():
         if "126" not in res.stdout:
             raise RuntimeError(f"unexpected {stem} output: {res.stdout!r}")
 
+    # Stress em_opt/em_opt2, ego, ncg/top, and mcg with generated C programs.
+    gen_py = ROOT / "tests/random-c/generate.py"
+    gen_inc = ROOT / "tests/random-c"
+    for seed in (1, 2, 3):
+        cfile = work / f"rand_{seed}.c"
+        gen = subprocess.run([sys.executable, str(gen_py), str(seed)],
+                             capture_output=True, text=True, check=True)
+        cfile.write_text(gen.stdout, encoding="utf-8")
+        if "linuxarm" in plats:
+            for opt in ("-O2", "-O4"):
+                run([ack, "-mlinuxarm", opt, f"-I{gen_inc}", "-c", cfile,
+                     "-o", work / f"rand_{seed}_arm_{opt.lstrip('-')}.o"],
+                    env=run_env, cwd=work)
+        if "atmega328p" in plats:
+            run([ack, "-matmega328p", "-O2", f"-I{gen_inc}", "-c", cfile,
+                 "-o", work / f"rand_{seed}_avr.o"],
+                env=run_env, cwd=work)
+
     # Exercise ARM codegen and whole-function optimizer under ASan+UBSan + verifier.
-    if "linuxarm" in args.plats.split() and shutil.which("qemu-arm"):
+    if "linuxarm" in plats and shutil.which("qemu-arm"):
         run([
             sys.executable,
             ROOT / "mach/arm/tests/run.py",
