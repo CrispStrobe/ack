@@ -3290,11 +3290,21 @@ static bool improve(void)
 	}
 	analyze();
 	shorten();
-	for (i = 0; i < nlines; i++)
+	for (i = 0; i < nlines; i++) {
+		/* A call through a pointer. R15 is two instructions ahead: at the
+		 * one after the jump. */
+		if (i + 1 < nlines && line[i].kind == PUSH && line[i].nregs == 2
+		    && line[i].reg[1] < SP && line[i + 1].kind == CALL
+		    && strcmp(line[i + 1].target, ".cai") == 0) {
+			printf("MOV R14,R15\nMOV R15,R%d\n", line[i].reg[1]);
+			i++;
+			continue;
+		}
 		if (!line[i].table || line[i].kind != BRANCH) {
 			print(&line[i], s);
 			puts(s);
 		}
+	}
 	return true;
 }
 

@@ -63,6 +63,13 @@ TABLES = """\
 1380771360
 """
 
+POINTERS = """\
+9 0 35 0
+-8 1 98 5
+18 14 162 -3
+12 1 225 -2
+12
+"""
 REPEATED = """\
 3 74565 100000 0 0 0 100 0 0
 4 74565 100000 0 0 1 100 164 0
@@ -312,6 +319,7 @@ PROGRAMS = [
     ("leftover", "leftover.c", LEFTOVER),
     ("tails", "tails.c", TAILS),
     ("repeated", "repeated.c", REPEATED),
+    ("pointers", "pointers.c", POINTERS),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),
