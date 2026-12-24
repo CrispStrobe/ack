@@ -12,6 +12,10 @@
  * - a function gets no frame pointer if the stack pointer is known everywhere,
  *   and without calls it uses registers that need not be saved.
  *
+ * A switch ends with a jump to an address from a table. The jump is kept with a
+ * branch to each label of the tables after it, which is not written: all
+ * conditional but the last. So these branches must stay as they are.
+ *
  * All other functions are written as they came.
  *
  * R12 is the stack pointer and R13 the frame pointer. R0-R3, R8, R11 and R14
@@ -48,6 +52,7 @@ struct line
 	int reg[MAXREGS];
 	bool def[MAXREGS];	/* else it is used */
 	bool conditional;
+	bool table;		/* the jump of a switch and its branches */
 	unsigned defs, uses;	/* with FLAGS */
 	unsigned live;		/* after the line */
 	char target[MAXTEXT];	/* of a branch, or the name of a label */
@@ -61,6 +66,8 @@ static size_t rawlength, rawsize;
 static char *aside;		/* constants between the lines */
 static size_t asidelength, asidesize;
 static bool collecting, unknown, constants;
+static char (*cases)[16];	/* the labels in tables */
+static int ncases, casesize, tables;
 static bool three;		/* a result in R0, R1 and R2 is possible */
 
 static const char *const conditions[] = {
@@ -197,6 +204,26 @@ static bool parse(const char *s, struct line *l)
 		return false;
 	memcpy(word, s, t - s);
 	word[t - s] = '\0';
+
+	/* the jump of a switch, and a branch to one of its labels */
+	if (strncmp(s, "MOV R15,R", 9) == 0) {
+		l->kind = COMPARE;
+		l->table = true;
+		l->nregs = 1;
+		l->reg[0] = atoi(s + 9);
+		strcpy(l->text, "MOV R15,\1");
+		masks(l);
+		print(l, back);
+		return l->reg[0] < SP && strcmp(back, s) == 0;
+	}
+	if (strcmp(word, "BTAB") == 0 || strcmp(word, "BLAST") == 0) {
+		l->kind = BRANCH;
+		l->table = true;
+		l->conditional = word[1] == 'T';
+		strcpy(l->text, s);
+		strcpy(l->target, t + 1);
+		return true;
+	}
 
 	/* branches */
 	if (strcmp(word, "BAL.L") == 0 || strcmp(word, "BAL") == 0
@@ -455,7 +482,7 @@ static bool analyze(void)
 
 static bool ends_block(const struct line *l)
 {
-	return l->kind == BRANCH || l->kind == RETURN || l->kind == LABEL
+	return l->table || l->kind == BRANCH || l->kind == RETURN || l->kind == LABEL
 	    || l->kind == CALL;
 }
 
@@ -798,6 +825,17 @@ static void combine(void)
 			sprintf(s, "MOV R%d,#%lld", b->reg[0], -n);
 			set(a, s);
 			erase(i + 1);
+			i--;	/* a CMP can follow */
+			analyze();
+			continue;
+		}
+		/* MOV Rt,#-n : CMP Rx,Rt. The assembler makes it CMN. */
+		if (is(a, "MOV", 1) && number(a, &n) && n < 0 && n >= -255
+		    && is(b, "CMP", 2) && strlen(b->text) == 7 && b->reg[1] == t
+		    && b->reg[0] != t && !(b->live & BIT(t))) {
+			sprintf(s, "CMP R%d,#%lld", b->reg[0], n);
+			set(a, s);
+			erase(i + 1);
 			analyze();
 			continue;
 		}
@@ -911,7 +949,7 @@ static int entry(int first, int last)
 	if (from < 0)
 		return line[first - 1].kind == RETURN || (line[first - 1].kind == BRANCH
 		    && !line[first - 1].conditional) ? -1 : first;
-	return from == first - 1 && !line[from].conditional ? from : -1;
+	return from == first - 1 && !line[from].conditional && !line[from].table ? from : -1;
 }
 
 /* The loop does not change what the line uses. */
@@ -1106,7 +1144,8 @@ static void rotate(void)
 
 		bool near;
 
-		if (line[i].kind != BRANCH || line[i].conditional || line[i].to >= i)
+		if (line[i].kind != BRANCH || line[i].conditional || line[i].table
+		    || line[i].to >= i)
 			continue;
 		top = line[i].to;
 		near = line[top + 2].to == i + 1;
@@ -1179,7 +1218,8 @@ static void conditional(void)
 	char name[3];
 
 	for (i = 0; i + 2 < nlines; i++) {
-		if (line[i].kind != BRANCH || !line[i].conditional || line[i].to <= i)
+		if (line[i].kind != BRANCH || !line[i].conditional || line[i].table
+		    || line[i].to <= i)
 			continue;
 		memcpy(name, line[i].text + 1, 2);
 		name[2] = '\0';
@@ -1570,6 +1610,8 @@ static void unused_labels(void)
 			/* of several labels, use the last */
 			for (k = line[i].to; k + 1 < nlines && line[k + 1].kind == LABEL; k++)
 				;
+			if (line[i].table)
+				k = line[i].to;
 			if (k != line[i].to) {
 				strcpy(strchr(line[i].text, ' ') + 1, line[k].target);
 				strcpy(line[i].target, line[k].target);
@@ -1757,6 +1799,10 @@ static int pops(const char *name)
 	};
 	int i;
 
+	if (strcmp(name, "_Csa") == 0 || strcmp(name, "_Csb") == 0)
+		return 8;
+	if (strcmp(name, "_Csa8") == 0 || strcmp(name, "_Csb8") == 0)
+		return 12;
 	if (*name == '_')
 		return 0;	/* C: the caller takes them */
 	if (strcmp(name, ".cai") == 0)
@@ -2206,7 +2252,7 @@ static void shorten(void)
 		}
 	/* a jump to a return */
 	for (i = 0; i < nlines; i++)
-		if (line[i].kind == BRANCH && !line[i].conditional
+		if (line[i].kind == BRANCH && !line[i].conditional && !line[i].table
 		    && line[i].to + 1 < nlines && line[line[i].to + 1].kind == RETURN) {
 			print(&line[line[i].to + 1], s);
 			if (strncmp(s, "LDMFD ", 6) == 0) {
@@ -2307,6 +2353,23 @@ static void shorten(void)
 	}
 }
 
+/* Add the branches of the switches. */
+static bool switches(void)
+{
+	char s[MAXTEXT];
+	int i, k, n = 0;
+
+	for (i = 0; i < nlines; i++)
+		if (line[i].table) {
+			n++;
+			for (k = 0; k < ncases; k++) {
+				sprintf(s, "%s %s", k == ncases - 1 ? "BLAST" : "BTAB", cases[k]);
+				insert(++i, s);
+			}
+		}
+	return n == tables;
+}
+
 /* The function is complete. */
 static bool improve(void)
 {
@@ -2314,7 +2377,7 @@ static bool improve(void)
 	char s[2 * MAXTEXT];
 	int i;
 
-	if (unknown || nlines == 0 || nlines > MAXLINES
+	if (unknown || nlines == 0 || nlines > MAXLINES || !switches()
 	    || (line[nlines - 1].kind != RETURN && (line[nlines - 1].kind != BRANCH
 		|| line[nlines - 1].conditional))
 	    || !analyze() || !prologue(&f))
@@ -2361,10 +2424,11 @@ static bool improve(void)
 	}
 	analyze();
 	shorten();
-	for (i = 0; i < nlines; i++) {
-		print(&line[i], s);
-		puts(s);
-	}
+	for (i = 0; i < nlines; i++)
+		if (!line[i].table || line[i].kind != BRANCH) {
+			print(&line[i], s);
+			puts(s);
+		}
 	return true;
 }
 
@@ -2391,7 +2455,7 @@ static void flush(void)
 	if (asidelength != 0)
 		fwrite(aside, 1, asidelength, stdout);
 	rawlength = asidelength = 0;
-	nlines = 0;
+	nlines = ncases = tables = 0;
 	collecting = unknown = constants = false;
 }
 
@@ -2437,8 +2501,35 @@ static bool name_labels(char *s)
 	return true;
 }
 
+/* A line of a table with the label s. False if it is something else. */
+static bool table_label(const char *s, bool first)
+{
+	size_t n = strcspn(s, "\n");
+	int i;
+
+	if (*s != 'I' || n >= sizeof *cases || strspn(s, "I0123456789abcdef") != n)
+		return false;
+	if (first)
+		tables++;
+	for (i = 0; i < ncases; i++)
+		if (strncmp(cases[i], s, n) == 0 && cases[i][n] == '\0')
+			return true;
+	if (ncases == casesize) {
+		casesize = casesize ? 2 * casesize : 64;
+		cases = realloc(cases, casesize * sizeof *cases);
+		if (cases == 0) {
+			fprintf(stderr, "out of memory\n");
+			exit(1);
+		}
+	}
+	memcpy(cases[ncases], s, n);
+	cases[ncases++][n] = '\0';
+	return true;
+}
+
 void function_line(const char *s)
 {
+	static bool first;	/* no label in this table yet */
 	size_t n = strlen(s);
 	char text[MAXTEXT + 16];
 
@@ -2449,7 +2540,11 @@ void function_line(const char *s)
 		constants = true;
 	if (constants) {
 		/* the address of a label: a branch can go there that is not seen */
-		if (strstr(s, "\tI") != 0 || strstr(s, " I") != 0 || strstr(s, ",I") != 0)
+		if (*s != '.')
+			first = true;
+		if (strncmp(s, ".data4\tI", 8) == 0 && table_label(s + 7, first))
+			first = false;
+		else if (strstr(s, "\tI") != 0 || strstr(s, " I") != 0 || strstr(s, ",I") != 0)
 			unknown = true;
 		append(&aside, &asidelength, &asidesize, s);
 		if (strcmp(s, ".sect .text\n") == 0)
