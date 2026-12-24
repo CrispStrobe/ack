@@ -479,6 +479,21 @@ static void rem_code(line_p l1, line_p l2, bblock_p b)
 
 #define SIZE(v) ((offset)locals[TO_LOCAL(v)]->lc_size)
 
+static bool find_value(line_p l, short v, line_p* first_out)
+{
+	/* Find the code of the value that the useless definition l stores in
+	 * local v. ZRL takes nothing from the stack. An expression in front of
+	 * it is a value that a later ASP removes, so it must stay.
+	 */
+
+	if (INSTR(l) == op_zrl)
+	{
+		*first_out = l;
+		return SIZE(v) == ws;
+	}
+	return parse(PREV(l), SIZE(v), first_out, 0, nothing);
+}
+
 static void lv_mesg(proc_p p, bool mesgflag)
 {
 	/* Create live/dead messages for every possible register
@@ -527,12 +542,13 @@ static void lv_mesg(proc_p p, bool mesgflag)
 			{
 				definition(l, &useless, &v, mesgflag);
 				if (useless && /* assignment to dead var. */
-				    parse(prev, SIZE(v), &lnp, 0, nothing))
+				    find_value(l, v, &lnp))
 				{
 					/* The code "VAR := expression" can
 					 * be removed. 'l' is the "STL VAR",
 					 * lnp is the beginning of the EM code
-					 * for the expression.
+					 * for the expression, or 'l' itself if
+					 * it is a "ZRL VAR".
 					 */
 					prev = PREV(lnp);
 					rem_code(lnp, l, b);
