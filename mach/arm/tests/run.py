@@ -63,6 +63,20 @@ TABLES = """\
 1380771360
 """
 
+KNOWN = """\
+0 0 7fffffff ffffffff ffffffff ffffffff 12345677 10000ff 12 0 -1 3 -1 -1 -1 3 -1 -1
+0 0 7fffffff fffffffe 0 2 12345677 1000100 0 2 0 3 -1 -1 -1 3 -1 -1
+0 9 0 0 ffffffff fffffffc 12345677 10000fe 10 -2 -2 0 -2 -2 -2 2 -2 -2
+0 13 7fffffff fffffff5 0 1d 12345677 1000109 9 2 2 3 0 2 -1 3 -1 -1
+0 9 7fffffff fffffff6 0 1a 12345677 1000108 8 2 2 3 -1 0 -1 3 -1 -1
+0 ffffffff 7ffffffe ffffffff 2 ffffffff 12345678 10000ff 9 2 2 3 2 2 0 3 -1 2
+ffffffff a 0 ffffffff fffffffc ffffffff 12345676 10000ff 10 -2 -2 -1 -2 -2 -2 0 -2 -2
+80000000 8 0 0 7fffffff fffffffc 92345677 10000fe 9 2 2 3 2 2 2 3 0 2
+0 ffffffff 7fffffff 0 2 fffffffc 12345678 10000fe 9 2 2 3 2 2 -1 3 -1 0
+9 9 6 0
+249 69612 256
+0 157720494 9 187109426 10 216483766 15 -69425350 -1 -40051010 -1 -10676670 
+"""
 SWITCHES = """\
 1648 1672 0
 31 30 49 560 20 20 30 27 23 
@@ -146,6 +160,7 @@ PROGRAMS = [
      "1 2 -69277 95075258 5\n"),
     ("tables", "tables.c", TABLES),
     ("switches", "switches.c", SWITCHES),
+    ("known", "known.c", KNOWN),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),
