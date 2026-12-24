@@ -107,5 +107,5 @@ int main(void)
 	printf("%d %d %d\n", choose(200, 1), choose(5, 5), choose(1, 80));
 	printf("%d %d\n", back(6, 3), depth);
 	printf("%d %d %d %d %d %d\n", a, b, c, d, e, f);
-	return 42;
+	return 0;
 }
