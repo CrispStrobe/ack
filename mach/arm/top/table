@@ -4,8 +4,8 @@
  * between its rules, but the rules of one EM instruction use it.
  */
 
-MAXOP 5;
-MAXLINELEN 60;
+MAXOP 9;
+MAXLINELEN 80;
 LABEL_STARTER 'I';
 
 {
@@ -20,6 +20,12 @@ static int sum(const char *, const char *, char *);
 static int early(const char *, const char *, const char *, const char *);
 static int same(const char *, const char *);
 static int eleven(char *);
+static int frame(int, const char *, char *, char *);
+static int strip(const char *, char *);
+static int result(const char *, const char *, const char *, const char *);
+static int leaves(const char *);
+static int opens(const char *, int);
+static int closes(const char *, int);
 }
 
 %%;
@@ -27,7 +33,10 @@ static int eleven(char *);
 R, S               { isreg(VAL) };
 ZERO               { strcmp(VAL, "#0") == 0 };
 A, B               { one(VAL) };                /* {Rn} */
-X, Y, Z, V, W, T   { true };
+X, Y, Z, V, W, T, U, Q, C, D { true };
+F                  { opens(VAL, 13) };       /* {R13 */
+G                  { closes(VAL, 14) };      /* R14} */
+P                  { closes(VAL, 15) };      /* R15} */
 
 %%;
 
@@ -103,6 +112,64 @@ MOV R,X : STMFD R12<,A : ANY R,Z,W : STMFD R12<,A
 	{ same(R, A) && early("MOV", R, X, "") && early(ANY, R, Z, W)
 	  && apart(R, Z) && apart(R, W) && first(A, A, V) && eleven(T) }
                               -> MOV R11,X : ANY R,Z,W : STMFD R12<,V,T ;
+
+/* Save the register variables together with R13 and R14. */
+STMFD R12<,F,G : MOV R13,R12 : STMFD R12<,Z
+	{ frame(1, Z, C, D) }
+                              -> STMFD R12<,C,R13,G : ADD R13,R12,D ;
+STMFD R12<,F,G : MOV R13,R12 : STMFD R12<,Z,V
+	{ frame(2, V, C, D) }
+                              -> STMFD R12<,Z,C,R13,G : ADD R13,R12,D ;
+STMFD R12<,F,G : MOV R13,R12 : STMFD R12<,Z,V,W
+	{ frame(3, W, C, D) }
+                              -> STMFD R12<,Z,V,C,R13,G : ADD R13,R12,D ;
+STMFD R12<,F,G : MOV R13,R12 : STMFD R12<,Z,V,W,T
+	{ frame(4, T, C, D) }
+                              -> STMFD R12<,Z,V,W,C,R13,G : ADD R13,R12,D ;
+STMFD R12<,F,G : MOV R13,R12 : STMFD R12<,Z,V,W,T,U
+	{ frame(5, U, C, D) }
+                              -> STMFD R12<,Z,V,W,T,C,R13,G : ADD R13,R12,D ;
+STMFD R12<,F,G : MOV R13,R12 : STMFD R12<,Z,V,W,T,U,Q
+	{ frame(6, Q, C, D) }
+                              -> STMFD R12<,Z,V,W,T,U,C,R13,G : ADD R13,R12,D ;
+
+/* The result was computed in a register that is not used after this. */
+ANY R,X : MOV R0,R { result(ANY, R, X, "") && leaves(REST) }
+                              -> ANY R0,X ;
+ANY R,X,Y : MOV R0,R { result(ANY, R, X, Y) && leaves(REST) }
+                              -> ANY R0,X,Y ;
+ANY R,X : MOV R0,R : MOV R12,R13 { result(ANY, R, X, "") }
+                              -> ANY R0,X : MOV R12,R13 ;
+ANY R,X,Y : MOV R0,R : MOV R12,R13 { result(ANY, R, X, Y) }
+                              -> ANY R0,X,Y : MOV R12,R13 ;
+ANY R,X : MOV R0,R : LDMFD R12<,Z,P { result(ANY, R, X, "") }
+                              -> ANY R0,X : LDMFD R12<,Z,P ;
+ANY R,X,Y : MOV R0,R : LDMFD R12<,Z,P { result(ANY, R, X, Y) }
+                              -> ANY R0,X,Y : LDMFD R12<,Z,P ;
+ANY R,X : MOV R0,R : LDMFD R12<,Z,V,P { result(ANY, R, X, "") }
+                              -> ANY R0,X : LDMFD R12<,Z,V,P ;
+ANY R,X,Y : MOV R0,R : LDMFD R12<,Z,V,P { result(ANY, R, X, Y) }
+                              -> ANY R0,X,Y : LDMFD R12<,Z,V,P ;
+ANY R,X : MOV R0,R : LDMFD R12<,Z,V,W,P { result(ANY, R, X, "") }
+                              -> ANY R0,X : LDMFD R12<,Z,V,W,P ;
+ANY R,X,Y : MOV R0,R : LDMFD R12<,Z,V,W,P { result(ANY, R, X, Y) }
+                              -> ANY R0,X,Y : LDMFD R12<,Z,V,W,P ;
+ANY R,X : MOV R0,R : LDMFD R12<,Z,V,W,T,P { result(ANY, R, X, "") }
+                              -> ANY R0,X : LDMFD R12<,Z,V,W,T,P ;
+ANY R,X,Y : MOV R0,R : LDMFD R12<,Z,V,W,T,P { result(ANY, R, X, Y) }
+                              -> ANY R0,X,Y : LDMFD R12<,Z,V,W,T,P ;
+ANY R,X : MOV R0,R : LDMFD R12<,Z,V,W,T,U,P { result(ANY, R, X, "") }
+                              -> ANY R0,X : LDMFD R12<,Z,V,W,T,U,P ;
+ANY R,X,Y : MOV R0,R : LDMFD R12<,Z,V,W,T,U,P { result(ANY, R, X, Y) }
+                              -> ANY R0,X,Y : LDMFD R12<,Z,V,W,T,U,P ;
+ANY R,X : MOV R0,R : LDMFD R12<,Z,V,W,T,U,Q,P { result(ANY, R, X, "") }
+                              -> ANY R0,X : LDMFD R12<,Z,V,W,T,U,Q,P ;
+ANY R,X,Y : MOV R0,R : LDMFD R12<,Z,V,W,T,U,Q,P { result(ANY, R, X, Y) }
+                              -> ANY R0,X,Y : LDMFD R12<,Z,V,W,T,U,Q,P ;
+
+/* A result takes the place of the last argument. */
+ADD R12,R12,#4 : STMFD R12<,A { strip(A, Z) }
+                              -> STR Z,[R12] ;
 
 /* The epilogue sets the stack pointer. */
 ADD R12,R12,X : MOV R12,R13   -> MOV R12,R13 ;
@@ -210,4 +277,64 @@ static int sum(const char *a, const char *b, char *out)
 		return 0;
 	sprintf(out, "#%ld", n);
 	return 1;
+}
+
+/* The register s ends the list of n register variables. */
+static int frame(int n, const char *s, char *reg, char *size)
+{
+	if (number(s) < 0 || number(s) > 10 || s[strlen(s) - 1] != '}')
+		return 0;
+	strcpy(reg, s);
+	reg[strlen(reg) - 1] = '\0';
+	sprintf(size, "#%d", 4 * n);
+	return 1;
+}
+
+/* {Rn} without the braces */
+static int strip(const char *s, char *out)
+{
+	sprintf(out, "R%d", number(s));
+	return 1;
+}
+
+/* The instruction can put its result in R0 instead of r, a register for
+ * intermediate values. R0, R1 and R2 can hold a result themselves. */
+static int result(const char *opc, const char *r, const char *x, const char *y)
+{
+	static const char *const names[] = {
+		"LDR", "LDR.B", "LDRH", "LDRSB", "LDRSH", "MOV", "MVN", "ADR", "ADD", "SUB",
+		"RSB", "AND", "ORR", "EOR", "BIC", "MUL", 0
+	};
+	int i;
+
+	for (i = 0; names[i] != 0; i++)
+		if (strcmp(opc, names[i]) == 0)
+			break;
+	if (names[i] == 0 || (number(r) != 3 && number(r) != 8))
+		return 0;
+	/* the first two registers of MUL must differ */
+	if (strcmp(opc, "MUL") == 0 && number(x) == 0)
+		return 0;
+	/* [Rn]< and [Rn],#4 also change Rn */
+	return strchr(x, '<') == 0 && strchr(y, '<') == 0
+	    && (*y == '\0' || strchr(x, ']') == 0);
+}
+
+/* The code generator keeps no value for intermediate results in a register
+ * at a label or a jump, except in R0. */
+static int leaves(const char *opc)
+{
+	return opc != 0 && (strcmp(opc, "labdef") == 0 || strcmp(opc, "BAL") == 0);
+}
+
+/* {Rn, the start of a list */
+static int opens(const char *s, int n)
+{
+	return *s == '{' && number(s) == n && s[strlen(s) - 1] != '}';
+}
+
+/* Rn}, the end of a list */
+static int closes(const char *s, int n)
+{
+	return *s == 'R' && number(s) == n && s[strlen(s) - 1] == '}';
 }

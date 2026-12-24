@@ -19,6 +19,7 @@ struct reg_stuff
 static struct reg_stuff reg[MAXREGVARS];	/* array of reg var details */
 static char regnames[MAXREGNAMES];		/* comma-delimited register list */
 static int  n_regs;				/* current number of reg vars */
+static full n_locals;				/* bytes of local variables */
 
 char *segname[] = {
 	".sect .text",
@@ -119,8 +120,15 @@ f_regsave(void)
 void
 regreturn(void)
 {
+	/* Without local variables the registers are next to R13 and R14. */
+	if (n_regs > 0 && n_locals == 0) {
+		fprintf(codefile, "LDMFD R12<,{%s,R13,R15}\n", regnames);
+		return;
+	}
 	if (n_regs > 0)
 		fprintf(codefile, "LDMFD R12<,{%s}\n", regnames);
+	fprintf(codefile, "MOV R12,R13\n");
+	fprintf(codefile, "LDMFD R12<,{R13,R15}\n");
 }
 
 void
@@ -151,6 +159,8 @@ mes(word type)
 void
 prolog(full nlocals)
 {
+	n_regs = 0;
+	n_locals = nlocals;
 	fprintf(codefile, "STMFD R12<,{R13,R14}\n");
 	fprintf(codefile, "MOV R13,R12\n");
 	if (nlocals)
