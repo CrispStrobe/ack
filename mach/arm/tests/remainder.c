@@ -42,8 +42,42 @@ int evens(int n)
 	return s;
 }
 
+/* quotient and remainder of one division, with other values around */
+int digits(char *p, unsigned v)
+{
+	int n = 0;
+
+	do {
+		p[n++] = (char)('0' + v % 10);
+		v /= 10;
+	} while (v);
+	return n;
+}
+
+int clock(int t)
+{
+	return t % 60 + t / 60 % 60 * 100 + t / 3600 % 24 * 10000;
+}
+
+int again(int a, int b)
+{
+	int q = a / 7, r = a % 7;
+
+	b += q * 3 + a / 9;
+	a += r;
+	b ^= a / 7 + a % 7;
+	b += b / 7 - b % 7 + (unsigned)b / 7 + (unsigned)b % 7u;
+	return b * r + a % 9 - q + (b % 100 ? b / 100 : b % 1000 - b / 1000);
+}
+
+int many(int a, int b, int c)
+{
+	return (a + 1) * (b - 2) + (a * 3 + (b * 5 - (c % 100 + c / 100 * (c % 24))));
+}
+
 int main(void)
 {
+	char text[12];
 	static int v[] = { 0, 1, -1, 2, -2, 3, 4, 7, 8, -8, 9, 10, 24, 59, 60, -60, 100,
 	    255, 256, -256, 1000, 65535, 65536, 0x7fffffff, -0x7fffffff,
 	    -0x7fffffff - 1, 1234567890, -1234567890 };
@@ -53,6 +87,13 @@ int main(void)
 		int n = both(v[i]);
 
 		printf("%d %x %d\n", n, sum, mixed(v[i], v[27 - i], i * 1000003u));
+	}
+	for (i = 0; i < 28; i++) {
+		int n = digits(text, v[i]);
+
+		while (n > 0)
+			putchar(text[--n]);
+		printf(" %d %d %d\n", clock(v[i]), again(v[i], v[27 - i]), many(i, 7, v[i]));
 	}
 	printf("%d %d\n", evens(5), evens(1000));
 	return 0;

@@ -1635,8 +1635,51 @@ static void multiples(void)
 	}
 }
 
+static void list(char *s, unsigned regs)
+{
+	int r;
+
+	for (r = 0; r < 16; r++)
+		if (regs & BIT(r))
+			s += sprintf(s, "%sR%d", s[-1] == '{' ? "" : ",", r);
+	strcpy(s, "}");
+}
+
+/* A register for the quotient of line q until the lines at .. end, which
+ * divide the same number again: its own, or a free one, or -1 */
+static int kept_quotient(int q, int at, int end, int x, int reg)
+{
+	static const int others[] = { 1, 11, 2, 0, 8, -1 };
+	unsigned defs = 0, all = line[q].live;
+	int k;
+
+	for (k = q + 1; k < at; k++) {
+		if (ends_block(&line[k]))
+			return -1;
+		defs |= line[k].defs;
+		all |= line[k].defs | line[k].uses | line[k].live;
+	}
+	if (defs & BIT(x))
+		return -1;
+	/* the call at the end goes away */
+	for (; k < end; k++) {
+		defs |= line[k].defs;
+		all |= line[k].defs | line[k].uses;
+	}
+	if (!(defs & BIT(reg)))
+		return reg;
+	for (k = 0; others[k] >= 0; k++)
+		if (others[k] != x && !(all & BIT(others[k])))
+			return others[k];
+	return -1;
+}
+
+
 static void divisions(void)
 {
+	enum { MAXKNOWN = 8 };
+	struct { int at, x, reg; long long d; bool is_signed; } known[MAXKNOWN];
+	int nknown = 0;
 	int i, at, x, hi, lo, tmp, shift, step, scale;
 	unsigned live;
 	long long d, m;
@@ -1644,7 +1687,9 @@ static void divisions(void)
 	char s[2 * MAXTEXT];
 
 	for (i = 2; i < nlines; i++) {
-		int rest = -1;
+		struct line *push;
+		unsigned rest;
+		int first, k, r, q;
 
 		if (line[i].kind != CALL || (strcmp(line[i].target, ".dvu") != 0
 		    && strcmp(line[i].target, ".dvi") != 0) || line[i - 1].kind != PUSH)
@@ -1652,22 +1697,28 @@ static void divisions(void)
 		is_signed = line[i].target[3] == 'i';
 		if (!loads_number(&line[i - 2], &d))
 			continue;
-		if (line[i - 1].nregs == 3 && line[i - 1].reg[1] == line[i - 2].reg[0]
-		    && line[i - 1].reg[2] > line[i - 1].reg[1]) {
+		if (line[i - 1].reg[1] != line[i - 2].reg[0])
+			continue;
+		if (line[i - 1].nregs > 2) {
 			at = i - 2;
-			x = line[i - 1].reg[2];
-		} else if (line[i - 1].nregs == 2 && line[i - 1].reg[1] == line[i - 2].reg[0]
-		    && i > 2 && line[i - 3].kind == PUSH && line[i - 3].nregs == 2) {
+			push = &line[i - 1];
+			first = 2;
+		} else if (i > 2 && line[i - 3].kind == PUSH) {
 			at = i - 3;
-			x = line[i - 3].reg[1];
-		} else if (line[i - 1].nregs == 2 && line[i - 1].reg[1] == line[i - 2].reg[0]
-		    && i > 2 && line[i - 3].kind == PUSH && line[i - 3].nregs == 3
-		    && line[i - 3].reg[2] > line[i - 3].reg[1]) {
-			/* another value is pushed with the dividend */
-			at = i - 3;
-			x = line[i - 3].reg[1];
-			rest = line[i - 3].reg[2];
+			push = &line[i - 3];
+			first = 1;
 		} else
+			continue;
+		x = push->reg[first];
+		/* the others in the list stay on the stack */
+		rest = 0;
+		for (k = 1; k < push->nregs; k++) {
+			if (k > 1 && push->reg[k] <= push->reg[k - 1])
+				break;
+			if (k > first)
+				rest |= BIT(push->reg[k]);
+		}
+		if (k < push->nregs)
 			continue;
 		if (x >= SP || (is_signed ? d > -2 && d < 2 : d < 2)
 		    || d == -0x7FFFFFFFL - 1)
@@ -1676,10 +1727,26 @@ static void divisions(void)
 		/* the register of the divisor can be used after this */
 		if (live & BIT(line[i - 2].reg[0]) & ~(BIT(2) | BIT(3)))
 			continue;
+		/* the same division before, with a quotient that is still there */
+		r = -1;
+		for (q = nknown - 1; q >= 0; q--)
+			if (known[q].x == x && known[q].d == d && known[q].is_signed == is_signed)
+				break;
+		if (q >= 0 && (r = kept_quotient(known[q].at, at, i, x, known[q].reg)) >= 0
+		    && r != known[q].reg) {
+			sprintf(s, "MOV R%d,R%d", r, known[q].reg);
+			insert(known[q].at + 1, s);
+			for (k = 0; k < nknown; k++)
+				if (known[k].at > known[q].at)
+					known[k].at++;
+			i++;
+			at++;
+		}
 		while (i >= at)
 			erase(i--);
-		if (rest >= 0) {
-			sprintf(s, "STMFD R12<,{R%d}", rest);
+		if (rest != 0) {
+			strcpy(s, "STMFD R12<,{");
+			list(s + strlen(s), rest);
 			at = put(at, s);
 		}
 
@@ -1687,7 +1754,12 @@ static void divisions(void)
 		hi = x == 3 ? 1 : 3;
 		lo = x == 0 ? 11 : 0;
 		tmp = x == 2 ? (hi == 1 ? 11 : 1) : 2;
-		if (is_signed) {
+		if (r >= 0) {
+			if (r != hi) {
+				sprintf(s, "MOV R%d,R%d", hi, r);
+				at = put(at, s);
+			}
+		} else if (is_signed) {
 			m = magic_signed(d, &shift);
 			sprintf(s, "MOV R%d,#%lld", lo, m);
 			at = put(at, s);
@@ -1726,6 +1798,15 @@ static void divisions(void)
 				sprintf(s, "MOV R%d,R%d,LSR#%d", hi, hi, shift);
 				at = put(at, s);
 			}
+		}
+		if (r < 0) {
+			if (nknown == MAXKNOWN)
+				memmove(known, known + 1, --nknown * sizeof *known);
+			known[nknown].at = at - 1;
+			known[nknown].x = x;
+			known[nknown].d = d;
+			known[nknown].is_signed = is_signed;
+			known[nknown++].reg = hi;
 		}
 		if ((live & BIT(2)) && times(d, &step, &scale)) {
 			/* the divisor is (2 ** step +- 1) * 2 ** scale */
@@ -1807,8 +1888,20 @@ static void narrow_stores(void)
 			for (j = k + 1; j < i; j++)
 				if (line[j].defs & BIT(x))
 					break;
-			if (j < i || x >= SP)
+			if (x >= SP)
 				continue;
+			if (j < i) {
+				if (pair) {
+					char copy[2 * MAXTEXT];
+
+					sprintf(copy, "MOV R%d,R%d", t, x);
+					set(&line[k], copy);
+					erase(k - 1);
+					i--;
+					analyze();
+				}
+				continue;
+			}
 		}
 		line[i].reg[0] = x;
 		masks(&line[i]);
@@ -2199,16 +2292,6 @@ static int epilogue(int i, const struct frame *f)
 	for (k = 1, regs = 0; k < line[i - 2].nregs; k++)
 		regs |= BIT(line[i - 2].reg[k]);
 	return regs == f->saved ? 3 : 0;
-}
-
-static void list(char *s, unsigned regs)
-{
-	int r;
-
-	for (r = 0; r < 16; r++)
-		if (regs & BIT(r))
-			s += sprintf(s, "%sR%d", s[-1] == '{' ? "" : ",", r);
-	strcpy(s, "}");
 }
 
 /* Give the function another list of registers to save. */
@@ -2762,10 +2845,21 @@ static void shorten(void)
 	char a[MAXTEXT], b[MAXTEXT], s[3 * MAXTEXT];
 
 	for (i = 1; i < nlines; i++)
-		if (is(&line[i], "CMP", 1) && number(&line[i], &n) && n == 0
-		    && flags_of_result(i)) {
-			erase(i--);
-			analyze();
+		if (is(&line[i], "CMP", 1) && number(&line[i], &n) && n == 0) {
+			struct line *move = &line[i - 1];
+
+			/* MOV Rd,Rs : CMP Rs,#0 */
+			if (is(move, "MOV", 2) && strlen(move->text) == 7
+			    && move->reg[1] == line[i].reg[0] && move->reg[0] < SP
+			    && move->reg[1] < SP) {
+				line[i].reg[0] = move->reg[0];
+				masks(&line[i]);
+				analyze();
+			}
+			if (flags_of_result(i)) {
+				erase(i--);
+				analyze();
+			}
 		}
 	step_in_loop();
 	/* a jump to a return */
@@ -2924,6 +3018,8 @@ static bool improve(void)
 	known_branches();
 	push_and_pop();
 	reuse_loads();
+	while (remove_copies())
+		;
 	divisions();
 	while (remove_copies())
 		;
