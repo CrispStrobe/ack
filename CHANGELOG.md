@@ -6,6 +6,12 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
+## Unreleased
+
+- Make ARM code shorter: share the last lines of two paths, do not load a
+  constant again that is still in its register, and call through a pointer
+  without a helper routine.
+
 ## v0.1.0-rc.6
 
 - Fix wrong code on ARM at `-O1` and higher: a call could read its arguments
