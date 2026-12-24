@@ -40,6 +40,15 @@ FUNCTIONS = """\
 0 wrong
 """
 
+TWO_WORDS = """\
+101246293546359 253250 5736497253975174049 25705033259 1
+-1 1 0 1
+9841000088570 77
+8 11 9 t
+-65 -57
+1803 263
+"""
+
 PROGRAMS = [
     ("hello42", "hello42.c", "hello, world: 42\n"),
     ("hello48", "hello48.c", "hello, world: 48\n"),
@@ -97,6 +106,7 @@ PROGRAMS = [
     ("wide-constants", "wide-constants.c",
      "-32777 441609 -75205\n-116222 400013766\n"),
     ("functions", "functions.c", FUNCTIONS),
+    ("two-words", "two-words.c", TWO_WORDS),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),
