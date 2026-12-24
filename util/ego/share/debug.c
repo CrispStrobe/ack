@@ -118,14 +118,8 @@ void VD(dblock_p d)
 
 void VO(obj_p o)
 {
-	offset off;
-
+	/* Any offset is possible: arrays can be large. */
 	VA((short*)o);
-	off = o->o_off;
-	if (off < 0 || off > 10000)
-	{
-		error("VO: unlikely offset: %d", off);
-	}
 }
 
 /* Valid Proc */
@@ -137,12 +131,12 @@ void VP(proc_p p)
 
 	VA((short*)p);
 	pid = p->p_id;
-	if (pid < 0 || pid > 1000)
+	if (pid < 0)
 	{
 		error("VP: unlikely proc_id: %d", (int)pid);
 	}
 	nrlabs = p->p_nrlabels;
-	if (nrlabs < 0 || nrlabs > 500)
+	if (nrlabs < 0)
 	{
 		error("VP: unlikely p_nrlabels: %d", nrlabs);
 	}

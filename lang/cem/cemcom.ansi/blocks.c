@@ -140,8 +140,21 @@ void load_block(arith sz, int al)
 void copy_block(arith sz, int al)
 {
 
-	if (suitable_sz(sz, al))
+	/* blm copies whole words only */
+	if (suitable_sz(sz, al) && sz % word_size == 0)
 		C_blm(sz);
+#ifndef STB
+	else if (suitable_sz(sz, al))
+	{
+		arith dst = LocalPtrVar();
+
+		StoreLocal(dst, pointer_size);
+		C_loi(sz);
+		LoadLocal(dst, pointer_size);
+		C_sti(sz);
+		FreeLocal(dst);
+	}
+#endif /* STB */
 	else
 	{
 #ifndef STB

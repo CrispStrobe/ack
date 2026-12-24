@@ -95,6 +95,7 @@ are preserved in [README](../README).
 | Run STM32F1 code in QEMU | `stm32f1` | Cortex-M3 raw flash image (`-M stm32vldiscovery`), semihosting console |
 | Run STM32F2 code in QEMU | `stm32f2` | Cortex-M3 raw flash image (`-M netduino2`), semihosting console |
 | Run micro:bit v1 code in QEMU | `microbit1` | Cortex-M0 raw flash image (`-M microbit`), semihosting console |
+| Develop for an Arduino Uno or Nano | `atmega328p` | Intel HEX for the ATmega328P; experimental, integer C only |
 | Develop for an 8051 board | `mcs51` or part-specific STC platform | Intel HEX firmware for an 8051 machine or emulator |
 | Inspect or run EM | `em22`, `em24`, or `em44` | Readable `.e` with `-c.e`, or a linked image for the EM interpreter |
 

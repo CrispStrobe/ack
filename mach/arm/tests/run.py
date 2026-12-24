@@ -51,6 +51,32 @@ PROGRAMS = [
     ("exact64-division", "exact64-division.c", "exact64 division and remainder ok\n"),
     ("exact64-conversions-switch", "exact64-conversions-switch.c",
      "exact64 narrow conversions and switches ok\n"),
+    ("pointer-steps", "pointer-steps.c",
+     "302 23 8 302\n"
+     "2 1 0 2 1 0\n"
+     "2 6\n"
+     "2 6\n"
+     "77 3 78 3\n"
+     "-12 -2147483648 1073741824 -3 3 1 -1\n"
+     "-42 -49 -70 -45\n"
+     "2302 6 697 133822688\n"),
+    ("offsets", "offsets.c",
+     "254 0 0 499\n"
+     "1 13 6\n"
+     "2147483649 -18 4173777630\n"
+     "80000001 70000000\n"
+     "7fffffff 0\n"
+     "78157ed6 fffbac2c\n"
+     "100005 -99995 214988\n"
+     "100000 5902 4095\n"
+     "24 132 7\n"
+     "318 -3105 1861152487\n"
+     "212 -2160 1861152488\n"
+     "106 -1215 1861152497\n"
+     "0 -270 1861152497\n"
+     "0 675 6\n"
+     "-106 1620 7\n"
+     "-212 2565 16\n"),
 ]
 
 

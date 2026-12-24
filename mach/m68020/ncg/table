@@ -3886,6 +3886,7 @@ with exact data4 data4 DD_REG4 DD_REG4	/* yh yl xh xl */
 	mulu_l %2, %3			/* xh * yl */
 	add_l %3, %a
 	mulu_l %2, {DREG_pair, %3, %4}	/* xl * yl */
+	killreg %4			/* the pair changed it */
 	add_l %a, %3
 			yields	%4 %3
 with DD_REG4 DD_REG4 data4 data4	/* yh yl xh xl */
@@ -3894,6 +3895,7 @@ with DD_REG4 DD_REG4 data4 data4	/* yh yl xh xl */
 	mulu_l %4, %1			/* yh * xl */
 	add_l %1, %a
 	mulu_l %4, {DREG_pair, %1, %2}	/* yl * xl */
+	killreg %2			/* the pair changed it */
 	add_l %a, %1
 			yields	%2 %1
 with DD_REG4 DD_REG4 STACK		/* yh yl xh xl */
@@ -3902,6 +3904,7 @@ with DD_REG4 DD_REG4 STACK		/* yh yl xh xl */
 	mulu_l {indirect4, sp}, %1	/* yh * xl */
 	add_l %1, %a
 	mulu_l {post_inc4, sp}, {DREG_pair, %1, %2} /* yl * xl */
+	killreg %2			/* the pair changed it */
 	add_l %a, %1
 			yields	%2 %1
 #endif /* TBL68020 */
@@ -5903,10 +5906,17 @@ with exact STACK
     gen move_l {post_inc4, sp}, dl0
 	return
 
+/* The second operand can use d0, so keep it in an address register while d0
+ * is loaded, unless it cannot use d0. */
 pat ret $1==8
-with any4 any4
+with any4 DLOCAL+consts4+dreg4
     gen move %1, dl0
 	move %2, dl1
+	return
+with any4 any4
+uses AA_REG=%2
+    gen move %1, dl0
+	move %a, dl1
 	return
 with exact any4 STACK
     gen move %1, dl0

@@ -46,6 +46,7 @@ jobs:
             bison flex lua5.3 libconfig-dev pkg-config python3-pip \
             gcc-multilib gcc-arm-none-eabi qemu-user qemu-system-arm \
             gcc-avr avr-libc binutils-avr nodejs npm sdcc \
+            libsimavr-dev libelf-dev \
             $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
           python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
       - name: Install the pinned AVR emulator
@@ -65,9 +66,6 @@ jobs:
         run: npm install --prefix .obj/tools/npm --no-audit --no-fund rp2040js@1.4.3
       - name: Build every platform
         run: make
-      # Not part of the default build, so that it stays out of releases.
-      - name: Build the opt-in ATmega328P C platform
-        run: make plat/atmega328p/+all
       - name: Build the platform emulators the matrix runs on
         run: make plat/cpm/emu/+emu plat/pc86/emu/+emu plat/z80bench/emu/+emu
       - name: Run every target suite
@@ -78,6 +76,10 @@ jobs:
         run: >-
           python3 scripts/target-matrix.py --staging .obj/staging --obj .obj
           --receipt .obj/target-matrix/receipt.json | tee target-matrix.txt
+      - name: Compare random C programs on the ATmega328P with avr-gcc
+        run: >-
+          python3 scripts/test-random-c.py --staging .obj/staging
+          --platform atmega328p --count 30
       - name: Preserve the target matrix receipt
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

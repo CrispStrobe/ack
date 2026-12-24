@@ -99,9 +99,10 @@ PLATFORMS = [
     {
         "name": "linuxarm",
         "targets": ["linuxarm"],
-        "requires": ["mach/arm/tests/run.sh"],
+        "requires": ["mach/arm/tests/run.py"],
         "tools": ["qemu-arm"],
-        "cmd": ["sh", "mach/arm/tests/run.sh", "{staging}"],
+        "cmd": ["python3", "mach/arm/tests/run.py", "--ack", "{ack}",
+                "--runner", "qemu-arm", "--output", "{obj}/target-matrix/linuxarm"],
         "note": "C, Pascal and Modula-2 images for 32-bit ARM under qemu-arm",
     },
     {

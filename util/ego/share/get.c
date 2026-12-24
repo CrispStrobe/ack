@@ -178,7 +178,6 @@ proc_p getptable(const char* pname)
 
 	plength = getshort(); /* table is preceded by its length */
 	assert(plength >= 0);
-	assert(plength < 1000); /* See if its a reasonable number */
 	pmap = (proc_p*)newmap(plength); /* allocate the pmap table */
 
 	all = getshort();
@@ -247,7 +246,6 @@ dblock_p getdtable(const char* dname)
 	}
 	olength = getshort();
 	assert(olength >= 0);
-	assert(olength < 5000); /* See if its a reasonable number */
 	/* total number of objects */
 	omap = (obj_p*)newmap(olength); /* allocate omap table */
 

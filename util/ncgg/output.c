@@ -961,12 +961,16 @@ void dopattern(int stackcoerc, varinfo *kills, varinfo *allocates,
 				codeint(vp->vi_int[1]);
 				codeint(vp->vi_int[2]);
 				codenl();
+				/* The code of the move decides what the condition
+				 * codes tell now. Do not repeat the old value. */
+				cocono = -1;
 				break;
 			case INSTEST:
 				codecoco(cocono);
 				code8(DO_TEST);
 				codeint(vp->vi_int[1]);
 				codenl();
+				cocono = -1;
 				break;
 			case INSPRETURN:
 				code8(DO_PRETURN);

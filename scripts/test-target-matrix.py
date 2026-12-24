@@ -63,6 +63,14 @@ class TargetMatrix(unittest.TestCase):
         self.assertEqual(receipt["counts"], {"PASS": 1, "FAIL": 1, "SKIP": 0})
         self.assertNotIn("skipped_checks", receipt["platforms"][0])
 
+    def test_suites_exist(self):
+        # A misspelled suite would be skipped on every host.
+        for row in matrix.PLATFORMS:
+            for path in row["requires"]:
+                if not path.startswith(("{", ".obj")):  # built by CI
+                    with self.subTest(row=row["name"], path=path):
+                        self.assertTrue((SCRIPT.parents[1] / path).exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -132,6 +132,7 @@ void make_localtab(proc_p p)
 	local_p locallist = (local_p)0;
 	short cnt = 0;
 	offset x, ill_zone = 0;
+	bool zone = false; /* ill_zone is set; 0 is a normal end of a local */
 	bblock_p b;
 	line_p l;
 
@@ -146,7 +147,7 @@ void make_localtab(proc_p p)
 	/* Now remove overlapping locals, count useful ones on the fly */
 	for (lc = locallist; lc != (local_p)0; lc = lc->lc_next)
 	{
-		if (ill_zone != 0 && lc->lc_off < ill_zone)
+		if (zone && lc->lc_off < ill_zone)
 		{
 			/* this local overlaps with a previous one */
 			BADLC(lc);
@@ -161,9 +162,10 @@ void make_localtab(proc_p p)
 			cnt++;
 		}
 		x = lc->lc_off + lc->lc_size;
-		if (ill_zone == 0 || x > ill_zone)
+		if (!zone || x > ill_zone)
 		{
 			ill_zone = x;
+			zone = true;
 		}
 		prev = lc;
 	}

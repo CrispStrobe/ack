@@ -45,13 +45,9 @@ emulator and hardware coverage vary by target.
 | Motorola 6800 and 68k | `e6800` is an experimental integer and console target for emu6800. `linux68000` and `linux68k` produce Linux ELF. `minix68k` targets the MINIX 68k ABI. |
 | ARM and Cortex-M | `linuxarm` produces 32-bit Linux ELF. `mps2an385`, `microbit1`, `stm32f1`, `stm32f2` and `stm32f4` produce QEMU-tested bare-metal images. `rp2040` produces Raspberry Pi Pico UF2. |
 | 8051 and STC | `mcs51`, `stc12`, `stc15`, `stc15w` and `stc89` produce Intel HEX. The CPU and circuit tests exercise specific parts and runtime profiles. |
+| AVR | `atmega328p` is an experimental integer C target for the Arduino Uno R3 and classic Nano. It produces Intel HEX and has been tested in avr8js and simavr, not on a board. [ATmega328P guide](plat/atmega328p/README.md) |
 | Other classic ports | `linuxmips`, `linuxppc`, `qemuppc`, `osx386`, `osxppc`, `pdpv7` and `rpi` (original Raspberry Pi VideoCore IV GPU). Execution coverage differs by port. |
 | Apple Silicon preview | `osxarm64` is an opt-in Mach-O64 console target built with Apple tools and a scoped C runtime. |
-
-The ATmega328P has AVR assembler and backend support and freestanding
-Uno R3 and classic Nano examples. Those examples use selected startup
-and runtime routines. A general `-matmega328p` driver target remains
-open. [AVR examples](plat/atmega328p/README.md)
 
 The [target and emulator guide](doc/TARGET-SUPPORT.md) describes the
 artifact formats, tested behavior and gaps. See the [Wasm catalog](wasm/targets.json)

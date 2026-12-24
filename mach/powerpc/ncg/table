@@ -1095,7 +1095,7 @@ PATTERNS
 				move %1, {FRAME_W, 0, fp, $1, 4}
 				move %2, {FRAME_W, 0, fp, $1+4, 4}
 		with FREG
-			kills IND_V, FRAME_V %level==0 && fover($1, 4)
+			kills IND_V, FRAME_V %level==0 && fover($1, 8)
 			gen move %1, {FRAME_D, 0, fp, $1, 8}
 	pat sdl
 		leaving
@@ -1144,7 +1144,7 @@ PATTERNS
 	pat lxa stf nicelx($1)
 		leaving lxl $1 stf $2+EM_BSIZE
 	pat lxa sdf nicelx($1)
-		leaving lxl $1 stf $2+EM_BSIZE
+		leaving lxl $1 sdf $2+EM_BSIZE
 	pat lxa nicelx($1)
 		leaving lxl $1 adp EM_BSIZE
 
@@ -2018,11 +2018,11 @@ PATTERNS
 	pat ble    call bxx("ble", "bge")  /* second >= top */
 
 	proc cmu4zxx example cmu zeq
-		with REG CONST2 STACK
+		with REG UCONST2 STACK
 			gen
 				cmplwi %1, %2
 				bxx[2] {LABEL, $2}
-		with CONST2 REG STACK
+		with UCONST2 REG STACK
 			gen
 				cmplwi %2, %1
 				bxx[1] {LABEL, $2}
@@ -2189,6 +2189,7 @@ PATTERNS
 		with REG SPFP+REG SPFP+REG
 			/* allows sp as %2, %3 */
 			/* ( src%3 dst%2 len%1 -- ) */
+			kills MEMORY
 			uses reusing %1, REG, REG, REG
 			gen
 				srwi %a, %1, {C, 2}

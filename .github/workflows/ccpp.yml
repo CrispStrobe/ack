@@ -43,6 +43,8 @@ jobs:
       run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-system-arm
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
+    - name: Check that the Wasm catalog lists every platform
+      run: python3 scripts/generate-target-data-models.py --check
     - name: Build the compiler and the EM interpreter
       run: make +compiler +em-interpreter
     - name: Check per-input ACK driver language selection
@@ -106,6 +108,15 @@ jobs:
         if-no-files-found: warn
     - name: make
       run: make
+    - name: Compare random C programs with GCC
+      run: python3 scripts/test-random-c.py --staging .obj/staging --count 40
+    - name: Preserve failing random C programs
+      if: failure()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-random-c-${{ github.sha }}
+        path: .obj/random-c/
+        if-no-files-found: ignore
     - name: Check installed object-size totals and original long32 failures
       run: |
         git fetch --no-tags --depth=1 origin 1057486a2f5492ca6e1821f1b41387612fef87f2

@@ -570,7 +570,7 @@ PATTERNS
 		cost 4;
 
 	cr:(cr)cr = COMPAREUI.I(left:(int)reg, right:CONST.I)
-        when signed_constant(%right, 16)
+        when unsigned_constant(%right, 16)
         emit "cmpli %cr, 0, %left, $right"
 		cost 4;
 

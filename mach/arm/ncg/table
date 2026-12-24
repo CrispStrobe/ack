@@ -19,6 +19,11 @@
  		     ((0-a)&~0xFF000000)==0||((0-a)&~0xFC000003)==0||((0-a)&~0xF000000F)==0||\
  		     ((0-a)&~0xC000003F)==0||(~(0-a)&~0xFF)==0)
 
+/* LDR and STR reach 4095 bytes either way. The patterns keep an offset
+   within 2040, so that the sum of two still fits. */
+#define near(a)       ((a) > 0-4096 && (a) < 4096)
+#define offset(a)     ((a) > 0-2041 && (a) < 2041)
+
 #define illegal(a)    !legal(a)
 #define minlegal(a)    (a < 0) && neglegal(a)
 #define minillegal(a)  (a < 0) && !neglegal(a)
@@ -309,14 +314,14 @@ from regconst (%ind > 0) && legal(%ind) to LOCAL inreg(%ind)==reg_any
 from regconst minlegal(%ind) to LOCAL inreg(%ind)==reg_any
 	gen SUB %2, %1.reg, {fitcon, 0-%1.ind}
 
-from lb_local legal(%ind) to GENREG
+from lb_local near(%ind) to GENREG
 gen LDR %2, {lb_regrel, LB, %1.ind}
 
 from lb_local to GENREG
 gen move {const4, %1.ind}, R11
     LDR %2, {lb_regregrel, LB, R11}
 
-from GENREG to lb_local legal(%ind)
+from GENREG to lb_local near(%ind)
 gen STR %1, {lb_regrel, LB, %2.ind}
 
 from GENREG to lb_local
@@ -447,7 +452,7 @@ from LOCAL
 uses VREG
 gen MOV %a, %1					yields %a
 
-from lb_local legal(%ind)
+from lb_local near(%ind)
 uses VREG
 gen LDR %a, {lb_regrel, LB, %ind}   		yields %a
 
@@ -758,62 +763,30 @@ pat lol lol ror stl	inreg($1)==reg_any && inreg($2)==reg_any &&
 	MOV {LOCAL, $4}, {regrorregr, regvar($1), R11}
 
 /* code for *p++ and *p-- (integers) */
-pat lol lol adp stl loi $1==$2 && $2==$4 && $5==4 && inreg($1)==reg_any
+pat lol lol adp stl loi $1==$2 && $2==$4 && $5==4 && near($3) &&
+			inreg($1)==reg_any
 kills GENREG
 uses VREG
-gen LDR %a, {regrelpi, regvar($1), $5}    		yields %a
+gen LDR %a, {regrelpi, regvar($1), $3}    		yields %a
 
-pat lol lol adp stl sti $1==$2 && $2==$4 && $5==4 && inreg($1)==reg_any
+pat lol lol adp stl sti $1==$2 && $2==$4 && $5==4 && near($3) &&
+			inreg($1)==reg_any
 with GENREG
 kills GENREG
-gen STR %1, {regrelpi, regvar($1), $5}
+gen STR %1, {regrelpi, regvar($1), $3}
 
 /* code for *p++ and *p-- (bytes)*/
-pat lol lol adp stl loi $1==$2 && $2==$4 && $5==1 && inreg($1)==reg_any
+pat lol lol adp stl loi $1==$2 && $2==$4 && $5==1 && near($3) &&
+			inreg($1)==reg_any
 kills GENREG
 uses VREG
-gen LDR_B %a, {regrelpi, regvar($1), $5}    		yields %a
+gen LDR_B %a, {regrelpi, regvar($1), $3}    		yields %a
 
-pat lol lol adp stl sti $1==$2 && $2==$4 && $5==1 && inreg($1)==reg_any
+pat lol lol adp stl sti $1==$2 && $2==$4 && $5==1 && near($3) &&
+			inreg($1)==reg_any
 with GENREG
 kills GENREG
-gen STR_B %1, {regrelpi, regvar($1), $5}
-
-/* code for *pp->p++ and *pp->p-- (integers) */
-pat lil dup adp sil loi $1==$4 && $2==4 && $5==4 && inreg($1)==reg_any
-kills GENREG
-uses VREG,VREG
-gen LDR %a, {regind, regvar($1)}
-    ADD %b, %a, {fitcon, $3}
-    STR %b, {regind, regvar($1)}
-    LDR %b, {regind, %a}				yields %b
-
-pat lil dup adp sil sti $1==$4 && $2==4 && $5==4 && inreg($1)==reg_any
-with GENREG
-kills GENREG
-uses VREG,VREG
-gen LDR %a, {regind, regvar($1)}
-    ADD %b, %a, {fitcon, $3}
-    STR %b, {regind, regvar($1)}
-    STR %1, {regind, %a}
-
-/* code for *pp->p++ and *pp->p-- (bytes) */
-pat lil dup adp sil loi $1==$4 && $2==4 && $5==1 && inreg($1)==reg_any
-kills GENREG
-uses VREG,VREG
-gen LDR %a, {regind, regvar($1)}
-    ADD %b, %a, {fitcon, $3}
-    STR %b, {regind, regvar($1)}
-    LDR_B %b, {regind, %a}				yields %b
-
-pat lil dup adp sil sti $1==$4 && $2==4 && $5==1 && inreg($1)==reg_any
-with GENREG
-kills GENREG
-uses VREG,VREG
-gen LDR %a, {regind, regvar($1)}
-    ADD %b, %a, {fitcon, $3}
-    STR %b, {regind, regvar($1)}
-    STR_B %1, {regind, %a}
+gen STR_B %1, {regrelpi, regvar($1), $3}
 
 /************************************************************************
  *									*
@@ -848,11 +821,17 @@ pat loe							yields {absolute, $1}
 
 pat lil	leaving lol $1 loi 4
 
+pat lof !offset($1)		leaving adp $1 loi 4
+
 pat lof
 with GENREG			yields {regrel, %1, $1}
 with exact addr_local		yields {lb_local, %1.ind+$1}
 with exact addr_external	yields {absolute, %1.add+$1}
 with exact regconst		yields {regrel, %1.reg, $1+%1.ind}
+
+pat lal !offset($1)
+uses VREG={const4, $1}
+gen ADD %a, LB, %a			yields %a
 
 pat lal $1 > 0			yields {addr_local, $1}
 pat lal $1 < 0			yields {naddr_local, 0-$1}
@@ -950,10 +929,7 @@ gen move {regS,%1.reg2,%1.S,%1.sreg}, %b
 with exact regminrSreg	 			yields {regminrSregrel,%1.reg1,
 							  %1.S,%1.sreg,%1.reg2}
 
-pat loi $1==8
-with GENREG
-uses VREG, VREG
-gen LDMIA %1, {reglist2, %a, %b}		yields %b %a
+pat loi $1==8			leaving ldf 0
 
 /* Load indirect for sizes the register pairs do not cover.  The address is
    taken from the EM stack rather than held in a register: ncgg keeps stack
@@ -985,11 +961,15 @@ with STACK
 kills ALL
 gen BAL_L {label, ".los"}
 
+pat ldl !offset($1)		leaving lal $1 ldf 0
+
 pat ldl				yields {lb_local, $1+4}
 					{lb_local, $1}
 
 pat lde				yields {absolute, $1+4}
 				       {absolute, $1}
+
+pat ldf !offset($1)		leaving adp $1 ldf 0
 
 pat ldf
 with GENREG			yields {regrel, %1, $1+4}
@@ -1041,6 +1021,8 @@ pat ste loe $1==$2
 	leaving dup 4 ste $1
 
 pat sil	leaving lol $1 sti 4
+
+pat stf !offset($1)		leaving adp $1 sti 4
 
 pat stf
 with GENREG GENREG
@@ -1143,6 +1125,8 @@ with  regminrSreg GENREG
 kills address
 	gen move %2, {regminrSregrel, %1.reg1, %1.S, %1.sreg, %1.reg2}
 
+pat sti $1==8			leaving sdf 0
+
 pat sti defined($1) && legal($1)
 with GENREG STACK
 kills address
@@ -1171,6 +1155,8 @@ with STACK
 kills ALL
 gen BAL_L {label, ".sts"}
 
+pat sdl !offset($1)		leaving lal $1 sdf 0
+
 pat sdl
 with GENREG GENREG
 kills address-absolute
@@ -1182,6 +1168,8 @@ with GENREG GENREG
 kills address
 gen	move %1, {absolute, $1}
 	move %2, {absolute, $1+4}
+
+pat sdf !offset($1)		leaving adp $1 sdf 0
 
 pat sdf
 with GENREG GENREG GENREG
@@ -1195,9 +1183,15 @@ gen	move %2, {regrel, %1, $1}
  *									*
  ************************************************************************/
 
+pat loc adi offset($1) && $2==4	leaving adp $1
+
 pat adi $1==4
-with GENREG constant			yields {regconst, %1, %2.num}
-with constant GENREG			yields {regconst, %2, %1.num}
+with GENREG fitcon
+uses VREG
+gen ADD %a, %1, %2			yields %a
+with fitcon GENREG
+uses VREG
+gen ADD %a, %2, %1			yields %a
 with GENREG GENREG			yields {regplusreg, %1, %2}
 with GENREG imS				yields {regplusiSreg,%1, %2.S,
 							%2.shift, %2.reg}
@@ -1207,8 +1201,6 @@ with GENREG regS			yields {regplusrSreg,%1, %2.S,
 							%2.sreg, %2.reg}
 with regS GENREG 			yields {regplusrSreg,%2, %1.S,
 							%1.sreg, %1.reg}
-with exact addr_local constant		yields {addr_local, %1.ind+%2.num}
-with exact constant addr_local 		yields {addr_local, %2.ind+%1.num}
 with exact addr_external constant	yields {addr_external, %1.add+%2.num}
 with exact constant addr_external	yields {addr_external, %2.add+%1.num}
 
@@ -1235,7 +1227,6 @@ with GENREG REGcon
 uses VREG
 gen	RSB %a, %1, %2			yields %a
 /*with constant GENREG			yields {regconst, %2, 0-%1.num}*/
-with exact constant addr_local		yields {addr_local, %2.ind-%1.num}
 
 pat loc mli $1<0 && $2==4		leaving loc 0-$1
 						mli 4
@@ -1285,15 +1276,13 @@ gen MOV %a,{imS, %1, "LSL", 1}
 pat loc mli $1==12 && $2==4
 with GENREG
 uses VREG
-gen move {imS, %1, "LSL", 3}, %a	yields {regplusiSreg,%a,"LSR",1,%a}
+gen MOV %a, {imS, %1, "LSL", 2}
+    ADD %a, %a, {imS, %1, "LSL", 3}	yields %a
 
 pat mli $1==4
 with STACK
 kills ALL
 gen	BAL_L {label, ".mli"}		yields R0
-
-pat loc dvi $1<0 && $2==4		leaving loc 0-$1
-						dvi 4
 
 pat dvi $1==4
 with STACK
@@ -1524,6 +1513,8 @@ pat fef $1==8           leaving lor 1 adp 0-4 cal ".fef8"
  * GROUP VI :	Pointer Arithmetic					*
  *									*
  ************************************************************************/
+
+pat adp !offset($1)			leaving loc $1 adi 4
 
 pat adp
 with GENREG				yields {regconst, %1, $1}
@@ -1883,17 +1874,11 @@ with GENREG
 uses VREG
 gen SUB %a,%1,{fitcon,rom($1,1)}		yields %a
 						leaving adi 4
-with exact regconst				yields {regconst, %1.reg,
-							%1.ind-rom($1,1)}
-						leaving adi 4
 
 pat lae aar $2==4 && rom($1,3)==1 && rom($1,1)!=0
 with GENREG
 uses VREG={const4, 0-rom($1,1)}
 gen ADD %a,%1,%a				yields %a
-						leaving adi 4
-with exact regconst				yields {regconst, %1.reg,
-							%1.ind-rom($1,1)}
 						leaving adi 4
 
 pat lae aar $2==4 && rom($1,3)==4 && rom($1,1)==0
@@ -2218,21 +2203,28 @@ gen move %1, R0
     move LB, SP
     LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 
+/* The second operand can be in R0, so keep it in R11 while R0 is loaded. */
 pat ret $1==8
-with REGcon REGcon STACK
+with REGcon constant STACK
 kills ALL
 gen move %1, R0
     move %2, R1
     return
     move LB, SP
     LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
+with REGcon REGcon STACK
+kills ALL
+gen move %2, R11
+    move %1, R0
+    move R11, R1
+    return
+    move LB, SP
+    LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
 
 pat ret $1==12
-with REGcon REGcon REGcon STACK
+with STACK
 kills ALL
-gen move %1, R0
-    move %2, R1
-    move %3, R2
+gen LDMFD {autoid, SP}, {reglist3, R0, R1, R2}
     return
     move LB, SP
     LDMFD {autoid, SP}, {lb_pc_reglist2, LB, PC}
@@ -2483,77 +2475,40 @@ gen move %1, {absolute, "_RegHp"}
 /***********************************************************************/
 
 /* code for *p++ and *p-- (integers)*/
-pat lol dup adp stl loi $1==$4 && $2==4 && $5==4 && inreg($1)!=reg_any
+pat lol dup adp stl loi $1==$4 && $2==4 && $5==4 && near($3) &&
+			inreg($1)!=reg_any
 kills GENREG
 uses VREG, VREG
 gen move {lb_local, $1}, %a
-    LDR %b, {regrelpi, %a, $5}
+    LDR %b, {regrelpi, %a, $3}
     STR %a, {lb_local, $1}		yields %b
 
-pat lol dup adp stl sti $1==$4 && $2==4 && $5==4 && inreg($1)!=reg_any
+pat lol dup adp stl sti $1==$4 && $2==4 && $5==4 && near($3) &&
+			inreg($1)!=reg_any
 with GENREG
 kills GENREG
 uses VREG
 gen move {lb_local,$1}, %a
-    STR %1, {regrelpi, %a, $5}
+    STR %1, {regrelpi, %a, $3}
     STR %a, {lb_local, $1}
 
 /* code for *p++ and *p-- (bytes)*/
-pat lol dup adp stl loi $1==$4 && $2==4 && $5==1 && inreg($1)!=reg_any
+pat lol dup adp stl loi $1==$4 && $2==4 && $5==1 && near($3) &&
+			inreg($1)!=reg_any
 kills GENREG
 uses VREG, VREG
 gen move {lb_local, $1}, %a
-    LDR_B %b, {regrelpi, %a, $5}
+    LDR_B %b, {regrelpi, %a, $3}
     STR %a, {lb_local, $1}		yields %b
 
-pat lol dup adp stl sti $1==$4 && $2==4 && $5==1 && inreg($1)!=reg_any
+pat lol dup adp stl sti $1==$4 && $2==4 && $5==1 && near($3) &&
+			inreg($1)!=reg_any
 with GENREG
 kills GENREG
 uses VREG
 gen move {lb_local,$1}, %a
-    STR_B %1, {regrelpi, %a, $5}
+    STR_B %1, {regrelpi, %a, $3}
     STR %a, {lb_local, $1}
-
-/* code for *pp->p++ and *pp->p-- (integers)*/
-pat lil dup adp sil loi $1==$4 && $2==4 && $5==4
-kills GENREG
-uses VREG, VREG, VREG
-gen move {lb_local, $1}, %a
-    LDR %b, {regind, %a}
-    ADD %c, %b, {fitcon, $5}
-    STR %c, {regind, %a}
-    LDR %c, {regind, %b}		yields %c
-
-pat lil dup adp sil sti $1==$4 && $2==4 && $5==4
-with GENREG
-kills GENREG
-uses VREG, VREG, VREG
-gen move {lb_local, $1}, %a
-    LDR %b, {regind, %a}
-    ADD %c, %b, {fitcon, $5}
-    STR %c, {regind, %a}
-    STR %1, {regind, %b}
-
-/* code for *pp->p++ and *pp->p-- (bytes)*/
-pat lil dup adp sil loi $1==$4 && $2==4 && $5==1
-kills GENREG
-uses VREG, VREG, VREG
-gen move {lb_local, $1}, %a
-    LDR %b, {regind, %a}
-    ADD %c, %b, {fitcon, $5}
-    STR %c, {regind, %a}
-    LDR_B %c, {regind, %b}		yields %c
-
-pat lil dup adp sil sti $1==$4 && $2==4 && $5==1
-with GENREG
-kills GENREG
-uses VREG, VREG, VREG
-gen move {lb_local, $1}, %a
-    LDR %b, {regind, %a}
-    ADD %c, %b, {fitcon, $5}
-    STR %c, {regind, %a}
-    STR_B %1, {regind, %b}
-
 
 /* global array access of the form x[y-1] */
 

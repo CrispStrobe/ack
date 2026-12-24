@@ -6,6 +6,19 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
+## v0.1.0-rc.4
+
+- Fix wrong code from the global optimizer at `-O3` and `-O4`, and on ARM,
+  MIPS and PowerPC.
+- Keep `volatile` locals in memory on all targets.
+- Add an experimental ATmega328P target for integer C.
+- **Changed:** C names in AVR assembly now start with `_`.
+- Add STM32F1, STM32F2 and micro:bit v1 targets for QEMU.
+- Compare random C programs with GCC in CI.
+
+See the [release notes](doc/RELEASE-NOTES-0.1.0-rc.4.md) for package verification
+and scope.
+
 ## v0.1.0-rc.3
 
 - Fix Windows installation paths and uninstall cleanup.
