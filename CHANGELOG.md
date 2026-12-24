@@ -6,6 +6,11 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
+## Unreleased
+
+- Make ARM code shorter and faster in loops, `switch` statements, 64-bit
+  arithmetic and calls through pointers.
+
 ## v0.1.0-rc.5
 
 The tag v0.1.0-rc.4 exists, but no release was published for it. This entry
