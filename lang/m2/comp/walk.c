@@ -610,6 +610,8 @@ int WalkLink(struct node* nd, label exit_label, int end_reached)
 		nd = nd->nd_RIGHT;
 	}
 
+	if (!nd)
+		return end_reached;
 	return WalkNode(nd, exit_label, end_reached);
 }
 

@@ -19,7 +19,7 @@ extern char* malloc();
 
 char* std_alloc(char** phead, unsigned int size, int count, int* pcnt)
 {
-	char* p;
+	char* p = NULL;
 	long* q;
 	char* retval;
 
@@ -29,6 +29,8 @@ char* std_alloc(char** phead, unsigned int size, int count, int* pcnt)
 		{
 			count >>= 1;
 		}
+		if (!p)
+			abort();
 		*pcnt += count;
 		((_PALLOC_)p)->_A_next = 0;
 		while (--count)

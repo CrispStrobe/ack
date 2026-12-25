@@ -4,10 +4,13 @@
  */
 #include <stdlib.h>
 #include "stringlist.h"
+#include "warnings.h"
 
 void stringlist_add(struct stringlist* list, const char* data)
 {
 	struct stringfragment* f = calloc(1, sizeof *f);
+	if (!f)
+		fatal("out of memory");
 	f->data = data;
 
 	if (!list->last)

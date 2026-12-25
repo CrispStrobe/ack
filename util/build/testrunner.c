@@ -9,11 +9,10 @@
 #include <ctype.h>
 #include "warnings.h"
 
-static bool timed_out = false;
-static bool child_exited = false;
+static volatile sig_atomic_t timed_out = 0;
 static char* const* command = NULL;
 static int timeout = 0;
-static int pid = 0;
+static volatile pid_t pid = 0;
 
 static void parse_arguments(int argc, char* const argv[])
 {
@@ -44,8 +43,8 @@ static void parse_arguments(int argc, char* const argv[])
 
 static void sigalrm_cb(int sigraised)
 {
-    timed_out = true;
-    if (pid)
+    timed_out = 1;
+    if (pid > 0)
         kill(pid, SIGKILL);
 }
 
@@ -68,6 +67,11 @@ int main(int argc, char* const argv[])
         exit(1);
     }
     pid = fork();
+    if (pid < 0)
+    {
+        perror("fork");
+        exit(1);
+    }
     if (pid == 0)
     {
         /* Child */
@@ -97,7 +101,7 @@ int main(int argc, char* const argv[])
         fputs(buffer, stdout);
 
         p = buffer;
-        while (isspace(*p))
+        while (isspace((unsigned char)*p))
             p++;
 
         if (strcmp(p, "@@FINISHED\n") == 0)

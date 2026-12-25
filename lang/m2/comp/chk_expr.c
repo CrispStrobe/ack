@@ -486,7 +486,7 @@ static int ChkElement(struct node **expp, struct type *tp, arith *set)
 	low -= tp->set_low;
 	high -= tp->set_low;
 	for (i=(unsigned)low; i<= (unsigned)high; i++) {
-		set[i/wrd_bits] |= (1<<(i%wrd_bits));
+		set[i/wrd_bits] |= (arith)(1UL << (i%wrd_bits));
 	}
 	FreeNode(expr);
 	*expp = 0;
@@ -498,6 +498,8 @@ arith *MkSet(unsigned int size)
 	arith	*s, *t;
 
 	s = t = (arith *) malloc(size);
+	if (!s)
+		fatal("out of memory");
 	s++;
 	size /= sizeof(arith);
 	while (size--) *t++ = 0;
