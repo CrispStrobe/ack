@@ -31,11 +31,11 @@ arith flt_flt2arith(flt_arith *e, int uns)
 		flt_status = FLT_UNFL;
 		return 0;
 	}
-	if (e->flt_exp > 8*sizeof(arith)-2 + uns) {
+	if (e->flt_exp > (int)(8*sizeof(arith))-2 + uns) {
 		/* probably overflow, but there is one exception:
 		*/
 		if (e->flt_sign &&
-		    e->flt_exp == 8*sizeof(arith)-1 &&
+		    e->flt_exp == (int)(8*sizeof(arith))-1 &&
 		    e->m2 == 0 &&
 		    e->m1 == 0x80000000) {
 			/* No overflow in this case */

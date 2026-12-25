@@ -1,5 +1,6 @@
 from build.c import clibrary, cprogram
 from build.utils import test
+from mach.strict import strict
 
 
 clibrary(
@@ -24,6 +25,7 @@ clibrary(
     ],
     hdrs={"flt_arith.h": "./flt_arith.h", "flt_misc.h": "./flt_misc.h"},
     deps=["h", "modules/h"],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 # flt_add, flt_sub, flt_mul and flt_div rounded with flt_rnd against the
@@ -32,6 +34,7 @@ cprogram(
     name="ieeetest",
     srcs=["./ieeetest.c"],
     deps=[".+flt_arith"],
+    cflags=strict("-Wno-unused-parameter"),
     ldflags=["-lm"],
 )
 

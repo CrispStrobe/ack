@@ -1,4 +1,5 @@
 from build.c import clibrary
+from mach.strict import strict
 
 clibrary(
     name="alloc",
@@ -11,4 +12,5 @@ clibrary(
         "modules/h",
         "modules/src/system",
     },
+    cflags=strict("-Wno-unused-parameter"),
 )
