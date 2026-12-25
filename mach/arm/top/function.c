@@ -3403,6 +3403,47 @@ static void negations(void)
 	}
 }
 
+/* a[n++]: MOV Rt,Rn : ADD Rn,Rn,#k : .. Rt .. is .. Rn .. : ADD Rn,Rn,#k if
+ * nothing else needs the new value before. */
+static void later_steps(void)
+{
+	int i, k, last, from, to;
+	long long n;
+	char s[2 * MAXTEXT];
+
+	for (i = 0; i + 2 < nlines; i++) {
+		if (!is(&line[i], "MOV", 2) || strcmp(line[i].text, "MOV \1,\2") != 0
+		    || line[i].conditional || line[i].reg[0] >= SP || line[i].reg[1] >= SP
+		    || !steps(&line[i + 1], &n) || line[i + 1].conditional
+		    || (line[i + 1].defs & FLAGS)
+		    || line[i + 1].reg[0] != line[i].reg[1])
+			continue;
+		from = line[i].reg[0];
+		to = line[i].reg[1];
+		if (from == to)
+			continue;
+		last = last_use(i, from);
+		if (last <= i + 1 || modified(i, last, from) || ends_block(&line[last]))
+			continue;
+		for (k = i + 2; k <= last; k++)
+			if ((line[k].uses | line[k].defs) & BIT(to))
+				break;
+		if (k <= last)
+			continue;
+		save(i, last);
+		if (!rename_value(i, last, from, to)) {
+			restore(i, last);
+			continue;
+		}
+		print(&line[i + 1], s);
+		insert(last + 1, s);
+		erase(i + 1);
+		erase(i);
+		analyze();
+		i--;
+	}
+}
+
 /* while (n--): MOV Rt,Rn : SUB Rn,Rn,#1 : CMP Rt,#0 : BNE. The subtraction
  * has no borrow if n was not 0. */
 static void count_down(void)
@@ -3847,6 +3888,7 @@ static bool improve(void)
 	joins();
 	while (remove_copies())
 		;
+	later_steps();
 	rotate();
 	unused_labels();
 	known_tests();
