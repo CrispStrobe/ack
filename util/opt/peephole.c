@@ -115,8 +115,10 @@ static void hashpatterns(void)
 		{
 			default: /* 3 or more */
 				hashvalue = (hashvalue << 4) ^ (*tp++ & BMASK);
+				/* fallthrough */
 			case 2:
 				hashvalue = (hashvalue << 4) ^ (*tp++ & BMASK);
+				/* fallthrough */
 			case 1:
 				hashvalue = (hashvalue << 4) ^ (*tp++ & BMASK);
 		}
@@ -180,7 +182,7 @@ static line_p repline(eval_t ev, int patlen)
 	line_p lp;
 	iarg_p iap;
 	sym_p sp;
-	offset diff, newdiff;
+	offset diff = 0, newdiff;
 
 	assert(ev.e_typ != EV_UNDEF);
 	switch (ev.e_typ)
@@ -293,6 +295,7 @@ static eval_t compute(expr_p pexp)
 					|| (nonumlab[pexp->ex_operator] && leaf2.e_typ == EV_NUMLAB)
 					|| (onlyconst[pexp->ex_operator] && leaf2.e_typ != EV_CONST))
 				return (undefres);
+			/* fallthrough */
 		case 1:
 			leaf1 = compute(&enodes[pexp->ex_lnode]);
 			if (leaf1.e_typ == EV_UNDEF

@@ -271,6 +271,7 @@ static line_p arglist(int n)
 				error("unknown byte in arglist");
 			case CSTX1:
 				tabval2 = (offset) tabval;
+				/* fallthrough */
 			case CSTX2:
 				*app = ap = newarg(ARGOFF);
 				ap->a_a.a_offset = tabval2;
@@ -295,6 +296,7 @@ static line_p arglist(int n)
 				break;
 			case VALX1:
 				tabval2 = (offset) tabval;
+				/* fallthrough */
 			case VALX2:
 				*app = ap = newarg(ARGVAL);
 				ap->a_a.a_val.av_sp = symlookup(string, OCCURRING, 0);
@@ -418,6 +420,7 @@ static int inpseudo(short n)
 				case ms_gto:
 					curpro.gtoproc = 1;
 					/* Treat as empty mes ms_reg */
+					/* fallthrough */
 				case ms_reg:
 					tstinpro();
 					regvar(lnp->l_a.la_arg->a_next);
@@ -446,6 +449,7 @@ static int inpseudo(short n)
 					break;
 				case CSTX1:
 					tabval2 = (offset) tabval;
+					/* fallthrough */
 				case CSTX2:
 					curpro.localbytes = tabval2;
 					break;
@@ -478,6 +482,7 @@ static int inpseudo(short n)
 					break;
 				case CSTX1:
 					tabval2 = (offset) tabval;
+					/* fallthrough */
 				case CSTX2:
 					if (curpro.localbytes != (offset) -1
 							&& curpro.localbytes != tabval2)

@@ -20,16 +20,6 @@
 static char rcs_id[] = "$Id$";
 #endif
 
-static char* add_u(int part, char* ptr)
-{
-	if (part >= 26)
-	{
-		ptr = add_u(part / 26 - 1, ptr);
-	}
-	*ptr = part % 26 + 'a';
-	return ptr + 1;
-}
-
 int setfiles(trf* phase)
 {
 	/* Set the out structure according to the in structure,

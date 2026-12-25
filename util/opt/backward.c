@@ -20,12 +20,16 @@
 #include "getline.h"
 #include "reg.h"
 
-#define local(x)	((((x)->s_flags&SYMKNOWN) == 0 && \
-			  ((x)->s_flags &= ~ SYMGLOBAL)),\
-			 (x)->s_flags |= SYMSEEN)
-#define global(x)	((((x)->s_flags&SYMKNOWN) == 0 && \
-			  ((x)->s_flags |= SYMGLOBAL)), \
-			 (x)->s_flags |= SYMSEEN)
+#define local(x)	do { \
+				if (((x)->s_flags & SYMKNOWN) == 0) \
+					(x)->s_flags &= ~SYMGLOBAL; \
+				(x)->s_flags |= SYMSEEN; \
+			} while (0)
+#define global(x)	do { \
+				if (((x)->s_flags & SYMKNOWN) == 0) \
+					(x)->s_flags |= SYMGLOBAL; \
+				(x)->s_flags |= SYMSEEN; \
+			} while (0)
 
 #define DTYPHOL	1
 #define DTYPBSS 2
@@ -189,6 +193,7 @@ void backward(void)
 			case ps_inp:
 			case ps_ina:
 				local(lnp->l_a.la_sp);
+				/* fallthrough */
 			case ps_exp:
 			case ps_exa:
 			case ps_exc:

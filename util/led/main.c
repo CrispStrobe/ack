@@ -2,10 +2,6 @@
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
-#ifndef lint
-static char rcsid[] = "$Id$";
-#endif
-
 /*
  * led - linkage editor for ACK assemblers output format
  */
@@ -47,7 +43,6 @@ static void first_pass(char**);
 static uint32_t number(const char*);
 static void setlign(int, uint32_t);
 static void setbase(int, uint32_t);
-static struct outname* makename(char*);
 static void pass1(char*);
 static void ovl_begin(char**);
 static void ovl_end(void);

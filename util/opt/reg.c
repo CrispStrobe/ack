@@ -113,9 +113,9 @@ void outtes(void)
 
 void incregusage(offset off)
 {
+#ifndef GLOBAL_OPT
 	reg_p rp;
 
-#ifndef GLOBAL_OPT
 	/* If we're optimizing the output of the global optimizer
 	 * we must not change the count fields of the register messages.
 	 */

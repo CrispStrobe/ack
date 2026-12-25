@@ -2,10 +2,6 @@
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
-#ifndef lint
-static char rcsid[] = "$Id$";
-#endif
-
 #include <assert.h>
 #include <limits.h>
 #include <stdio.h>
@@ -42,7 +38,6 @@ long objectsize;
 
 static char* modulbase;
 static size_t modulsize(struct outhead* head);
-static void can_modul(void);
 static bool all_alloc(void);
 
 static void check_module_header(const struct outhead* head)
@@ -90,7 +85,7 @@ static void prepare_wide_sections(const struct outhead* head, struct outsect* se
 		}
 		total += size;
 	}
-	if (input_emit != OFF_RELO(*head))
+	if (OFF_RELO(*head) < 0 || input_emit != (uint64_t)OFF_RELO(*head))
 		fatal("invalid wide section file layout");
 	if (total > UINT32_MAX)
 		fatal("wide image exceeds 32-bit size");
@@ -392,13 +387,16 @@ static bool indirect_alloc(struct outhead* head)
 		sectindex += sizeof(struct outsect);
 		emitoff += sizeof(ind_t);
 	}
-	if (nrelo > SIZE_MAX / sizeof(struct outrelo))
-		return false; /* nrelo * size would overflow */
+	{
+		size_t nrelo_count = nrelo;
+		if (nrelo_count > SIZE_MAX / sizeof(struct outrelo))
+			return false; /* nrelo * size would overflow */
 #ifdef SYMDBUG
-	return putreloindex(relooff, nrelo * sizeof(struct outrelo)) && putdbugindex(dbugoff, dbugsize);
+		return putreloindex(relooff, nrelo_count * sizeof(struct outrelo)) && putdbugindex(dbugoff, dbugsize);
 #else /* SYMDBUG */
-	return putreloindex(relooff, nrelo * sizeof(struct outrelo));
+		return putreloindex(relooff, nrelo_count * sizeof(struct outrelo));
 #endif /* SYMDBUG */
+	}
 }
 
 /*
@@ -423,9 +421,9 @@ static bool putemitindex(ind_t sectindex, ind_t emitoff, int allopiece)
 	flen = ((struct outsect*)modulptr(sectindex))->os_flen;
 	if (flen && zero)
 	{
-		if (zero != (size_t)zero)
+		if (zero < 0 || (uint64_t)zero > SIZE_MAX)
 			return false;
-		if ((emitindex = alloc(allopiece, zero)) != BADOFF)
+		if ((emitindex = alloc(allopiece, (size_t)zero)) != BADOFF)
 		{
 			char* p = address(allopiece, emitindex);
 
@@ -438,9 +436,9 @@ static bool putemitindex(ind_t sectindex, ind_t emitoff, int allopiece)
 		zero = 0;
 	}
 	zeros[allopiece - ALLOEMIT] = zero + ((struct outsect*)modulptr(sectindex))->os_size - flen;
-	if (flen != (size_t)flen)
+	if (flen < 0 || (uint64_t)flen > SIZE_MAX)
 		return false;
-	if ((emitindex = alloc(allopiece, flen)) != BADOFF)
+	if ((emitindex = alloc(allopiece, (size_t)flen)) != BADOFF)
 	{
 		*(ind_t*)modulptr(emitoff) = emitindex;
 		return true;
@@ -671,9 +669,9 @@ char* getemit(struct outhead* head, struct outsect* sects, int sectindex)
 	if (!incore)
 	{
 		flen = sects[sectindex].os_flen;
-		if (flen != (size_t)flen)
+		if (flen < 0 || (uint64_t)flen > SIZE_MAX)
 			return 0;
-		ret = core_alloc(ALLOMODL, flen);
+		ret = core_alloc(ALLOMODL, (size_t)flen);
 		if (ret == (char*)0)
 			return 0;
 		rd_outsect(sectindex);
@@ -695,7 +693,7 @@ char* getblk(long totalsz, long* pblksz, int sectindex)
 
 	assert(!incore);
 
-	while (sz != (size_t)sz)
+	while ((uint64_t)sz > SIZE_MAX)
 		sz >>= 1;
 	while (sz >= totalsz)
 		sz >>= 1;

@@ -1,6 +1,7 @@
 from build.ab import export
 from build.c import cprogram
 from glob import glob
+from mach.strict import strict
 
 cprogram(
     name="led",
@@ -12,6 +13,7 @@ cprogram(
         "modules/src/string",
         "modules/src/system",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 export(
