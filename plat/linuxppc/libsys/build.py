@@ -6,7 +6,12 @@ ackclibrary(
     plat="linuxppc",
     srcs=(
         sorted_glob("plat/linuxppc/libsys/*.s")
-        + sorted_glob("plat/linux/libsys/*.c")
+        + sorted_glob("plat/linuxppc/libsys/*.c")
+        + [
+            f
+            for f in sorted_glob("plat/linux/libsys/*.c")
+            if not f.endswith("/signal.c")
+        ]
         + sorted_glob("plat/linux/libsys/*.s")
         + sorted_glob("plat/linux/libsys/*.h")
     ),
