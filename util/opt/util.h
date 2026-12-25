@@ -7,7 +7,7 @@
 #ifndef UTIL_H_
 #define UTIL_H_
 
-void error(char *s, ...);
+NORETURN void error(char *s, ...);
 #ifdef DIAGOPT
 void optim(int n);
 #endif

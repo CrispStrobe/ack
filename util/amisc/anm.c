@@ -141,7 +141,8 @@ static bool process(FILE* fd)
 					exit(EXIT_FAILURE);
 				}
 				long nextpos = start + size + (size & 1);
-				strncpy(buf, archive_header.ar_name, sizeof(archive_header.ar_name));
+				memcpy(buf, archive_header.ar_name, sizeof(archive_header.ar_name));
+				buf[sizeof(archive_header.ar_name)] = '\0';
 				filename = buf;
 				if (strcmp(filename, SYMDEF))
 				{

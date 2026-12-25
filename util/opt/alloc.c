@@ -18,7 +18,7 @@
 
 #ifdef USEMALLOC
 
-short *myalloc(unsigned int);
+void *myalloc(unsigned int);
 
 #define newcore(size) myalloc(size)
 #define oldcore(p,size) free(p)
@@ -461,15 +461,13 @@ void coreinit(void)
 	 */
 }
 
-short *myalloc(unsigned int size)
+void *myalloc(unsigned int size)
 {
-	short *p, *q;
+	void *p;
 
-	p = (short *) malloc(size);
+	p = calloc(1, size);
 	if (p == 0)
 		error("out of memory");
-	for (q = p; size > 0; size -= sizeof(short))
-		*q++ = 0;
 	return (p);
 }
 #endif

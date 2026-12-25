@@ -89,6 +89,20 @@ def main():
         if "126" not in res.stdout:
             raise RuntimeError(f"unexpected {stem} output: {res.stdout!r}")
 
+    # Exercise EM interpreter signed left shift on negative operands (SLI UB regression).
+    shift_src = work / "negshift.c"
+    shift_src.write_text(
+        "#include <stdio.h>\n"
+        "static int shl(int x, int n) { return x << n; }\n"
+        "int main(void) { printf(\"%d\\n\", shl(-1, 3) + shl(-7, 2)); return 0; }\n",
+        encoding="utf-8",
+    )
+    shift_out = work / "negshift.out"
+    run([ack, "-mem44", "-O1", shift_src, "-o", shift_out], env=run_env, cwd=work)
+    res = subprocess.run([str(em_int), str(shift_out)], capture_output=True, text=True, env=run_env, check=True)
+    if res.stdout.strip() != "-36":
+        raise RuntimeError(f"unexpected EM44 negshift output: {res.stdout!r}")
+
     # Stress em_opt/em_opt2, ego, ncg/top, and mcg with generated C programs.
     gen_py = ROOT / "tests/random-c/generate.py"
     gen_inc = ROOT / "tests/random-c"

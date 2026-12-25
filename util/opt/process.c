@@ -112,7 +112,7 @@ static void symvalue(void)
 	arg_p ap;
 	argb_p abp;
 	short curfrag = 0;
-	offset count;
+	offset count = 0;
 
 	for (lp = pseudos; lp != (line_p) 0; lp = lp->l_next)
 		switch (lp->l_instr & BMASK)
