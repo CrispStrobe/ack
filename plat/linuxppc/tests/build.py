@@ -4,5 +4,5 @@ plat_testsuite(
     name="tests",
     plat="linuxppc",
     method="plat/linuxppc/emu",
-    sets=["core", "bugs", "m2", "floats"],
+    sets=["core", "bugs", "m2", "floats", "nan-order"],
 )

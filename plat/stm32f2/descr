@@ -28,7 +28,7 @@ var ARCH=thumb
 var PLATFORM=stm32f2
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D__stm32f2 -D_EM_LLSIZE={q}
-var CC_ALIGN=-Vq{q}.{qa}
+var CC_ALIGN=-Vq{q}.{qa}n2
 var ALIGN=-a0:4 -a1:4 -a2:4 -a3:4 -b0:0x08000000 -b2:0x20000000
 # -F: printf's and scanf's float and long long conversions are linked into a
 # program only when one of its files passes such a value (or a pointer to one)

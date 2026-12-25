@@ -18,6 +18,8 @@ var ARCH=mips
 var PLATFORM=linuxmips
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D__mips
+# n2: cmf gives a positive value if an operand is a NaN
+var CC_ALIGN=-Vn2
 var ALIGN=-a0:8 -a1:8 -a2:8 -a3:8 -b0:0x00400058
 var MACHOPT_F=-m2
 #var EGO_PLAT_FLAGS=-M{EM}/share/ack/ego/{ARCH}.descr

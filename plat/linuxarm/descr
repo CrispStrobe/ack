@@ -27,7 +27,7 @@ var C_LIB={PLATFORMDIR}/libc-ansi.a
 # ARM EABI: long long is 8 bytes, 8-byte aligned. Bitfield order is left at the
 # ACK default (see NOTES-ARM.md: no gcc struct interchange is claimed yet).
 # A 64-bit constant is loaded as two words (c1).
-var CC_ALIGN=-Vq{q}.{qa}c1
+var CC_ALIGN=-Vq{q}.{qa}c1n2
 var OLD_C_LIB={C_LIB}
 var EGO_PLAT_FLAGS=-M{EM}/share/ack/ego/{ARCH}.descr
 

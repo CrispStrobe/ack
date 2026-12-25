@@ -376,6 +376,7 @@ PROGRAMS = [
      "percent=% done\n"),
     ("exact64-stdio", "exact64-stdio.c", "exact64 integer stdio ok\n"),
     ("floats", "floats.c", ""),
+    ("nan-order", "nan-order.c", ""),
     ("structs", "structs.c",
      "p=(3,4)\nrect area 50\nrs areas 2 and 6\ntagged A: 72\n"
      "big sum 21, v[5] 6\nnested 10\n"),

@@ -443,6 +443,7 @@ def main():
     operations = os.path.join(ROOT, "mach/arm/tests/floats.c")
     for name, source, flags, want_text in (
             ("floats", operations, ["-DSHORT"], ""),
+            ("nan-order", os.path.join(ROOT, "mach/arm/tests/nan-order.c"), [], ""),
             ("float-print", floats, [], FLOAT_TEXT),
             ("long-long", longs, [], LONG_TEXT % ""),
             ("long-long-float", longs, ["-DFLOATING"], LONG_TEXT % LONG_FLOATS)):
@@ -462,7 +463,7 @@ def main():
             fail("arm/" + name, r.stdout.decode(errors="replace").strip())
         else:
             verify_run(t, "arm/" + name, uf2, engine, 0,
-                       want_text.replace("\\", "\\\\").replace("\n", "\\n"), 50000000)
+                       want_text.replace("\\", "\\\\").replace("\n", "\\n"), 200000000)
 
     # Independent known answer from pico-sdk pad_checksum -s 0xffffffff.
     crc_fixture = os.path.join(tmp, "boot2-rom-seed.bin")

@@ -73,7 +73,8 @@ def main():
                                     and executed["stderr"] == "")
             records.append(record)
     library = ROOT / "tests/plat/lib"
-    for test in sorted((ROOT / "tests/plat/floats").glob("*.c")):
+    for test in sorted([*(ROOT / "tests/plat/floats").glob("*.c"),
+                       *(ROOT / "tests/plat/nan-order").glob("*.c")]):
         for opt in ("-O0", "-O1", "-O4"):
             name, language = test.name.split(",")[:2]
             executable = output / (name + opt)
