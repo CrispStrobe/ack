@@ -8,7 +8,8 @@
 !  16 bits signed integer multiply
 !  the algorithm multiples A * B, where A = A0*2^8 + A1 and B = B0*2^8 + B1
 !  product is thus A0*B0*2^16 + 2^8 * (A0 * B1 + B0 * A1) + A0 * B0
-!  hence either A0 = 0 or B0 = 0 or overflow.
+!  hence either A0 = 0 or B0 = 0 or overflow.  The low 16 bits are right
+!  then, too: C programs, and the division of pointer differences, use them.
 !  initial part of code determines which high byte is 0 (also for negative #s)
 !  then the multiply is reduced to 8 x 16 bits, with the 8 bit number in the
 !  a register, the 16 bit number in the hl register, and the product in de
@@ -30,7 +31,33 @@
 	mov a,h
 	cmp e
 	jz 7f		! jump if second operand is 8 bit negative
-	jmp 6f		! assume second operand is 8 bit positive
+	ora a
+	jz 6f		! jump if second operand is 8 bit positive
+
+! neither operand fits in 8 bits: keep the low 16 bits of the product
+	push b		! bc is the frame pointer
+	mov b,h
+	mov c,l		! bc = multiplier
+	lhld .tmp1	! hl = multiplicand
+	lxi d,0		! de = product
+8:	ora a		! reset carry
+	mov a,b		! shift multiplier right
+	rar
+	mov b,a
+	mov a,c
+	rar
+	mov c,a
+	jnc 9f		! add hl to de if low bit was a 1
+	xchg
+	dad d
+	xchg
+9:	dad h
+	mov a,b
+	ora c
+	jnz 8b		! if bc has more bits, continue the loop
+	pop b
+	lhld .retadr
+	pchl
 
 1:	mov a,e		! 8 bit positive number in a
 	pop h		! 16 bit number in hl
