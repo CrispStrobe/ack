@@ -74,15 +74,21 @@ int armfn_register_words(const char *name)
 	    && name[n - 1] >= '1' && name[n - 1] <= '0' + WORDS ? name[n - 1] - '0' : 0;
 }
 
+/* The entry for arguments in registers that a call of name.rN uses */
+static void print_entry(const char *op, const char *name)
+{
+	int n = strlen(name) - 3;
+
+	if (*name == '.')
+		printf("%s .r%.*s\n", op, n - 1, name + 1);	/* mach/arm/libem */
+	else
+		printf("%s .r_%.*s\n", op, n, name);
+}
+
 /* A call as it is written */
 void armfn_args_print(const struct line *l)
 {
-	int n = strlen(l->target) - 3;
-
-	if (l->target[0] == '.')
-		printf("BAL.L .r%.*s\n", n - 1, l->target + 1);
-	else
-		printf("BAL.L .r_%.*s\n", n, l->target);
+	print_entry("BAL.L", l->target);
 }
 
 /* The names that other modules can see */
@@ -755,6 +761,6 @@ bool armfn_print_tail(int i)
 		armfn_list(s + strlen(s), (regs & ~(unsigned) BIT(PC)) | BIT(LR));
 		puts(s);
 	}
-	printf("BAL .r_%.*s\n", (int) strlen(l->target) - 3, l->target);
+	print_entry("BAL", l->target);
 	return true;
 }

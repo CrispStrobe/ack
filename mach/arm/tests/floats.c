@@ -61,6 +61,27 @@ static union number any(int size, word near)
 	return n;
 }
 
+/* The operation is the last thing that these do. */
+double negative8(double a)
+{
+	return -a;
+}
+
+float negative4(float a)
+{
+	return -a;
+}
+
+double half8(double a)
+{
+	return negative8(a) / -2.0;
+}
+
+float half4(float a)
+{
+	return negative4(a) / -2.0f;
+}
+
 static void two8(int op, double a, double b)
 {
 	switch (op) {
@@ -74,7 +95,7 @@ static void two8(int op, double a, double b)
 		add(a != b);
 		break;
 	case 5: put4((float) a); break;
-	case 6: put8(-a); break;
+	case 6: put8(-a); put8(half8(a)); break;
 	}
 }
 
@@ -91,7 +112,7 @@ static void two4(int op, float a, float b)
 		add(a != b);
 		break;
 	case 5: put8((double) a); break;
-	case 6: put4(-a); break;
+	case 6: put4(-a); put4(half4(a)); break;
 	}
 }
 
@@ -130,8 +151,8 @@ static void integers(int op)
 
 static const word want[] = {
 	0xF557C4D6, 0xF61A808C, 0xA05FEEE8, 0x5FA7B2AB, 0x39D7168E, 0xC5D06636,
-	0xF84784CF, 0xE2D93C37, 0xEB717499, 0x498E5A2E, 0x1A27ED86, 0xB2C83685,
-	0x5282E823, 0x25E3D0CA, 0xD7E8070E, 0x59DD6D21, 0x345AC200, 0xFD0C386B,
+	0x3B781319, 0xE2D93C37, 0xEB717499, 0x498E5A2E, 0x1A27ED86, 0xB2C83685,
+	0x5282E823, 0xD65AA323, 0xD7E8070E, 0x59DD6D21, 0x345AC200, 0xFD0C386B,
 	0x5064EE6B, 0x01C83A4E, 0xC885B434, 0xB2D609AD
 };
 
