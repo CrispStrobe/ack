@@ -1,12 +1,9 @@
 #include "mcg.h"
 
 static int hop_count = 1;
-static struct hop* current_hop;
 static char* buffer = NULL;
 static int bufferlen = 0;
 static int buffersize = 0;
-
-static const struct burm_emitter_data emitter_data;
 
 struct hop* new_hop(struct basicblock* bb, struct ir* ir)
 {
@@ -180,10 +177,9 @@ static void print_header(char k, struct hop* hop)
     tracef(k, " ");
 }
 
-static char* appendf(const char* fmt, ...)
+static void appendf(const char* fmt, ...)
 {
     int n;
-    char* p;
     va_list ap;
 
     va_start(ap, fmt);
@@ -203,7 +199,6 @@ static char* appendf(const char* fmt, ...)
     va_end(ap);
 
     bufferlen = n - 1; /* remember the \0 at the end */
-    return p;
 }
 
 char* hop_render(struct hop* hop)
@@ -311,8 +306,6 @@ char* hop_render(struct hop* hop)
 
 void hop_print(char k, struct hop* hop)
 {
-	int i;
-	bool soi = false;
     char* p;
 
     hop_render(hop);

@@ -92,7 +92,7 @@ struct ir* ir_walk(struct ir* ir, ir_walker_t* cb, void* user)
 static bool finder_cb(struct ir* ir, void* user)
 {
     int opcode = *(int*)user;
-    if (ir->opcode == opcode)
+    if ((int)ir->opcode == opcode)
         return true;
     return false;
 }

@@ -25,23 +25,21 @@ def build_mcg(self, name, arch, cflags=[], arch_cflags=[], srcs=[], deps: Target
         "util/mcgg+lib",
     ] + deps
 
-    arch_srcs = [f"mach/{arch}/mcg/platform.c"] + list(srcs)
-    extra_srcs = arch_srcs
-    extra_deps = []
-    if arch_cflags:
-        tables_h = [f for f in filenamesof([tables]) if f.endswith(".h")]
-        arch_lib = clibrary(
-            name=f"{self.localname}_arch",
-            cflags=cflags + arch_cflags + ["-Imach/proto/mcg"],
-            srcs=arch_srcs + tables_h,
-            deps=mcg_deps + [tables],
-        )
-        extra_srcs = []
-        extra_deps = [arch_lib]
-
-    cprogram(
-        replaces=self,
-        cflags=cflags,
+    tables_h = [f for f in filenamesof([tables]) if f.endswith(".h")]
+    mcg_hdrs = [
+        "mach/proto/mcg/basicblock.h",
+        "mach/proto/mcg/graph.h",
+        "mach/proto/mcg/hop.h",
+        "mach/proto/mcg/ir.h",
+        "mach/proto/mcg/mcgg_generated_footer.h",
+        "mach/proto/mcg/mcgg_generated_header.h",
+        "mach/proto/mcg/mcg.h",
+        "mach/proto/mcg/procedure.h",
+        "mach/proto/mcg/reg.h",
+    ]
+    core_lib = clibrary(
+        name=f"{self.localname}_core",
+        cflags=cflags + ["-Wall", "-Wextra", "-Wno-unused-parameter", "-Werror", "-Imach/proto/mcg"],
         srcs=[
             "mach/proto/mcg/basicblock.c",
             "mach/proto/mcg/data.c",
@@ -70,17 +68,28 @@ def build_mcg(self, name, arch, cflags=[], arch_cflags=[], srcs=[], deps: Target
             "mach/proto/mcg/reg.c",
             "mach/proto/mcg/symbol.c",
             "mach/proto/mcg/treebuilder.c",
-            "mach/proto/mcg/basicblock.h",
-            "mach/proto/mcg/graph.h",
-            "mach/proto/mcg/hop.h",
-            "mach/proto/mcg/ir.h",
-            "mach/proto/mcg/mcgg_generated_footer.h",
-            "mach/proto/mcg/mcgg_generated_header.h",
-            "mach/proto/mcg/mcg.h",
-            "mach/proto/mcg/procedure.h",
-            "mach/proto/mcg/reg.h",
-            tables,
         ]
-        + extra_srcs,
+        + mcg_hdrs
+        + tables_h,
+        deps=mcg_deps + [tables],
+    )
+
+    arch_srcs = [f"mach/{arch}/mcg/platform.c"] + list(srcs)
+    extra_srcs = arch_srcs
+    extra_deps = [core_lib]
+    if arch_cflags:
+        arch_lib = clibrary(
+            name=f"{self.localname}_arch",
+            cflags=cflags + arch_cflags + ["-Imach/proto/mcg"],
+            srcs=arch_srcs + tables_h,
+            deps=mcg_deps + [tables],
+        )
+        extra_srcs = []
+        extra_deps.append(arch_lib)
+
+    cprogram(
+        replaces=self,
+        cflags=cflags,
+        srcs=mcg_hdrs + [tables] + extra_srcs,
         deps=mcg_deps + extra_deps,
     )

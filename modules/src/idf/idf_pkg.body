@@ -48,9 +48,9 @@ static struct idf* IDF_new(char* tg, int size, int cpy)
 
 	if (cpy)
 	{
-		if (size > icnt)
+		if ((unsigned int)size > icnt)
 		{
-			icnt = size > IBUFSIZ ? size : IBUFSIZ;
+			icnt = (unsigned int)size > IBUFSIZ ? (unsigned int)size : IBUFSIZ;
 			p = malloc(icnt);
 		}
 		else

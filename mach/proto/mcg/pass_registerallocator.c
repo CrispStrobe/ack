@@ -139,8 +139,6 @@ static void ra_remove_out(struct hreg* hreg, struct vreg* vreg)
 static int insert_moves(struct basicblock* bb, int index,
     register_assignment_t* srcregs, register_assignment_t* destregs);
 
-static bool type_match(struct hreg* hreg, struct vreg* vreg);
-
 static bool constraints_match(struct hreg* hreg, struct vreg* vreg);
 
 static void populate_hregs(void)
@@ -174,7 +172,7 @@ static void populate_hregs(void)
 
 static void wire_up_blocks_ins_outs(void)
 {
-    int i, j;
+    int i;
 
     for (i=0; i<dominance.preorder.count; i++)
     {
@@ -446,8 +444,6 @@ static struct hreg* find_unstacked_through_reg(struct vreg* vreg)
 
 static void add_input_register(struct vreg* vreg, struct hreg* hreg)
 {
-    int i;
-
     /* Register hint for an input? */
 
     if (hreg)
@@ -523,7 +519,6 @@ static void add_input_register(struct vreg* vreg, struct hreg* hreg)
 static void add_output_register(struct vreg* vreg)
 {
     struct hreg* hreg;
-    int i;
     struct constraint* c;
 
     /* Is this register supposed to be the same as one of the input registers?
@@ -854,7 +849,6 @@ static int insert_moves(struct basicblock* bb, int index,
     {
         struct hreg* src;
         struct hreg* dest;
-        struct hreg* other;
         struct hop* hop;
 
         /* Try and find a destination which isn't a source (or an alias of a source). */
