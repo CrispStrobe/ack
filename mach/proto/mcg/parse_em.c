@@ -369,6 +369,7 @@ static void parse_pseu(void)
 
                 case pro_ptyp:
                     data_offset(strdup(em.em_pnam), 0, ro);
+                    data_names_procedure();
                     break;
 
                 case ilb_ptyp:

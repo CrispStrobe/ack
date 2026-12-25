@@ -541,19 +541,51 @@ result in r0, called from the table with `corrupted(volatile)`):
     emops.s    .and .ior .xor .com .cms .set .inn   EM set operations on the
                                          EM stack, .bls4-style .los4/.sts4,
                                          .trap_ecase
-    notimp.s   .notimp                   the floating-point trap
+    notimp.s   .notimp                   the trap for 8-byte division
+    fp*.s                                floating point, see below
 
 Measured, on qemu:
 
     $A/mach/thumb/+as/as -o /tmp/divu.o mach/thumb/libem/divu.s
     ... 100 / 7 -> exit 14, 100 % 7 -> exit 2
 
-Floating point is *not* implemented.  `ADDF.D`, `SUBF.D`, `MULF.D`, `DIVF.D`,
-`NEGF.D`, `COMPAREF.I`, `COMPARED.I` and the int<->double conversions are
-patterns that call `.notimp`, whose body is `bkpt 0x1f` followed by a loop:
-a program that uses floats compiles and links but stops at a known
-instruction instead of computing garbage.  `doc/THUMB-FEASIBILITY.md` places
-soft float in T-S4; this is the honest interim state.
+Floating point (`mach/thumb/libem/fp*.s`) is IEEE single and double precision
+in ARMv6-M instructions, rounded to nearest with ties to even. Subnormal
+numbers, infinities and quiet NaNs work and nothing traps. A conversion to an
+integer that does not fit gives the nearest integer, and 0 for a NaN. `cmf`
+gives one of three answers, so a comparison with a NaN counts as greater;
+`==` and `!=` are right.
+
+    operands    r0 and r1 (float), r1:r0 and r3:r2 (double); result r0 or r1:r0
+    changes     r0-r3 and r12; `.fif` and `.fef` work on the EM stack
+    names       .adf .sbf .mlf .dvf .cmf with 4 or 8, conversions .cSSDD:
+                .cif48 makes a double of an integer
+
+A program links only the routines it uses; all of them together are 2.4 KB.
+Average instructions of one call with random operands, next to the library of
+gcc for the Cortex-M0+:
+
+| | + | - | * | / | < | from int | to int |
+|---|---|---|---|---|---|---|---|
+| double, ACK | 128 | 133 | 203 | 622 | 48 | 58 | 32 |
+| double, gcc | 154 | 159 | 338 | 649 | 76 | 56 | 50 |
+| float, ACK | 88 | 92 | 95 | 251 | 32 | 54 | 21 |
+| float, gcc | 90 | 96 | 132 | 375 | 46 | 57 | 31 |
+
+A double and an 8-byte integer use the same register pairs under two names
+(`r2r3` and `r2r3_l`). Each must name the other one as an alias, or the
+register allocator puts two values in one pair.
+
+All register moves of one step are made by `platform_moves()`, a word at a
+time (`PLATFORM_PARALLEL_MOVES`, as on the AVR). The swaps in
+`pass_registerallocator.c` go wrong when an int and a pair that contains its
+register change places.
+
+`printf` and `scanf` with `%e`, `%f` and `%g` are in `libfp.a`. A program links
+them if one of its files passes a floating value, or a pointer to one, to a
+variadic function (`cem -F`); `ack -fp` links them in any case, `-nofp` never.
+Without them, a program that prints an integer has 8.7 KB on the RP2040; with
+them, 17.8 KB.
 
 ### Sweep
 
@@ -650,7 +682,7 @@ it.  The open items, in the order they block things:
    the platform (which is also why `plat/mps2-an385` is not yet in the Makefile
    PLATS list used for the driver-based builds).
 2. Branch relaxation for `b` beyond +/-2046 bytes (three library files).
-3. Float: the patterns exist and trap; a soft-float library would replace
-   `.notimp`.
+3. Division of 8-byte integers still calls `.notimp`; C has no `long long` on
+   these platforms.
 4. `.los4`/`.sts4`/set operations are implemented but untested on qemu; only
    `.bls4` is exercised (by `structs`).

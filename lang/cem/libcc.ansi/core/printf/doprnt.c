@@ -37,6 +37,14 @@
 
 int (*_doprnt_put)(int c);
 
+#ifdef FLOAT_LIBRARY
+/* A file that passes a floating value to a variadic function refers to
+ * this name (cem's -F), which links this formatter from libfp.a. */
+void _doprnt_flt(void)
+{
+}
+#endif
+
 /* n times c, and n characters from s; nonzero if output failed. */
 static int
 put_n(int c, int n)

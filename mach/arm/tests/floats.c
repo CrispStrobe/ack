@@ -1,9 +1,15 @@
 /* Every operation on floating point numbers, with random bit patterns,
  * subnormal numbers, infinities and NaNs. The sums were made on a machine
- * with IEEE hardware: compile this with -DSHOW there to print them. */
+ * with IEEE hardware: compile this with -DSHOW there to print them. With
+ * -DNO_LONG_LONG the operations on 64-bit integers are left out, and
+ * -DSHORT makes 200 steps of each kind for a slow simulator. */
 
 typedef unsigned int word;		/* 32 bits */
+#ifdef NO_LONG_LONG
+union number { double d; float f; word w[2]; };
+#else
 union number { double d; float f; word w[2]; long long q; unsigned long long u; };
+#endif
 
 static word seed = 1, sum;
 
@@ -126,16 +132,25 @@ static void integers(int op)
 
 	n.w[0] = next();
 	n.w[1] = next();
-	n.u >>= s;
-	if (next() % 2)
-		n.u = ~n.u;
+	if (s >= 32) {
+		n.w[0] = n.w[1] >> (s - 32);
+		n.w[1] = 0;
+	} else if (s > 0) {
+		n.w[0] = n.w[0] >> s | n.w[1] << (32 - s);
+		n.w[1] >>= s;
+	}
+	if (next() % 2) {
+		n.w[0] = ~n.w[0];
+		n.w[1] = ~n.w[1];
+	}
 	switch (op) {
 	case 0: put8((double) (int) n.w[0]); put4((float) (int) n.w[0]); break;
 	case 1: put8((double) n.w[0]); put4((float) n.w[0]); break;
-	case 2: put8((double) n.q); put4((float) n.q); break;
-	case 3: put8((double) n.u); put4((float) n.u); break;
 	case 4: d = (int) n.w[0]; d /= 3; f = d; add((int) d); add((int) f); break;
 	case 5: d = n.w[0]; d /= 3; f = d; add((word) d); add((word) f); break;
+#ifndef NO_LONG_LONG
+	case 2: put8((double) n.q); put4((float) n.q); break;
+	case 3: put8((double) n.u); put4((float) n.u); break;
 	case 6:
 		d = n.q; d /= 3; f = d;
 		n.q = (long long) d; add(n.w[0]); add(n.w[1]);
@@ -146,15 +161,27 @@ static void integers(int op)
 		n.u = (unsigned long long) d; add(n.w[0]); add(n.w[1]);
 		n.u = (unsigned long long) f; add(n.w[0]); add(n.w[1]);
 		break;
+#endif
 	}
 }
 
+#ifdef SHORT
+#define STEPS 200
+static const word want[] = {
+	0x4731A024, 0xDF089831, 0xA867B5EA, 0x49876636, 0x9E7C2115, 0x46463C35,
+	0x718D1EC0, 0xB3DF0FB8, 0x8ECB52C3, 0x37A46B88, 0x5CA5E315, 0xD57D5293,
+	0x93390C7D, 0x2C950E42, 0x533D7589, 0xE14CD1F5, 0xFF61C2AD, 0xC8419696,
+	0x32991AC2, 0x5C0BFEFD, 0x6AFB2C1C, 0xCA3EA69A
+};
+#else
+#define STEPS 3000
 static const word want[] = {
 	0xF557C4D6, 0xF61A808C, 0xA05FEEE8, 0x5FA7B2AB, 0x39D7168E, 0xC5D06636,
 	0x3B781319, 0xE2D93C37, 0xEB717499, 0x498E5A2E, 0x1A27ED86, 0xB2C83685,
 	0x5282E823, 0xD65AA323, 0xD7E8070E, 0x59DD6D21, 0x345AC200, 0xFD0C386B,
 	0x5064EE6B, 0x01C83A4E, 0xC885B434, 0xB2D609AD
 };
+#endif
 
 #ifdef SHOW
 int printf(const char *, ...);
@@ -167,7 +194,7 @@ int main(void)
 
 	for (test = 0; test < 22; test++) {
 		sum = 0;
-		for (i = 0; i < 3000; i++) {
+		for (i = 0; i < STEPS; i++) {
 			if (test < 7) {
 				a = any(8, 0);
 				b = any(8, a.w[1] >> 20 & 2047);
@@ -181,6 +208,10 @@ int main(void)
 		}
 #ifdef SHOW
 		printf("0x%08X,%s", sum, test % 6 == 5 ? "\n\t" : " ");
+#endif
+#ifdef NO_LONG_LONG
+		if (test == 16 || test == 17 || test == 20 || test == 21)
+			continue;
 #endif
 		if (sum != want[test] && wrong == 0)
 			wrong = test + 1;

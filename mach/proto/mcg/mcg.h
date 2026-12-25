@@ -103,6 +103,7 @@ extern bool data_label_needed(const char* name);
 extern bool data_has_aliases;
 extern void data_bss(arith size, int init);
 extern void data_write_constants(void);
+extern void data_names_procedure(void);
 
 extern void tb_filestart(void);
 extern void tb_fileend(void);
