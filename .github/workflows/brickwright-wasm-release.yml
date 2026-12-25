@@ -82,8 +82,7 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user
+          scripts/ci-apt.sh build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user
           python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
           python3 -m playwright install --with-deps chromium
       - name: Install pinned Emscripten

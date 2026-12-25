@@ -108,6 +108,8 @@ def main():
     env.setdefault("ACKDIR", str(args.staging.resolve()))
     env.setdefault("OBJ", str(ROOT / ".obj"))
     env.setdefault("AVR8JS_DIR", str(ROOT / ".obj/avrjs"))
+    env.setdefault("ACK_ARM_TOP_VERIFY", "1")
+    env.setdefault("ACK_AVR_MCG_VERIFY", "1")
 
     failures = []
     started = time.monotonic()

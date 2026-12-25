@@ -9,26 +9,6 @@ static unsigned hol_number;
 
 static void queue_insn_label(int opcode, const char* label, arith offset);
 
-static const char* type_to_str(int type)
-{
-	switch (type)
-	{
-		case EM_MNEM:       return "EM_MNEM";
-		case EM_PSEU:	    return "EM_PSEU";
-		case EM_STARTMES:   return "EM_STARTMES";
-		case EM_MESARG:     return "EM_MESARG";
-		case EM_ENDMES:     return "EM_ENDMES";
-		case EM_DEFILB:     return "EM_DEFILB";
-		case EM_DEFDLB:     return "EM_DEFDLB";
-		case EM_DEFDNAM:    return "EM_DEFDNAM";
-		case EM_ERROR:      return "EM_ERROR";
-		case EM_FATAL:      return "EM_FATAL";
-		case EM_EOF:        return "EM_EOF";
-	}
-
-    fatal("invalid EM type %d", type);
-}
-
 static const char* argtype_to_str(int type)
 {
     if (type == 0)        return "...";
@@ -408,7 +388,8 @@ static void parse_pseu(void)
         case ps_hol:
             hol_label = aprintf(".hol%u", ++hol_number);
             data_label(hol_label);
-            /* Fall through: HOL has the same storage contract as BSS. */
+            /* HOL has the same storage contract as BSS. */
+            /* fall through */
         case ps_bss:
             parse_bss();
             break;

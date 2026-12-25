@@ -250,7 +250,9 @@ void platform_finish(void)
         struct code* code = avr_expand(outputs.item[i]->name,
             outputs.item[i]->text);
 
+        avr_verify(code, "post-expand");
         avr_simplify(code);
+        avr_verify(code, "post-simplify");
         array_append(&codes, code);
     }
     while (avr_remove_dead_static(codes.item, codes.count))
@@ -270,7 +272,9 @@ void platform_finish(void)
             avr_simplify(code);
             avr_share_slots(code);
             avr_simplify(code);
+            avr_verify(code, "pre-lower");
             code = avr_lower(code);
+            avr_verify(code, "post-lower");
             if (!best || code->cost < best->cost)
                 best = code;
         }
@@ -286,6 +290,8 @@ void platform_finish(void)
         if (!codes.item)
             fatal("out of memory");
         count = avr_outline(codes.item, count, max);
+        for (i = 0; i < count; i++)
+            avr_verify(codes.item[i], "post-outline");
     }
     avr_print(codes.item, count);
 }

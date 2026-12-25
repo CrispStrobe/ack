@@ -62,8 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential gcc-multilib ninja-build bison flex lua5.3 libconfig-dev pkg-config
+          scripts/ci-apt.sh build-essential gcc-multilib ninja-build bison flex lua5.3 libconfig-dev pkg-config
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
       - name: Check out the exact pre-increment source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

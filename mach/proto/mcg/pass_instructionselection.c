@@ -19,7 +19,7 @@ static struct insn* current_insn;
 static void emit(struct insn* insn);
 
 void burm_trace(struct burm_node* p, int ruleno, int cost, int bestcost) {
-    const struct burm_instruction_data* insndata = &burm_instruction_data[ruleno];
+	//const struct burm_instruction_data* insndata = &burm_instruction_data[ruleno];
 	//tracef('I', "I: 0x%p matched %s with cost %d vs. %d\n", p,
 	//	insndata->name, cost, bestcost);
 }
@@ -92,7 +92,6 @@ static struct constraint* get_constraint(struct vreg* vreg)
 static void constrain_input_reg(int child, uint32_t attr)
 {
     struct vreg* vreg = find_vreg_of_child(child);
-    struct constraint* c;
 
     assert(vreg);
 
@@ -103,7 +102,6 @@ static void constrain_input_reg(int child, uint32_t attr)
 static void constrain_input_reg_preserved(int child)
 {
     struct vreg* vreg = find_vreg_of_child(child);
-    struct constraint* c;
 
 	if (!vreg)
 		fatal("child %d of instruction is not a register and cannot be constrained", child);

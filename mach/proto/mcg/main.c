@@ -41,7 +41,6 @@ int main(int argc, char* const argv[])
 {
     const char* inputfilename = NULL;
     const char* outputfilename = NULL;
-    FILE* output;
     int i;
 
     program_name = argv[0];
@@ -125,7 +124,7 @@ int main(int argc, char* const argv[])
 
     if (outputfilename)
         fclose(outputfile);
-	EM_close();
+    EM_close();
 
     if (cfg_dot_file)
     {

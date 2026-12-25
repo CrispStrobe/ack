@@ -160,12 +160,15 @@ jobs:
     - name: Install avr8js simulator
       run: npm install --prefix .obj/avrjs --ignore-scripts --no-audit --no-fund avr8js@0.21.1
     - name: Build atmega328p toolchain
+      env:
+        ACK_AVR_MCG_VERIFY: '1'
       run: make PLATS="atmega328p" +compiler
     - name: Run ATmega328P driver probe and SDK tests
       env:
         ACKDIR: ${{ github.workspace }}/.obj/staging
         OBJ: ${{ github.workspace }}/.obj
         AVR8JS_DIR: ${{ github.workspace }}/.obj/avrjs
+        ACK_AVR_MCG_VERIFY: '1'
       run: |
         sh plat/atmega328p/probe-driver.sh
         sh tests/atmega328p/run-sdk.sh

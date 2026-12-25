@@ -93,7 +93,7 @@ int runphase(trf* phase)
 
 static int run_exec(trf* phase)
 {
-	int status, child, waitchild;
+	int status;
 	int oldstdin = -1;
 	int oldstdout = -1;
 
