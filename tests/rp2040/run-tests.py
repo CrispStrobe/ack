@@ -162,12 +162,44 @@ int main(void) {
 ]
 
 
+FLOAT_PRINT = r"""
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+double table[4] = { 1.0, -2.5, 3.25e3, 0.001 };
+
+static double limit(double x) { return x > 1e30 ? 1.25 : x; }
+
+/* d1 and d2 must survive the calls in between */
+static void live(double d0, int i)
+{
+    double d1 = d0, d2 = 1;
+
+    table[1] = limit(-(i ? table[i & 3] : d0) - 1);
+    printf("%g %g %g\n", d1, d2, table[1]);
+}
+
+int main(void)
+{
+    float f = 3.5f;
+
+    live(9.0, 0);
+    live(9.0, 2);
+    printf("%.3f %e %g\n", 3.14159, -12345.678, f / 3);
+    printf("%.4f %.4f %d\n", sqrt(2.0), exp(1.0), (int) (atof("2.75") * 4));
+    return 0;
+}
+"""
+FLOAT_TEXT = r"9 1 -10\n9 1 -3251\n3.142 -1.234568e+04 1.16667\n1.4142 2.7183 11\n"
+
+
 def assemble_and_link(t, src_text, objdir, code_ext):
     """src already assembled to a .s or .m in objdir; returns the .out path."""
     src = os.path.join(objdir, "t." + code_ext)
     o = os.path.join(objdir, "t.o")
     out = os.path.join(objdir, "t.out")
-    r = run([t.asm, "-o", o, src])
+    r = run([t.asm, "-", "-o", o, src])
     if r.returncode:
         return None, r.stdout.decode(errors="replace")
     r = run([t.led] + ldflags() + ["-o", out, t.libs()[0], o]
@@ -213,8 +245,9 @@ def uf2_decode(data):
     return bytes(img.get(a, 0) for a in range(lo, hi)), lo, fam
 
 
-def verify_run(t, name, uf2, engine, want_status, want_text):
-    rr = run(["node", t.runner, "--uf2", uf2, "--engine", engine, "--json"])
+def verify_run(t, name, uf2, engine, want_status, want_text, steps=5000000):
+    rr = run(["node", t.runner, "--uf2", uf2, "--engine", engine, "--json",
+              "--max-steps", str(steps)])
     try:
         import json
         rep = json.loads(rr.stdout.decode())
@@ -318,6 +351,24 @@ def main():
         fail("basic", r.stdout.decode(errors="replace").strip())
     else:
         verify_run(t, "basic", uf2, engine, 0, "BASIC OK\\n")
+
+    # Floating point: every operation against sums from IEEE hardware, values
+    # that live across operations, and the C library's conversions.
+    floats = os.path.join(tmp, "float-print.c")
+    with open(floats, "w") as f:
+        f.write(FLOAT_PRINT)
+    operations = os.path.join(ROOT, "mach/arm/tests/floats.c")
+    for name, source, flags, want_text in (
+            ("floats", operations, ["-DNO_LONG_LONG", "-DSHORT"], ""),
+            ("float-print", floats, [], FLOAT_TEXT)):
+        for level in ("-O0", "-O4"):
+            uf2 = os.path.join(tmp, name + level + ".uf2")
+            r = run([compiler, "-mrp2040", level] + flags + ["-o", uf2, source],
+                    cwd=tmp, env=ackenv)
+            if r.returncode:
+                fail(name + level, r.stdout.decode(errors="replace").strip())
+            else:
+                verify_run(t, name + level, uf2, engine, 0, want_text, 50000000)
 
     # Independent known answer from pico-sdk pad_checksum -s 0xffffffff.
     crc_fixture = os.path.join(tmp, "boot2-rom-seed.bin")

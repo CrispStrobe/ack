@@ -128,7 +128,7 @@ def compile_case(tools, src, workdir):
     if r.returncode:
         return False, out
 
-    r = run([tools["as"], "-o", os.path.join(workdir, "a.o"), s])
+    r = run([tools["as"], "-", "-o", os.path.join(workdir, "a.o"), s])
     if r.returncode:
         return False, r.stdout.decode(errors="replace")
     return True, out

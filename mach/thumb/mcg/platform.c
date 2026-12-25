@@ -112,25 +112,6 @@ struct hop* platform_prologue(void)
     hop_add_insel(hop, "! saved_size = %d", current_proc->saved_size);
     hop_add_insel(hop, "! params @ fp+%d", current_proc->fp_to_ab);
 
-    /* The assembler wants every referenced symbol declared; these are the
-     * helpers in mach/thumb/libem that the table calls. */
-    hop_add_insel(hop, ".extern .dvi4");
-    hop_add_insel(hop, ".extern .dvu4");
-    hop_add_insel(hop, ".extern .rmi4");
-    hop_add_insel(hop, ".extern .rmu4");
-    hop_add_insel(hop, ".extern .notimp");
-    hop_add_insel(hop, ".extern .bls4");
-    hop_add_insel(hop, ".extern .los4");
-    hop_add_insel(hop, ".extern .sts4");
-    hop_add_insel(hop, ".extern .and");
-    hop_add_insel(hop, ".extern .ior");
-    hop_add_insel(hop, ".extern .xor");
-    hop_add_insel(hop, ".extern .com");
-    hop_add_insel(hop, ".extern .cms");
-    hop_add_insel(hop, ".extern .set");
-    hop_add_insel(hop, ".extern .inn");
-    hop_add_insel(hop, ".extern .trap_ecase");
-
     hop_add_insel(hop, "push {r7, lr}");
     hop_add_insel(hop, "add r7, sp, #0");
     carve_frame(hop, frame);
@@ -311,6 +292,150 @@ struct hop* platform_swap(struct basicblock* bb, struct hreg* src,
         hop_add_insel(hop, "pop {%1H}", dest);
     }
 
+    return hop;
+}
+
+/* One word of a value: in a register (its name), or in a spill slot. While a
+ * cycle is resolved, lr holds one word; the prologue has saved it. */
+struct place
+{
+    const char* reg;
+    struct hreg* slot;
+    int word;
+};
+
+static struct place place_of(struct hreg* hreg, int word)
+{
+    struct place place = { NULL, NULL, word };
+
+    if (hreg->is_stacked)
+        place.slot = hreg;
+    else
+        place.reg = hreg->brd->names[word];
+    return place;
+}
+
+static bool same_place(struct place a, struct place b)
+{
+    if (a.reg && b.reg)
+        return strcmp(a.reg, b.reg) == 0;
+    return !a.reg && !b.reg && a.slot == b.slot && a.word == b.word;
+}
+
+/* r6 = the address of a slot; %S is known when the hop is written */
+static void slot_address(struct hop* hop, struct hreg* slot, struct hreg** in_r6)
+{
+    if (*in_r6 == slot)
+        return;
+    hop_add_insel(hop, "ldr r6, =%S", slot);
+    emit_pool_barrier(hop);
+    hop_add_insel(hop, "adds r6, r6, r7");
+    *in_r6 = slot;
+}
+
+/* All copies at once, a word at a time: an int and a pair that contains its
+ * register can change places. */
+struct hop* platform_moves(struct basicblock* bb, hreg_copies_t* copies)
+{
+    struct hop* hop = new_hop(bb, NULL);
+    struct place* from = calloc(copies->count * 2, sizeof(*from));
+    struct place* to = calloc(copies->count * 2, sizeof(*to));
+    struct hreg* in_r6 = NULL;
+    int count = 0;
+    int i, j;
+
+    for (i = 0; i < copies->count; i++)
+    {
+        struct hreg* src = copies->item[i].left;
+        struct hreg* dest = copies->item[i].right;
+        uint32_t type = (dest->is_stacked ? src->attrs : dest->attrs) & TYPE_ATTRS;
+        int words = (type & (burm_long_ATTR | burm_double_ATTR)) ? 2 : 1;
+
+        for (j = 0; j < words; j++)
+        {
+            from[count] = place_of(src, j);
+            to[count++] = place_of(dest, j);
+        }
+    }
+
+    while (count)
+    {
+        struct place src, dest;
+
+        /* A word that no other copy still has to read. */
+        for (i = 0; i < count; i++)
+        {
+            for (j = 0; j < count; j++)
+                if (j != i && same_place(from[j], to[i]))
+                    break;
+            if (j == count)
+                break;
+        }
+        if (i == count)
+        {
+            /* Only cycles are left: lr stands in for one source, and the
+             * rest of its cycle can go before another one needs it. */
+            struct place saved = from[0];
+            struct place lr = { "lr", NULL, 0 };
+
+            if (saved.reg)
+                hop_add_insel(hop, "mov lr, %s", saved.reg);
+            else
+            {
+                slot_address(hop, saved.slot, &in_r6);
+                hop_add_insel(hop, "ldr r6, [r6, #%d]", saved.word * 4);
+                hop_add_insel(hop, "mov lr, r6");
+                in_r6 = NULL;
+            }
+            for (j = 0; j < count; j++)
+                if (same_place(from[j], saved))
+                    from[j] = lr;
+            continue;
+        }
+
+        src = from[i];
+        dest = to[i];
+        if (src.reg && dest.reg)
+            hop_add_insel(hop, "mov %s, %s", dest.reg, src.reg);
+        else if (dest.reg)
+        {
+            slot_address(hop, src.slot, &in_r6);
+            hop_add_insel(hop, "ldr %s, [r6, #%d]", dest.reg, src.word * 4);
+        }
+        else if (src.reg && strcmp(src.reg, "lr") != 0)
+        {
+            slot_address(hop, dest.slot, &in_r6);
+            hop_add_insel(hop, "str %s, [r6, #%d]", src.reg, dest.word * 4);
+        }
+        else
+        {
+            /* No register is free for the word itself. */
+            const char* via = src.reg;
+
+            if (!via)
+            {
+                slot_address(hop, src.slot, &in_r6);
+                hop_add_insel(hop, "ldr r6, [r6, #%d]", src.word * 4);
+                hop_add_insel(hop, "mov r12, r6");
+                in_r6 = NULL;
+                via = "r12";
+            }
+            slot_address(hop, dest.slot, &in_r6);
+            hop_add_insel(hop, "push {r5}");
+            hop_add_insel(hop, "mov r5, %s", via);
+            hop_add_insel(hop, "str r5, [r6, #%d]", dest.word * 4);
+            hop_add_insel(hop, "pop {r5}");
+        }
+
+        count--;
+        for (; i < count; i++)
+        {
+            from[i] = from[i + 1];
+            to[i] = to[i + 1];
+        }
+    }
+    free(from);
+    free(to);
     return hop;
 }
 

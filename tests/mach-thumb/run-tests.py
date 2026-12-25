@@ -89,7 +89,7 @@ class Tools:
 
 
 def ack_assemble(tools, src, obj):
-    r = run([tools.asm, "-o", obj, src])
+    r = run([tools.asm, "-", "-o", obj, src])
     if r.returncode:
         raise RuntimeError("as failed on %s:\n%s" % (src, r.stdout.decode()))
     return obj
