@@ -9,7 +9,7 @@ static struct ir** stack;
 struct jumptable
 {
 	struct basicblock* defaulttarget;
-	struct jumpcase { arith value; struct basicblock* target; }* cases;
+	struct jumpcase { long long value; struct basicblock* target; }* cases;
 	int count;
 };
 
@@ -288,8 +288,7 @@ static bool follows_call(void)
 /* A switch has a word or two words as its selector. */
 static bool is_selector_size(int size)
 {
-    return size == EM_wordsize
-        || (size == 2 * EM_wordsize && size <= (int)sizeof(arith));
+    return size == EM_wordsize || size == 2 * EM_wordsize;
 }
 
 static struct ir* store(int size, struct ir* address, int offset, struct ir* value)
@@ -1915,7 +1914,7 @@ static struct basicblock* parse_case_target(struct em* em)
 	return NULL;
 }
 
-static void add_case(struct jumptable* table, arith value, struct basicblock* target)
+static void add_case(struct jumptable* table, long long value, struct basicblock* target)
 {
 	table->cases = realloc(table->cases, (table->count + 1) * sizeof(*table->cases));
 	if (!table->cases)
@@ -1927,7 +1926,7 @@ static void add_case(struct jumptable* table, arith value, struct basicblock* ta
 static void parse_csa(struct basicblock* data_bb, struct jumptable* table)
 {
 	struct em* em;
-	arith lowerbound;
+	long long lowerbound;
 	int count;
 	int i;
 
@@ -1991,7 +1990,7 @@ static void parse_csb(struct basicblock* data_bb, struct jumptable* table)
 
 	for (i=0; i<count; i++)
 	{
-		arith value;
+		long long value;
 		struct basicblock* target;
 
 		em = data_bb->ems.item[2 + i*2];
@@ -2013,15 +2012,15 @@ static void emit_jumptable(struct ir* targetvalue, int size, struct jumptable* j
 	materialise_stack();
 	for (i=0; i<jumptable->count; i++)
 	{
-		arith value = jumptable->cases[i].value;
+		long long value = jumptable->cases[i].value;
 		struct basicblock* target = jumptable->cases[i].target;
-		struct ir* constant = new_constir(size, value);
+		struct ir* constant = new_constir(size, (arith)value);
 		struct basicblock* nextblock = bb_get(NULL);
 
 		/* An instruction has only a word of a constant. */
 		if (size == 8 && value != (int32_t)value)
 			constant = new_ir2(IR_FROMIPAIR, size,
-				new_wordir((int32_t)value), new_wordir((int32_t)((int64_t)value >> 32)));
+				new_wordir((int32_t)value), new_wordir((int32_t)(value >> 32)));
 
 		array_append(&current_proc->blocks, nextblock);
 		appendir(

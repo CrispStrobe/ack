@@ -172,7 +172,7 @@ static void queue_ilabel(arith label)
  * into them.
  */
 
-static void data_block_int(arith value)
+static void data_block_int(long long value)
 {
 	if (data_bb)
 	{

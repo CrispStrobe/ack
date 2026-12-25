@@ -68,7 +68,7 @@ struct em
     int opcode;
     int paramtype;
     union {
-        arith ivalue;
+        long long ivalue; /* a case of a switch can need it on any host */
         struct {
             const char* label;
             arith offset;
