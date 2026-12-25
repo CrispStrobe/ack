@@ -120,10 +120,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: macos-15, host: darwin-arm64 }
-          - { os: macos-15-intel, host: darwin-x86_64 }
-          - { os: windows-latest, host: windows-x86_64 }
+        # The Mac runners are few: a pull request does not wait for them, main
+        # runs them after the merge.
+        include: >-
+          ${{ fromJSON(github.event_name == 'pull_request' && '[
+          {"os":"windows-latest","host":"windows-x86_64"}
+          ]' || '[
+          {"os":"macos-15","host":"darwin-arm64"},
+          {"os":"macos-15-intel","host":"darwin-x86_64"},
+          {"os":"windows-latest","host":"windows-x86_64"}
+          ]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
