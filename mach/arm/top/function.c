@@ -200,6 +200,7 @@ void function_end(void)
 {
 	if (collecting)
 		flush();
+	armfn_args_other();	/* a label at the end of an assembly file */
 }
 
 /* The labels 1:, 2: .. can be defined again and again, and 1F and 1B are the
