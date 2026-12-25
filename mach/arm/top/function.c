@@ -2134,6 +2134,39 @@ static void straighten(void)
 	unused_labels();
 }
 
+/* The line in the same block that puts a number in register r, which is still
+ * there before line at; or -1. */
+static int number_from(int at, int r, long long *n)
+{
+	int i;
+
+	for (i = at - 1; i >= 0 && !ends_block(&line[i]); i--)
+		if (line[i].defs & BIT(r))
+			return !line[i].conditional && loads_number(&line[i], n) ? i : -1;
+	return -1;
+}
+
+/* The same if the number is needed after the test, as in a loop that counts */
+static bool known_entry(int i, int r, long long m)
+{
+	int k;
+	long long n;
+	bool taken, any = false;
+	char s[2 * MAXTEXT];
+
+	for (k = 1; k < nlines; k++) {
+		if (line[k].kind != BRANCH || line[k].conditional || line[k].table
+		    || line[k].to != i || number_from(k, r, &n) < 0
+		    || !outcome(&line[i + 2], n, m, &taken) || !taken)
+			continue;
+		sprintf(s, "BAL %s", line[i + 2].target);
+		set(&line[k], s);
+		analyze();
+		any = true;
+	}
+	return any;
+}
+
 /* A label with a comparison and a branch: if a number is known where the
  * code comes from, it can go straight to the end of the branch. */
 static void known_branches(void)
@@ -2153,8 +2186,13 @@ static void known_branches(void)
 		    || !outcome(&line[i + 2], 0, 0, &taken))
 			continue;
 		r = line[i + 1].reg[0];
-		if (line[i + 2].live & (FLAGS | BIT(r)))
+		if (line[i + 2].live & FLAGS)
 			continue;
+		if (line[i + 2].live & BIT(r)) {
+			if (known_entry(i, r, m))
+				any = true;
+			continue;
+		}
 		*next = '\0';
 		for (k = 1; k < nlines; k++) {
 			bool falls = k == i;
@@ -3390,6 +3428,87 @@ static void count_down(void)
 	}
 }
 
+/* How often does a loop run that starts with n, adds step and ends with the
+ * test in line test and the branch after it? 0 if this is not known. */
+static int turns(int test, long long n, long long step)
+{
+	enum { MANY = 70000 };
+	long long m;
+	bool taken;
+	int count;
+
+	if (!number(&line[test], &m))
+		return 0;
+	for (count = 1; count < MANY; count++) {
+		n += step;
+		if (n > 0x7FFFFFFFL || !outcome(&line[test + 1], n, m, &taken))
+			return 0;
+		if (!taken)
+			return count;
+	}
+	return 0;
+}
+
+/* A register that only counts how often a loop runs: MOV R,#a : L: .. :
+ * ADD R,R,#b : .. : CMP R,#c : Bcc L. Count down to 0 with one instruction. */
+static void only_counts(void)
+{
+	int first, last, i, start, add, count;
+	long long n, step;
+	char s[2 * MAXTEXT];
+
+	for (last = 2; last + 1 < nlines; last++) {
+		unsigned r;
+
+		if (line[last].kind != BRANCH || !line[last].conditional || line[last].table
+		    || (first = line[last].to) >= last - 1 || (line[last].live & FLAGS)
+		    || !is(&line[last - 1], "CMP", 1) || line[last - 1].conditional)
+			continue;
+		r = line[last - 1].reg[0];
+		if (r >= SP || entry(first, last) != first)
+			continue;
+		add = -1;
+		for (i = first; i <= last; i++) {
+			const struct line *l = &line[i];
+
+			if (l->kind == BRANCH && (l->to < first || l->to > last)
+			    && (line[l->to].live & BIT(r)))
+				break;
+			if (i == last - 1 || !((l->defs | l->uses) & BIT(r)))
+				continue;
+			if (add >= 0 || !is(l, "ADD", 2) || l->conditional
+			    || l->reg[0] != (int) r || l->reg[1] != (int) r
+			    || !number(l, &step) || step <= 0)
+				break;
+			add = i;
+		}
+		if (i <= last || add < 0
+		    || ((line[last + 1].uses | (line[last + 1].live & ~line[last + 1].defs))
+		    & BIT(r)))
+			continue;
+		for (i = add + 1; i < last - 1; i++)
+			if (line[i].kind == LABEL || line[i].kind == BRANCH
+			    || line[i].kind == RETURN || line[i].table)
+				break;
+		if (i < last - 1 || (start = number_from(first, r, &n)) < 0)
+			continue;
+		for (i = start + 1; i < first; i++)
+			if (line[i].uses & BIT(r))
+				break;
+		if (i < first || (count = turns(last - 1, n, step)) == 0 || size_of(count) > 4)
+			continue;
+		sprintf(s, "MOV R%d,#%d", r, count);
+		set(&line[start], s);
+		sprintf(s, "SUB.S R%d,R%d,#1", r, r);
+		set(&line[last - 1], s);
+		sprintf(s, "BNE %s", line[last].target);
+		set(&line[last], s);
+		erase(add);
+		last--;
+		analyze();
+	}
+}
+
 /* The same comparison again after a branch */
 static void same_tests(void)
 {
@@ -3573,6 +3692,7 @@ static bool improve(void)
 	while (remove_copies())
 		;
 	rotate();
+	unused_labels();
 	known_tests();
 	unused_labels();
 	pack();
@@ -3592,6 +3712,7 @@ static bool improve(void)
 	share_tails();
 	conditional();
 	unused_labels();
+	only_counts();
 	count_down();
 	same_tests();
 	if (prologue(&f)) {
