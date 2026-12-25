@@ -94,6 +94,7 @@ void armfn_masks(struct line *l)
 	if (l->kind == CALL) {
 		l->uses |= BIT(SP) | BIT(FP);
 		/* names of eight characters or more have no '_' in front */
+		l->uses |= BIT(armfn_register_words(l->target)) - 1;
 		if (l->target[0] != '.' || stack_only(l->target))
 			l->defs |= SCRATCH | BIT(11) | BIT(LR);
 		else if (strcmp(l->target, ".dvu") == 0 || strcmp(l->target, ".dvi") == 0)

@@ -454,6 +454,7 @@ PROGRAMS = [
     ("again", "again.c", AGAIN),
     ("laststep", "laststep.c", LASTSTEP),
     ("capital", "capital.c", "9 15 4\n"),
+    ("args", "args.c", "ok\n"),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),

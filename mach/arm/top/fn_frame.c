@@ -79,12 +79,18 @@ static int epilogue(int i, const struct frame *f)
 /* Give the function another list of registers to save. */
 void armfn_save_registers(struct frame *f, unsigned saved)
 {
+	if (saved != f->saved)
+		armfn_new_frame(f, f->locals, saved);
+}
+
+/* The same, and with this number of bytes for local variables */
+void armfn_new_frame(struct frame *f, long long locals, unsigned saved)
+{
 	int i, n, regs = 0;
 	unsigned r;
 	char s[2 * MAXTEXT];
 
-	if (saved == f->saved)
-		return;
+	f->locals = locals;
 	for (r = saved; r != 0; r &= r - 1)
 		regs++;
 	for (i = armfn_nlines - 1; i >= f->body; i--) {

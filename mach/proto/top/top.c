@@ -65,8 +65,18 @@ static char nothing[] = "";	/* at the end of the input */
 /* Skip white space in the unprocessed part of instruction 'ip' */
 #define skip_white(ip)	while (is_white(*(ip)->rest_line)) (ip)->rest_line++
 
-int main(void)
+int main(int argc, char *argv[])
 {
+	int i;
+
+	for (i = 1; i < argc; i++) {
+#ifdef OPTION
+		OPTION(argv[i]);
+#else
+		fprintf(stderr, "%s: unknown option %s\n", argv[0], argv[i]);
+		exit(1);
+#endif
+	}
 	optimize();
 	exit(0);
 }

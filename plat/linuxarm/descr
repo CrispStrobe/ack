@@ -49,7 +49,9 @@ name asopt
 	from .s
 	to .so
 	program {EM}/lib/ack/{PLATFORM}/top
-	args
+	# the first four words of arguments in R0 to R3
+	mapflag -fregister-arguments TOP_F=-r
+	args {TOP_F?}
 	optimizer
 	stdin
 	stdout
