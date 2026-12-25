@@ -130,7 +130,7 @@ bool armfn_args_label(const char *s)
 
 	if (!enabled)
 		return false;
-	if (sscanf(s, ".extern %79s", name) == 1 || sscanf(s, ".define %79s", name) == 1)
+	if (sscanf(s, ".extern %159s", name) == 1 || sscanf(s, ".define %159s", name) == 1)
 		export(name);
 	if ((*s != '_' && !isalpha((unsigned char) *s)) || n < 2 || s[n - 1] != ':'
 	    || n >= sizeof current)
@@ -685,7 +685,8 @@ static int tail(int i)
 {
 	int k;
 
-	if (!tails || armfn_line[i].kind != CALL || armfn_register_words(armfn_line[i].target) == 0)
+	if (!tails || armfn_line[i].kind != CALL || armfn_line[i].conditional
+	    || armfn_register_words(armfn_line[i].target) == 0)
 		return -1;
 	for (k = i + 1; k < armfn_nlines && armfn_line[k].kind == LABEL; k++)
 		;

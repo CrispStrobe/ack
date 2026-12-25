@@ -495,14 +495,12 @@ static int ChkElement(struct node **expp, struct type *tp, arith *set)
 
 arith *MkSet(unsigned int size)
 {
-	arith	*s, *t;
+	arith	*s;
 
-	s = t = (arith *) malloc(size);
+	s = (arith *) calloc(1, size);
 	if (!s)
 		fatal("out of memory");
 	s++;
-	size /= sizeof(arith);
-	while (size--) *t++ = 0;
 	inc_refcount(s);
 	return s;
 }
@@ -1483,7 +1481,11 @@ void TryToString(struct node *nd, struct type *tp)
 		nd->nd_type = standard_type(T_STRING, 1, (arith) 2);
 		nd->nd_SSTR = 
 			(struct string *) malloc(sizeof(struct string));
+		if (!nd->nd_SSTR)
+			fatal("out of memory");
 		nd->nd_STR = calloc(1, word_size);
+		if (!nd->nd_STR)
+			fatal("out of memory");
 		nd->nd_STR[0] = value;
 		nd->nd_SLE = 1;
 	}

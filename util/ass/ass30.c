@@ -183,6 +183,8 @@ void determine_props(line_t* lnp, int* min_len, int* max_len)
 					return;
 				}
 				break;
+			default:
+				fatal("unexpected undefined instruction parameter");
 		}
 	}
 	else
@@ -196,8 +198,8 @@ void determine_props(line_t* lnp, int* min_len, int* max_len)
 static char* findfit(int instr, cons_t val)
 {
 	char *currc, *endc;
-	int found, flags, number;
-	char* opc;
+	int found, flags, number = 0;
+	char* opc = NULL;
 
 	endc = opindex[instr + 1];
 	for (currc = opindex[instr], found = 0; !found && currc < endc; currc++)
@@ -377,7 +379,7 @@ cons_t parval(line_t* lnp, char* defined)
 
 static int valid(line_t* lnp)
 {
-	cons_t val;
+	cons_t val = 0;
 	int type;
 
 	type = lnp->type1;
@@ -423,7 +425,7 @@ static int valid(line_t* lnp)
 		case PAR_Z:
 			return type == CONST && val >= 0 && val % wordsize == 0;
 		case PAR_O:
-			return type == CONST && val >= 0
+			return type == CONST && val > 0
 			    && (val >= wordsize ? val % wordsize : wordsize % val) == 0;
 		case PAR_P:
 			return type == PROCNAME;
