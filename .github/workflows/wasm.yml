@@ -3,7 +3,7 @@ name: Wasm hosted compiler
 on:
   workflow_dispatch:
   push:
-    # main only: PR branches run this on demand (ci:full or the area label, docs/CI-ON-DEMAND.md).
+    # main only: PR branches run this on demand (ci:full or the area label, doc/CI-ON-DEMAND.md).
     branches: [main]
     paths:
       - 'wasm/**'
@@ -220,6 +220,7 @@ jobs:
           node tests/wasm/requests.mjs
           node tests/wasm/external-em-requests.mjs
           node tests/wasm/offline-contract.mjs
+          node tests/wasm/types-contract.mjs
       - name: Install native and browser dependencies
         run: |
           scripts/ci-apt.sh build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)

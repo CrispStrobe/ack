@@ -1,6 +1,7 @@
 from build.ab import simplerule
 from build.c import hostcprogram
 from build.config import IS_WINDOWS
+from mach.strict import strict
 
 simplerule(
     name="optab",
@@ -11,6 +12,7 @@ simplerule(
 
 hostcprogram(
     name="emvm",
+    cflags=strict("-Wno-unused-parameter"),
     srcs=["./host.c", "./emvm.c", "./emvm.h", ".+optab"],
 )
 
@@ -22,5 +24,5 @@ if not IS_WINDOWS:
         srcs=["./host.c", "./emvm.c", "./emvm.h", ".+optab",
               "./hostio.c", "./hosttty.c", "./emvm_hostio.h"],
         deps=["modules/src/em_hostio", "h"],
-        cflags=["-DEMVM_HOST_IO"],
+        cflags=["-DEMVM_HOST_IO"] + strict("-Wno-unused-parameter", "-Wno-deprecated-declarations"),
     )

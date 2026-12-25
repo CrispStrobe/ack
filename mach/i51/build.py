@@ -7,10 +7,12 @@ build_as = importlib.import_module("mach.proto.as.build").build_as
 build_as(name="as", arch="i51")
 
 from build.c import cprogram
+from mach.strict import strict
 
 # EM -> 8051 assembly (I51-PLAN M3.3).
 cprogram(
     name="be",
+    cflags=strict("-Wno-unused-parameter"),
     srcs=["./be/be.c", "./be/ra.h", "./be/ovl.h", "./be/fold.h", "./be/case.h",
           "./be/dgc.h"],
     deps=[

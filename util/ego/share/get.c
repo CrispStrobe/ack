@@ -472,6 +472,8 @@ line_p getlines(FILE* lf, int n, proc_p* p_out, bool collect_mes)
 	while (n--)
 	{
 		l = *pp = read_line(p_out);
+		if (l == (line_p)0)
+			error("unexpected EOF in EM text");
 		PREV(l) = lprev;
 		pp = &l->l_next;
 		lprev = l;
@@ -527,6 +529,8 @@ bool getunit(
 	for (i = 0; i < blength; i++)
 	{
 		b = getblock(getshort());
+		if (b == (bblock_p)0)
+			error("invalid basic block id");
 		n = getshort(); /* #instructions in the block */
 		b->b_succ = getlset(getblock);
 		b->b_pred = getlset(getblock);

@@ -69,7 +69,7 @@ static int opcode;
 static int offtyp;
 static long argval;
 static int dlbval;
-static char *str,argstr[128],labstr[128];
+static char *str,argstr[512],labstr[512];
 static unsigned int maxstrsiz;
 static int strsiz;
 static int holno=0;
@@ -323,12 +323,14 @@ dopseudo(void) {
 		for (;;) {
 			t=getarg(val_ptyp);
 			while (t!=sp_cend) {
-				if (t==sp_cstx && nromwords<MAXROM) {
-					romcont[nromwords] = (word) argval;
-					rommask |= rombit;
+				if (nromwords < MAXROM) {
+					if (t==sp_cstx) {
+						romcont[nromwords] = (word) argval;
+						rommask |= rombit;
+					}
+					rombit <<= 1;
 				}
 				nromwords++;
-				rombit <<= 1;
 				con(t);
 				t=getarg(any_ptyp);
 			}

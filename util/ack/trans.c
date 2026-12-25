@@ -882,9 +882,6 @@ static growstring without_bslash(const char* string)
 static void getprogram(trf* phase)
 {
 	growstring prog1, prog2;
-	const char* in_c;
-	int token;
-	int escaped = NO;
 
 	/* Expand string variables in program name. */
 	prog1 = scanvars(phase->t_prog);

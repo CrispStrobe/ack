@@ -8,9 +8,16 @@
 DEFAULT_PLATFORM ?= pc86
 
 # Which architectures should get built?
+# Override from the command line or environment with PLATS="linuxarm em44"
+# (or ACK_PLATS="..."). build/ab.mk tracks PLATS in $(OBJ)/vars.txt and
+# regenerates build.ninja automatically when it changes.
 
-$(if $(PLATS), $(error Don't set PLATS on the command line, because reasons. Edit the Makefile instead.))
+ifeq ($(origin PLATS),undefined)
 PLATS = all
+endif
+ifneq ($(ACK_PLATS),)
+PLATS := $(ACK_PLATS)
+endif
 # PLATS = linux386 linuxppc linuxmips
 
 # Where should the ACK put its temporary files?
@@ -44,18 +51,42 @@ CFLAGS ?= -g -Os \
 	-DUNREACHABLE_CODE='__builtin_unreachable()' \
 	-DNORETURN=_Noreturn
 
-HOSTCFLAGS = $(CFLAGS)
-ACKCFLAGS = -O
-
 LDFLAGS ?= -g
+
+ifeq ($(ACK_SANITIZE),1)
+SANITIZE_FLAGS ?= -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+CFLAGS += $(SANITIZE_FLAGS)
+LDFLAGS += $(SANITIZE_FLAGS)
+endif
+
+export ACK_WERROR
+
+HOSTCFLAGS = $(CFLAGS)
+HOSTLDFLAGS = $(LDFLAGS)
+ACKCFLAGS = -O
 ACKLDFLAGS =
 
 # Various commands.
 
 LUA ?= lua
 
-.PHONY: all
+.PHONY: all check-quick check-arm check-avr check-wasm check-sanitize
 all: +all
+
+check-quick: +compiler +em-interpreter
+	$(PYTHON) scripts/ack-test.py --staging $(INSDIR) --suite quick
+
+check-arm: +compiler
+	$(PYTHON) scripts/ack-test.py --staging $(INSDIR) --suite arm
+
+check-avr: +compiler
+	$(PYTHON) scripts/ack-test.py --staging $(INSDIR) --suite avr
+
+check-wasm:
+	$(PYTHON) scripts/ack-test.py --staging $(INSDIR) --suite wasm
+
+check-sanitize:
+	$(PYTHON) scripts/test-compiler-sanitizers.py
 
 # Custom rule to build the installer.
 

@@ -1,0 +1,27 @@
+name: Setup ACK Linux build environment
+description: Install core Linux build dependencies and pinned Python libconf for ACK workflows.
+
+inputs:
+  extra-apt:
+    description: Additional Debian/Ubuntu packages to install alongside core ACK build tools.
+    required: false
+    default: ''
+  extra-pip:
+    description: Additional Python packages to install into .obj/python-deps.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Install apt build dependencies
+      shell: bash
+      run: |
+        scripts/ci-apt.sh \
+          bison flex lua5.3 libconfig-dev pkg-config ninja-build python3-pip \
+          ${{ inputs.extra-apt }}
+    - name: Install Python build dependencies
+      shell: bash
+      run: |
+        python3 -m pip install --target .obj/python-deps libconf==2.0.1 ${{ inputs.extra-pip }}
+        echo "PYTHONPATH=$PWD/.obj/python-deps${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"

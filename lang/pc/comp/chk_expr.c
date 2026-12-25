@@ -1491,9 +1491,9 @@ static int ChkElement(struct node *expp, struct type **tp,
 				/* Remove lower and upper bound of the range.
 				 */
 				*cnt -= 2;
-				(*set)[left->nd_INT / wrd_bits] &= ~(1
+				(*set)[left->nd_INT / wrd_bits] &= ~(arith)(1UL
 						<< (left->nd_INT % wrd_bits));
-				(*set)[right->nd_INT / wrd_bits] &= ~(1
+				(*set)[right->nd_INT / wrd_bits] &= ~(arith)(1UL
 						<< (right->nd_INT % wrd_bits));
 			}
 			else
@@ -1501,7 +1501,7 @@ static int ChkElement(struct node *expp, struct type **tp,
 				 in the set.
 				 */
 				for (i = left->nd_INT + 1; i < right->nd_INT; i++)
-					(*set)[i / wrd_bits] |= (1 << (i % wrd_bits));
+					(*set)[i / wrd_bits] |= (arith)(1UL << (i % wrd_bits));
 		}
 		return 1;
 	}
@@ -1555,7 +1555,7 @@ static int ChkElement(struct node *expp, struct type **tp,
 		}
 
 		if (*set)
-			(*set)[i / wrd_bits] |= (1 << (i % wrd_bits));
+			(*set)[i / wrd_bits] |= (arith)(1UL << (i % wrd_bits));
 		(*cnt)++;
 	}
 	else if (*set)

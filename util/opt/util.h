@@ -7,7 +7,15 @@
 #ifndef UTIL_H_
 #define UTIL_H_
 
-void error(char *s, ...);
+#ifndef NORETURN
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#define NORETURN _Noreturn
+#else
+#define NORETURN
+#endif
+#endif
+
+NORETURN void error(char *s, ...);
 #ifdef DIAGOPT
 void optim(int n);
 #endif

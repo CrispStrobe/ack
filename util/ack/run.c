@@ -93,7 +93,7 @@ int runphase(trf* phase)
 
 static int run_exec(trf* phase)
 {
-	int status, child, waitchild;
+	int status;
 	int oldstdin = -1;
 	int oldstdout = -1;
 
@@ -102,46 +102,62 @@ static int run_exec(trf* phase)
 
 	if (phase->t_stdin)
 	{
+		int fd;
+
 		if (!in.p_path)
 			fatal("no input file for %s", phase->t_name);
 
-		oldstdin = dup(0);
-		close(0);
-		if (open(in.p_path, O_RDONLY | O_BINARY) != 0)
+		fd = open(in.p_path, O_RDONLY | O_BINARY);
+		if (fd < 0)
 		{
 			error("cannot open %s", in.p_path);
 			exit(1);
 		}
+		oldstdin = dup(0);
+		if (dup2(fd, 0) < 0)
+		{
+			close(fd);
+			error("cannot redirect stdin to %s", in.p_path);
+			exit(1);
+		}
+		if (fd != 0)
+			close(fd);
 	}
 
 	if (phase->t_stdout)
 	{
+		int fd;
+
 		if (!out.p_path)
 			fatal("no output file for %s", phase->t_name);
 
-		oldstdout = dup(1);
-		close(1);
-		if (open(out.p_path, O_CREAT | O_TRUNC | O_WRONLY | O_BINARY, 0666) != 1)
+		fd = open(out.p_path, O_CREAT | O_TRUNC | O_WRONLY | O_BINARY, 0666);
+		if (fd < 0)
 		{
-			close(1);
-			dup(2);
 			error("cannot create %s", out.p_path);
 			exit(1);
 		}
+		oldstdout = dup(1);
+		if (dup2(fd, 1) < 0)
+		{
+			close(fd);
+			error("cannot redirect stdout to %s", out.p_path);
+			exit(1);
+		}
+		if (fd != 1)
+			close(fd);
 	}
 
 	status = sys_system(phase->t_prog, (const char* const*)arglist);
 
 	if (oldstdin != -1)
 	{
-		close(0);
 		dup2(oldstdin, 0);
 		close(oldstdin);
 	}
 
 	if (oldstdout != -1)
 	{
-		close(1);
 		dup2(oldstdout, 1);
 		close(oldstdout);
 	}

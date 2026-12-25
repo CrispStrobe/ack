@@ -45,7 +45,15 @@
 
 static const char* program = "a65lod";
 
-static void fatal(const char* fmt, ...)
+#ifndef NORETURN
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#define NORETURN _Noreturn
+#else
+#define NORETURN
+#endif
+#endif
+
+static NORETURN void fatal(const char* fmt, ...)
 {
 	va_list ap;
 
@@ -55,17 +63,6 @@ static void fatal(const char* fmt, ...)
 	va_end(ap);
 	fputc('\n', stderr);
 	exit(1);
-}
-
-static void warning(const char* fmt, ...)
-{
-	va_list ap;
-
-	fprintf(stderr, "%s: warning: ", program);
-	va_start(ap, fmt);
-	vfprintf(stderr, fmt, ap);
-	va_end(ap);
-	fputc('\n', stderr);
 }
 
 static uint32_t crc32(const unsigned char* p, size_t n)

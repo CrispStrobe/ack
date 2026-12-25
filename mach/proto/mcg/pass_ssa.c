@@ -29,6 +29,9 @@ static bool can_promote_tree(struct ir* ir)
         case IR_STOREH:
             access_size = 2;
             break;
+
+        default:
+            break;
     }
 
     if (access_size && (ir->left->opcode == IR_LOCAL))

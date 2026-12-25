@@ -44,7 +44,7 @@ static line_p get_ca_lines(FILE* lf, proc_p* p_out)
 	 * Register messages are outputted immediately after the PRO.
 	 */
 
-	line_p head, *pp, l;
+	line_p head = (line_p)0, *pp, l;
 	line_p headm, *mp;
 	arg_p a;
 
@@ -58,7 +58,7 @@ static line_p get_ca_lines(FILE* lf, proc_p* p_out)
 		if (feof(curinp))
 			break;
 		assert(l != (line_p)0);
-		if (INSTR(l) == ps_end && INSTR(head) != ps_pro)
+		if (INSTR(l) == ps_end && (head == (line_p)0 || INSTR(head) != ps_pro))
 		{
 			/* Delete end pseudo after data-unit */
 			oldline(l);

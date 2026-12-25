@@ -77,7 +77,15 @@ int plat = NO_PLAT;
 
 /* Produce an error message and exit. */
 
-void fatal(const char* s, ...)
+#ifndef NORETURN
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#define NORETURN _Noreturn
+#else
+#define NORETURN
+#endif
+#endif
+
+NORETURN void fatal(const char* s, ...)
 {
 	va_list ap;
 
@@ -125,8 +133,10 @@ void emits(struct outsect* section, struct outsect* nextsect)
 		while (n > 0)
 		{
 			int blocksize = (n > BUFSIZ) ? BUFSIZ : n;
-			readf(buffer, 1, blocksize);
-			writef(buffer, 1, blocksize);
+			if (readf(buffer, 1, blocksize) != (size_t)blocksize)
+				fatal("unexpected end of input");
+			if (writef(buffer, 1, blocksize) != (size_t)blocksize)
+				fatal("write error");
 			n -= blocksize;
 		}
 	}
@@ -147,7 +157,8 @@ void emits(struct outsect* section, struct outsect* nextsect)
 		while (n > 0)
 		{
 			int blocksize = (n > BUFSIZ) ? BUFSIZ : n;
-			writef(buffer, 1, blocksize);
+			if (writef(buffer, 1, blocksize) != (size_t)blocksize)
+				fatal("write error");
 			n -= blocksize;
 		}
 	}

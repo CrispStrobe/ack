@@ -1,6 +1,7 @@
 import importlib
 
 from mach.proto.mcg.build import build_mcg
+from mach.strict import strict
 
 # The assembler (mach/avr/as).  The AVR encodings depend on the operand shape
 # (one register, two registers, an immediate spread over two nibbles), so the
@@ -15,13 +16,20 @@ build_as(name="as", arch="avr")
 build_mcg(
     name="mcg",
     arch="avr",
+    arch_cflags=strict("-Wno-unused-parameter"),
     srcs=[
         "mach/avr/mcg/avr.h",
+        "mach/avr/mcg/simplify_internal.h",
         "mach/avr/mcg/expand.c",
+        "mach/avr/mcg/analysis.c",
+        "mach/avr/mcg/value.c",
+        "mach/avr/mcg/propagate.c",
         "mach/avr/mcg/simplify.c",
+        "mach/avr/mcg/slots.c",
         "mach/avr/mcg/lower.c",
         "mach/avr/mcg/layout.c",
         "mach/avr/mcg/outline.c",
+        "mach/avr/mcg/verify.c",
     ],
 )
 

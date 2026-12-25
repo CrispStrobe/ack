@@ -44,7 +44,7 @@ REGISTERS
     r11r12  named("r11", "r12") aliases(r11, r12) long volatile;
     r9r10   named("r9",  "r10") aliases(r9,  r10) long volatile;
     r7r8    named("r7",  "r8")  aliases(r7,  r8)  long volatile;
-    r5r6    named("r5",  "r6")  aliases(r6,  r6)  long volatile;
+    r5r6    named("r5",  "r6")  aliases(r5,  r6)  long volatile;
     r3r4    named("r3",  "r4")  aliases(r3,  r4)  long volatile lret;
 
     r29r30  named("r29", "r30") aliases(r29, r30) long;

@@ -46,6 +46,52 @@ on:
       - 'modules/h/em_arith.h'
       - 'modules/h/em_label.h'
       - 'util/ego/share/types.h'
+  # The Mac runners are few: a pull request does not wait for them, main runs
+  # them after the merge.
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/host-widths.yml'
+      - 'scripts/test-host-widths.py'
+      - 'tests/host/widths.c'
+      - 'tests/host/writer-io.h'
+      - 'tests/archiver/**'
+      - 'util/arch/archiver.c'
+      - 'modules/src/object/**'
+      - 'util/ego/sr/**'
+      - 'util/ego/ic/**'
+      - 'scripts/test-ego-archive.py'
+      - 'tests/host/ego-archive.c'
+      - 'scripts/test-host-symbols.py'
+      - 'scripts/test-astrip.py'
+      - 'tests/host/astrip-io.*'
+      - 'util/amisc/astrip.c'
+      - 'scripts/test-asize.py'
+      - 'util/amisc/anm.c'
+      - 'util/amisc/ashow.c'
+      - 'util/amisc/asize.c'
+      - 'scripts/test-host-images.py'
+      - 'scripts/test-aslod.py'
+      - 'scripts/test-aelflod.py'
+      - 'scripts/test-aihexlod.py'
+      - 'scripts/test-apelod.py'
+      - 'util/amisc/aimage.*'
+      - 'util/amisc/a65lod.c'
+      - 'util/amisc/aslod.c'
+      - 'util/amisc/aelflod.c'
+      - 'util/amisc/aihexlod.c'
+      - 'util/amisc/apelod.c'
+      - 'util/amisc/aout2*.c'
+      - 'scripts/test-host-linker.py'
+      - 'tests/host/led.c'
+      - 'tests/host/seek-failure.*'
+      - 'util/led/**'
+      - 'h/arch.h'
+      - 'h/out.h'
+      - 'h/ranlib.h'
+      - 'modules/h/em_arith.h'
+      - 'modules/h/em_label.h'
+      - 'util/ego/share/types.h'
 
 permissions:
   contents: read
@@ -60,12 +106,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-24.04, model: lp64, cc: gcc, flags: --sanitize }
-          - { os: macos-15, model: lp64, cc: clang }
-          - { os: macos-15-intel, model: lp64, cc: clang }
-          - { os: windows-latest, model: llp64, cc: gcc }
-          - { os: ubuntu-24.04, model: wasm32, cc: emcc, flags: --sanitize }
+        include: >-
+          ${{ fromJSON(github.event_name == 'pull_request' && '[
+          {"os":"ubuntu-24.04","model":"lp64","cc":"gcc","flags":"--sanitize"},
+          {"os":"windows-latest","model":"llp64","cc":"gcc"},
+          {"os":"ubuntu-24.04","model":"wasm32","cc":"emcc","flags":"--sanitize"}
+          ]' || '[
+          {"os":"ubuntu-24.04","model":"lp64","cc":"gcc","flags":"--sanitize"},
+          {"os":"macos-15","model":"lp64","cc":"clang"},
+          {"os":"macos-15-intel","model":"lp64","cc":"clang"},
+          {"os":"windows-latest","model":"llp64","cc":"gcc"},
+          {"os":"ubuntu-24.04","model":"wasm32","cc":"emcc","flags":"--sanitize"}
+          ]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:

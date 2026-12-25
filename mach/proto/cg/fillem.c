@@ -96,7 +96,7 @@ int opcode;
 int offtyp;
 long argval;
 int dlbval;
-char str[MAXSTR],argstr[128],labstr[128];
+char str[MAXSTR],argstr[MAXSTR + 32],labstr[MAXSTR + 32];
 int strsiz;
 int holno=0;
 int procno=0;
@@ -301,12 +301,14 @@ void dopseudo(void) {
 		for (;;) {
 			t=getarg(val_ptyp);
 			while (t!=sp_cend) {
-				if (t==sp_cstx && nromwords<MAXROM) {
-					romcont[nromwords] = (word) argval;
-					rommask |= rombit;
+				if (nromwords < MAXROM) {
+					if (t==sp_cstx) {
+						romcont[nromwords] = (word) argval;
+						rommask |= rombit;
+					}
+					rombit <<= 1;
 				}
 				nromwords++;
-				rombit <<= 1;
 				con(t);
 				t=getarg(any_ptyp);
 			}

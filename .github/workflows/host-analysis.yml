@@ -3,25 +3,28 @@ name: ACK host static analysis
 on:
   workflow_dispatch:
   pull_request:
-    types: [labeled]
+    types: [labeled, synchronize]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'ci:analyze'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'ci:analyze') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'ci:analyze'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install native build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config ninja-build python3-pip
-          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+      - uses: ./.github/actions/setup-linux-env
       - name: Build only the inliner and preprocessor with their generated headers
-        run: PYTHONPATH="$PWD/.obj/python-deps" make util/ego/+il lang/cem/cpp.ansi/+cpp.ansi
+        run: make util/ego/+il lang/cem/cpp.ansi/+cpp.ansi
       - name: Check uninitialized values and the original inliner failure
         run: python3 scripts/check-host-diagnostics.py --analyze
       - name: Preserve per-file diagnostics
@@ -31,3 +34,20 @@ jobs:
           name: ack-host-analysis-${{ github.sha }}
           path: .obj/host-diagnostics/
           if-no-files-found: error
+
+  sanitizers:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'ci:analyze') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'ci:analyze'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ACK_WERROR: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-linux-env
+        with:
+          extra-apt: qemu-user
+      - name: Build and exercise compiler passes under ASan and UBSan
+        run: python3 scripts/test-compiler-sanitizers.py

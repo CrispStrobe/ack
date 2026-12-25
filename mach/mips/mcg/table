@@ -2,6 +2,7 @@ OPTIONS
 
 	LOWER_PUSHES_TO_LOADS_AND_STORES;
 	DROP_SWITCH_DESCRIPTORS;
+	UNIQUE_SPILL_HOMES;
 
 REGISTERS
 
@@ -837,9 +838,9 @@ PATTERNS
         emit "li %out, -1"
         emit "bc1t 0, 1f"
         emit "nop"
-        emit "c.lt.s 0, %right, %left"
+        emit "c.eq.s 0, %left, %right"
         emit "li %out, 1"
-        emit "movf %out, zero, 0"
+        emit "movt %out, zero, 0" /* a NaN is not equal */
         emit "1:"
         cost 28;
 
@@ -849,9 +850,9 @@ PATTERNS
         emit "li %out, -1"
         emit "bc1t 0, 1f"
         emit "nop"
-        emit "c.lt.d 0, %right, %left"
+        emit "c.eq.d 0, %left, %right"
         emit "li %out, 1"
-        emit "movf %out, zero, 0"
+        emit "movt %out, zero, 0" /* a NaN is not equal */
         emit "1:"
         cost 28;
 
@@ -1140,6 +1141,11 @@ PATTERNS
         when specific_constant(%value, 0)
         emit "mtc1 zero, %out" /* mtc1 has reversed parameters */
         cost 4;
+
+    out:(float)reg = value:CONST.F
+        emit "li at, $value"
+        emit "mtc1 at, %out" /* mtc1 has reversed parameters */
+        cost 8;
 
     out:(double)reg = value:CONST.D
         when specific_constant(%value, 0)

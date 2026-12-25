@@ -102,7 +102,6 @@ static void convert_block(struct basicblock* bb)
 
         for (i=0; i<pops.count; i++)
         {
-            struct basicblock* outbb = pops.item[i].left;
             struct ir* ir = pops.item[i].right;
 
             assert(pushes.count > 0);

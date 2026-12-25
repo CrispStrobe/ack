@@ -346,7 +346,43 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg, struct hreg*
             }
         }
         else if (src->is_stacked && dest->is_stacked)
-            fatal("tried to move stacked object %%%d of type 0x%x from %s to %s", vreg->id, type, src->id, dest->id);
+        {
+            int words;
+
+            switch (type)
+            {
+                case burm_int_ATTR:
+                case burm_float_ATTR:
+                    words = 1;
+                    break;
+
+                case burm_long_ATTR:
+                case burm_double_ATTR:
+                    words = 2;
+                    break;
+
+                default:
+                    goto nomove;
+            }
+
+            hop_add_insel(hop, "addiu sp, sp, -8");
+            hop_add_insel(hop, "sw r8, 0(sp)");
+            hop_add_insel(hop, "sw r9, 4(sp)");
+            hop_add_insel(hop, "li r8, %S ! %H", src, src);
+            hop_add_insel(hop, "addu r8, fp, r8");
+            hop_add_insel(hop, "li r9, %S ! %H", dest, dest);
+            hop_add_insel(hop, "addu r9, fp, r9");
+            hop_add_insel(hop, "lw at, 0(r8)");
+            hop_add_insel(hop, "sw at, 0(r9)");
+            if (words == 2)
+            {
+                hop_add_insel(hop, "lw at, 4(r8)");
+                hop_add_insel(hop, "sw at, 4(r9)");
+            }
+            hop_add_insel(hop, "lw r8, 0(sp)");
+            hop_add_insel(hop, "lw r9, 4(sp)");
+            hop_add_insel(hop, "addiu sp, sp, 8");
+        }
         else
             goto nomove;
     }

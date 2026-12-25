@@ -1,5 +1,6 @@
 from build.ab import export
 from build.c import cprogram
+from mach.strict import strict
 
 i = {}
 
@@ -7,6 +8,7 @@ i = {}
 def simpleprogram(name, srcs=None):
     p = cprogram(
         name=name,
+        cflags=strict("-Wno-unused-parameter"),
         srcs=srcs or [f"./{name}.c"],
         deps=["h", "modules/src/object", "modules/src/system"],
     )

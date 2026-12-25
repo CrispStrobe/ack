@@ -269,7 +269,7 @@ static long adi(long w1, long w2, size nbytes)
 				trap(EIOVFL);
 		}
 	}
-	return (w1 + w2);
+	return (long)((unsigned long)w1 + (unsigned long)w2);
 }
 
 /** Returns "w1" - "w2" */
@@ -290,7 +290,7 @@ static long sbi(long w1, long w2, size nbytes)
 			}
 		}
 	}
-	return (w1 - w2);
+	return (long)((unsigned long)w1 - (unsigned long)w2);
 }
 
 #define labs(w) ((w < 0) ? (-w) : w)
@@ -321,7 +321,7 @@ static long mli(long w1, long w2, size nbytes)
 			trap(EIOVFL);
 		}
 	}
-	return (w1 * w2);
+	return (long)((unsigned long)w1 * (unsigned long)w2);
 }
 
 static long dvi(long w1, long w2, size nbytes)
@@ -376,47 +376,31 @@ static long ngi(long w1, size nbytes)
 			trap(EIOVFL);
 		}
 	}
-	return (-w1);
+	return (long)(0UL - (unsigned long)w1);
 }
 
 /** "w1" << "w2" */
 static long sli(long w1, long w2, size nbytes)
 {
-	if (must_test)
+	w2 = shift_distance(w2, nbytes);
+	if (must_test && !(IgnMask & BIT(EIOVFL)))
 	{
-#ifdef LOGGING
-		/* check shift distance */
-		if (w2 < 0)
+		/* check overflow */
+
+		/* If the value is positive, then check, this is taken
+		 * from rule INT32-C of SEI website.
+		 */
+		if ((w1 >= 0) && (w1 > (i_maxs(nbytes) >> w2)))
 		{
-			warning(WSHNEG);
-			w2 = 0;
+			trap(EIOVFL);
 		}
-		if (w2 >= nbytes * 8)
+
+		if ((w1 < 0) && (w1 < (-1L - ((-1L - i_mins(nbytes)) >> w2))))
 		{
-			warning(WSHLARGE);
-			w2 = nbytes * 8 - 1;
-		}
-#endif /* LOGGING */
-
-		if (!(IgnMask & BIT(EIOVFL)))
-		{
-			/* check overflow */
-
-			/* If the value is positive, then check, this is taken
-			 * from rule INT32-C of SEI website.
-			 */
-			if ((w1 >= 0) && (w1 > (i_maxs(nbytes) >> w2)))
-			{
-				trap(EIOVFL);
-			}
-
-			if ((w1 < 0) && (w1 < (i_mins(nbytes) >> w2)))
-			{
-				trap(EIOVFL);
-			}
+			trap(EIOVFL);
 		}
 	}
 
-	/* calculate result */
-	return (w1 << w2);
+	/* calculate result without signed left-shift UB */
+	return (long)((unsigned long)w1 << w2);
 }

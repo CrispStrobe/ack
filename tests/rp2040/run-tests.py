@@ -25,6 +25,7 @@ and the checks are:
 Exit status: 0 all pass, 1 a test failed, 77 nothing could be tested (no
 built platform, or neither RP2040 engine is available).
 """
+import json
 import os
 import shutil
 import struct
@@ -234,6 +235,27 @@ def verify_run(t, name, uf2, engine, want_status, want_text):
         ok(name, "exit %d on %s" % (want_status,
            " + ".join(g["name"] for g in got)))
 
+def verify_serial(uf2):
+    """The baud rate, and the resets of IO_BANK0, PADS_BANK0 and UART0"""
+    modules = [d for d in ("plat/rp2040/tools/node_modules", ".obj/tools/npm/node_modules")
+               if os.path.isdir(os.path.join(ROOT, d, "rp2040js"))]
+    if not modules:
+        skip("serial", "rp2040js is not installed")
+        return
+    r = run(["node", os.path.join(ROOT, "tests/rp2040/serial.mjs"), uf2,
+             os.path.join(ROOT, modules[0])])
+    try:
+        got = json.loads(r.stdout.decode(errors="replace"))
+    except ValueError:
+        fail("serial", r.stdout.decode(errors="replace").strip()[-200:])
+        return
+    resets = 1 << 5 | 1 << 8 | 1 << 22
+    text = "%d baud, resets released 0x%08x" % (got["baud"], got["released"])
+    if got["done"] and abs(got["baud"] - 115200) < 1152 and got["released"] & resets == resets:
+        ok("serial", text)
+    else:
+        fail("serial", text)
+
 def main():
     ackdir = sys.argv[1] if len(sys.argv) > 1 else ROOT
     t = Tools(ackdir)
@@ -297,6 +319,16 @@ def main():
     else:
         verify_run(t, "basic", uf2, engine, 0, "BASIC OK\\n")
 
+    # Independent known answer from pico-sdk pad_checksum -s 0xffffffff.
+    crc_fixture = os.path.join(tmp, "boot2-rom-seed.bin")
+    with open(crc_fixture, "wb") as f:
+        f.write(bytes(range(252)) + struct.pack("<I", 0xb454e2a8))
+    r = run([sys.executable, t.crc, crc_fixture, "--verify"])
+    if r.returncode:
+        fail("boot2-rom-seed", r.stdout.decode(errors="replace").strip())
+    else:
+        ok("boot2-rom-seed", "Pico SDK checksum vector matches")
+
     # boot2 CRC and vector table of one image, and an independent UF2 decode
     out, err = build(t, "int main(void) { return 42; }\n")
     if out:
@@ -318,6 +350,8 @@ def main():
             fail("vectors", "base 0x%x sp 0x%08x pc 0x%08x" % (base, sp, pc))
         else:
             ok("vectors", "SP 0x%08x, reset 0x%08x" % (sp, pc))
+
+        verify_serial(uf2)
 
         cbin = os.path.join(tmp, "check.bin")
         run([t.aout2bin, "-b", "0x10000000", "-B",

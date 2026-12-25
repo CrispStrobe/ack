@@ -674,7 +674,9 @@ static void pool_plan(struct proc* f)
 			else if (o > cand[j].off - sz && o < cand[j].off + 2)
 				cand[j].off = -99999;
 			else if (p->em_opcode == op_lal)
-				; /* another object's address */
+			{
+				/* another object's address */
+			}
 		}
 	}
 	/* the most used first; a slot costs a save and a restore per call
@@ -2701,7 +2703,7 @@ static void ra_case_code(struct e_instr* p, int csb)
 	}
 	if (nv)
 		pop_n(1);
-	emitf("\tmov dptr,#.D%ld\n\tljmp .cs%cc\n", p->em_dlb, csb ? 'b' : 'a');
+	emitf("\tmov dptr,#.D%lu\n\tljmp .cs%cc\n", (unsigned long)p->em_dlb, csb ? 'b' : 'a');
 	ra_dead = 1;
 }
 
@@ -3199,7 +3201,7 @@ static int ra_mnem(struct e_instr* p)
 			int sign = op == op_cmi;
 			if (op != op_cmp && !two)
 				return 0;
-			if (!ra_next || ra_next->em_argtype == 0 && 0)
+			if (!ra_next)
 				return 0;
 			switch (ra_next ? ra_next->em_opcode : -1)
 			{
@@ -3958,7 +3960,7 @@ static int fold_sfr_rmw(char** ln, size_t i)
 	for (k = i; k-- > 0 && found < 4;)
 	{
 		const char* l = ln[k];
-		char z[16];
+		char z[24];
 		if (!l[0])
 			continue;
 		snprintf(z, sizeof z, "\tmov r%d,#0", y);
@@ -4972,15 +4974,15 @@ static int ram_keeps(const char* x)
  * goes. */
 static int fold_same_again(char** ln, size_t i)
 {
-	char d[64], src[64], w1[96], w2[96], rr[8];
+	char d[64], src[64], w1[64], w2[144], rr[4];
 	size_t j;
 	int k = 0;
 	if (sscanf(ln[i], "\tmov %63[^,],%63s", d, src) != 2 || strlen(ln[i]) != 6 + strlen(d) + strlen(src))
 		return 0;
 	if (d[0] == 'r' && d[1] >= '0' && d[1] <= '7' && !d[2] && ram_keeps(src))
-		snprintf(rr, sizeof rr, "%s", d), snprintf(w1, sizeof w1, "%s", src);
+		rr[0] = d[0], rr[1] = d[1], rr[2] = 0, snprintf(w1, sizeof w1, "%s", src);
 	else if (src[0] == 'r' && src[1] >= '0' && src[1] <= '7' && !src[2] && ram_keeps(d))
-		snprintf(rr, sizeof rr, "%s", src), snprintf(w1, sizeof w1, "%s", d);
+		rr[0] = src[0], rr[1] = src[1], rr[2] = 0, snprintf(w1, sizeof w1, "%s", d);
 	else
 		return 0;
 	/* rr and the RAM operand w1: the same pair before? */

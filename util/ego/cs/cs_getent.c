@@ -67,7 +67,7 @@ entity_p getentity(line_p lnp, line_p* l_out)
 	struct entity en;
 	struct token tk;
 	struct inf_entity* ip;
-	valnum vn;
+	valnum vn = 0;
 	offset indexsize;
 	struct token adesc, index, arbase;
 

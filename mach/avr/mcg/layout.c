@@ -193,7 +193,7 @@ static int merge_gain(struct code* code, struct block* a, struct block* b,
 
 static void try_twin(struct code* code, struct block* a, struct block* b)
 {
-    int count;
+    int count = 0;
     int gain = merge_gain(code, a, b, &count);
 
     if (gain > a->twin_gain

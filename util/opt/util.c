@@ -17,7 +17,7 @@
 #include "ext.h"
 
 /* VARARGS1 */
-void error(char *s, ...)
+NORETURN void error(char *s, ...)
 {
 	va_list ap;
 	va_start(ap, s);

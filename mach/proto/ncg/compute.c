@@ -169,7 +169,8 @@ void compute(node_p node, result_t *presult) {
 		return;
 	case EX_CON:
 		presult->e_typ = EV_INT;
-		presult->e_v.e_con = ((long) node->ex_rnode << 16) | ((long)node->ex_lnode&0xffff);
+		presult->e_v.e_con = (long)(((unsigned long)(long)node->ex_rnode << 16)
+		    | ((unsigned long)(long)node->ex_lnode & 0xffffUL));
 		return;
 	case EX_REG:
 		presult->e_typ = EV_REG;

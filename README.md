@@ -71,6 +71,7 @@ for packaged compiler and runner availability.
 - [WebAssembly embedding](doc/WASM.md) and [external EM producers](doc/EXTERNAL-EM.md)
 - [Target data models](doc/TARGET-DATA-MODELS.md) and [language guides](doc/README.md)
 - [Packages and release verification](doc/RELEASING.md)
+- [CI workflows](doc/CI-ON-DEMAND.md) and [contributing guide](CONTRIBUTING.md)
 - [Development plan](PLAN.md), [delivery history](HISTORY.md) and [changelog](CHANGELOG.md)
 
 ## History and license

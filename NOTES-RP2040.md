@@ -60,36 +60,19 @@ linked at flash+0x100.  Consequences:
 * silicon and rp2040js run boot2 (SSI programming), then hand over to the
   vector table at +0x100;
 * labwired skips boot2 and finds the same vector table at +0x100;
-* the image is a real Pico image: boot2's header word is an SRAM stack
-  pointer, word 1 is the Thumb entry, and the last word is the bootrom CRC32
-  of the other 252 bytes.
+* the first instruction of boot2 is at flash offset 0. The boot ROM copies
+  the block into SRAM and verifies the last word as the CRC of the preceding
+  252 bytes before executing it.
 
-`plat/rp2040/boot2.s` performs the W25Q080/W25Q16JV sequence of RP2040
-datasheet section 4.10 in the same order as the pico-sdk second stage: QSPI pad
-setup, SSI off / 4-cycle baud / 1-cycle sample delay / 8-bit frames, status
-register 2 check and 01h write-enable + status write with WIP polling, the
-0xEB dummy read with the 0xA0 mode bits, then the continuous-XIP
-reconfiguration and a branch to 0x10000100 (or `bx lr` when called from RAM,
-which is how the pico-sdk runtime re-runs it).  Only r0-r3 and the stack are
-used, so the blob runs from the SRAM copy on silicon and from the flash window
-in the emulators.
+[The ACK boot2 source](plat/rp2040/boot2.s) ports the Pico SDK's BSD-3-Clause
+generic 03h stage and vector handoff to ACK Thumb assembly. It selects standard
+SPI XIP reads and, when entered from the boot ROM with LR zero, sets VTOR,
+loads the application's stack pointer, and branches to its Thumb reset entry.
+A caller with a nonzero LR returns after the flash interface is set up.
 
-The checksum is written by `plat/rp2040/tools/boot2crc.py`, which reproduces
-the ROM's "bass-ackward" CRC32 (the pico-sdk's `pad_checksum`): the reflected
-CRC32 with the seed inverted, over byte-reversed input, bit-reversed.
-
-    $AS -o boot2.o plat/rp2040/boot2.s
-    $A/util/led/+led/led -o boot2.out boot2.o
-    $A/util/amisc/+aout2bin/aout2bin boot2.out boot2.bin
-    $ .obj/rp2040/boot2.raw: 236 bytes from 0x0
-    python3 plat/rp2040/tools/boot2crc.py boot2.raw
-    .obj/rp2040/boot2.raw: 256 bytes, checksum 0xd05fcfb8
-
-Cross-check against the pico-sdk's own tool (fetched to /tmp for the check,
-not used by the build): feeding the same 236 bytes to
-`src/rp2040/boot_stage2/pad_checksum` produces a byte-identical 256-byte blob
-- `official pad_checksum: 256 bytes; equal to ours: True crc b8cf5fd0`
-(little-endian `d05fcfb8`).
+[The checksum tool](plat/rp2040/tools/boot2crc.py) uses the ROM seed passed by
+the Pico SDK's RP2040 build. The generated 256-byte boot block matches the Pico
+SDK's generic stage built for Pico.
 
 ## 2. M2 — UF2, Intel HEX and raw binary
 
@@ -156,7 +139,8 @@ The tests also check the boot2 CRC of the linked image itself:
                  .bss clear, console init, `bl _main`, `push {r0}`, `bl _exit`;
                  a fault trap stores 0xDEAD at 0x20041FFC.
     libsys/      UART0 PL011 at 0x40034000 on GP0: RESETS reset release,
-                 CLK_PERI enable, IO_BANK0 FUNCSEL 2, 115200 8N1; _write,
+                 CLK_PERI from the 12 MHz crystal (clk_sys stays on the ring
+                 oscillator, about 6 MHz), IO_BANK0 FUNCSEL 2, 115200 8N1; _write,
                  _read (returns 0), _exit ("exit <status>\n", EOT, park).
     include/     ack/plat.h, ack/fcntl.h, ack/signal.h, sys/types.h
     mach/thumb/libend/  endrom/enddata/endbss/_end markers (new: the Thumb

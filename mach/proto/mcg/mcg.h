@@ -126,6 +126,11 @@ extern void pass_remove_dead_phis(void);
 extern void pass_split_critical_edges(void);
 extern void pass_wire_up_return_values(void);
 
+extern void mcg_verify_cfg(const char* stage);
+extern void mcg_verify_ssa(const char* stage);
+extern void mcg_verify_liveness(const char* stage);
+extern void mcg_verify_regalloc(const char* stage);
+
 extern void platform_calculate_offsets(void);
 extern struct hop* platform_prologue(void);
 extern struct hop* platform_epilogue(void);

@@ -163,7 +163,7 @@ void dump(int n)
 		for (pl = mprocs; pl < &mprocs[oursize->n_mproc]; pl++)
 			if (pl->p_name)
 			{
-				printf("%4d\t%-8s%8o%8d", pl - mprocs, pl->p_name, pl->p_status, pl->p_num);
+				printf("%4ld\t%-8s%8o%8d", (long)(pl - mprocs), pl->p_name, pl->p_status, pl->p_num);
 				if (pl->p_status & DEF)
 					printf("\t%8ld%8ld", proctab[pl->p_num].pr_off, proctab[pl->p_num].pr_loc);
 				printf("\n");
@@ -173,7 +173,7 @@ void dump(int n)
 		for (pl = xprocs; pl < &xprocs[oursize->n_xproc]; pl++)
 			if (pl->p_name)
 			{
-				printf("%4d\t%-8s%8o%8d", pl - xprocs, pl->p_name, pl->p_status, pl->p_num);
+				printf("%4ld\t%-8s%8o%8d", (long)(pl - xprocs), pl->p_name, pl->p_status, pl->p_num);
 				if (pl->p_status & DEF)
 					printf("\t%8ld%8ld", proctab[pl->p_num].pr_off, proctab[pl->p_num].pr_loc);
 				printf("\n");
@@ -196,7 +196,7 @@ void dump(int n)
 						printf("%8.8s\n", rl->r_val.rel_gp->g_name);
 						break;
 					case RELLOC:
-						printf("%10d\n", rl->r_val.rel_lp);
+						printf("%p\n", (void*)rl->r_val.rel_lp);
 						break;
 					case RELNULL:
 						printf("\n");

@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
 """Pad an RP2040 boot2 blob to 256 bytes and write its bootrom checksum.
 
-The mask ROM copies the first 256 bytes of flash to SRAM, checks the header
-word (word 0 must be an SRAM stack pointer) and word 1 (a Thumb reset vector),
-then compares the last word against the CRC32 of the preceding 252 bytes.  A
-mismatch is fatal: the ROM drops into its own USB boot path and the image
-never runs, so this step is not optional for a real Pico.
-
-The checksum is the ROM's "bass-ackward" CRC32 as implemented by the pico-sdk's
-pad_checksum: the standard reflected CRC32 with the seed inverted, computed
-over byte-reversed input, then bit-reversed.  It is reproduced here rather than
-shelled out to the SDK so the platform builds with nothing but ACK and Python.
+The mask ROM checks the last word against the CRC32 of the preceding 252
+bytes before executing the second stage. The Pico SDK passes a ROM seed of
+0xffffffff to pad_checksum, which becomes zero for binascii.crc32 after
+inversion.
 
     boot2crc.py boot2.bin              # pad to 252 + append the CRC, in place
     boot2crc.py boot2.bin --verify     # check an existing 256-byte blob
@@ -36,7 +30,7 @@ def bootrom_crc(data):
     assert len(data) <= CHECKED
     padded = bytes(data) + bytes(CHECKED - len(data))
     rev = bytes(bitrev(b, 8) for b in padded)
-    crc = (binascii.crc32(rev, 0xFFFFFFFF) ^ 0xFFFFFFFF) & 0xFFFFFFFF
+    crc = (binascii.crc32(rev) ^ 0xFFFFFFFF) & 0xFFFFFFFF
     return bitrev(crc, 32)
 
 
