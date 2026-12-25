@@ -82,7 +82,7 @@ def build_mcg(self, name, arch, cflags=[], arch_cflags=[], srcs=[], deps: Target
         arch_lib = clibrary(
             name=f"{self.localname}_arch",
             cflags=cflags + arch_cflags + ["-Imach/proto/mcg"],
-            srcs=arch_srcs + tables_h,
+            srcs=arch_srcs + mcg_hdrs + tables_h,
             deps=mcg_deps + [tables],
         )
         extra_srcs = []
