@@ -584,8 +584,20 @@ register change places.
 `printf` and `scanf` with `%e`, `%f` and `%g` are in `libfp.a`. A program links
 them if one of its files passes a floating value, or a pointer to one, to a
 variadic function (`cem -F`); `ack -fp` links them in any case, `-nofp` never.
-Without them, a program that prints an integer has 8.7 KB on the RP2040; with
-them, 17.8 KB.
+Without them, a program that prints an integer has 7.8 KB on the STM32F4; with
+them, 19.6 KB.
+
+### `long long`
+
+C has 8-byte integers, aligned to 4 bytes. The helpers for multiplication,
+division, shifts and conversions are in `mach/thumb/libem/ll*.s`; the rest is
+inline. A division by zero gives 0, as for `int`.
+
+`printf` and `scanf` know `%lld` only in a program that needs it. `cem -F`
+refers to `_doprnt_ll` in a file that passes a `long long` to a variadic
+function, and `libfp.a` then supplies a formatter without floating point (9.1 KB
+on the STM32F4), or the one with it if the program prints floating values too.
+The order of the members in `libfp.a` decides this; see `core/printf/doprnt.c`.
 
 ### Sweep
 
@@ -682,7 +694,5 @@ it.  The open items, in the order they block things:
    the platform (which is also why `plat/mps2-an385` is not yet in the Makefile
    PLATS list used for the driver-based builds).
 2. Branch relaxation for `b` beyond +/-2046 bytes (three library files).
-3. Division of 8-byte integers still calls `.notimp`; C has no `long long` on
-   these platforms.
-4. `.los4`/`.sts4`/set operations are implemented but untested on qemu; only
+3. `.los4`/`.sts4`/set operations are implemented but untested on qemu; only
    `.bls4` is exercised (by `structs`).

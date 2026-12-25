@@ -308,14 +308,19 @@ for plat in PLATS:
                 srcs=[
                     "./core/printf/doprnt.c",
                     "./core/printf/doprnt.h",
+                    "./core/printf/llref.c",
+                    "./core/printf/doprntll.c",
                     "./core/printf/fltpr.c",
                     "./core/scanf/doscan.c",
                     "./core/scanf/doscan.h",
                     "./core/stdlib/ecvt.c",
                     "./core/stdlib/ext_fmt.h",
                 ],
-                cflags=["-DACKCONF_WANT_STDIO_FLOAT=1", "-DFLOAT_LIBRARY"],
-                deps=["lang/cem/libcc.ansi/headers"],
+                cflags=["-DFLOAT_LIBRARY"],
+                deps=[
+                    "lang/cem/libcc.ansi/headers",
+                    "./core/printf/doprnt.c",  # doprntll.c includes it
+                ],
             )
         }
 

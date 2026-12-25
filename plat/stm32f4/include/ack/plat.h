@@ -14,8 +14,20 @@
  * libfp.a, which a program links only if it needs them.
  * (Same choices as plat/mps2an385.) */
 #define ACKCONF_WANT_STDIO_BUFFERING 0
-#ifndef ACKCONF_WANT_STDIO_FLOAT	/* 1 for libfp.a */
+/* libfp.a has printf and scanf with these */
+#ifndef ACKCONF_WANT_STDIO_FLOAT
+#ifdef FLOAT_LIBRARY
+#define ACKCONF_WANT_STDIO_FLOAT 1
+#else
 #define ACKCONF_WANT_STDIO_FLOAT 0
+#endif
+#endif
+#ifndef ACKCONF_WANT_STDIO_LONG_LONG
+#ifdef FLOAT_LIBRARY
+#define ACKCONF_WANT_STDIO_LONG_LONG 1
+#else
+#define ACKCONF_WANT_STDIO_LONG_LONG 0
+#endif
 #endif
 #define FOPEN_MAX 8
 

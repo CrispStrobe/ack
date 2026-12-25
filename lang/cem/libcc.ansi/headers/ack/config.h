@@ -7,6 +7,11 @@
 #define ACKCONF_WANT_FLOAT 1
 #endif
 
+/* long long in printf and scanf, if the compiler has it */
+#ifndef ACKCONF_WANT_STDIO_LONG_LONG
+#define ACKCONF_WANT_STDIO_LONG_LONG 1
+#endif
+
 #ifndef ACKCONF_WANT_STDIO_FLOAT
 #define ACKCONF_WANT_STDIO_FLOAT ACKCONF_WANT_FLOAT
 #endif

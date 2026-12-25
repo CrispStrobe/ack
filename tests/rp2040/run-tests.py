@@ -194,6 +194,73 @@ int main(void)
 FLOAT_TEXT = r"9 1 -10\n9 1 -3251\n3.142 -1.234568e+04 1.16667\n1.4142 2.7183 11\n"
 
 
+LONG_LONG = r"""
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+long long a[8] = { 0, 1, -1, 0x123456789abcdefLL, -0x7fffffffffffffffLL - 1,
+    0x7fffffffffffffffLL, 0x100000000LL, -1000000007LL };
+
+static unsigned sum;
+
+static void put(unsigned long long x)
+{
+    unsigned lo = x, hi = x >> 32;
+
+    sum = (sum << 5 | sum >> 27) * 9 + lo;
+    sum = (sum << 5 | sum >> 27) * 9 + hi;
+}
+
+static void two(long long x, long long y)
+{
+    unsigned long long u = x, v = y;
+    int n;
+
+    put(u + v); put(u - v); put(u * v); put(x & y); put(x | y); put(x ^ y);
+    put(~x); put(0 - u); put(x < y); put(u < v); put(x >= y); put(x == y);
+    put(!x); put(x ? 3 : 4); put((int) x); put((short) x); put((char) x);
+    for (n = 0; n < 64; n++) {
+        put(u << n); put(u >> n); put(x >> n);
+    }
+    put(u << 1); put(u << 31); put(u << 32); put(u << 33); put(u << 63);
+    put(u >> 1); put(u >> 31); put(u >> 32); put(u >> 33); put(u >> 63);
+    put(x >> 1); put(x >> 31); put(x >> 32); put(x >> 33); put(x >> 63);
+    if (y) {
+        put(u / v); put(u % v);
+        if (y != -1) {
+            put(x / y); put(x % y);
+        }
+    }
+}
+
+int main(void)
+{
+    int i, j;
+    long long x;
+
+    for (i = 0; i < 8; i++)
+        for (j = 0; j < 8; j++)
+            two(a[i], a[j]);
+    printf("%08x %lld %llu %llx\n", sum, a[4], a[2], a[3]);
+    printf("%d %24lld|%-24lld|%+lld %ld\n", 7, a[3], a[7], a[6], -8L);
+#ifdef FLOATING
+    printf("%.1f %g\n", (double) a[6], (double) (unsigned long long) a[2]);
+#endif
+    x = strtoll("-9000000000", NULL, 10);
+    printf("%lld ", x);
+    if (sscanf("123456789012", "%lld", &x) != 1)
+        return 1;
+    printf("%" PRId64 " %d\n", x, (int) (llabs(a[7]) % 1000));
+    return 0;
+}
+"""
+LONG_FLOATS = r"4294967296.0 1.84467e+19\n"
+LONG_TEXT = (r"bae3473a -9223372036854775808 18446744073709551615 123456789abcdef\n"
+             r"7        81985529216486895|-1000000007             |+4294967296 -8\n"
+             r"%s-9000000000 123456789012 7\n")
+
+
 def assemble_and_link(t, src_text, objdir, code_ext):
     """src already assembled to a .s or .m in objdir; returns the .out path."""
     src = os.path.join(objdir, "t." + code_ext)
@@ -357,10 +424,15 @@ def main():
     floats = os.path.join(tmp, "float-print.c")
     with open(floats, "w") as f:
         f.write(FLOAT_PRINT)
+    longs = os.path.join(tmp, "long-long.c")
+    with open(longs, "w") as f:
+        f.write(LONG_LONG)
     operations = os.path.join(ROOT, "mach/arm/tests/floats.c")
     for name, source, flags, want_text in (
-            ("floats", operations, ["-DNO_LONG_LONG", "-DSHORT"], ""),
-            ("float-print", floats, [], FLOAT_TEXT)):
+            ("floats", operations, ["-DSHORT"], ""),
+            ("float-print", floats, [], FLOAT_TEXT),
+            ("long-long", longs, [], LONG_TEXT % ""),
+            ("long-long-float", longs, ["-DFLOATING"], LONG_TEXT % LONG_FLOATS)):
         for level in ("-O0", "-O4"):
             uf2 = os.path.join(tmp, name + level + ".uf2")
             r = run([compiler, "-mrp2040", level] + flags + ["-o", uf2, source],

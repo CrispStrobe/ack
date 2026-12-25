@@ -20,15 +20,18 @@ var f=4
 var fa=4
 var d=8
 var da=4
+var q=8
+var qa=4
 var x=8
 var xa=4
 var ARCH=thumb
 var PLATFORM=stm32f2
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
-var CPP_F=-D__unix -D__stm32f2
+var CPP_F=-D__unix -D__stm32f2 -D_EM_LLSIZE={q}
+var CC_ALIGN=-Vq{q}.{qa}
 var ALIGN=-a0:4 -a1:4 -a2:4 -a3:4 -b0:0x08000000 -b2:0x20000000
-# -F: printf's and scanf's float conversions are linked into a program
-# only when one of its files passes a floating value (or a pointer to one)
+# -F: printf's and scanf's float and long long conversions are linked into a
+# program only when one of its files passes such a value (or a pointer to one)
 # to a variadic function; see lang/cem/libcc.ansi/build.py.
 var CEM_PLAT_F=-F
 # ahead of libc.a; -nofp leaves it out

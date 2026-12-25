@@ -176,14 +176,16 @@ void end_code(void)
 		/* floating point used	*/
 		C_ms_flt();
 	}
-	/* -F: references that link the float conversions of printf and
-	 * scanf (proto.c), from a rom word each. */
+	/* -F: references that link the float and long long conversions
+	 * of printf and scanf (proto.c), from a rom word each. */
 	if (options['F'])
 	{
-		extern int vararg_float, vararg_floatp;
+		extern int vararg_float, vararg_llong, vararg_floatp;
 
 		if (vararg_float)
 			code_ref("_doprnt_flt");
+		if (vararg_llong)
+			code_ref("_doprnt_ll");
 		if (vararg_floatp)
 			code_ref("_doscan");
 	}
