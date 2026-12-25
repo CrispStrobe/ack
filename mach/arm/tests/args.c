@@ -79,6 +79,18 @@ int (*volatile pointer)(int, int, int, int, int) = five;
 int (*volatile pointer4)(int, int, int, int) = four;
 int (*volatile capital)(int) = Increment;
 
+/* Calls at the end, with and without addresses in the own frame */
+int through(int a, int b) { return four(b, a, 0, 0); }
+int read(int *p, int *q) { int many[8]; memset(many, 1, sizeof many); return *p + 10 * *q; }
+int locals(int a) { int x = a + 1, y = a + 2; return read(&x, &y); }
+int parameter(int a, int b) { return read(&a, &b); }
+int choice(int a, int b) { if (a) return one(b); if (b) return through(a, b); return 5; }
+int loop(int n, int s) { return n == 0 ? s : loop(n - 1, s + n); }
+int even(int n);
+int odd(int n) { return n == 0 ? 0 : even(n - 1); }
+int even(int n) { return n == 0 ? 1 : odd(n - 1); }
+int ahead(int a) { return pointer4(a, 1, 2, 3); }
+
 /* A structure on the stack right after a call with many arguments */
 int after(void)
 {
@@ -112,6 +124,13 @@ int main(void)
 	check("pointer to four", pointer4(1, 2, 3, 4), 4321);
 	check("capital", capital(3) + Increment(4), 21);
 	check("after", after(), 14);
+	check("through", through(3, 4), 34);
+	check("locals", locals(1), 32);
+	check("parameter", parameter(6, 7), 76);
+	check("choice", choice(1, 8) + 100 * choice(0, 2) + 1000 * choice(0, 0), 5209);
+	check("loop", loop(1000, 0), 500500);
+	check("odd", odd(301) * 10 + even(301), 10);
+	check("ahead", ahead(9), 3219);
 	busy(a, 0, 6);
 	for (i = 1; i < 7; i++)
 		check("sorted", a[i - 1] <= a[i], 1);

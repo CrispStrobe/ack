@@ -341,6 +341,31 @@ figures were wrong and are not repeated here.
   `svc`.  The frame conventions, the assembler and the libem routines are
   hardware-independent.  No work on this was done here.
 
+## Arguments in registers (`-fregister-arguments`)
+
+Off by default. With it, a function `_f` has a second entry `.r__f` that takes
+the first four words of its arguments in R0 to R3. `_f` itself still takes them
+from the stack and falls through to `.r__f`.
+
+- Calls with at most four words of arguments use the second entry. All other
+  calls, calls through pointers and calls of the `printf` family use the stack.
+  So old objects and assembly can call every function, and get called through
+  pointers.
+- A function that needs its arguments in memory (`&a`, `va_start`) has a second
+  entry that pushes R0 to R3 and calls the first one. A function that uses more
+  than four words has none.
+- A call at the end of a function becomes a branch, if no address of the
+  function's own frame can be known to the callee.
+- What is dropped after a call shows how large its arguments are. So `em_ego -k`
+  leaves out the phase that collects drops (SP), and the EM optimizer does not
+  join a drop with a reservation on the stack.
+
+The libraries of linuxarm are built with it, and work for programs without it.
+A function in assembly, or in an object that was compiled without the option or
+with `-O0`, has no second entry: a direct call from code with the option does
+not link. For assembly, add the entry as in `plat/linuxarm/libsys/_syscall.s`.
+The work is done in `mach/arm/top/fn_args.c`.
+
 ## What is verified and what is not
 
 Verified by running under `qemu-arm` on the VPS: build, ELF shape, hello

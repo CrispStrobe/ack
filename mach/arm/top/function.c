@@ -141,7 +141,10 @@ static bool improve(void)
 	if (!armfn_analyze() || !armfn_verify("final", false))
 		return false;
 	armfn_args_begin(true);
+	armfn_find_tails();
 	for (i = 0; i < armfn_nlines; i++) {
+		if (armfn_print_tail(i))
+			continue;
 		/* A call through a pointer. R15 is two instructions ahead: at the
 		 * one after the jump. */
 		if (i + 1 < armfn_nlines && armfn_line[i].kind == PUSH && armfn_line[i].nregs == 2

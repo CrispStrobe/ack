@@ -204,6 +204,8 @@ name ego
 	mapflag -s* EGO_F={EGO_F?} -s*
 	mapflag -a EGO_F={EGO_F?} -a
 	mapflag -O* EGO_F={EGO_F?} -O*
+	# a drop right after each call shows the size of the arguments
+	mapflag -fregister-arguments EGO_F={EGO_F?} -k
 	# Put explicit -EGO-M<description> after the platform default.
 	args \
 		{EGO_PLAT_FLAGS?} {EGO_F?} -P {EM}/lib/ack/ego <

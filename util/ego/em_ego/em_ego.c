@@ -70,6 +70,7 @@ static int* Ophase = &O2phases[0]; /* default : -O2 */
 
 static int nuphases; /* # of phases specified by user */
 static int uphases[MAXUPHASES + 1]; /* phases to be run */
+static int keepdrops; /* no SP: arguments are dropped after each call */
 
 static int nfiles = NTEMPS * 2 + 1; /* leave space for tempfilenames */
 static char* phargs[MAXARGS + 1];
@@ -325,7 +326,7 @@ int main(int argc, char* argv[])
 	opterr = 0;
 	for (;;)
 	{
-		int opt = getopt(argc, argv, "M:P:O:vt");
+		int opt = getopt(argc, argv, "M:P:O:kvt");
 		if (opt == -1)
 			break;
 
@@ -358,6 +359,10 @@ int main(int argc, char* argv[])
 					Ophase = &O4phases[0];
 				break;
 			}
+
+			case 'k':
+				keepdrops = 1;
+				break;
 
 			case 't':
 				keeptemps = 1;
@@ -430,7 +435,9 @@ int main(int argc, char* argv[])
 	run_phase(CF);
 	while (*Ophase)
 	{
-		run_phase(*Ophase++);
+		if (*Ophase != SP || !keepdrops)
+			run_phase(*Ophase);
+		Ophase++;
 	}
 	run_phase(CA);
 	cleanup();

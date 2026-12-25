@@ -150,6 +150,8 @@ void armfn_args_begin(bool improved);
 void armfn_args_end(void);
 void armfn_arguments(struct frame *f);
 void armfn_lists(void);
+void armfn_find_tails(void);
+bool armfn_print_tail(int i);
 
 /* fn_verify.c: post-pass structural and CFG invariant verifier */
 bool armfn_verify(const char *stage, bool check_parse);

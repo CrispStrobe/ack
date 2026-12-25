@@ -218,10 +218,17 @@ static void drop_and_push(void)
 	armfn_analyze();
 }
 
+/* A line that drops words, and how many bytes */
+static bool drops(const struct line *l, long long *bytes)
+{
+	return armfn_is(l, "ADD", 2) && !l->conditional && l->reg[0] == SP && l->reg[1] == SP
+	    && armfn_number(l, bytes) && *bytes > 0 && *bytes % 4 == 0;
+}
+
 /* Calls: load the arguments into registers. How many there are is not known
  * here, but at least they are dropped after the call: neither the EM optimizer
- * nor the table joins a drop with a reservation. It can be more, if arguments
- * of earlier calls are dropped as well. */
+ * nor the table joins a drop with a reservation. With this option, the global
+ * optimizer does not collect the drops of several calls either. */
 static void calls(void)
 {
 	int i, k;
@@ -233,10 +240,8 @@ static void calls(void)
 		struct line *l = &armfn_line[i];
 
 		if (l->kind != CALL || *l->target == '.' || only_stack(l->target)
-		    || strlen(l->target) > LONGEST || !armfn_is(&armfn_line[i + 1], "ADD", 2)
-		    || armfn_line[i + 1].reg[0] != SP || armfn_line[i + 1].reg[1] != SP
-		    || !armfn_number(&armfn_line[i + 1], &bytes) || bytes <= 0
-		    || bytes > 4 * WORDS || bytes % 4 != 0)
+		    || strlen(l->target) > LONGEST || !drops(&armfn_line[i + 1], &bytes)
+		    || bytes > 4 * WORDS)
 			continue;
 		sprintf(s, "BAL.L %s.r%d", l->target, (int) (bytes / 4));
 		armfn_set(l, s);
@@ -536,4 +541,107 @@ void armfn_lists(void)
 		i--;
 	}
 	armfn_analyze();
+}
+
+/* LDMFD R12<,{..,R15} */
+static bool returns(const struct line *l)
+{
+	return l->kind == RETURN && !l->conditional && strncmp(l->text, "LDMFD", 5) == 0
+	    && l->nregs > 1 && l->reg[0] == SP && l->reg[l->nregs - 1] == PC;
+}
+
+static bool saves_only_lr(const struct line *l)
+{
+	return l->kind == PUSH && l->nregs == 2 && l->reg[1] == LR;
+}
+
+/* A call right before the end can be a branch: the called function returns to
+ * the caller. Its arguments must be in registers, and no address in the frame
+ * may be known to it, as the frame is gone by then. */
+static bool tails;		/* the function can have them */
+static bool bare;		/* and need not even save R14 */
+
+/* The line where the function ends after the call in line i, or -1 */
+static int tail(int i)
+{
+	int k;
+
+	if (!tails || armfn_line[i].kind != CALL || armfn_register_words(armfn_line[i].target) == 0)
+		return -1;
+	for (k = i + 1; k < armfn_nlines && armfn_line[k].kind == LABEL; k++)
+		;
+	return k < armfn_nlines && returns(&armfn_line[k]) ? k : -1;
+}
+
+/* Look at the finished function. */
+void armfn_find_tails(void)
+{
+	int i, last = -1;
+
+	tails = bare = false;
+	if (!enabled)
+		return;
+	for (i = 0; i < armfn_nlines; i++) {
+		const struct line *l = &armfn_line[i];
+		int k;
+
+		if (l->kind == PUSH || l->kind == POP || l->kind == CALL || l->kind == RETURN
+		    || !(l->uses & (BIT(SP) | BIT(FP))))
+			continue;
+		/* a drop, or a load or store at the stack pointer */
+		if (armfn_is(l, "ADD", 2) && l->reg[0] == SP && l->reg[1] == SP)
+			continue;
+		if ((l->kind == LOAD || l->kind == STORE) && l->reg[l->nregs - 1] == SP) {
+			for (k = 0; k < l->nregs - 1; k++)
+				if (l->reg[k] >= SP && l->reg[k] != LR)
+					return;
+			continue;
+		}
+		return;
+	}
+	tails = true;
+	bare = armfn_nlines > 1 && saves_only_lr(&armfn_line[0]);
+	for (i = 1; i < armfn_nlines && bare; i++) {
+		const struct line *l = &armfn_line[i];
+
+		if (l->kind == RETURN)
+			bare = l->nregs == 2 && returns(l);
+		else if (l->kind == CALL) {
+			last = tail(i);
+			bare = last >= 0;
+		} else
+			bare = ((l->defs | l->uses) & (BIT(SP) | BIT(LR))) == 0;
+	}
+	if (last < 0)
+		bare = false;
+}
+
+/* Write line i if it is part of a tail call. */
+bool armfn_print_tail(int i)
+{
+	const struct line *l = &armfn_line[i];
+	char s[2 * MAXTEXT];
+	unsigned regs = 0;
+	int k, end;
+
+	if (bare && i == 0)
+		return true;
+	if (bare && l->kind == RETURN) {
+		/* not if it is only reached by the call before it */
+		if (armfn_line[i - 1].kind != CALL)
+			puts("MOV R15,R14");
+		return true;
+	}
+	end = tail(i);
+	if (end < 0)
+		return !bare && l->kind == RETURN && i > 0 && tail(i - 1) == i;
+	if (!bare) {
+		for (k = 1; k < armfn_line[end].nregs; k++)
+			regs |= BIT(armfn_line[end].reg[k]);
+		strcpy(s, "LDMFD R12<,{");
+		armfn_list(s + strlen(s), (regs & ~(unsigned) BIT(PC)) | BIT(LR));
+		puts(s);
+	}
+	printf("BAL .r_%.*s\n", (int) strlen(l->target) - 3, l->target);
+	return true;
 }
