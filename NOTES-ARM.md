@@ -406,10 +406,10 @@ gcc -O2 and its library for the ARM7TDMI:
 
 | | + | - | * | / | < | int to double | double to int |
 |---|---|---|---|---|---|---|---|
-| double, ACK | 73 | 76 | 66 | 112 | 33 | 37 | 22 |
+| double, ACK | 68 | 71 | 63 | 109 | 30 | 36 | 20 |
 | double, gcc | 69 | 72 | 52 | 526 | 41 | 43 | 17 |
-| float, ACK | 61 | | 48 | 80 | 32 | | |
-| float, gcc | 49 | | 32 | 119 | 33 | | |
+| float, ACK | 56 | | 45 | 77 | | | |
+| float, gcc | 49 | | 32 | 119 | | | |
 
 `mach/arm/tests/floats.c` compares sums over random bit patterns with those of
 IEEE hardware; compile it with `-DSHOW` on such a machine to make them again.
