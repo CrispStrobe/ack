@@ -56,7 +56,8 @@ def main():
         parser.error("--runner must name a command")
     records = []
     plain = [("data-layout", source, expected),
-             ("signals", ROOT / "mach/arm/tests/signals.c", "signals ok\n")]
+             ("signals", ROOT / "mach/arm/tests/signals.c", "signals ok\n"),
+             ("longjmp", ROOT / "mach/arm/tests/longjmp.c", "10 13 16 19 250 1\n")]
     for name, program, wanted in plain:
         for opt in ("-O0", "-O1"):
             executable = output / (name + opt)

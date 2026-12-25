@@ -25,6 +25,7 @@ and the checks are:
 Exit status: 0 all pass, 1 a test failed, 77 nothing could be tested (no
 built platform, or neither RP2040 engine is available).
 """
+import importlib.util
 import json
 import os
 import shutil
@@ -261,6 +262,18 @@ LONG_TEXT = (r"bae3473a -9223372036854775808 18446744073709551615 123456789abcde
              r"%s-9000000000 123456789012 7\n")
 
 
+def arm_programs():
+    """The C programs of the ARM suite and their output, but for floats (above),
+    args (it has its own read()) and signals (there are none)."""
+    spec = importlib.util.spec_from_file_location(
+        "arm_run", os.path.join(ROOT, "mach/arm/tests/run.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [(name, os.path.join(ROOT, "mach/arm/tests", source), text)
+            for name, source, text in module.PROGRAMS
+            if source.endswith(".c") and name not in ("floats", "nan-order", "args", "signals")]
+
+
 def assemble_and_link(t, src_text, objdir, code_ext):
     """src already assembled to a .s or .m in objdir; returns the .out path."""
     src = os.path.join(objdir, "t." + code_ext)
@@ -441,6 +454,15 @@ def main():
                 fail(name + level, r.stdout.decode(errors="replace").strip())
             else:
                 verify_run(t, name + level, uf2, engine, 0, want_text, 50000000)
+
+    for name, source, want_text in arm_programs():
+        uf2 = os.path.join(tmp, "arm-" + name + ".uf2")
+        r = run([compiler, "-mrp2040", "-O4", "-o", uf2, source], cwd=tmp, env=ackenv)
+        if r.returncode:
+            fail("arm/" + name, r.stdout.decode(errors="replace").strip())
+        else:
+            verify_run(t, "arm/" + name, uf2, engine, 0,
+                       want_text.replace("\\", "\\\\").replace("\n", "\\n"), 50000000)
 
     # Independent known answer from pico-sdk pad_checksum -s 0xffffffff.
     crc_fixture = os.path.join(tmp, "boot2-rom-seed.bin")
