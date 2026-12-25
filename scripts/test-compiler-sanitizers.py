@@ -46,6 +46,7 @@ def main():
     env["ASAN_OPTIONS"] = "detect_leaks=0:halt_on_error=1:abort_on_error=1"
     env["UBSAN_OPTIONS"] = "print_stacktrace=1:halt_on_error=1"
     env["ACK_ARM_TOP_VERIFY"] = "1"
+    env["ACK_AVR_MCG_VERIFY"] = "1"
 
     make = shutil.which("gmake") or shutil.which("make")
     if not make:

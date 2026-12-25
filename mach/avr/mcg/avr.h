@@ -256,6 +256,9 @@ extern void avr_print(struct code** codes, int count);
 /* outline.c */
 extern int avr_outline(struct code** codes, int count, int max);
 
+/* verify.c */
+extern void avr_verify(struct code* code, const char* stage);
+
 #endif
 
 /* vim: set sw=4 ts=4 expandtab : */
