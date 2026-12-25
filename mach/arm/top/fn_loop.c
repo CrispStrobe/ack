@@ -282,6 +282,8 @@ static void make_conditional(struct line *l, const char *condition)
 
 	armfn_print(l, s);
 	p = strchr(s, ' ');
+	if (!p)
+		return;
 	*p = '\0';
 	snprintf(new, sizeof new, "%s.%s %s", s, condition, p + 1);
 	armfn_set(l, new);

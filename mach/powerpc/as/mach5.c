@@ -58,7 +58,7 @@ void emit_hl(word_t in)
 			fit(fitx(hl_expr.val, 26));
 			newrelo(hl_expr.typ, RELOPPC_LIS | FIXUPFLAGS);
 			reg = (in >> 21) & 0x1f;
-			in = (hl_token == OP_HA) << 31;
+			in = (hl_token == OP_HA) ? 0x80000000U : 0U;
 			in |= reg << 26;
 			in |= hl_expr.val & 0x03ffffff;
 		}
