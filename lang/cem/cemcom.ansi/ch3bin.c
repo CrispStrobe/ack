@@ -8,6 +8,7 @@
 #include "parameters.h"
 #include <stddef.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <alloc.h>
 #include <flt_arith.h>
 #include "arith.h"
@@ -318,6 +319,42 @@ void ch3bin(struct expr** expp, int oper, struct expr* expr)
 	}
 }
 
+/*	Divide the distance between two pointers by the size of an element.
+    Both point into the same array, so nothing remains, and a shift by the
+    twos in the size and a product with the inverse of its odd part do it.
+    (n * (2 - size * n) has twice as many right low bits as n.)
+*/
+static void divide_exactly(struct expr** expp, arith size)
+{
+	int fund = pa_type->tp_fund;
+	int shift = 0;
+	uint32_t inverse;
+	int i;
+
+	if (size <= 0 || size > INT32_MAX / 2 || is_cp_cst(*expp))
+	{
+		ch3bin(expp, '/', intexpr(size, fund));
+		return;
+	}
+	while (((size >> shift) & 1) == 0)
+		shift++;
+	if ((size >> shift) != 1 && pa_type->tp_size > 4)
+	{
+		ch3bin(expp, '/', intexpr(size, fund));
+		return;
+	}
+	if (shift)
+		ch3bin(expp, RIGHT, intexpr((arith)shift, INT));
+	size >>= shift;
+	if (size == 1)
+		return;
+	inverse = (uint32_t)size;
+	for (i = 0; i < 4; i++)
+		inverse *= 2 - (uint32_t)size * inverse;
+	ch3bin(expp, '*', intexpr(
+	    pa_type->tp_size == 2 ? (arith)(int16_t)inverse : (arith)(int32_t)inverse, fund));
+}
+
 void pntminuspnt(struct expr** expp, int oper, struct expr* expr)
 {
 	/*	Subtracting two pointers is so complicated it merits a
@@ -337,8 +374,7 @@ void pntminuspnt(struct expr** expp, int oper, struct expr* expr)
 	*/
 	*expp = new_oper((*expp)->ex_type, *expp, oper, expr);
 	ch3cast(expp, CAST, pa_type); /* ptr-ptr: result has pa_type	*/
-	ch3bin(
-	    expp, '/', intexpr(size_of_type(up_type, symbol2str(up_type->tp_fund)), pa_type->tp_fund));
+	divide_exactly(expp, size_of_type(up_type, symbol2str(up_type->tp_fund)));
 	ch3cast(expp, CAST, pa_type); /* result will be an integral expr */
 	/* cast necessary ??? */
 	if (int_size != pointer_size)

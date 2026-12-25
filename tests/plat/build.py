@@ -30,6 +30,8 @@ allsets = {
         "tests/plat/bugs/many-labels,c,-O3,.c",
         "tests/plat/bugs/two-values-between-blocks,c,-O3,.c",
         "tests/plat/bugs/switch-same-cases,c,-O3,.c",
+        "tests/plat/bugs/pointer-difference,c,.c",
+        "tests/plat/bugs/remainder-power-of-two,c,.c",
     ],
     "core": [
         "tests/plat/core/aar,e,.e",
