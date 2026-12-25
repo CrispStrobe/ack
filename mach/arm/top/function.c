@@ -271,7 +271,7 @@ static bool other_label(const char *s)
 	size_t n = strcspn(s, " \t\n");
 
 	return n > 1 && s[n - 1] == ':'
-	    && (*s != 'I' || strspn(s + 1, "0123456789abcdef") != n - 2);
+	    && (*s != 'I' || n == 2 || strspn(s + 1, "0123456789abcdef") != n - 2);
 }
 
 void function_line(const char *s)

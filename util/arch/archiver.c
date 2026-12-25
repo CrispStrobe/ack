@@ -607,7 +607,7 @@ void get(int argc, char* argv[])
 	int i = 0;
 	char buffer[FILENAME_MAX];
 	size_t read_chars;
-	FILE* temp_fd;
+	FILE* temp_fd = NULL;
 	long next;
 
 	ar_f = open_archive(argv[2], (show_fl || pr_fl || ex_fl) ? READ : APPEND);

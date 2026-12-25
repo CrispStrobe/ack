@@ -69,7 +69,7 @@ static int opcode;
 static int offtyp;
 static long argval;
 static int dlbval;
-static char *str,argstr[128],labstr[128];
+static char *str,argstr[512],labstr[512];
 static unsigned int maxstrsiz;
 static int strsiz;
 static int holno=0;

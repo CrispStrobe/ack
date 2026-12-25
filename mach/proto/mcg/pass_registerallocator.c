@@ -857,15 +857,10 @@ static struct hreg* find_blocking_register(hreg_copies_t* copies)
             continue;
         for (j=0; j<copies->count; j++)
         {
-            struct hreg* dest = copies->item[j].right;
-
-            /* A value cannot go from one slot to another. */
-            if ((copies->item[j].left == src) && dest->is_stacked)
-                break;
-            if (overlaps(src, dest))
+            if (overlaps(src, copies->item[j].right))
                 blocks = true;
         }
-        if (blocks && (j == copies->count))
+        if (blocks)
             return src;
     }
 

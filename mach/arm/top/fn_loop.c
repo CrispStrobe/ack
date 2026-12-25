@@ -409,6 +409,3 @@ void armfn_joins(void)
 	}
 }
 
-/* Division by a constant: Hacker's Delight, chapter 10. An unsigned divisor is
- * less than 2^31. */
-

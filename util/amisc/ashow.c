@@ -1,4 +1,3 @@
-static char rcsid[] = "$Id$";
 /*
  * show - make the contents of an ACK object file human readable.
  */
@@ -208,8 +207,10 @@ static void showrelo(void)
 			break;
 		case RELOAVRPM:
 			printf("\tAVR code word address in a data word\n");
+			break;
 		case RELOTHUMBBL:
 			printf("\tThumb BL (split 24-bit offset)\n");
+			break;
 		case RELOARM:
 			printf("\tARM mode b or bl instruction\n");
 			break;
@@ -247,6 +248,7 @@ static void showname(struct outname* namep)
 			break;
 		case S_CRS:
 			printf("\tcross reference\n");
+			break;
 		default:
 			printf("\tin section %d\n", (namep->on_type & S_TYP) - S_MIN);
 			break;

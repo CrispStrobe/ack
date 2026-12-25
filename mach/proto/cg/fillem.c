@@ -96,7 +96,7 @@ int opcode;
 int offtyp;
 long argval;
 int dlbval;
-char str[MAXSTR],argstr[128],labstr[128];
+char str[MAXSTR],argstr[MAXSTR + 32],labstr[MAXSTR + 32];
 int strsiz;
 int holno=0;
 int procno=0;

@@ -62,7 +62,11 @@ int main(int argc, char* const argv[])
 
     parse_arguments(argc, argv);
 
-    pipe(fds);
+    if (pipe(fds) != 0)
+    {
+        perror("pipe");
+        exit(1);
+    }
     pid = fork();
     if (pid == 0)
     {

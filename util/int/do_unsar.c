@@ -94,17 +94,14 @@ static unsigned long rmu(unsigned long w1, unsigned long w2)
 static unsigned long slu(unsigned long w1, unsigned long w2, size nbytes)
 {
 	/* w1 << w2 */
-#ifdef LOGGING
-	if (must_test)
+	if (w2 >= (unsigned long)(nbytes * 8))
 	{
-		/* check shift distance */
-		if (w2 >= nbytes * 8)
-		{
+#ifdef LOGGING
+		if (must_test)
 			warning(WSHLARGE);
-			w2 = nbytes * 8 - 1;
-		}
-	}
 #endif /* LOGGING */
+		w2 = (unsigned long)(nbytes * 8 - 1);
+	}
 
 	/* calculate result */
 	return (w1 << w2);
@@ -114,17 +111,14 @@ static unsigned long slu(unsigned long w1, unsigned long w2, size nbytes)
 static unsigned long sru(unsigned long w1, unsigned long w2, size nbytes)
 {
 	/* w1 >> w2 */
-#ifdef LOGGING
-	if (must_test)
+	if (w2 >= (unsigned long)(nbytes * 8))
 	{
-		/* check shift distance */
-		if (w2 >= nbytes * 8)
-		{
+#ifdef LOGGING
+		if (must_test)
 			warning(WSHLARGE);
-			w2 = nbytes * 8 - 1;
-		}
-	}
 #endif /* LOGGING */
+		w2 = (unsigned long)(nbytes * 8 - 1);
+	}
 
 	/* calculate result */
 	return (w1 >> w2);

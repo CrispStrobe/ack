@@ -1,6 +1,8 @@
 /* ARM register lifetime, copy elimination, load reuse, and stack peepholes. */
 #include "fn_internal.h"
 
+/* The value that line i puts in register r is only used in the same block.
+ * Return the last line that uses it, or -1. */
 int armfn_last_use(int i, int r)
 {
 	int k, last = i;
@@ -598,6 +600,4 @@ void armfn_pack(void)
 			}
 	}
 }
-
-/* Loops */
 

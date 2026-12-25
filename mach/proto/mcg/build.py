@@ -5,7 +5,7 @@ from util.mcgg.build import mcgg
 
 
 @Rule
-def build_mcg(self, name, arch, cflags=[], arch_cflags=[], srcs=[], deps: Targets = []):
+def build_mcg(self, name, arch, cflags=[], arch_cflags=None, srcs=[], deps: Targets = []):
     tables = mcgg(
         name=f"{self.localname}/tables",
         srcs=[f"mach/{arch}/mcg/table"],
@@ -69,6 +69,7 @@ def build_mcg(self, name, arch, cflags=[], arch_cflags=[], srcs=[], deps: Target
             "mach/proto/mcg/reg.c",
             "mach/proto/mcg/symbol.c",
             "mach/proto/mcg/treebuilder.c",
+            "mach/proto/mcg/verify.c",
         ]
         + mcg_hdrs
         + tables_h,
@@ -78,6 +79,8 @@ def build_mcg(self, name, arch, cflags=[], arch_cflags=[], srcs=[], deps: Target
     arch_srcs = [f"mach/{arch}/mcg/platform.c"] + list(srcs)
     extra_srcs = arch_srcs
     extra_deps = [core_lib]
+    if arch_cflags is None:
+        arch_cflags = strict("-Wno-unused-parameter")
     if arch_cflags:
         arch_lib = clibrary(
             name=f"{self.localname}_arch",
