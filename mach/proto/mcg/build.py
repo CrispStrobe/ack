@@ -25,6 +25,18 @@ def build_mcg(self, name, arch, cflags=[], arch_cflags=[], srcs=[], deps: Target
         "util/mcgg+lib",
     ] + deps
 
+    headers = [
+        "mach/proto/mcg/basicblock.h",
+        "mach/proto/mcg/graph.h",
+        "mach/proto/mcg/hop.h",
+        "mach/proto/mcg/ir.h",
+        "mach/proto/mcg/mcgg_generated_footer.h",
+        "mach/proto/mcg/mcgg_generated_header.h",
+        "mach/proto/mcg/mcg.h",
+        "mach/proto/mcg/procedure.h",
+        "mach/proto/mcg/reg.h",
+    ]
+
     arch_srcs = [f"mach/{arch}/mcg/platform.c"] + list(srcs)
     extra_srcs = arch_srcs
     extra_deps = []
@@ -33,7 +45,7 @@ def build_mcg(self, name, arch, cflags=[], arch_cflags=[], srcs=[], deps: Target
         arch_lib = clibrary(
             name=f"{self.localname}_arch",
             cflags=cflags + arch_cflags + ["-Imach/proto/mcg"],
-            srcs=arch_srcs + tables_h,
+            srcs=arch_srcs + headers + tables_h,
             deps=mcg_deps + [tables],
         )
         extra_srcs = []
@@ -70,17 +82,9 @@ def build_mcg(self, name, arch, cflags=[], arch_cflags=[], srcs=[], deps: Target
             "mach/proto/mcg/reg.c",
             "mach/proto/mcg/symbol.c",
             "mach/proto/mcg/treebuilder.c",
-            "mach/proto/mcg/basicblock.h",
-            "mach/proto/mcg/graph.h",
-            "mach/proto/mcg/hop.h",
-            "mach/proto/mcg/ir.h",
-            "mach/proto/mcg/mcgg_generated_footer.h",
-            "mach/proto/mcg/mcgg_generated_header.h",
-            "mach/proto/mcg/mcg.h",
-            "mach/proto/mcg/procedure.h",
-            "mach/proto/mcg/reg.h",
             tables,
         ]
+        + headers
         + extra_srcs,
         deps=mcg_deps + extra_deps,
     )
