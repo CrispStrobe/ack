@@ -251,6 +251,15 @@ static bool table_label(const char *s, bool first)
 	return true;
 }
 
+/* A label that is not one of the code generator, I and a number */
+static bool other_label(const char *s)
+{
+	size_t n = strcspn(s, " \t\n");
+
+	return n > 1 && s[n - 1] == ':'
+	    && (*s != 'I' || strspn(s + 1, "0123456789abcdef") != n - 2);
+}
+
 void function_line(const char *s)
 {
 	static bool first;	/* no label in this table yet */
@@ -276,9 +285,10 @@ void function_line(const char *s)
 			constants = false;
 		return;
 	}
-	/* a function starts with its frame and ends before a directive or the
-	 * label of something else */
-	if (collecting && *s != 'I' && !isupper((unsigned char) *s) && !numbered(s))
+	/* A function starts with its frame and ends before a directive or the
+	 * label of something else. That can start with a capital: a long name has
+	 * no '_' in front. */
+	if (collecting && (!isupper((unsigned char) *s) || other_label(s)) && !numbered(s))
 		flush();
 	if (!collecting) {
 		if (strncmp(s, "STMFD R12<,{", 12) != 0 || strstr(s, "R13,R14}") == 0) {
