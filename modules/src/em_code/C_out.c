@@ -84,7 +84,7 @@ static void arg(struct e_instr *p, int comma)
 	/*	Output the argument of "p".
 	*/
 
-	if (comma) COMMA();
+	if (comma) { COMMA(); }
 
 	switch(p->em_argtype) {
 	case 0:

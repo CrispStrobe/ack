@@ -34,7 +34,7 @@
 /* Buffered input */
 
 #define getbyte()	(*_ich ? (*_ich++ & 0377) : _fill())
-#define ungetbyte(uch)	((uch) >= 0 && (*--_ich = (uch)))
+#define ungetbyte(uch)	do { if ((uch) >= 0) *--_ich = (char)(uch); } while (0)
 #define init_input()	(_fill(), _ich--)
 
 static FILE *fd;
@@ -89,9 +89,9 @@ static int wsize, psize; /* word size and pointer size */
 
 #ifdef CHECKING
 static char *argrange = "Argument range error";
-#define check(expr) ((expr) || (EM_error) || (EM_error = argrange))
+#define check(expr) do { if (!(expr) && !EM_error) EM_error = argrange; } while (0)
 #else /* not CHECKING */
-#define check(x)	/* nothing */
+#define check(x)	do {} while (0)
 #endif /* CHECKING */
 
 /* Error handling

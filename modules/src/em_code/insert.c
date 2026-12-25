@@ -53,6 +53,10 @@ getbyte(b)
 		}
 		if (! C_ibuf) {
 			C_ibuf = malloc(BUFSIZ);
+			if (!C_ibuf) {
+				C_failed();
+				exit(1);
+			}
 		}
 		if (sys_read(C_tfr, C_ibuf, BUFSIZ, &n) == 0) {
 			C_failed();
@@ -103,7 +107,7 @@ static void C_out_parts(PartOfPart *pp)
 		}
 		else {
 			/* copy the chunk to output */
-			long b = pp->pp_begin;
+			ptrdiff_t b = pp->pp_begin;
 
 			while (b < pp->pp_end) {
 #ifdef INCORE
@@ -128,7 +132,7 @@ static Part *C_findpart(int part)
 	/*	Look for part "part" in the table.
 		Return 0 if not present,
 	*/
-	Part *p = C_stable[part % TABSIZ];
+	Part *p = C_stable[(unsigned int)part % TABSIZ];
 
 	while (p && p->p_id != part) {
 		p = p->p_next;
@@ -256,7 +260,7 @@ static Part *mkpart(int part)
 		already.
 	*/
 	Part *p = C_findpart(part);
-	int index = part % TABSIZ;
+	unsigned int index = (unsigned int)part % TABSIZ;
 
 	if (p != 0) {
 		/* multiple defined part ... */
@@ -264,6 +268,10 @@ static Part *mkpart(int part)
 	}
 
 	p = (Part *) malloc(sizeof(Part));
+	if (!p) {
+		C_failed();
+		exit(1);
+	}
 	p->p_id = part;
 	p->p_next = C_stable[index];
 	C_stable[index] = p;
@@ -296,6 +304,10 @@ static void resume(Part *p)
 		for it.
 	*/
 	PartOfPart *pp = (PartOfPart *) malloc(sizeof(PartOfPart));
+	if (!pp) {
+		C_failed();
+		exit(1);
+	}
 
 	swttmp();
 	C_curr_part = p;
@@ -335,6 +347,10 @@ void C_insertpart(int part)
 
 	/* Now, add the insertion of "part" to the current part.  */
 	pp = (PartOfPart *) malloc(sizeof(PartOfPart));
+	if (!pp) {
+		C_failed();
+		exit(1);
+	}
 	pp->pp_next = p->p_parts;
 	p->p_parts = pp;
 	pp->pp_type = INSERT;
