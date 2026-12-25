@@ -39,6 +39,23 @@ static void put32(unsigned char* p, unsigned long v)
 	p[3] = (unsigned char)(v >> 24);
 }
 
+/* The RP2040 ROM checks the first 252 bytes using the MSB-first
+ * CRC-32 with an all-ones initial value and no final XOR. */
+static int rp2040_boot2_checksum_ok(const unsigned char* boot2)
+{
+	uint32_t crc = UINT32_MAX;
+	unsigned char expected[4];
+	unsigned i, bit;
+
+	for (i = 0; i < 252; i++) {
+		crc ^= (uint32_t)boot2[i] << 24;
+		for (bit = 0; bit < 8; bit++)
+			crc = (crc << 1) ^ ((crc >> 31) ? UINT32_C(0x04c11db7) : 0);
+	}
+	put32(expected, crc);
+	return memcmp(expected, boot2 + 252, sizeof expected) == 0;
+}
+
 int main(int argc, char** argv)
 {
 	unsigned long base = 0x10000000UL;
@@ -84,26 +101,11 @@ int main(int argc, char** argv)
 		fprintf(stderr, "aout2uf2: %s\n", err);
 		return 1;
 	}
-	if (boot2 && img.len >= 8) {
-		/* A UF2 alone cannot be checked by the bootrom, but a header
-		 * with an even reset vector or a stack pointer outside SRAM
-		 * is never a valid Pico image. */
-		unsigned long sp = (unsigned long)img.bytes[0]
-			| ((unsigned long)img.bytes[1] << 8)
-			| ((unsigned long)img.bytes[2] << 16)
-			| ((unsigned long)img.bytes[3] << 24);
-		unsigned long pc = (unsigned long)img.bytes[4]
-			| ((unsigned long)img.bytes[5] << 8)
-			| ((unsigned long)img.bytes[6] << 16)
-			| ((unsigned long)img.bytes[7] << 24);
-
-		if ((sp & 0xfff00000UL) != 0x20000000UL || !(pc & 1)) {
-			fprintf(stderr, "aout2uf2: %s: boot2 header SP 0x%lx / "
-				"reset 0x%lx is not an RP2040 image\n",
-				boot2, sp, pc);
-			free(img.bytes);
-			return 1;
-		}
+	if (boot2 && family == UF2_FAMILY_RP2040 &&
+	    !rp2040_boot2_checksum_ok(img.bytes)) {
+		fprintf(stderr, "aout2uf2: %s: invalid RP2040 boot2 checksum\n", boot2);
+		free(img.bytes);
+		return 1;
 	}
 
 	blocks = img.len / 256 + (img.len % 256 != 0);

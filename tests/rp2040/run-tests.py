@@ -297,6 +297,16 @@ def main():
     else:
         verify_run(t, "basic", uf2, engine, 0, "BASIC OK\\n")
 
+    # Independent known answer from pico-sdk pad_checksum -s 0xffffffff.
+    crc_fixture = os.path.join(tmp, "boot2-rom-seed.bin")
+    with open(crc_fixture, "wb") as f:
+        f.write(bytes(range(252)) + struct.pack("<I", 0xb454e2a8))
+    r = run([sys.executable, t.crc, crc_fixture, "--verify"])
+    if r.returncode:
+        fail("boot2-rom-seed", r.stdout.decode(errors="replace").strip())
+    else:
+        ok("boot2-rom-seed", "Pico SDK checksum vector matches")
+
     # boot2 CRC and vector table of one image, and an independent UF2 decode
     out, err = build(t, "int main(void) { return 42; }\n")
     if out:
