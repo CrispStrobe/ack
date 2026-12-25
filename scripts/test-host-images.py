@@ -253,7 +253,7 @@ def main():
         long_size, ptr_size = MODELS[args.model]
         model.write_text(f'_Static_assert(sizeof(long) == {long_size} && '
                          f'sizeof(void*) == {ptr_size}, "wrong host model");\n', encoding="ascii")
-        flags = ["-std=c11", "-O2", "-Ih", "-include", str(model)]
+        flags = ["-std=c11", "-O2", "-Ih", "-DNORETURN=_Noreturn", "-include", str(model)]
         if args.sanitize:
             flags += ["-fsanitize=undefined", "-fno-sanitize-recover=all"]
         if wasm:
