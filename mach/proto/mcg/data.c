@@ -119,7 +119,7 @@ void data_label(const char* label)
     if (sym->is_defined)
         fatal("label '%s' defined twice", sym->name);
 
-	if (pending)
+    if (pending)
     {
         /* The alias needs its target, whatever uses the target itself. */
         note_referenced_label(pending->name);
@@ -255,8 +255,8 @@ void data_int(arith data, size_t size, bool is_ro)
 
 	emit_header(constant_section(is_ro));
     assert((size == 1) || (size == 2) || (size == 4) || (size == 8));
-	if (!had_pending && size >= EM_wordsize)
-		align_to_word();
+    if (!had_pending && size >= (size_t)EM_wordsize)
+        align_to_word();
     emit("\t.data%ld ", size);
     writehex(data, size);
     emit("\n");
@@ -265,9 +265,7 @@ void data_int(arith data, size_t size, bool is_ro)
 
 void data_float(const char* data, size_t size, bool is_ro)
 {
-    unsigned char buffer[8];
-    int i;
-	bool had_pending = (pending != NULL);
+    bool had_pending = (pending != NULL);
 	int alignment = (int)size > (int)EM_wordsize ? (int)size : (int)EM_wordsize;
 
 	emit_header_aligned(constant_section(is_ro), alignment);

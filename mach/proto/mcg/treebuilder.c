@@ -140,8 +140,6 @@ static void print_stack(void)
 
 static struct ir* appendir(struct ir* ir)
 {
-    int i;
-
     assert(current_bb != NULL);
     array_appendu(&current_bb->irs, ir);
 
@@ -823,19 +821,6 @@ static void change_by(struct ir* address, int amount)
     );
 }
 
-static struct ir* ptradd(struct ir* address, int offset)
-{
-    if (offset == 0)
-        return address;
-
-    return
-        new_ir2(
-            IR_ADD, EM_pointersize,
-            address,
-            new_wordir(offset)
-        );
-}
-
 static struct ir* walk_static_chain(int level)
 {
     struct ir* ir;
@@ -1030,7 +1015,6 @@ static void insn_ivalue(int opcode, arith value)
         case op_loi:
         {
             struct ir* ptr = pop(EM_pointersize);
-            int offset = 0;
 
             if (value > (EM_wordsize*2))
             {
@@ -1418,6 +1402,7 @@ static void insn_ivalue(int opcode, arith value)
                 case op_sar: helper = ".sar4"; break;
                 case op_lar: helper = ".lar4"; break;
                 case op_aar: helper = ".aar4"; break;
+                default: fatal("unexpected array opcode %d", opcode);
             }
 
             materialise_stack();

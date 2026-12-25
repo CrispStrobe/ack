@@ -78,7 +78,6 @@ int main(int argc, char** argv)
 {
 	list_elem* elem;
 	char* frontend;
-	int* n_sig;
 	int i;
 	trf* phase;
 

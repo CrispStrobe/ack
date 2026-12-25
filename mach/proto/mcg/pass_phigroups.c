@@ -25,8 +25,6 @@ static void make_phimap(void)
 
 static void recursively_associate_group(struct phicongruence* c, struct vreg* vreg)
 {
-	int i;
-
 	vreg->congruence = c;
 	array_appendu(&c->vregs, vreg);
     tracef('V', "V: %%%d is a member of congruence group %d\n",
@@ -34,7 +32,6 @@ static void recursively_associate_group(struct phicongruence* c, struct vreg* vr
 
     if (vreg->defined)
     {
-        struct constraint* constraint = pmap_findleft(&vreg->defined->constraints, vreg);
         if (c->type == 0)
             c->type = vreg->type;
 
