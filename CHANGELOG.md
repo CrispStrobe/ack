@@ -6,6 +6,14 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
+## Unreleased
+
+- Do not load a global or a value behind a pointer again on ARM if it is still
+  in a register.
+- Make ARM loops such as `while (n--)` shorter and faster.
+- Keep values of long expressions in free registers on ARM instead of on the
+  stack.
+
 ## v0.1.0-rc.7
 
 - Fix wrong code on ARM at `-O1` and higher: a function with variables on the

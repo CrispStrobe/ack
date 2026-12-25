@@ -40,7 +40,7 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: apt
-      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-system-arm
+      run: scripts/ci-apt.sh bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-system-arm
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
     - name: Check that the Wasm catalog lists every platform
@@ -86,7 +86,7 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: apt
-      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user sdcc $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
+      run: scripts/ci-apt.sh bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user sdcc $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
     - name: Test offline native package verification

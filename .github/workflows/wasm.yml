@@ -222,8 +222,7 @@ jobs:
           node tests/wasm/offline-contract.mjs
       - name: Install native and browser dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
+          scripts/ci-apt.sh build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
           # Playwright 1.62 fixes WebKit disk-backed CacheStorage decoding:
           # https://github.com/microsoft/playwright/pull/41701
           python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0

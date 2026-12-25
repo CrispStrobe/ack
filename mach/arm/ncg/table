@@ -2870,7 +2870,7 @@ pat lpb					leaving adp 8
 
 pat nop
 kills ALL
-gen MOV R0,R0	/* MOV.NV is undefined from ARMv5 on */
+gen ORR R0,R0,{fitcon,0}	/* mach/arm/top looks for this one */
 
 pat rck
 with GENREG REGcon  STACK 
