@@ -459,6 +459,8 @@ PROGRAMS = [
     ("args", "args.c", "ok\n"),
     ("signals", "signals.c", "signals ok\n"),
     ("longjmp", "longjmp.c", "10 13 16 19 250 1\n"),
+    ("long-function", "long-function.c",
+     "180df8b2 72d8d73b b98b9edb 7d46d0c5 a31ff687 571971ef 4fce 6408\n"),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),

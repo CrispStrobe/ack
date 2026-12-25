@@ -696,3 +696,41 @@ it.  The open items, in the order they block things:
 2. Branch relaxation for `b` beyond +/-2046 bytes (three library files).
 3. `.los4`/`.sts4`/set operations are implemented but untested on qemu; only
    `.bls4` is exercised (by `structs`).
+
+## 22. The optimizer after the code generator (`mach/thumb/top`)
+
+`ack -O` runs `mach/thumb/top` between `mcg` and `as` (phase `asopt` in the six
+Cortex-M descriptors). It is a program of its own, not a table for
+`mach/proto/top`, because it needs whole functions. The code generator writes
+each pattern as if nothing else existed; the optimizer
+
+- turns `bl` to a label of the same function into `b` or a condition, orders the
+  blocks so that most jumps disappear, and uses `bl` or a skipped jump only for
+  a label that is too far away;
+- puts addresses into the loads and stores, relative to `r7`, `sp` or another
+  register that is already there;
+- removes copies, comparisons, spills and constants that are not needed;
+- drops the frame pointer, and `lr` in a function without calls, if everything
+  on the stack can be reached from `sp`;
+- collects the constants in pools after a jump, each once per pool. The
+  assembler has `ldr rd, label` for that.
+
+Rules that must hold:
+
+- Only a function with mcg's comment `! locals_size` is changed. One with a line
+  that `thumb.c` does not know is copied as it came.
+- Loads and stores of variables are never removed, doubled or reordered: the
+  assembly does not say which ones are volatile. Spill slots are different: only
+  mcg knows of them, and the comments say where they are.
+- A helper that mcg calls with values on the stack must be known to `popped()`
+  in `flow.c`; for any other the optimizer does not know where `sp` is after the
+  call, and keeps the frame pointer. `.bls4` removes three words, `.fef8` leaves
+  one more than it got.
+- A new helper with an argument in another register than `r0`-`r3`, or one that
+  does not keep `r4`, `r5` and `r7`, needs a change in `masks()`.
+- `setjmp()` finds the frame of its caller through the saved `r7`. Its caller has
+  a label whose address is used, and so keeps its frame pointer.
+
+`tests/mach-thumb/run-tests.py` has small functions with the expected result
+(`top/...`); the C programs of the ARM suite run on the Pico simulator in
+`tests/rp2040/run-tests.py`.

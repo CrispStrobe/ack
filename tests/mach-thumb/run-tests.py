@@ -14,6 +14,8 @@ this script).  Three things are checked:
                 be identical to GNU as + ld, and must run on qemu
                 (-M mps2-an385) and exit with 42.
   bl-range      a BL 64 MB away must be refused by led, not mis-linked.
+  top           the optimizer after the code generator: small functions and
+                what must come out.
   m3            `cg output -> ACK as -> led` for return 6*7, run on qemu; the
                 generated code must also match GNU as byte for byte.
 
@@ -74,6 +76,7 @@ class Tools:
             obj = os.path.join(ackdir, ".obj")
         self.asm = os.path.join(obj, "mach/thumb/+as/as")
         self.mcg = os.path.join(obj, "mach/thumb/+mcg/mcg")
+        self.top = os.path.join(obj, "mach/thumb/+top/top")
         self.led = os.path.join(obj, "util/led/+led/led")
         self.cem = os.path.join(obj, "staging/lib/ack/em_cemcom.ansi")
         self.cpp = os.path.join(obj, "staging/lib/ack/cpp.ansi")
@@ -355,6 +358,81 @@ def test_bl_range(tools):
     else:
         fail("bl-range", "led accepted a 64 MB BL (rc=%d): %s"
              % (r.returncode, text[-200:]))
+
+
+def frame(locals_size, spills_size, saved_size):
+    size = locals_size + spills_size + saved_size
+    return ("! locals_size = %d\n! spills_size = %d\n! saved_size = %d\n"
+            "push {r7, lr}\nadd r7, sp, #0\n" % (locals_size, spills_size, saved_size)
+            + ("sub sp, #%d\n" % size if size else ""))
+
+
+LEAVE = "mov sp, r7\npop {r7, pc}\n"
+
+
+def constant(register, value):
+    return "ldr %s, =%s\nb 1f\n.ltorg\n1:\n" % (register, value)
+
+
+# name, body, result
+TOP_CASES = (
+    # an argument, twice: it can be volatile
+    ("argument", frame(0, 0, 0)
+     + (constant("r6", 8) + "adds r6, r6, r7\nldr r0, [r6]\n") * 2
+     + "bl .end\n.ltorg\n.end:\n" + LEAVE,
+     "ldr r0, [sp]\nldr r0, [sp]\nbx lr\n"),
+    # a byte needs an address in a register
+    ("byte", frame(4, 0, 0)
+     + constant("r6", -3) + "adds r6, r6, r7\nldrb r0, [r6]\n" + LEAVE,
+     "sub sp, #4\nadd r6, sp, #0\nldrb r0, [r6, #1]\nadd sp, #4\nbx lr\n"),
+    # a spill that nobody reads, and one that is still in its register
+    ("spills", frame(0, 8, 0)
+     + "movs r1, #5\n" + constant("r6", -4) + "adds r6, r6, r7\nstr r1, [r6]\n"
+     + constant("r6", -8) + "adds r6, r6, r7\nstr r1, [r6]\n"
+     + constant("r6", -4) + "adds r6, r6, r7\nldr r0, [r6]\n" + LEAVE,
+     "movs r1, #5\nmovs r0, #5\nbx lr\n"),
+    # a local variable keeps its store
+    ("local", frame(4, 0, 0)
+     + "movs r0, #5\n" + constant("r6", -4) + "adds r6, r6, r7\nstr r0, [r6]\n" + LEAVE,
+     "sub sp, #4\nmovs r0, #5\nstr r0, [sp]\nadd sp, #4\nbx lr\n"),
+    # helpers with another number of words on the stack: .fef8 leaves one
+    ("helper", frame(0, 0, 0)
+     + "push {r0, r1}\nbl .fef8\npop {r0}\n"
+     + constant("r6", 16) + "adds r6, r6, r7\nldr r1, [r6]\nstr r0, [r1]\n"
+     + "pop {r0, r1}\n" + LEAVE,
+     "push {r7, lr}\nadd r7, sp, #0\npush {r0, r1}\nbl .fef8\npop {r0}\n"
+     "ldr r1, [r7, #16]\nstr r0, [r1]\npop {r0, r1}\nmov sp, r7\npop {r7, pc}\n"),
+    # a test of -1, 0 or 1
+    ("tristate", frame(0, 0, 0)
+     + "cmp r0, r1\nblt 1f\nbgt 2f\nmovs r2, #0\nb 3f\n1:\nmovs r2, #1\n"
+     "rsbs r2, r2, #0\nb 3f\n2:\nmovs r2, #1\n3:\ncmp r2, #0\nble 1f\n"
+     "bl .yes\n1:\nbl .no\n.ltorg\n.yes:\nmovs r0, #1\nbl .end\n.no:\n"
+     "movs r0, #0\n.end:\n" + LEAVE,
+     "cmp r0, r1\nble .no\nmovs r0, #1\nbx lr\n.no:\nmovs r0, #0\nbx lr\n"),
+    # the carry of an addition of two words
+    ("carry", frame(0, 0, 0)
+     + "adds r0, r0, r2\nmovs r6, #0\nadcs r1, r3\nadcs r1, r6\n" + LEAVE,
+     "adds r0, r0, r2\nmovs r6, #0\nadcs r1, r3\nadcs r1, r6\nbx lr\n"),
+    # a function with an instruction that is not known, and one of a person
+    ("unknown", frame(0, 0, 0) + "dmb sy\nmov r0, r0\n" + LEAVE, None),
+    ("by-hand", "movs r3, #1\nmov r0, r0\nbl .end\n.end:\nbx lr\n", None),
+)
+
+
+def test_top(tools):
+    if not os.path.exists(tools.top):
+        skip("top", "mach/thumb/+top not built")
+        return
+    for name, body, want in TOP_CASES:
+        head = ".sect .text\n.thumb_func\n_f:\n"
+        r = subprocess.run([tools.top], input=(head + body).encode(),
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        got = r.stdout.decode()
+        if r.returncode or got != head + (body if want is None else want):
+            fail("top/" + name, "status %d, got\n%s%s"
+                 % (r.returncode, got, r.stderr.decode()))
+        else:
+            ok("top/" + name)
 
 
 def test_m3(tools):
@@ -784,7 +862,7 @@ def main(argv):
         return 77
     for t in (test_instructions, test_link, test_bl_range, test_bl_high_bits,
               test_pool_object_alignment, test_thumbfunc,
-              test_large, test_plat, test_plat_printf, test_m3):
+              test_large, test_top, test_plat, test_plat_printf, test_m3):
         try:
             t(tools)
         except RuntimeError as e:

@@ -28,6 +28,7 @@ export(
     items={
         "$(PLATDEP)/stm32f2/as$(EXT)": ".+as",
         "$(PLATDEP)/stm32f2/mcg$(EXT)": ".+mcg",
+        "$(PLATDEP)/stm32f2/top$(EXT)": "mach/thumb+top",
         "$(PLATIND)/descr/stm32f2": "./descr",
     },
 )

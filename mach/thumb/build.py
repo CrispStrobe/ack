@@ -1,5 +1,6 @@
 import importlib
 
+from build.c import cprogram
 from mach.proto.mcg.build import build_mcg
 from mach.strict import strict
 
@@ -13,4 +14,17 @@ build_mcg(
     name="mcg",
     arch="thumb",
     arch_cflags=strict("-Wno-unused-parameter"),
+)
+
+# The optimizer after mcg: see top/thumb.c.
+cprogram(
+    name="top",
+    cflags=strict("-Wshadow"),
+    srcs=[
+        "./top/thumb.c",
+        "./top/flow.c",
+        "./top/values.c",
+        "./top/frame.c",
+        "./top/thumb.h",
+    ],
 )

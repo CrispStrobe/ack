@@ -28,6 +28,7 @@ export(
     items={
         "$(PLATDEP)/microbit1/as$(EXT)": ".+as",
         "$(PLATDEP)/microbit1/mcg$(EXT)": ".+mcg",
+        "$(PLATDEP)/microbit1/top$(EXT)": "mach/thumb+top",
         "$(PLATIND)/descr/microbit1": "./descr",
     },
 )
