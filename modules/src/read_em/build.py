@@ -1,5 +1,6 @@
 from build.ab import simplerule
 from build.c import clibrary
+from mach.strict import strict
 
 simplerule(
     name="c_mnem_narg_h",
@@ -29,6 +30,7 @@ def build_variant(name, cflags):
         name=name,
         cflags=(
             cflags
+            + strict("-Wno-unused-parameter")
             + [
                 "-DPRIVATE=static",
                 "-DEXPORT=",

@@ -9,6 +9,7 @@
 	Also contains C_open, C_close
 */
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -57,16 +58,31 @@ char		*C_opp = obuf;
 void C_flush(void)
 {
 #ifdef INCORE
-	static unsigned int bufsiz;
+	static size_t bufsiz;
 
 	if (C_ontmpfile) {
 		if (C_BASE == 0) {
 			C_BASE = malloc(BUFFERSIZ);
+			if (!C_BASE) {
+				C_failed();
+				exit(1);
+			}
 			bufsiz = BUFFERSIZ;
 			C_current_out = C_BASE;
 		}
 		else {
-			C_BASE = realloc(C_BASE, (bufsiz << 1));
+			char *nbuf;
+
+			if (bufsiz > SIZE_MAX / 2) {
+				C_failed();
+				exit(1);
+			}
+			nbuf = realloc(C_BASE, bufsiz << 1);
+			if (!nbuf) {
+				C_failed();
+				exit(1);
+			}
+			C_BASE = nbuf;
 			C_current_out = C_BASE + bufsiz;
 			bufsiz <<= 1;
 		}
@@ -74,7 +90,7 @@ void C_flush(void)
 		return;
 	}
 #endif
-	if (C_opp != obuf && fwrite(obuf, (int)(C_opp - obuf), 1, C_ofp) != 1) {
+	if (C_opp != obuf && fwrite(obuf, (size_t)(C_opp - obuf), 1, C_ofp) != 1) {
 		C_ofp = 0;
 		C_failed();
 	}
@@ -82,7 +98,7 @@ void C_flush(void)
 }
 
 #ifndef INCORE
-#define Xputbyte(c) if (C_ontmpfile) C_current_out++; put(c)
+#define Xputbyte(c) do { if (C_ontmpfile) C_current_out++; put(c); } while (0)
 #else
 #define Xputbyte(c) put(c)
 #endif
@@ -191,7 +207,7 @@ void C_pt_dnam(char* s)
 
 void C_pt_ilb(label l)
 {
-	char buf[16];
+	char buf[32];
 
 	sprintf(buf, "*%ld", (long) l);
 	wrs(buf);
@@ -209,7 +225,7 @@ void C_pt_op(int x)
 
 void C_pt_cst(arith l)
 {
-	char buf[16];
+	char buf[32];
 
 	sprintf(buf, "%ld", (long) l);
 	wrs(buf);
@@ -240,7 +256,7 @@ void C_pt_ps(int x)
 
 void C_pt_dlb(label l)
 {
-	char buf[16];
+	char buf[32];
 
 	sprintf(buf, ".%ld", (long) l);
 	wrs(buf);
@@ -248,7 +264,7 @@ void C_pt_dlb(label l)
 
 void C_pt_doff(label l, arith v)
 {
-	char buf[16];
+	char buf[32];
 
 	C_pt_dlb(l);
 	if (v != 0) {
@@ -259,7 +275,7 @@ void C_pt_doff(label l, arith v)
 
 void C_pt_noff(char *s, arith v)
 {
-	char buf[16];
+	char buf[32];
 
 	wrs(s);
 	if (v != 0) {
@@ -276,7 +292,7 @@ void C_pt_pnam(char *s)
 
 void C_pt_dfilb(label l)
 {
-	char buf[16];
+	char buf[32];
 
 	sprintf(buf, "%ld", (long) l);
 	wrs(buf);
@@ -392,10 +408,10 @@ void C_pt_doff(label l, arith v)
 
 void C_pt_str(char *s)
 {
-	int len;
+	size_t len = strlen(s);
 
-	C_pt_cst((arith) (len = strlen(s)));
-	while (--len >= 0) {
+	C_pt_cst((arith) len);
+	while (len-- > 0) {
 		put8(*s++);
 	}
 }

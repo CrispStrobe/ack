@@ -227,11 +227,23 @@ static struct string *getstring(int isident)
 	}
 #endif /* CHECKING */
 
-	if (n > s->maxlen) {
-		if (! s->maxlen) {
-			s->str = malloc(s->maxlen = 256);
+	if ((unsigned int)n >= s->maxlen) {
+		unsigned int need = ((unsigned int)n + 256U) & ~255U;
+		char *nbuf;
+
+		if (need <= (unsigned int)n) {
+			xfatal("String too long");
+			s->length = 0;
+			return s;
 		}
-		else	s->str = realloc(s->str, (s->maxlen = (n+255)&~255));
+		nbuf = s->str ? realloc(s->str, need) : malloc(need);
+		if (!nbuf) {
+			xfatal("Out of memory");
+			s->length = 0;
+			return s;
+		}
+		s->str = nbuf;
+		s->maxlen = need;
 	}
 
 	s->length = n;

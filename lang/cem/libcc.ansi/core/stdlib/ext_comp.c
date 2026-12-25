@@ -599,7 +599,11 @@ int _ext_read_decimal(int c, int (*next)(void*), void* input,
 			scale++;
 	}
 	if (!digitseen)
+	{
+		if (e)
+			e->sign = 0;
 		return 0;
+	}
 
 	if (c == 'E' || c == 'e')
 	{
@@ -926,7 +930,7 @@ _ext_dbl_cvt(struct EXTEND* e)
 	e->sign = 0;
 	if (e->m1 == 0 && e->m2 == 0)
 	{
-		return 0.0;
+		return sign ? -0.0 : 0.0;
 	}
 	if (max_d.exp == 0)
 	{

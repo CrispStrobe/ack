@@ -2,10 +2,6 @@
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
-#ifndef lint
-static char rcsid[] = "$Id$";
-#endif
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -84,7 +80,7 @@ static void get_names(struct outhead* head)
 		 */
 		if (name.on_foff)
 		{
-			if (name.on_foff < charoff || name.on_foff >= charoff + head->oh_nchar)
+			if (name.on_foff < 0 || (ind_t)name.on_foff < charoff || (ind_t)name.on_foff >= charoff + head->oh_nchar)
 			{
 				fatal("illegal offset in name");
 			}

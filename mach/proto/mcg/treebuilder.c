@@ -9,7 +9,7 @@ static struct ir** stack;
 struct jumptable
 {
 	struct basicblock* defaulttarget;
-	struct jumpcase { arith value; struct basicblock* target; }* cases;
+	struct jumpcase { long long value; struct basicblock* target; }* cases;
 	int count;
 };
 
@@ -288,8 +288,7 @@ static bool follows_call(void)
 /* A switch has a word or two words as its selector. */
 static bool is_selector_size(int size)
 {
-    return size == EM_wordsize
-        || (size == 2 * EM_wordsize && size <= (int)sizeof(arith));
+    return size == EM_wordsize || size == 2 * EM_wordsize;
 }
 
 static struct ir* store(int size, struct ir* address, int offset, struct ir* value)
@@ -789,6 +788,60 @@ static void logical_shift_right(int opcode, int size)
     shift(opcode, size, IR_LSR);
 }
 
+/* Divide a signed word by a constant power of two: add divisor - 1 if it is
+ * negative, and shift. The remainder is the low bits of that sum, less what
+ * was added. */
+static void divide(int opcode, int size, bool remainder)
+{
+    int bits = 8 * size;
+    int shift = 0;
+    struct ir* divisor = stackptr ? stack[stackptr-1] : NULL;
+    struct ir* value;
+    struct ir* bias;
+    struct ir* quotient;
+
+    if (size == EM_wordsize && divisor && divisor->opcode == IR_CONST && divisor->size == size
+        && divisor->u.ivalue > 1 && (divisor->u.ivalue & (divisor->u.ivalue - 1)) == 0)
+        while ((divisor->u.ivalue >> shift) != 1)
+            shift++;
+    if (shift == 0 || shift > bits - 2)
+    {
+        simple_alu2(opcode, size, remainder ? IR_MOD : IR_DIV, NULL);
+        return;
+    }
+
+    pop(size);
+    value = appendir(pop(size));
+    if (EM_wordsize == 2 && shift > 1)
+        /* A small machine masks more easily than it shifts. */
+        bias = new_ir2(IR_AND, size,
+            new_ir2(IR_ASR, size, value, new_wordir(bits - 1)),
+            new_wordir((1L << shift) - 1));
+    else
+    {
+        bias = value;
+        if (shift > 1)
+            bias = new_ir2(IR_ASR, size, value, new_wordir(bits - 1));
+        bias = new_ir2(IR_LSR, size, bias, new_wordir(bits - shift));
+    }
+    if (remainder)
+    {
+        bias = appendir(bias);
+        quotient = new_ir2(IR_ADD, size, value, bias);
+        if (EM_wordsize == 2)
+            quotient = new_ir2(IR_AND, size, quotient, new_wordir((1L << shift) - 1));
+        else
+            quotient = new_ir2(IR_LSR, size,
+                new_ir2(IR_ASL, size, quotient, new_wordir(bits - shift)),
+                new_wordir(bits - shift));
+        push(new_ir2(IR_SUB, size, quotient, bias));
+        return;
+    }
+    quotient = new_ir2(IR_ASR, size,
+        new_ir2(IR_ADD, size, value, bias), new_wordir(shift));
+    push(quotient);
+}
+
 static void rotate(int opcode, int size, int irop, int irop_reverse)
 {
     if (size > (2*EM_wordsize))
@@ -868,8 +921,8 @@ static void insn_ivalue(int opcode, arith value)
         case op_adi: simple_alu2(opcode, value, IR_ADD, NULL); break;
         case op_sbi: simple_alu2(opcode, value, IR_SUB, NULL); break;
         case op_mli: simple_alu2(opcode, value, IR_MUL, NULL); break;
-        case op_dvi: simple_alu2(opcode, value, IR_DIV, NULL); break;
-        case op_rmi: simple_alu2(opcode, value, IR_MOD, NULL); break;
+        case op_dvi: divide(opcode, value, false); break;
+        case op_rmi: divide(opcode, value, true); break;
         case op_sli: shift(opcode, value, IR_ASL); break;
         case op_sri: shift(opcode, value, IR_ASR); break;
         case op_ngi: simple_alu1(opcode, value, IR_NEG, NULL); break;
@@ -1915,7 +1968,7 @@ static struct basicblock* parse_case_target(struct em* em)
 	return NULL;
 }
 
-static void add_case(struct jumptable* table, arith value, struct basicblock* target)
+static void add_case(struct jumptable* table, long long value, struct basicblock* target)
 {
 	table->cases = realloc(table->cases, (table->count + 1) * sizeof(*table->cases));
 	if (!table->cases)
@@ -1927,7 +1980,7 @@ static void add_case(struct jumptable* table, arith value, struct basicblock* ta
 static void parse_csa(struct basicblock* data_bb, struct jumptable* table)
 {
 	struct em* em;
-	arith lowerbound;
+	long long lowerbound;
 	int count;
 	int i;
 
@@ -1991,7 +2044,7 @@ static void parse_csb(struct basicblock* data_bb, struct jumptable* table)
 
 	for (i=0; i<count; i++)
 	{
-		arith value;
+		long long value;
 		struct basicblock* target;
 
 		em = data_bb->ems.item[2 + i*2];
@@ -2013,15 +2066,15 @@ static void emit_jumptable(struct ir* targetvalue, int size, struct jumptable* j
 	materialise_stack();
 	for (i=0; i<jumptable->count; i++)
 	{
-		arith value = jumptable->cases[i].value;
+		long long value = jumptable->cases[i].value;
 		struct basicblock* target = jumptable->cases[i].target;
-		struct ir* constant = new_constir(size, value);
+		struct ir* constant = new_constir(size, (arith)value);
 		struct basicblock* nextblock = bb_get(NULL);
 
 		/* An instruction has only a word of a constant. */
 		if (size == 8 && value != (int32_t)value)
 			constant = new_ir2(IR_FROMIPAIR, size,
-				new_wordir((int32_t)value), new_wordir((int32_t)((int64_t)value >> 32)));
+				new_wordir((int32_t)value), new_wordir((int32_t)(value >> 32)));
 
 		array_append(&current_proc->blocks, nextblock);
 		appendir(

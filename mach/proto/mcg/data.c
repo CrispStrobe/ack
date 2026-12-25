@@ -250,7 +250,7 @@ static void emit_header(int desired_section)
 	emit_header_aligned(desired_section, (int)EM_wordsize);
 }
 
-static void writehex(arith data, int size)
+static void writehex(long long data, int size)
 {
     if (data < 0)
         emit("-0x%0*llx", size*2, -(unsigned long long)data);
@@ -258,7 +258,7 @@ static void writehex(arith data, int size)
         emit("0x%0*llx", size*2, (unsigned long long)data);
 }
 
-void data_int(arith data, size_t size, bool is_ro)
+void data_int(long long data, size_t size, bool is_ro)
 {
 	bool had_pending = (pending != NULL);
 

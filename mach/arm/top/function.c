@@ -137,6 +137,7 @@ static bool improve(void)
 	}
 	armfn_analyze();
 	armfn_lists();
+	armfn_join_pushes();
 	armfn_shorten();
 	if (!armfn_analyze() || !armfn_verify("final", false))
 		return false;

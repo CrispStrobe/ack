@@ -418,6 +418,7 @@ static char* readline(void)
 					break;
 				default:
 					gr_add(&rline, BSLASH);
+					/* fallthrough */
 				case COMMENT:
 				case BSLASH:
 					gr_add(&rline, nchar);

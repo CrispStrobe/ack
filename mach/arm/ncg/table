@@ -1393,7 +1393,7 @@ uses VREG
 gen	RSB %a, %1, %2			yields %a
 /*with constant GENREG			yields {regconst, %2, 0-%1.num}*/
 
-pat loc mli $1<0 && $2==4		leaving loc 0-$1
+pat loc mli $1<0 && $1>=0-32 && $2==4		leaving loc 0-$1
 						mli 4
 						ngi 4
 

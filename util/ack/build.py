@@ -1,9 +1,11 @@
 from build.ab import export, simplerule
 from build.c import cprogram, hostcprogram
+from mach.strict import strict
 
 hostcprogram(
     name="mktables",
     srcs=["./mktables.c"],
+    cflags=["-DNORCSID", *strict("-Wno-unused-parameter")],
 )
 
 simplerule(
@@ -44,6 +46,7 @@ cprogram(
         "modules/src/data",
         "modules/src/system",
     ],
+    cflags=["-DNORCSID", *strict("-Wno-unused-parameter")],
 )
 
 export(

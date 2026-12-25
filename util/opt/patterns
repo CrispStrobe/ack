@@ -302,6 +302,14 @@ loc adi !defined($2):   adi $1
 loc sbi !defined($2):   sbi $1
 loc mli !defined($2):   mli $1
 loc dvi !defined($2):   dvi $1
+/* Remainders of a power of two. A signed one can be negative, but it is 0
+ * exactly when the low bits are. */
+loc rmu $1>1 && ($1&($1-1))==0 && $2==w:	loc $1-1	and w
+ldc rmu $1>1 && ($1&($1-1))==0 && $2==2*w:	ldc $1-1	and 2*w
+loc rmi teq $1>1 && ($1&($1-1))==0 && $2==w:	loc $1-1	and w	teq
+loc rmi tne $1>1 && ($1&($1-1))==0 && $2==w:	loc $1-1	and w	tne
+loc rmi zeq $1>1 && ($1&($1-1))==0 && $2==w:	loc $1-1	and w	zeq $3
+loc rmi zne $1>1 && ($1&($1-1))==0 && $2==w:	loc $1-1	and w	zne $3
 loc rmi !defined($2):   rmi $1
 loc ngi !defined($2):   ngi $1
 loc sli !defined($2):   sli $1

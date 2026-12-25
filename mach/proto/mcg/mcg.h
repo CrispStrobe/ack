@@ -68,7 +68,7 @@ struct em
     int opcode;
     int paramtype;
     union {
-        arith ivalue;
+        long long ivalue; /* a case of a switch can need it on any host */
         struct {
             const char* label;
             arith offset;
@@ -94,7 +94,7 @@ typedef bool symbol_walker_t(struct symbol* symbol, void* user);
 extern struct symbol* symbol_walk(symbol_walker_t* walker, void* user);
 
 extern void data_label(const char* name);
-extern void data_int(arith data, size_t size, bool is_ro);
+extern void data_int(long long data, size_t size, bool is_ro);
 extern void data_float(const char* data, size_t size, bool is_ro);
 extern void data_block(const uint8_t* data, size_t datalen, size_t size, bool is_ro);
 extern void data_offset(const char* label, arith offset, bool is_ro);

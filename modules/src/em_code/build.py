@@ -1,6 +1,7 @@
 from build.ab import simplerule
 from build.c import clibrary
 from glob import glob
+from mach.strict import strict
 
 
 simplerule(
@@ -95,7 +96,7 @@ def build_variant(name, cflags):
             "modules/src/system",
             "modules/src/alloc",
         ],
-        cflags=cflags
+        cflags=cflags + strict("-Wno-unused-parameter"),
     )
 
 
