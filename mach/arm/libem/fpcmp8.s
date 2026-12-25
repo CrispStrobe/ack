@@ -2,6 +2,7 @@
 ! See fppack8.s for the conventions.
 
 .define .cmf8
+.define .rcmf8
 
 .sect .text
 .sect .rom
@@ -11,6 +12,7 @@
 
 .cmf8:
 	LDMFD R12<, {R0,R1,R2,R3}	! b, a
+.rcmf8:
 	MOV R8, R1, LSL#1
 	MOV R11, R3, LSL#1
 	CMP R8, #0xFF000000		! perhaps infinite or not a number

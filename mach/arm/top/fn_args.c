@@ -26,6 +26,7 @@ enum {
 };
 
 static bool enabled;
+static bool split;		/* lists of registers are single pushes and pops now */
 static char current[MAXTEXT];	/* the function, or nothing */
 static enum { STACK, REGISTERS, BOTH } form;
 static int words;		/* that _f loads for _f.r */
@@ -67,14 +68,19 @@ int armfn_register_words(const char *name)
 {
 	size_t n = strlen(name);
 
-	return *name != '.' && n > 3 && name[n - 3] == '.' && name[n - 2] == 'r'
+	return n > 3 && name[n - 3] == '.' && name[n - 2] == 'r'
 	    && name[n - 1] >= '1' && name[n - 1] <= '0' + WORDS ? name[n - 1] - '0' : 0;
 }
 
 /* A call as it is written */
 void armfn_args_print(const struct line *l)
 {
-	printf("BAL.L .r_%.*s\n", (int) strlen(l->target) - 3, l->target);
+	int n = strlen(l->target) - 3;
+
+	if (l->target[0] == '.')
+		printf("BAL.L .r%.*s\n", n - 1, l->target + 1);
+	else
+		printf("BAL.L .r_%.*s\n", n, l->target);
 }
 
 /* The names that other modules can see */
@@ -225,15 +231,70 @@ static bool drops(const struct line *l, long long *bytes)
 	    && armfn_number(l, bytes) && *bytes > 0 && *bytes % 4 == 0;
 }
 
+/* The words that a routine of mach/arm/libem takes if it also has an entry for
+ * arguments in registers, .radf8 for .adf8, or 0 */
+static int routine_words(const char *name)
+{
+	static const char *const two[] = {
+		".adf", ".sbf", ".mlf", ".dvf", ".cmf", 0
+	};
+	static const char *const one[] = {
+		".cff", ".cif", ".cuf", ".cfi", ".cfu", 0
+	};
+	int i;
+
+	if (strcmp(name, ".mli8") == 0 || strcmp(name, ".mlu8") == 0)
+		return 4;
+	if (strlen(name) == 5)
+		for (i = 0; two[i] != 0; i++)
+			if (strncmp(name, two[i], 4) == 0)
+				return 2 * (name[4] - '0') / 4;
+	if (strlen(name) == 6)
+		for (i = 0; one[i] != 0; i++)
+			if (strncmp(name, one[i], 4) == 0)
+				return (name[4] - '0') / 4;
+	return 0;
+}
+
+/* Make the call in line i one with n words in registers. Returns its new line. */
+static int with_registers(int i, int n)
+{
+	int k;
+	char s[2 * MAXTEXT];
+
+	sprintf(s, "BAL.L %s.r%d", armfn_line[i].target, n);
+	armfn_set(&armfn_line[i], s);
+	i = single_pushes(i);
+	for (k = 0; k < n; k++) {
+		sprintf(s, "LDMFD R12<,{R%d}", k);
+		armfn_insert(i++, s);
+	}
+	return i;
+}
+
+/* These take their arguments themselves. */
+static bool routines(void)
+{
+	int i, n;
+	bool found = false;
+
+	for (i = 0; i < armfn_nlines; i++)
+		if (armfn_line[i].kind == CALL && (n = routine_words(armfn_line[i].target)) > 0) {
+			i = with_registers(i, n);
+			found = true;
+		}
+	armfn_analyze();
+	return found;
+}
+
 /* Calls: load the arguments into registers. How many there are is not known
  * here, but at least they are dropped after the call: neither the EM optimizer
  * nor the table joins a drop with a reservation. With this option, the global
  * optimizer does not collect the drops of several calls either. */
 static void calls(void)
 {
-	int i, k;
+	int i;
 	long long bytes;
-	char s[2 * MAXTEXT];
 
 	drop_and_push();
 	for (i = 0; i + 1 < armfn_nlines; i++) {
@@ -243,14 +304,8 @@ static void calls(void)
 		    || strlen(l->target) > LONGEST || !drops(&armfn_line[i + 1], &bytes)
 		    || bytes > 4 * WORDS)
 			continue;
-		sprintf(s, "BAL.L %s.r%d", l->target, (int) (bytes / 4));
-		armfn_set(l, s);
 		armfn_erase(i + 1);
-		i = single_pushes(i);
-		for (k = 0; k < bytes / 4; k++) {
-			sprintf(s, "LDMFD R12<,{R%d}", k);
-			armfn_insert(i++, s);
-		}
+		i = with_registers(i, bytes / 4);
 	}
 	armfn_analyze();
 }
@@ -498,19 +553,74 @@ void armfn_arguments(struct frame *f)
 
 	form = STACK;
 	words = 0;
-	if (!enabled || *current == '\0')
+	split = routines();
+	if (enabled && *current != '\0') {
+		split = true;
+		if (!more_arguments())
+			form = !only_stack(current) && parameters(f) ? REGISTERS : BOTH;
+		calls();
+		last_drops();
+	}
+	if (!split)
 		return;
-	if (more_arguments())
-		form = STACK;
-	else
-		form = !only_stack(current) && parameters(f) ? REGISTERS : BOTH;
-	calls();
-	last_drops();
 	do {
 		before = armfn_nlines;
 		armfn_push_and_pop();
 	} while (armfn_nlines != before);
 	same_copies();
+}
+
+/* MOV R2,R0; MOV R3,R1; load R0 and R1; add or multiply. The other operand can
+ * be loaded into R2 and R3 instead. For a float it is R0 and R1. */
+static void swap_operands(void)
+{
+	static const char *const either[] = {
+		".adf4.r2", ".mlf4.r2", ".adf8.r4", ".mlf8.r4", ".mli8.r4", ".mlu8.r4", 0
+	};
+	int i, k, m, r, n;
+	unsigned low, high, copied, loaded;
+
+	for (i = 0; i < armfn_nlines; i++) {
+		if (armfn_line[i].kind != CALL || armfn_find(armfn_line[i].target, either) < 0)
+			continue;
+		n = armfn_register_words(armfn_line[i].target) / 2;
+		low = BIT(n) - 1;
+		high = low << n;
+		copied = 0;
+		loaded = low;		/* what must be loaded after line k */
+		for (k = i - 1; k >= 0 && !armfn_ends_block(&armfn_line[k]); k--) {
+			const struct line *l = &armfn_line[k];
+
+			if (l->conditional)
+				break;
+			if (plain_copy(l) && l->reg[0] == l->reg[1] + n && l->reg[1] < n
+			    && !(copied & BIT(l->reg[0]))) {
+				copied |= BIT(l->reg[0]);
+				if (copied == high)
+					break;
+				continue;
+			}
+			if (copied != 0 || ((l->defs | l->uses) & high))
+				break;
+			loaded = (loaded & ~l->defs) | (l->uses & low);
+		}
+		if (copied != high || loaded != 0)
+			continue;
+		for (m = k; m < i; m++) {
+			struct line *l = &armfn_line[m];
+
+			if (plain_copy(l) && l->reg[0] == l->reg[1] + n && l->reg[1] < n) {
+				armfn_erase(m--);
+				i--;
+				continue;
+			}
+			for (r = 0; r < l->nregs; r++)
+				if (l->reg[r] < n)
+					l->reg[r] += n;
+			armfn_masks(l);
+		}
+	}
+	armfn_analyze();
 }
 
 /* Pushes and pops that are left can have lists again. */
@@ -519,8 +629,9 @@ void armfn_lists(void)
 	int i, k;
 	char s[2 * MAXTEXT];
 
-	if (!enabled)
+	if (!split)
 		return;
+	swap_operands();
 	for (i = 0; i + 1 < armfn_nlines; i++) {
 		struct line *l = &armfn_line[i], *m = &armfn_line[i + 1];
 		unsigned a = 0, b = 0;

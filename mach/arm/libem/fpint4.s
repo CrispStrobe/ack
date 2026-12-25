@@ -2,6 +2,7 @@
 ! See fppack8.s for the conventions.
 
 .define .cif44, .cuf44, .cif84, .cuf84
+.define .rcif44, .rcuf44, .rcif84, .rcuf84
 .extern .norm4
 
 .sect .text
@@ -12,11 +13,13 @@
 
 .cif44:
 	LDMFD R12<, {R0}
+.rcif44:
 	AND.S R8, R0, #0x80000000
 	RSB.NE R0, R0, #0
 	BAL 1F
 .cuf44:
 	LDMFD R12<, {R0}
+.rcuf44:
 	MOV R8, #0
 1:
 	MOV R1, #157			! 127 + 30
@@ -25,6 +28,7 @@
 	MOV R15, R14
 .cif84:
 	LDMFD R12<, {R0,R1}
+.rcif84:
 	AND.S R8, R1, #0x80000000
 	BEQ 1F
 	RSB.S R0, R0, #0
@@ -32,6 +36,7 @@
 	BAL 1F
 .cuf84:
 	LDMFD R12<, {R0,R1}
+.rcuf84:
 	MOV R8, #0
 1:
 	CMP R1, #0

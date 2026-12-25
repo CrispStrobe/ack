@@ -389,6 +389,11 @@ nearest integer, and 0 for a NaN.
 * The operands are on the EM stack; the routine takes them from there and
   returns the result in R0, or R1:R0. Only `.fif` and `.fef` leave it on the
   stack. `pops()` in `mach/arm/top/fn_frame.c` knows how much each one takes.
+* Each routine has a second entry, `.radf8` for `.adf8`, that takes the
+  operands in R0 to R3. `mach/arm/top` uses it where it knows the operands
+  (`routines()` in `fn_args.c`), and exchanges those of an addition or
+  multiplication if that saves moving a result. Without the pass, or without
+  optimization, the first entry works as before.
 * Conversions are named `.cSSDD`: `.cif84` makes a float of an eight-byte
   integer. That one must not go through double, which would round twice.
 * Division multiplies by an estimate of the reciprocal, never too large (tried

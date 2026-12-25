@@ -168,7 +168,7 @@ static int pops(const char *name)
 		return 8;
 	if (strcmp(name, "_Csa8") == 0 || strcmp(name, "_Csb8") == 0)
 		return 12;
-	if (*name != '.')
+	if (*name != '.' || armfn_register_words(name) != 0)
 		return 0;	/* C: the caller takes them */
 	if (strcmp(name, ".cai") == 0)
 		return 4;

@@ -2,6 +2,7 @@
 ! See fppack8.s for the conventions.
 
 .define .mlf4
+.define .rmlf4
 .extern .pack4, .inf4, .nan4
 
 .sect .text
@@ -12,6 +13,7 @@
 
 .mlf4:
 	LDMFD R12<, {R0,R1}		! b, a
+.rmlf4:
 	EOR R8, R0, R1
 	AND.S R2, R0, #0x7F800000	! exponents
 	AND.NE.S R3, R1, #0x7F800000

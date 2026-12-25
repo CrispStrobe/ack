@@ -97,7 +97,8 @@ void armfn_masks(struct line *l)
 		l->uses |= BIT(SP) | BIT(FP);
 		/* names of eight characters or more have no '_' in front */
 		l->uses |= BIT(armfn_register_words(l->target)) - 1;
-		if (l->target[0] != '.' || stack_only(l->target))
+		if (l->target[0] != '.' || stack_only(l->target)
+		    || armfn_register_words(l->target) != 0)
 			l->defs |= SCRATCH | BIT(11) | BIT(LR);
 		else if (strcmp(l->target, ".dvu") == 0 || strcmp(l->target, ".dvi") == 0)
 			l->defs |= BIT(0) | BIT(1) | BIT(2) | BIT(3) | BIT(11) | BIT(LR);

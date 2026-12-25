@@ -2,6 +2,7 @@
 ! See fppack8.s for the conventions.
 
 .define .cmf4
+.define .rcmf4
 
 .sect .text
 .sect .rom
@@ -11,6 +12,7 @@
 
 .cmf4:
 	LDMFD R12<, {R0,R1}		! b, a
+.rcmf4:
 	MOV R2, R0, LSL#1
 	MOV R3, R1, LSL#1
 	CMP R2, #0xFF000000

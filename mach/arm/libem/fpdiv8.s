@@ -2,6 +2,7 @@
 ! See fppack8.s for the conventions.
 
 .define .dvf8
+.define .rdvf8
 .extern .pack8, .inf8, .nan8
 
 .sect .text
@@ -12,6 +13,7 @@
 
 .dvf8:
 	LDMFD R12<, {R0,R1,R2,R3}	! b, a
+.rdvf8:
 	STMFD R12<, {R4,R5,R14}
 	EOR R8, R1, R3
 	AND R8, R8, #0x80000000

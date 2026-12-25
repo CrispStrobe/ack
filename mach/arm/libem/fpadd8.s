@@ -2,6 +2,7 @@
 ! See fppack8.s for the conventions.
 
 .define .adf8, .sbf8
+.define .radf8, .rsbf8
 .extern .pack8, .norm8, .nan8
 
 .sect .text
@@ -12,27 +13,27 @@
 
 .sbf8:
 	LDMFD R12<, {R0,R1,R2,R3}
+.rsbf8:
 	EOR R1, R1, #0x80000000
 	BAL 1F
 .adf8:
 	LDMFD R12<, {R0,R1,R2,R3}	! b, a
+.radf8:
 1:
 	STMFD R12<, {R4,R5,R14}
 	MOV R4, R3, LSL#1
-	MOV R5, R1, LSL#1
-	CMP R4, R5			! the larger one is a
+	CMP R4, R1, LSL#1		! the larger one is a
 	CMP.EQ R2, R0
 	BHS 2F
-	MOV R11, R4
-	MOV R4, R5
-	MOV R5, R11
 	MOV R11, R3
 	MOV R3, R1
 	MOV R1, R11
 	MOV R11, R2
 	MOV R2, R0
 	MOV R0, R11
+	MOV R4, R3, LSL#1
 2:
+	MOV R5, R1, LSL#1
 	AND R8, R3, #0x80000000		! the sign; bit 0: subtract
 	EOR R14, R1, R3
 	ORR R8, R8, R14, LSR#31

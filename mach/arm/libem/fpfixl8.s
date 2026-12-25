@@ -2,6 +2,7 @@
 ! See fppack8.s for the conventions.
 
 .define .cfi88, .cfu88
+.define .rcfi88, .rcfu88
 
 .sect .text
 .sect .rom
@@ -10,12 +11,15 @@
 .sect .text
 
 .cfi88:
+	LDMFD R12<, {R0,R1}
+.rcfi88:
 	MOV R11, #1
 	BAL 1F
 .cfu88:
+	LDMFD R12<, {R0,R1}
+.rcfu88:
 	MOV R11, #0
 1:
-	LDMFD R12<, {R0,R1}
 	MOV R8, R1
 	MOV R2, R1, LSL#1
 	MOV R2, R2, LSR#21

@@ -2,6 +2,7 @@
 ! See fppack8.s for the conventions.
 
 .define .cif48, .cuf48
+.define .rcif48, .rcuf48
 
 .sect .text
 .sect .rom
@@ -10,12 +11,16 @@
 .sect .text
 
 .cif48:
-	LDMFD R12<, {R1}
-	AND.S R8, R1, #0x80000000
-	RSB.NE R1, R1, #0
+	LDMFD R12<, {R0}
+.rcif48:
+	AND.S R8, R0, #0x80000000
+	MOV.EQ R1, R0
+	RSB.NE R1, R0, #0
 	BAL 1F
 .cuf48:
-	LDMFD R12<, {R1}
+	LDMFD R12<, {R0}
+.rcuf48:
+	MOV R1, R0
 	MOV R8, #0
 1:
 	CMP R1, #0

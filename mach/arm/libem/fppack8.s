@@ -9,6 +9,10 @@
 ! return the result in R0, a double or an eight-byte integer in R1:R0. They
 ! change R0-R3, R8, R11 and R14 only.
 !
+! Every routine .xyz but .fif and .fef has a second entry .rxyz that takes the
+! operands in registers: the second one of two in R0, or R1:R0, and the first
+! one in the next. mach/arm/top uses it.
+!
 ! .pack8 is jumped to, with R4, R5 and the return address on the stack:
 !	R1:R0	fraction, the leading one in bit 20 of R1
 !	R2	the bits below it; bit 0 is set if there were ones further down

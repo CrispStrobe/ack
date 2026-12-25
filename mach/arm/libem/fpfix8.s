@@ -2,6 +2,7 @@
 ! See fppack8.s for the conventions.
 
 .define .cfi84, .cfu84
+.define .rcfi84, .rcfu84
 
 .sect .text
 .sect .rom
@@ -11,6 +12,7 @@
 
 .cfi84:
 	LDMFD R12<, {R0,R1}
+.rcfi84:
 	MOV R2, R1, LSL#1
 	MOV R2, R2, LSR#21
 	SUB R2, R2, #0x3FC
@@ -40,6 +42,7 @@
 	MOV R15, R14
 .cfu84:
 	LDMFD R12<, {R0,R1}
+.rcfu84:
 	CMP R1, #0
 	MOV.LT R0, #0
 	MOV.LT R15, R14

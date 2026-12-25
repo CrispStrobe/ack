@@ -2,6 +2,7 @@
 ! See fppack8.s for the conventions.
 
 .define .cff48, .cff84
+.define .rcff48, .rcff84
 .extern .pack4, .nan4, .inf4
 
 .sect .text
@@ -11,7 +12,9 @@
 .sect .text
 
 .cff48:
-	LDMFD R12<, {R2}
+	LDMFD R12<, {R0}
+.rcff48:
+	MOV R2, R0
 	AND R8, R2, #0x80000000
 	MOV R3, R2, LSL#1
 	MOV R0, R2, LSL#29
@@ -47,6 +50,7 @@
 	MOV R15, R14
 .cff84:
 	LDMFD R12<, {R0,R1}
+.rcff84:
 	MOV R8, R1
 	MOV R2, R1, LSL#1
 	MOV.S R2, R2, LSR#21
