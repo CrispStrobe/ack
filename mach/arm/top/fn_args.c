@@ -51,9 +51,11 @@ void function_option(const char *s)
  * code that has returned. The start-up code can be older than main(). */
 static bool only_stack(const char *name)
 {
-	/* these need their arguments in memory */
+	/* These need their arguments in memory. Those of Modula-2 also read or
+	 * write above them, in the stack of the caller. */
 	static const char *const variable[] = {
-		"_printf", "_fprintf", "_sprintf", "_snprintf", "_scanf", "_fscanf", "_sscanf", 0
+		"_printf", "_fprintf", "_sprintf", "_snprintf", "_scanf", "_fscanf", "_sscanf",
+		"_load", "_store", "copy_array", 0
 	};
 
 	if (armfn_find(name, variable) >= 0)
