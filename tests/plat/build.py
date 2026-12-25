@@ -89,6 +89,8 @@ allsets = {
         "tests/plat/floats/from_d_to_ui,e,.c",
         "tests/plat/floats/from_si_to_d,e,.c",
         "tests/plat/floats/from_ui_to_d,e,.c",
+        "tests/plat/floats/nan-compare,c,.c",
+        "tests/plat/floats/swap-with-pair,c,.c",
         "tests/plat/floats/union-store,e,.c",
     ],
     "long-long": [

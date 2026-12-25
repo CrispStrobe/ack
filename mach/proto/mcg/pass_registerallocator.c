@@ -812,6 +812,66 @@ static void assign_hregs_to_vregs(void)
     }
 }
 
+static bool overlaps(struct hreg* a, struct hreg* b)
+{
+    int i;
+
+    if (a == b)
+        return true;
+    for (i=0; i<a->aliases.count; i++)
+        if (a->aliases.item[i] == b)
+            return true;
+    for (i=0; i<b->aliases.count; i++)
+        if (b->aliases.item[i] == a)
+            return true;
+    return false;
+}
+
+/* Does a copy read only a part of this register, or a pair that contains it? */
+static bool read_in_another_width(hreg_copies_t* copies, struct hreg* hreg)
+{
+    int i;
+
+    for (i=0; i<copies->count; i++)
+    {
+        struct hreg* src = copies->item[i].left;
+        if ((src != hreg) && overlaps(src, hreg))
+            return true;
+    }
+    return false;
+}
+
+/* Every destination that is left is still to be read, and a swap would move
+ * only a part of a value, or two values.  Find a register that is in the way
+ * and whose value can wait in a stack slot. */
+static struct hreg* find_blocking_register(hreg_copies_t* copies)
+{
+    int i, j;
+
+    for (i=0; i<copies->count; i++)
+    {
+        struct hreg* src = copies->item[i].left;
+        bool blocks = false;
+
+        if (src->is_stacked)
+            continue;
+        for (j=0; j<copies->count; j++)
+        {
+            struct hreg* dest = copies->item[j].right;
+
+            /* A value cannot go from one slot to another. */
+            if ((copies->item[j].left == src) && dest->is_stacked)
+                break;
+            if (overlaps(src, dest))
+                blocks = true;
+        }
+        if (blocks && (j == copies->count))
+            return src;
+    }
+
+    fatal("no register can be freed for a cycle of moves");
+}
+
 /* returns the number of instructions inserted */
 static int insert_moves(struct basicblock* bb, int index,
     register_assignment_t* srcregs, register_assignment_t* destregs)
@@ -894,6 +954,25 @@ static int insert_moves(struct basicblock* bb, int index,
 
                 pmap_remove(&copies, src, dest);
                 continue;
+            }
+            else if (read_in_another_width(&copies, src)
+                || read_in_another_width(&copies, dest))
+            {
+                struct hreg* slot;
+                struct vreg* vreg;
+
+                src = find_blocking_register(&copies);
+                vreg = pmap_findleft(srcregs, src);
+                slot = new_stacked_hreg(src->attrs & TYPE_ATTRS);
+                array_append(&hregs, slot);
+                tracef('R', "R: %s waits in %s\n", src->id, slot->id);
+                hop = platform_move(bb, vreg, src, slot);
+
+                for (i=0; i<copies.count; i++)
+                {
+                    if (copies.item[i].left == src)
+                        copies.item[i].left = slot;
+                }
             }
             else
             {
