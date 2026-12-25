@@ -131,7 +131,7 @@ static void handle_relos(struct outhead* head, struct outsect* sects, struct out
 	struct outrelo* relo;
 	int sectindex;
 	int nrelo;
-	char* emit;
+	char* emit = NULL;
 	static long zeros[MAXSECT];
 
 	if (incore)

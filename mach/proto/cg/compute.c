@@ -157,7 +157,7 @@ result_t compute(node_p node)
 		return(dollar[node->ex_lnode-1]);
 	case EX_CON:
 		result.e_typ = EV_INT;
-		result.e_v.e_con = ((long) node->ex_rnode << 16) | ((long)node->ex_lnode&0xffff);
+		result.e_v.e_con = (long)(((unsigned long) node->ex_rnode << 16) | ((unsigned long)node->ex_lnode & 0xffff));
 		return(result);
 	case EX_REG:
 		result.e_typ = EV_REG;
@@ -184,7 +184,7 @@ result_t compute(node_p node)
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
 		mask = 0xFFFFFFFFL;
 		for (i=0;i<leaf2.e_v.e_con-1;i++)
-			mask &= ~(1<<i);
+			mask &= ~(1UL<<i);
 		tmp = leaf1.e_v.e_con&mask;
 		result.e_v.e_con = tmp==0||tmp==mask;
 		return(result);
@@ -192,7 +192,7 @@ result_t compute(node_p node)
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
 		mask = 0xFFFFFFFFL;
 		for (i=0;i<leaf2.e_v.e_con;i++)
-			mask &= ~(1<<i);
+			mask &= ~(1UL<<i);
 		result.e_v.e_con = (leaf1.e_v.e_con&mask)==0;
 		return(result);
 	case EX_ROM:
@@ -290,7 +290,7 @@ result_t compute(node_p node)
 		return(result);
 	case EX_LSHIFT:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
-		result.e_v.e_con = leaf1.e_v.e_con << leaf2.e_v.e_con;
+		result.e_v.e_con = (long)((unsigned long)leaf1.e_v.e_con << leaf2.e_v.e_con);
 		return(result);
 	case EX_RSHIFT:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
