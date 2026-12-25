@@ -61,7 +61,7 @@ void DoADP(long l)
 /** ADS w: Add w-byte value and pointer */
 void DoADS(size l)
 {
-	uint64_t displacement;
+	uint64_t displacement = 0;
 	long narrow = 0;
 	ptr s;
 

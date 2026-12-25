@@ -529,6 +529,8 @@ static void addu(int sz)
 
 static int complex_lhs(struct node* nd)
 {
+	if (!nd)
+		return 0;
 	switch (nd->nd_class)
 	{
 		case Value:

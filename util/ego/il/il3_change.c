@@ -504,8 +504,9 @@ void insert(line_p text, line_p l, line_p firstline)
 	l2 = first_nonpseudo(l1);
 	if (l2 == (line_p)0)
 	{
-		/* modified code consists only  of pseudos */
-		app_list(l1, PREV(first_nonpseudo(firstline)));
+		/* modified code consists only of pseudos */
+		line_p nonpseu = first_nonpseudo(firstline);
+		app_list(l1, nonpseu ? PREV(nonpseu) : l);
 	}
 	else
 	{
@@ -516,7 +517,8 @@ void insert(line_p text, line_p l, line_p firstline)
 		}
 		else
 		{
-			lastpseu = PREV(first_nonpseudo(firstline));
+			line_p nonpseu = first_nonpseudo(firstline);
+			lastpseu = nonpseu ? PREV(nonpseu) : l;
 			PREV(l2)->l_next = (line_p)0; /* cut link */
 			app_list(l2, l); /* insert normal instructions */
 			app_list(l1, lastpseu);

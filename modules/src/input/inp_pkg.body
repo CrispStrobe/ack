@@ -326,7 +326,7 @@ int InsertText(char *text, int length)
 
 void INP_pushback(void)
 {
-	if ((_ipp == INP_head->bh_text) || (_ipp == &INP_pushbackbuf[0]))
+	if (!INP_head || (_ipp == INP_head->bh_text) || (_ipp == &INP_pushbackbuf[0]))
 		fatal("inp underflow\n");
 	_ipp--;
 }
