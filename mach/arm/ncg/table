@@ -80,6 +80,12 @@ register	= { GENREG exp;} 4 exp  .
 
 imS		= { GENREG reg; ADDR S; INT shift;} 4 
 			reg "," S "#" shift  .
+/* The high word of a word that was extended to eight bytes: the sign of reg,
+   or 0. The low word is always the next one on the stack, so mli 8 can see
+   that it has two words to multiply. */
+signword	= { GENREG reg; } 4
+			reg ",ASR#31" .
+zeroword	= { INT num; } 4 "#" num .
 regS		= { GENREG reg; ADDR S; GENREG sreg;} 4 
 			reg "," S " "sreg  .
 regind		= { GENREG reg; } 4 
@@ -175,7 +181,7 @@ address		= absolute + regind + regrel + regrelwb + regregrel +
                   regiSregrel + regiSregrelwb + regrSregrelwb +
 		  regminregrel + regminiSregrel + regminrSregrel +
 		  regregrelwb + regrelpi + regregrelpi + lb_local .
-REGcon		= GENREG + imS + regS + fitcon  .
+REGcon		= GENREG + imS + regS + fitcon + signword + zeroword .
 reglist		= reglist1 + reglist2 + reglist3 + reglist4 +
 		  lb_reglist1 + sp_reglist1 + lb_pc_reglist2 +
 		  regexp + REGlist1 .
@@ -294,6 +300,10 @@ ADR 		 REG+LINKREGISTER+GENREG:wo,
 LABEL  "" 	 label kills :cc 				cost(4,1) .
 
 MUL		 GENREG:wo, GENREG:ro, GENREG:ro		cost(4,6) .
+/* low word, high word, two factors */
+UMULL		 GENREG:wo, GENREG:wo, GENREG:ro, GENREG:ro	cost(4,6) .
+SMULL		 GENREG:wo, GENREG:wo, GENREG:ro, GENREG:ro	cost(4,6) .
+MLA		 GENREG:wo, GENREG:ro, GENREG:ro, GENREG:ro	cost(4,6) .
 
 /* Dummy instructions for ncgg procedures : lxx is logical operator,	*/ 
 /* mxx is conditional move, bxx is conditional branch, rxx is arith-	*/
@@ -1499,13 +1509,44 @@ pat loc mlu $1<11 && $1>0 && $2==4	leaving loc $1
 
 pat mlu $1==4				leaving mli 4
 
-pat mli $1==8
-kills ALL				/* the libem routine pops its arguments */
-gen	BAL_L {label, ".mli8"}		yields R1 R0
+/* Eight bytes. Before ARMv6 the first factor may not be a register of the
+   result. */
+pat loc loc mli $1==0 && $2>0 && $3==8
+with exact GENREG signword
+uses VREG={const4, $2}, VREG, VREG
+gen	SMULL %b, %c, %1, %a		yields %c %b
+with exact GENREG zeroword
+uses VREG={const4, $2}, VREG, VREG
+gen	UMULL %b, %c, %1, %a		yields %c %b
+with GENREG GENREG
+uses VREG={const4, $2}, VREG
+gen	UMULL %b, R11, %1, %a
+	MLA %2, %a, %2, R11		yields %2 %b
 
-pat mlu $1==8
-kills ALL				/* the libem routine pops its arguments */
-gen	BAL_L {label, ".mlu8"}		yields R1 R0
+pat loc loc mli $1==0-1 && $2<0 && $3==8
+with exact GENREG signword
+uses VREG={const4, $2}, VREG, VREG
+gen	SMULL %b, %c, %1, %a		yields %c %b
+with GENREG GENREG			yields %2 %1
+					leaving loc $1 loc $2 mlu 8
+
+pat loc loc mlu $1==0 && $2>0 && $3==8	leaving loc $1 loc $2 mli 8
+
+pat mli $1==8
+with exact GENREG signword GENREG signword
+uses VREG, VREG
+gen	SMULL %a, %b, %1, %3		yields %b %a
+with exact GENREG zeroword GENREG zeroword
+uses VREG, VREG
+gen	UMULL %a, %b, %1, %3		yields %b %a
+with GENREG GENREG GENREG GENREG
+uses VREG
+gen	UMULL %a, R11, %1, %3
+	MLA R11, %1, %4, R11
+	MLA R11, %2, %3, R11
+	MOV %2, R11			yields %2 %a
+
+pat mlu $1==8				leaving mli 8
 
 pat dvu $1==4
 with STACK
@@ -1995,15 +2036,13 @@ gen MOV %a, {imS, %1, "LSL", 24}
 
 /* Keep both words in the layout used by eight-byte stack operands. */
 pat loc loc cii $1==4 && $2==8
-with GENREG
-uses VREG
-gen MOV %a, {imS, %1, "ASR", 31}		yields %a %1
+with GENREG					yields {signword, %1} %1
 
 pat loc loc cii ($1==1 || $1==2) && $2==8
 					leaving loc $1 loc 4 cii loc 4 loc 8 cii
 
 pat loc loc cuu $1==4 && $2==8
-with REGcon				yields {const4, 0} %1
+with REGcon				yields {zeroword, 0} %1
 
 pat loc loc cuu $1==8 && $2==4
 with REGcon REGcon			yields %1

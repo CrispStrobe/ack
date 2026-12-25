@@ -459,6 +459,17 @@ PROGRAMS = [
     ("args", "args.c", "ok\n"),
     ("signals", "signals.c", "signals ok\n"),
     ("longjmp", "longjmp.c", "10 13 16 19 250 1\n"),
+    ("multiply8", "multiply8.c",
+     "signed 37d19e41b6defe4f\n"
+     "unsigned f25ce7c4478c9f30\n"
+     "mixed da727d7fad7cc88c\n"
+     "half f84a7172257e3fc1\n"
+     "full 96d4b329d76f0c19\n"
+     "add 1c8f8b031999fe86\n"
+     "high 316c51a62c422cbe\n"
+     "deep 22b4228c02cb08e9\n"
+     "constants d90244695b9cb751\n"
+     "again 1efbd72b68486f67\n"),
     ("long-function", "long-function.c",
      "180df8b2 72d8d73b b98b9edb 7d46d0c5 a31ff687 571971ef 4fce 6408\n"),
     ("calls", "calls.c",
