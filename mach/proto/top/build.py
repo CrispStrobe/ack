@@ -1,4 +1,4 @@
-from build.ab import Rule, Targets
+from build.ab import Rule, Targets, filenamesof
 from build.c import clibrary, cprogram
 from util.topgen.build import topgen
 
@@ -15,7 +15,8 @@ def build_top(self, name, arch, srcs: Targets = None, extra_cflags=None):
             cflags=list(extra_cflags),
             srcs=extra_srcs,
         )
-        extra_srcs = []
+        # the table includes headers of the machine
+        extra_srcs = [f for f in filenamesof(extra_srcs) if f.endswith(".h")]
         extra_deps = [extra_lib]
 
     cprogram(
