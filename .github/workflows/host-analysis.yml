@@ -3,14 +3,21 @@ name: ACK host static analysis
 on:
   workflow_dispatch:
   pull_request:
-    types: [labeled]
+    types: [labeled, synchronize]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'ci:analyze'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'ci:analyze') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'ci:analyze'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -29,7 +36,10 @@ jobs:
           if-no-files-found: error
 
   sanitizers:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'ci:analyze'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'ci:analyze') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'ci:analyze'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

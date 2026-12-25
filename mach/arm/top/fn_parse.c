@@ -60,8 +60,10 @@ static bool stack_only(const char *name)
 	static const char *const names[] = {
 		".cai", ".los", ".sts", ".mli8", ".mlu8", ".dvi8", ".dvu8", ".rmi8", ".rmu8",
 		".adf4", ".adf8", ".sbf4", ".sbf8", ".mlf4", ".mlf8", ".dvf4", ".dvf8",
-		".ngf4", ".ngf8", ".cmf4", ".cmf8", ".fif4", ".fif8", ".fef4", ".fef8",
-		".cff4", ".cff8", ".cfi", ".cfu", ".cif4", ".cif8", ".cuf4", ".cuf8", 0
+		".cmf4", ".cmf8", ".fif4", ".fif8", ".fef4", ".fef8",
+		".cff48", ".cff84", ".cif44", ".cif48", ".cif84", ".cif88",
+		".cuf44", ".cuf48", ".cuf84", ".cuf88", ".cfi44", ".cfi48", ".cfi84",
+		".cfi88", ".cfu44", ".cfu48", ".cfu84", ".cfu88", 0
 	};
 
 	return armfn_find(name, names) >= 0;

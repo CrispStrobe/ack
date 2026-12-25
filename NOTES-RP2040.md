@@ -139,7 +139,8 @@ The tests also check the boot2 CRC of the linked image itself:
                  .bss clear, console init, `bl _main`, `push {r0}`, `bl _exit`;
                  a fault trap stores 0xDEAD at 0x20041FFC.
     libsys/      UART0 PL011 at 0x40034000 on GP0: RESETS reset release,
-                 CLK_PERI enable, IO_BANK0 FUNCSEL 2, 115200 8N1; _write,
+                 CLK_PERI from the 12 MHz crystal (clk_sys stays on the ring
+                 oscillator, about 6 MHz), IO_BANK0 FUNCSEL 2, 115200 8N1; _write,
                  _read (returns 0), _exit ("exit <status>\n", EOT, park).
     include/     ack/plat.h, ack/fcntl.h, ack/signal.h, sys/types.h
     mach/thumb/libend/  endrom/enddata/endbss/_end markers (new: the Thumb

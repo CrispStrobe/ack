@@ -2,8 +2,9 @@
 ! Console and exit for plat/rp2040: UART0 (PL011 at 0x40034000) on GP0.
 !
 ! The RP2040 has no semihosting, so unlike plat/mps2-an385 this really drives
-! the PL011.  _uartinit (called from boot.s) releases the UART0 reset, enables
-! CLK_PERI, routes GP0 to function 2 (UART0 TX) and programs 115200 8N1.
+! the PL011.  _uartinit (called from boot.s) starts the crystal and runs
+! CLK_PERI from it, releases the resets of the pins and UART0, routes GP0 to
+! function 2 (UART0 TX) and programs 115200 8N1.
 !
 ! EM calling convention: the caller pushes the arguments (so the last one is
 ! at sp+0), the callee leaves them and pushes its result on top of them.
@@ -24,29 +25,54 @@
 ! Initialise the console.  Clobbers r0-r3.
 .define _uartinit
 _uartinit:
-	! Release the UART0 reset (RESETS_RESET_CLR, bit 22).
-	ldr	r3, =0x4000f000
-	movs	r1, #0x40
-	lsls	r1, r1, #16		! 0x00400000
-	str	r1, [r3, #0]
-	! CLK_PERI: ENABLE (bit 11), source clk_sys.
+	! The 12 MHz crystal.  After a boot from flash the chip runs from the
+	! ring oscillator, whose frequency is not known well enough for a UART.
+	! The start-up delay is 47 * 256 cycles, 1 ms.
+	ldr	r3, =0x40024000		! XOSC
+	movs	r1, #47
+	str	r1, [r3, #0x0c]		! STARTUP
+	ldr	r1, =0x00fabaa0		! ENABLE, 1..15 MHz
+	str	r1, [r3, #0]		! CTRL
+	ldr	r2, =0x40000		! (not for ever, if there is no crystal)
+1:	ldr	r1, [r3, #4]		! STATUS: STABLE is bit 31
+	cmp	r1, #0
+	bmi	2f
+	subs	r2, r2, #1
+	bne	1b
+2:
+	! Release the resets of IO_BANK0 (bit 5), PADS_BANK0 (bit 8) and UART0
+	! (bit 22), and wait until they are done.
+	ldr	r3, =0x4000f000		! RESETS_RESET, clear alias
+	ldr	r0, =0x00400120
+	str	r0, [r3, #0]
+	ldr	r3, =0x4000c000
+	ldr	r2, =0x10000
+1:	ldr	r1, [r3, #8]		! RESET_DONE
+	ands	r1, r0
+	cmp	r1, r0
+	beq	2f
+	subs	r2, r2, #1
+	bne	1b
+2:
+	! CLK_PERI: source xosc (4 << 5), then ENABLE (bit 11).
 	ldr	r3, =0x40008048		! CLOCKS_CLK_PERI_CTRL
-	movs	r1, #1
-	lsls	r1, r1, #11
+	movs	r1, #0x80
+	str	r1, [r3, #0]
+	ldr	r1, =0x880
 	str	r1, [r3, #0]
 	! GP0 drives UART0 TX: IO_BANK0 GPIO0_CTRL.FUNCSEL = 2.
 	ldr	r3, =0x40014000
 	movs	r1, #2
 	str	r1, [r3, #4]
-	! PL011: 115200 8N1 from a 125 MHz clk_peri (IBRD 67, FBRD 52).
+	! PL011: 115200 8N1 from the 12 MHz clk_peri (IBRD 6, FBRD 33).
 	ldr	r3, =0x40034000
 	movs	r1, #0
 	str	r1, [r3, #0x30]		! CR: off while configuring
 	str	r1, [r3, #0x38]		! IMSC: no interrupts
 	str	r1, [r3, #0x44]		! ICR: clear everything
-	movs	r1, #67
+	movs	r1, #6
 	str	r1, [r3, #0x24]		! IBRD
-	movs	r1, #52
+	movs	r1, #33
 	str	r1, [r3, #0x28]		! FBRD
 	movs	r1, #0x70		! 8 bits, FIFOs on
 	str	r1, [r3, #0x2c]		! LCR_H

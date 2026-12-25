@@ -74,8 +74,8 @@ Each item below was found by a concrete failure; the failure is named.
    libem routines for multiply and divide.
 10. **No trap runtime.**  `Undefined: _Lineno _Filna` when linking Pascal.
     Added in `mach/arm/libem/trp.s`.
-11. **Float entry points did not exist.**  Defined in `fpstub.s`; they
-    trap with EILLINS because there is no floating point runtime yet.
+11. **Float entry points did not exist.**  At first they only trapped; see
+    "Floating point" for the routines that replaced the traps.
 12. **`__syscall` clobbered R7**, a register-variable register in this
     backend: `puts` printed the whole 4 KB stdio buffer plus garbage,
     because caller register variables (FILE pointers) were destroyed.
@@ -376,8 +376,38 @@ Pascal hello, 12/16/24-byte structs by value and returned by value
 (`structs.c`, including a struct with a `char` member), and Modula-2 hello
 and open arrays (`hello.mod`, `m2openarray.mod`).
 
-Not verified: the `gto` path, anything on real ARM hardware, and float
-(traps by design).
+Not verified: the `gto` path and anything on real ARM hardware.
+
+## Floating point
+
+`mach/arm/libem/fp*.s` does IEEE single and double precision in ARMv4
+instructions: no coprocessor and no `CLZ` is needed. Results are rounded to
+nearest with ties to even, subnormal numbers, infinities and quiet NaNs work,
+and nothing traps. A conversion to an integer that does not fit gives the
+nearest integer, and 0 for a NaN.
+
+* The operands are on the EM stack; the routine takes them from there and
+  returns the result in R0, or R1:R0. Only `.fif` and `.fef` leave it on the
+  stack. `pops()` in `mach/arm/top/fn_frame.c` knows how much each one takes.
+* Conversions are named `.cSSDD`: `.cif84` makes a float of an eight-byte
+  integer. That one must not go through double, which would round twice.
+* Division multiplies by an estimate of the reciprocal, never too large (tried
+  for every leading word of a divisor), and corrects the last digit.
+* `cmf` gives one of three answers, so a comparison with a NaN can not be
+  false for `<` and for `>`: it counts as greater. `==` and `!=` are right.
+
+Instructions for one operation, with the loads and the store, next to those of
+gcc -O2 and its library for the ARM7TDMI:
+
+| | + | - | * | / | < | int to double | double to int |
+|---|---|---|---|---|---|---|---|
+| double, ACK | 73 | 76 | 66 | 112 | 33 | 37 | 22 |
+| double, gcc | 69 | 72 | 52 | 526 | 41 | 43 | 17 |
+| float, ACK | 61 | | 48 | 80 | 32 | | |
+| float, gcc | 49 | | 32 | 119 | 33 | | |
+
+`mach/arm/tests/floats.c` compares sums over random bit patterns with those of
+IEEE hardware; compile it with `-DSHOW` on such a machine to make them again.
 
 ## The lvalue base register — the real cause, and the fix
 
