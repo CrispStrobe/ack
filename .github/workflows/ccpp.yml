@@ -124,13 +124,23 @@ jobs:
     - name: Run ARM codegen and optimizer suite with verifier enabled
       env:
         ACK_ARM_TOP_VERIFY: '1'
-      run: python3 mach/arm/tests/run.py --ack .obj/staging/bin/ack --runner qemu-arm
+      run: |
+        python3 mach/arm/tests/run.py --ack .obj/staging/bin/ack --runner qemu-arm
+        python3 mach/arm/tests/run.py --ack .obj/staging/bin/ack --runner qemu-arm --flag=-fregister-arguments --output .obj/arm-tests-r
     - name: Run bounded ARM random-C differential check
       env:
         ACK_ARM_TOP_VERIFY: '1'
       run: >-
         python3 scripts/test-random-c.py --staging .obj/staging
         --platform linuxarm --first 1 --count 20 --output .obj/random-c-arm
+
+    - name: Run the same with arguments in registers
+      env:
+        ACK_ARM_TOP_VERIFY: '1'
+      run: >-
+        python3 scripts/test-random-c.py --staging .obj/staging
+        --platform linuxarm --first 21 --count 10 --flag=-fregister-arguments
+        --output .obj/random-c-arm-r
 
   avr-check:
     needs: changes

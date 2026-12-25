@@ -477,6 +477,8 @@ def main():
                     help="emulator prefix for the executables (empty = run natively)")
     ap.add_argument("--output", type=Path, default=ROOT / ".obj/arm-tests")
     ap.add_argument("--only", help="comma separated program names")
+    ap.add_argument("--flag", action="append", default=[],
+                    help="one more option for the compiler, as --flag=-fsomething")
     args = ap.parse_args()
 
     ack = args.ack.resolve()
@@ -495,7 +497,8 @@ def main():
         src = HERE / source
         exe = output / (name + ".exe")
         exe.unlink(missing_ok=True)
-        compiled = run([ack, "-m" + args.platform, level, "-o", exe, src], env, output)
+        compiled = run([ack, "-m" + args.platform, level, *args.flag, "-o", exe, src],
+                       env, output)
         if compiled.returncode != 0:
             failures += 1
             print("FAIL %s: compile failed\n%s" % (name, compiled.stderr))
