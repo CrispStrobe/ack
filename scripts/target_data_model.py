@@ -250,7 +250,7 @@ def _long_long(variables):
                  "unsupported C layout flag")
         tail = flag[2:]
         while tail:
-            match = re.match(r"(?:r|q[1-9][0-9]*\.[1-9][0-9]*|m56|n[01])", tail)
+            match = re.match(r"(?:r|q[1-9][0-9]*\.[1-9][0-9]*|m56|c[01]|n[012])", tail)
             _require(match is not None, "unsupported C layout alteration")
             token = match[0]
             _require(token[0] not in seen, "duplicate C layout alteration")
