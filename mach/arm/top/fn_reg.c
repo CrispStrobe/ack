@@ -674,3 +674,224 @@ void armfn_pack(void)
 	}
 }
 
+/* Several pushes as one */
+
+#define PUSHED	(SCRATCH | BIT(11))	/* registers to choose from */
+
+/* The value that line i puts in r, up to line end. Return its last use, or -1
+ * if it is used after line end or changed on the way. */
+static int used_until(int i, int end, int r)
+{
+	int k, last = i;
+
+	for (k = i + 1; k <= end; k++) {
+		const struct line *l = &armfn_line[k];
+
+		if (l->uses & BIT(r)) {
+			last = k;
+			if ((l->kind == LOAD || l->kind == STORE) && strstr(l->text, "],") != 0
+			    && l->reg[1] == r)
+				return -1;
+		}
+		if (l->defs & BIT(r))
+			return l->conditional ? -1 : last;
+	}
+	return armfn_line[end].live & BIT(r) ? -1 : last;
+}
+
+/* Put the value of line i that is in register from in another one: the highest
+ * below limit that is free and not one of others. Return it, or -1. */
+static int move_value(int i, int end, int from, int limit, unsigned others)
+{
+	int last, r;
+
+	if (!armfn_computes(&armfn_line[i]) || armfn_line[i].reg[0] != from
+	    || !(BIT(from) & PUSHED) || (last = used_until(i, end, from)) <= i)
+		return -1;
+	for (r = limit - 1; r >= 0; r--) {
+		if (!(BIT(r) & PUSHED) || BIT(r) & others || r == from || !is_free(i, last, r))
+			continue;
+		if (!armfn_rename_value(i, last, from, r)) {
+			/* r was not used, so this is the way back */
+			armfn_rename_value(i, last, r, from);
+			continue;
+		}
+		armfn_analyze();
+		return r;
+	}
+	return -1;
+}
+
+/* The line before end in this block that gives r its value, or -1 */
+static int giver(int end, int r)
+{
+	int k;
+
+	for (k = end - 1; k >= 0 && !armfn_ends_block(&armfn_line[k]); k--)
+		if (armfn_line[k].defs & BIT(r))
+			return k;
+	return -1;
+}
+
+/* The registers of a push, from the lowest */
+static int pushed_words(const struct line *l, int *word)
+{
+	int k, n = 0;
+	unsigned mask = 0;
+
+	for (k = 1; k < l->nregs; k++)
+		mask |= BIT(l->reg[k]);
+	for (k = 0; k < 16; k++)
+		if (mask & BIT(k))
+			word[n++] = k;
+	return n;
+}
+
+/* Make one push of those in line a and line b. The last word that is pushed
+ * must have the lowest register. */
+static bool join_two(int a, int b, bool raise)
+{
+	int first[16], second[16], n, m, j, k, limit;
+	unsigned high = 0, low;
+	char s[2 * MAXTEXT];
+
+	n = pushed_words(&armfn_line[a], first);
+	m = pushed_words(&armfn_line[b], second);
+	if (n == 0 || m == 0 || first[n - 1] >= SP || second[m - 1] >= SP)
+		return false;
+	if (raise) {
+		limit = SP;
+		for (j = n - 1; j >= 0; j--) {
+			unsigned busy = 0;
+			int r;
+
+			/* it has to stay there until line b */
+			for (k = a; k < b; k++)
+				busy |= armfn_line[k].live;
+			for (k = a + 1; k <= b; k++)
+				busy |= armfn_line[k].uses | armfn_line[k].defs;
+			k = giver(a, first[j]);
+			r = k < 0 ? -1 : move_value(k, a, first[j], limit, busy);
+			if (r > first[j])
+				first[j] = r;
+			else if (r >= 0)
+				return false;
+			limit = first[j];
+		}
+	}
+	for (j = 0; j < n; j++)
+		high |= BIT(first[j]);
+	/* nothing may change the words of the first push before the second */
+	for (k = a + 1; k < b; k++) {
+		int r;
+
+		while (armfn_line[k].defs & high) {
+			for (r = 0; !(armfn_line[k].defs & high & BIT(r)); r++)
+				;
+			low = 0;
+			for (j = 0; j < m; j++)
+				low |= BIT(second[j]);
+			j = move_value(k, b, r, first[0], high | low);
+			if (j < 0)
+				return false;
+			/* was it the value that is pushed? */
+			if (giver(b, j) == k && low & BIT(r)) {
+				int w;
+
+				for (w = 0; second[w] != r; w++)
+					;
+				for (low = 0, r = 1; r < armfn_line[b].nregs; r++)
+					low |= BIT(armfn_line[b].reg[r]);
+				if (low & BIT(j))
+					second[w] = j;
+			}
+		}
+	}
+	limit = first[0];
+	for (j = m - 1; j >= 0; j--) {
+		if (second[j] >= limit) {
+			unsigned others = high;
+
+			for (k = 0; k < m; k++)
+				others |= BIT(second[k]);
+			k = giver(b, second[j]);
+			k = k < 0 ? -1 : move_value(k, b, second[j], limit, others);
+			if (k < 0)
+				return false;
+			second[j] = k;
+		}
+		limit = second[j];
+	}
+	low = 0;
+	for (j = 0; j < m; j++)
+		low |= BIT(second[j]);
+	/* once more, as this must be right */
+	{
+		unsigned now = 0;
+
+		for (k = 1; k < armfn_line[b].nregs; k++)
+			now |= BIT(armfn_line[b].reg[k]);
+		if (now != low || low >= (high & -high))
+			return false;
+		now = 0;
+		for (k = 1; k < armfn_line[a].nregs; k++)
+			now |= BIT(armfn_line[a].reg[k]);
+		if (now != high)
+			return false;
+		for (k = a + 1; k < b; k++)
+			if (armfn_line[k].defs & high)
+				return false;
+	}
+	strcpy(s, "STMFD R12<,{");
+	armfn_list(s + strlen(s), high | low);
+	armfn_set(&armfn_line[b], s);
+	armfn_erase(a);
+	return true;
+}
+
+/* MOV R8,#2 : STMFD R12<,{R8} : MOV R8,#1 : STMFD R12<,{R8} and the like: with
+ * other registers one push is enough. */
+void armfn_join_pushes(void)
+{
+	int a, b, start, way;
+
+	armfn_analyze();
+	for (b = 1; b < armfn_nlines; b++) {
+		if (armfn_line[b].kind != PUSH)
+			continue;
+		/* a call through a pointer needs its push */
+		if (b + 1 < armfn_nlines && armfn_line[b + 1].kind == CALL
+		    && strcmp(armfn_line[b + 1].target, ".cai") == 0)
+			continue;
+		for (a = b - 1; a >= 0 && armfn_line[a].kind != PUSH
+		    && !armfn_ends_block(&armfn_line[a])
+		    && !((armfn_line[a].uses | armfn_line[a].defs) & BIT(SP)); a--)
+			;
+		if (a < 0 || armfn_line[a].kind != PUSH)
+			continue;
+		for (start = a; start > 0 && !armfn_ends_block(&armfn_line[start - 1]); start--)
+			;
+		for (way = 0; way < 2; way++) {
+			struct line *before;
+			size_t size = (b - start + 1) * sizeof *before;
+
+			before = malloc(size);
+			if (before == 0) {
+				fprintf(stderr, "out of memory\n");
+				exit(1);
+			}
+			memcpy(before, armfn_line + start, size);
+			if (join_two(a, b, way != 0)) {
+				free(before);
+				armfn_analyze();
+				b = a - 1;	/* now it is before the old line b */
+				if (b < 0)
+					b = 0;
+				break;
+			}
+			memcpy(armfn_line + start, before, size);
+			free(before);
+			armfn_analyze();
+		}
+	}
+}

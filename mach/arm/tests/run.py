@@ -459,6 +459,10 @@ PROGRAMS = [
     ("args", "args.c", "ok\n"),
     ("signals", "signals.c", "signals ok\n"),
     ("longjmp", "longjmp.c", "10 13 16 19 250 1\n"),
+    ("pushes", "pushes.c",
+     "209096712 -6288 1234 44\n"
+     "20075874 18\n"
+     "1 two 3 4 five 9\n"),
     ("multiply8", "multiply8.c",
      "signed 37d19e41b6defe4f\n"
      "unsigned f25ce7c4478c9f30\n"

@@ -78,6 +78,7 @@ void armfn_save(int from, int to);
 void armfn_restore(int from, int to);
 bool armfn_computes(const struct line *l);
 bool armfn_remove_copies(void);
+void armfn_join_pushes(void);
 bool armfn_word(const struct line *l, enum kind kind, long long *offset);
 int armfn_part(const struct line *l, long long *offset);
 void armfn_reuse_loads(void);
