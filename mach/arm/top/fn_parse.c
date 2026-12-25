@@ -422,6 +422,3 @@ bool armfn_ends_block(const struct line *l)
 	return l->table || l->kind == BRANCH || l->kind == RETURN || l->kind == LABEL
 	    || l->kind == CALL;
 }
-
-/* The value that line i puts in register r is only used in the same block.
- * Return the last line that uses it, or -1. */

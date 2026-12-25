@@ -84,8 +84,8 @@ int main(int argc, char** argv)
 		} else if (strcmp(a, "-f") == 0 && *argv) {
 			family = aimage_number("aout2uf2", *argv++);
 		} else {
-			fprintf(stderr, "use: %s [-b base] [-B boot2] [-r] "
-				"[-f family] <file.out> <file.uf2>\n", argv[-1]);
+			fprintf(stderr, "use: aout2uf2 [-b base] [-B boot2] [-r] "
+				"[-f family] <file.out> <file.uf2>\n");
 			return 1;
 		}
 	}

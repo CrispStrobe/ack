@@ -1,6 +1,8 @@
 /* ARM constant tracking, magic division, narrow stores, and branch folding. */
 #include "fn_internal.h"
 
+/* Division by a constant: Hacker's Delight, chapter 10. An unsigned divisor is
+ * less than 2^31. */
 static bool magic_unsigned(unsigned long long d, unsigned long long *m, int *shift)
 {
 	/* the smallest p for which 2^p / d, rounded up, is good enough */
