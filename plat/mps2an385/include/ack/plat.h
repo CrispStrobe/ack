@@ -10,11 +10,13 @@
 
 /* stdio on the console: every stream unbuffered, so a program that uses
  * printf links no malloc and does no work at exit; there are no files
- * to open, so FOPEN_MAX only sizes the stream table.  No %e/%f/%g:
- * float conversion needs the soft-float runtime this target has not got.
+ * to open, so FOPEN_MAX only sizes the stream table.  %e, %f and %g are in
+ * libfp.a, which a program links only if it needs them.
  * (Same choices as plat/mcs51.) */
 #define ACKCONF_WANT_STDIO_BUFFERING 0
+#ifndef ACKCONF_WANT_STDIO_FLOAT	/* 1 for libfp.a */
 #define ACKCONF_WANT_STDIO_FLOAT 0
+#endif
 #define FOPEN_MAX 8
 
 #endif

@@ -25,6 +25,12 @@ var PLATFORM=mps2an385
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D__mps2an385
 var ALIGN=-a0:4 -a1:4 -a2:4 -a3:4
+# -F: printf's and scanf's float conversions are linked into a program
+# only when one of its files passes a floating value (or a pointer to one)
+# to a variadic function; see lang/cem/libcc.ansi/build.py.
+var CEM_PLAT_F=-F
+# ahead of libc.a; -nofp leaves it out
+var FPLIB={PLATFORMDIR}/libfp.a
 var C_INCLUDES=-I{EM}/share/ack/{PLATFORM}/include -I{EM}/share/ack/include/ansi
 
 name be
@@ -55,6 +61,10 @@ name led
 	# The maths functions are in libc.a: -lm links that.
 	mapflag -lm LNAME={PLATFORMDIR}/libc.a
 	mapflag -l* LNAME={PLATFORMDIR}/lib*.a
+	# -fp: the float conversions of printf and scanf in any case;
+	# -nofp: never
+	mapflag -fp FLOATS=-u __doprnt_flt -u __doscan
+	mapflag -nofp FPLIB=
 	mapflag -i SEPID=-b0:0
 	args {ALIGN} {SEPID?} \
 		(.e:{HEAD}={PLATFORMDIR}/boot.o) \
@@ -64,6 +74,7 @@ name led
 		-o > < \
 		(.p:{TAIL}={PLATFORMDIR}/libpascal.a) \
 		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
+		{FLOATS?} {FPLIB} \
 		(.c.p.8:{TAIL}={PLATFORMDIR}/libc.a) \
 		(.e:{TAIL}={PLATFORMDIR}/libem.a \
 		           {PLATFORMDIR}/libsys.a \
