@@ -107,7 +107,7 @@ static void allocscore(
 static void
 opening_cost(short itemtyp, short localtyp, offset off, short* time_out, short* space_out)
 {
-	cond_p m;
+	cond_p m = (cond_p)0;
 
 	if (localtyp == reg_loop)
 		localtyp = reg_any;
