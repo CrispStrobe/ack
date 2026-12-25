@@ -56,8 +56,8 @@
 typedef struct
 {
 	char* p_path; /* points to the full pathname */
-	int p_keeps : 1; /* The string should be thrown when unused */
-	int p_keep : 1; /* The file should be thrown away after use */
+	unsigned int p_keeps : 1; /* The string should be thrown when unused */
+	unsigned int p_keep : 1; /* The file should be thrown away after use */
 } path;
 
 #define p_cont(elem) ((path*)l_content(elem))
@@ -80,12 +80,20 @@ extern int parse_int_prefix(const char*, int*);
 extern char* ack_basename(const char*);
 extern char* skipblank(char*);
 extern char* firstblank(char*);
-extern void fatal(const char*, ...);
+#ifndef NORETURN
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#define NORETURN _Noreturn
+#else
+#define NORETURN
+#endif
+#endif
+
+extern NORETURN void fatal(const char*, ...);
 extern void vprint(const char*, ...);
-extern void fuerror(const char*, ...);
+extern NORETURN void fuerror(const char*, ...);
 extern void werror(const char*, ...);
 extern void error(const char*, ...);
-extern void quit(int);
+extern NORETURN void quit(int);
 extern char* keeps(const char*);
 #define throws(str) free(str)
 extern void* getcore(size_t);

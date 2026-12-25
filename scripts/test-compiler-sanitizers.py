@@ -104,6 +104,34 @@ def main():
     if res.stdout.strip() != "-36":
         raise RuntimeError(f"unexpected EM44 negshift output: {res.stdout!r}")
 
+    # Exercise read_em (reade.c / readk.c) initial float constant and 256/300/512-byte
+    # string/identifier boundary growth under ASan+UBSan.
+    em_encode = staging / "lib" / "ack" / "em_encode"
+    em_decode = staging / "lib" / "ack" / "em_decode"
+    if em_encode.is_file() and em_decode.is_file():
+        s300, s256, s512 = "A" * 300, "B" * 256, "C" * 512
+        id256, id512 = "I" * 256, "J" * 512
+        for stem, src_text, needles in (
+            ("readem_f8", " mes 2,4,4\n con 1.25F8\n", ("1.25F8",)),
+            (
+                "readem_long",
+                f" mes 2,4,4\n con '{s300}'\n con '{s256}'\n con '{s512}'\n"
+                f' con "{s256}"\n con "{s512}"\n'
+                f" exa {id256}\n{id256}\n con 1\n"
+                f" exa {id512}\n{id512}\n con 2\n",
+                (s300, s256, s512, id256, id512),
+            ),
+        ):
+            e_in = work / f"{stem}.e"
+            k_mid = work / f"{stem}.k"
+            e_in.write_text(src_text, encoding="utf-8")
+            enc_res = subprocess.run([str(em_encode), str(e_in)], capture_output=True, env=run_env, check=True)
+            k_mid.write_bytes(enc_res.stdout)
+            dec_res = subprocess.run([str(em_decode), str(k_mid)], capture_output=True, text=True, env=run_env, check=True)
+            for needle in needles:
+                if needle not in dec_res.stdout:
+                    raise RuntimeError(f"missing {needle[:20]!r} in {stem} decode output")
+
     # Stress em_opt/em_opt2, ego, ncg/top, and mcg with generated C programs.
     gen_py = ROOT / "tests/random-c/generate.py"
     gen_inc = ROOT / "tests/random-c"

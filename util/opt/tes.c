@@ -79,7 +79,7 @@ void tes_instr(line_p lnp, line_p x, line_p y)
 {
 	char *s;
 	int instr = INSTR(lnp);
-	int arg, argdef;
+	int arg = 0, argdef;
 	int neg = 0;
 
 	if (instr == op_lab)

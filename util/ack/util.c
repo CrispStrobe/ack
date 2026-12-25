@@ -102,7 +102,7 @@ char* firstblank(char* str)
 }
 
 /* VARARGS1 */
-void fatal(const char* fmt, ...)
+NORETURN void fatal(const char* fmt, ...)
 {
 	/* Fatal internal error */
 	va_list ap;
@@ -124,7 +124,7 @@ void vprint(const char* fmt, ...)
 }
 
 /* VARARGS1 */
-void fuerror(const char* fmt, ...)
+NORETURN void fuerror(const char* fmt, ...)
 {
 	/* Fatal user error */
 	va_list ap;
@@ -162,7 +162,7 @@ void error(const char* fmt, ...)
 	va_end(ap);
 }
 
-void quit(int code)
+NORETURN void quit(int code)
 {
 	rmtemps();
 	exit(code);
@@ -179,7 +179,7 @@ void quit(int code)
 char* keeps(const char* str)
 {
 	char* result;
-	result = getcore((unsigned)(strlen(str) + 1));
+	result = getcore(strlen(str) + 1);
 	if (!result)
 		fatal("Out of core");
 	return strcpy(result, str);

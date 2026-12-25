@@ -88,6 +88,13 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
+  - *In progress (Antigravity, branch `improve/post-519-hardening`, base `main` `cf4c990dd`)*:
+    Completed host-width, bounds/OOM, bitfield-sign, and `strict()` warning
+    hardening across `modules/src/{em_code,read_em,em_mes}` and
+    `util/{ack,opt,led}` (verified on GCC ASan+UBSan+`-Werror` and Clang
+    `-Werror`, plus `test-host-{widths,symbols,images}.py` and `em_encode`/
+    `em_decode` ASan regressions). Next targets: `util/ass`, `mach/proto/as`,
+    `util/ego`, and frontends `lang/{cem,m2,pc}`.
 - [ ] **ARCH-185 — Decide archive format extensions.** Inventory the
   readers of the signed 32-bit mtime, uid/gid and 14-byte name fields.
   Compare preserving current limits with a versioned encoding. Write the
@@ -210,6 +217,14 @@ controls and receipts. Claim one target or profile at a time.
   [runtime audit](doc/audit/2026-12-15/c-runtime-linux-local.json) or a new
   reproducer. Require exact reference output and malformed-input controls
   on Linux i386 and m68k at default optimization and `-O6`.
+  - *In progress (Antigravity, branch `improve/post-519-hardening`, base `main` `cf4c990dd`)*:
+    Verified `signal()`/`raise()` (`mach/arm/tests/signals.c`) and IEEE NaN
+    ordering (`tests/plat/nan-order/nan-order,c,.c`) across `linux386`,
+    `linux68k`, `linuxarm`, and `linuxmips` at `-O0`/`-O4`/`-O6`, and fixed
+    negative-zero loss in `libcc.ansi` `strtod()`/`sscanf()` (`ext_comp.c`)
+    with `tests/cuf64/strtod-negzero.c` wired into `scripts/check-c-runtime.sh`.
+    Next: audit remaining `libcc.ansi` `printf`/`scanf` and `math` edge cases
+    across Linux targets (including `linuxppc`) and 16-bit targets (`msdos86`/`cpm`).
 
 ### P1-10. Turbo51 and i51
 

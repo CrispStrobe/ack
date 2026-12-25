@@ -2,6 +2,7 @@ from build.ab import export, simplerule
 from build.c import cprogram, hostcprogram
 from build.yacc import bison, flex
 from glob import glob
+from mach.strict import strict
 
 bison(name="bison", src="./mktab.y")
 
@@ -72,7 +73,7 @@ def build_variant(name, cflags):
             "./types.h",
             "./util.h",
         ],
-        cflags=cflags,
+        cflags=cflags + strict("-Wno-unused-parameter"),
         deps=["modules/src/data", "h", "modules/h", "modules/src/em_data", "modules/src/system"],
     )
 

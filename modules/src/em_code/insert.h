@@ -6,6 +6,7 @@
 
 /* $Id$ */
 
+#include <stddef.h>
 #include <system.h>
 #include <local.h>
 
@@ -20,7 +21,7 @@ typedef struct partofpart {
 #define INSERT	1
 	union {
 		struct {
-			long	ppu_begin, ppu_end;
+			ptrdiff_t	ppu_begin, ppu_end;
 		} ppu_s;
 		int	ppu_id;
 	} pp_u;
@@ -69,5 +70,5 @@ extern char	*C_tmpfile;
 extern char	*C_top;
 extern char	*C_ibuf;
 
-#define put(c)	if (C_opp == C_top) C_flush(); *C_opp++ = (c)
+#define put(c)	do { if (C_opp == C_top) C_flush(); *C_opp++ = (char)(c); } while (0)
 

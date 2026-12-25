@@ -527,6 +527,7 @@ static int startrf(trf* first)
 			default:
 				if (!mayprep())
 					break;
+				/* fallthrough */
 			case YES:
 				do_preprocess = 1;
 				break;

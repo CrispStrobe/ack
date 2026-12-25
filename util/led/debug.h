@@ -11,16 +11,16 @@
 
 #ifdef NDEBUG
 
-#define debug(s, a1, a2, a3, a4)
+#define debug(s, a1, a2, a3, a4) do {} while (0)
 
 #else
 extern int DEB;
 
-#define debug(s, a1, a2, a3, a4) (DEB && do_debug(s, a1, a2, a3, a4))
+#define debug(s, a1, a2, a3, a4) do { if (DEB) do_debug(s, a1, a2, a3, a4); } while (0)
 
 #endif
 
 extern int Verbose;
-#define verbose(s, a1, a2, a3, a4) (Verbose && do_verbose(s, a1, a2, a3, a4))
+#define verbose(s, a1, a2, a3, a4) do { if (Verbose) do_verbose(s, a1, a2, a3, a4); } while (0)
 
 #endif /* __DEBUG_H_INCLUDED__ */

@@ -2,10 +2,6 @@
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
-#ifndef lint
-static char rcsid[] = "$Id$";
-#endif
-
 /*
  * Memory manager. Memory is divided into NMEMS pieces. There is a struct
  * for each piece telling where it is, how many bytes are used, and how many
@@ -417,7 +413,6 @@ void write_bytes(void)
 	extern int flagword;
 	extern struct outhead outhead;
 	extern struct outsect outsect[];
-	extern char* outputname;
 	int sectionno = 0;
 
 	nsect = outhead.oh_nsect;

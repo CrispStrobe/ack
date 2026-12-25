@@ -405,12 +405,12 @@ void outsym(sym_p sp)
 	else
 	{
 		p = sp->s_name;
-		/* This is not a real warning, because s_name is dynamically
-		 * allocated as necessary.
-		 */
-		while (*p && p < &sp->s_name[IDL])
+		num = 0;
+		while (*p && num < IDL)
+		{
 			p++;
-		num = p - sp->s_name;
+			num++;
+		}
 		outbyte((byte) (sp->s_flags&SYMPRO ? sp_pnam : sp_dnam));
 		outint((short) num);
 		p = sp->s_name;

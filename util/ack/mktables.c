@@ -113,7 +113,7 @@ void readm(void)
 		{
 			fprintf(intab, " ");
 		}
-		if (!isascii(token) || !(isprint(token) || isspace(token)))
+		if (token < 0 || token > 127 || !(isprint(token) || isspace(token)))
 		{
 			if (token != EOF)
 			{

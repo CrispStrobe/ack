@@ -10,6 +10,7 @@
 
 #include "warnings.h"
 #include <ctype.h>
+#include <limits.h>
 #include <string.h>
 #include <stdio.h>
 #include "ack_string.h"
@@ -163,6 +164,27 @@ static int getescape(void)
 
 /* getname: Read a string of characters representing an identifier
 */
+static int ensure_string_cap(struct string *s, size_t need)
+{
+	if (need > s->maxlen) {
+		size_t cap = (need + 255U) & ~(size_t)255U;
+		char *nbuf;
+
+		if (cap < need || cap > (size_t)UINT_MAX) {
+			syntax("string too long");
+			return 0;
+		}
+		nbuf = s->str ? realloc(s->str, cap) : malloc(cap);
+		if (!nbuf) {
+			syntax("out of memory");
+			return 0;
+		}
+		s->str = nbuf;
+		s->maxlen = (unsigned int)cap;
+	}
+	return 1;
+}
+
 static struct string *getname(void)
 {
 	char *p;
@@ -170,11 +192,11 @@ static struct string *getname(void)
 	int c;
 
 	s = &string;
-	p = s->str;
-	if (!p) {
-		s->maxlen = 256;
-		s->str = p = malloc(256);
+	if (!ensure_string_cap(s, 256)) {
+		s->length = 0;
+		return s;
 	}
+	p = s->str;
 	c = getbyte();
 
 	if (!(isalpha(c) || c == '_')) {
@@ -184,9 +206,12 @@ static struct string *getname(void)
 	}
 
 	while (isalnum(c) || c == '_') {
-		if (p >= &(s->str[s->maxlen])) {
-			int df = p - s->str;
-			s->str = realloc(s->str, (s->maxlen += 256));
+		size_t df = (size_t)(p - s->str);
+		if (df + 2 > s->maxlen) {
+			if (!ensure_string_cap(s, df + 2)) {
+				s->length = 0;
+				return s;
+			}
 			p = s->str + df;
 		}
 		*p++ = c;
@@ -209,11 +234,11 @@ static struct string *getstring(int isident)
 	static int termc;
 
 	s = &string;
-	p = s->str;
-	if (!p) {
-		s->maxlen = 256;
-		s->str = p = malloc(256);
+	if (!ensure_string_cap(s, 256)) {
+		s->length = 0;
+		return s;
 	}
+	p = s->str;
 
 	termc = getbyte();
 	/* assert(termc == '"' || termc == '\''); */
@@ -223,6 +248,8 @@ static struct string *getstring(int isident)
 	*/
 
 	for (;;) {
+		size_t df;
+
 		if ((c = getbyte()) == '\n' || c == EOF) {
 			ungetbyte(c);
 			syntax("non-terminated string");
@@ -230,15 +257,28 @@ static struct string *getstring(int isident)
 		}
 
 		if (c == termc) {
-			if (termc == '"') *p++ = '\0';
+			if (termc == '"') {
+				df = (size_t)(p - s->str);
+				if (df + 2 > s->maxlen) {
+					if (!ensure_string_cap(s, df + 2)) {
+						s->length = 0;
+						return s;
+					}
+					p = s->str + df;
+				}
+				*p++ = '\0';
+			}
 			break;
 		}
 
 		if (c == '\\') c = getescape();
 
-		if (p >= &(s->str[s->maxlen])) {
-			int df = p - s->str;
-			s->str = realloc(s->str, (s->maxlen += 256));
+		df = (size_t)(p - s->str);
+		if (df + 3 > s->maxlen) {
+			if (!ensure_string_cap(s, df + 3)) {
+				s->length = 0;
+				return s;
+			}
 			p = s->str + df;
 		}
 
@@ -356,6 +396,10 @@ suffix:
 	if (c == 'I' || c == 'U' || c == 'F') {
 		struct e_arg dummy;
 
+		if (!ensure_string_cap(&string, strlen(str) + 1)) {
+			ap->ema_string = "";
+			return sp_cst4;
+		}
 		strcpy(string.str, str);
 		ap->ema_string = string.str;
 		gettyp(cst_ptyp, &dummy);

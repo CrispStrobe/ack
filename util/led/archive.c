@@ -2,10 +2,6 @@
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
-#ifndef lint
-static char rcsid[] = "$Id$";
-#endif
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -49,17 +45,17 @@ static long getsymdeftable(void)
 
 	count = nran = rd_int4(infile);
 	debug("%ld ranlib structs, ", nran, 0, 0, 0);
-	if (nran > SIZE_MAX / sizeof(struct ranlib))
+	if (nran < 0 || (uint64_t)nran > SIZE_MAX / sizeof(struct ranlib))
 		off = BADOFF; /* nran * size would overflow. */
 	else
-		off = hard_alloc(ALLORANL, nran * sizeof(struct ranlib));
+		off = hard_alloc(ALLORANL, (size_t)nran * sizeof(struct ranlib));
 	if (off == BADOFF)
 		fatal("no space for ranlib structs");
 	ran = (struct ranlib*)address(ALLORANL, off);
 	rd_ranlib(infile, ran, count);
 	nchar = rd_int4(infile);
 	debug("%ld ranlib chars\n", nchar, 0, 0, 0);
-	if (nchar != (size_t)nchar || (off = hard_alloc(ALLORANL, nchar)) == BADOFF)
+	if (nchar < 0 || (uint64_t)nchar > SIZE_MAX || (off = hard_alloc(ALLORANL, (size_t)nchar)) == BADOFF)
 		fatal("no space for ranlib strings");
 	rd_bytes(infile, address(ALLORANL, off), nchar);
 	ran = (struct ranlib*)address(ALLORANL, (ind_t)0);
