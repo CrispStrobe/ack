@@ -114,7 +114,7 @@ def main():
             print(f"FAILED to delete {name}: {res.stderr.strip()}", file=sys.stderr)
             return 1
         deleted += 1
-        print(f"deleted {name}")
+        print(f"deleted {name}", flush=True)
     print(f"Deleted {deleted} merged branch(es).")
     return 0
 

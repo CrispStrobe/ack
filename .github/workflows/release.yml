@@ -144,8 +144,12 @@ jobs:
           ref: ${{ needs.source.outputs.revision }}
       - name: Dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config python3-pip qemu-user gcc-multilib
+          if [ -x scripts/ci-apt.sh ]; then
+            scripts/ci-apt.sh build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config python3-pip qemu-user gcc-multilib
+          else
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config python3-pip qemu-user gcc-multilib
+          fi
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
       - name: Build and test ACK
         run: |

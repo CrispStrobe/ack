@@ -42,8 +42,7 @@ jobs:
           python3 scripts/generate-target-data-models.py --check
       - name: Install host tools and the AArch64 test toolchain
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends bison flex ninja-build lua5.3 libconfig-dev pkg-config python3-pip clang lld llvm qemu-user
+          scripts/ci-apt.sh bison flex ninja-build lua5.3 libconfig-dev pkg-config python3-pip clang lld llvm qemu-user
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
       - name: Build the frontend, decoder and AArch64 code generator
         run: |
