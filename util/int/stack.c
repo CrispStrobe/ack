@@ -527,8 +527,8 @@ long st_ldsw(ptr addr)
  */
 double st_ldf(ptr addr, size n)
 {
-	double f;
-	float fl;
+	double f = 0.0;
+	float fl = 0.0f;
 	char* cp;
 	int i;
 

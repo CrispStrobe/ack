@@ -888,7 +888,10 @@ static char* get_text(char* formals[], int* length)
 		}
 	}
 	*length = repl->r_ptr - repl->r_text;
-	return realloc(repl->r_text, (unsigned)(repl->r_ptr - repl->r_text + 1));
+	{
+		char* shrunk = realloc(repl->r_text, (unsigned)(repl->r_ptr - repl->r_text + 1));
+		return shrunk ? shrunk : repl->r_text;
+	}
 }
 
 /*	macroeq() decides whether two macro replacement texts are

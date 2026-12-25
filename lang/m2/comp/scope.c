@@ -112,11 +112,9 @@ static void chk_forw(struct def **pdf)
 	struct def *df;
 
 	while ( (df = *pdf) ) {
-		while (df->df_kind == D_FORWTYPE) {
-			struct def *df2 = df->df_nextinscope;
-			pdf = NULL;
-			ForceForwardTypeDef(df);	/* removes df */
-			df = df2;
+		if (df->df_kind == D_FORWTYPE) {
+			ForceForwardTypeDef(df);	/* removes df from *pdf */
+			continue;
 		}
 		if (df->df_kind & (D_FORWARD|D_FORWMODULE)) {
 			/* These definitions must be found in

@@ -183,7 +183,7 @@ int emvm_host_monitor(uint16_t call, uint8_t *memory, uint16_t memory_size,
     default: return 0;
     }
     end = (uint32_t)*sp + 2 * words;
-    if ((*sp & 1) || end > memory_size || end < returns) return -1;
+    if ((*sp & 1) || end > memory_size || end < (uint32_t)returns) return -1;
     if (words > 0) a = get16(memory + *sp);
     if (words > 1) b = get16(memory + *sp + 2);
     if (words > 2) c = get16(memory + *sp + 4);

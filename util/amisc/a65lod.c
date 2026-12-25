@@ -45,6 +45,14 @@
 
 static const char* program = "a65lod";
 
+#ifndef NORETURN
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#define NORETURN _Noreturn
+#else
+#define NORETURN
+#endif
+#endif
+
 static NORETURN void fatal(const char* fmt, ...)
 {
 	va_list ap;

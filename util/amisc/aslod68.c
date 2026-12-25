@@ -77,6 +77,14 @@ int plat = NO_PLAT;
 
 /* Produce an error message and exit. */
 
+#ifndef NORETURN
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#define NORETURN _Noreturn
+#else
+#define NORETURN
+#endif
+#endif
+
 NORETURN void fatal(const char* s, ...)
 {
 	va_list ap;

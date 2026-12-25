@@ -138,12 +138,15 @@ void open_log(int firsttime)
 			log_fp = 0;
 		}
 		logging = 0;
-		if ((must_log = getpar(logvar) != 0))
 		{
-			len = strlen(log_file);
-			if (len < sizeof(log_file))
-				snprintf(log_file + len, sizeof(log_file) - len, "%ld", mess_id);
-			log_start = atol(getpar(logvar));
+			char* val = getpar(logvar);
+			if ((must_log = val != 0))
+			{
+				len = strlen(log_file);
+				if (len < sizeof(log_file))
+					snprintf(log_file + len, sizeof(log_file) - len, "%ld", mess_id);
+				log_start = atol(val);
+			}
 		}
 	}
 	else
@@ -156,9 +159,11 @@ void open_log(int firsttime)
 			must_log = 1;
 			log_start = at - 1;
 		}
-		else if (!must_log && (must_log = getpar(logvar) != 0))
+		else if (!must_log)
 		{
-			log_start = atoi(getpar(logvar));
+			char* val = getpar(logvar);
+			if ((must_log = val != 0))
+				log_start = atoi(val);
 		}
 
 		set_lmask(lmask ? lmask : getpar("LOGMASK") ? getpar("LOGMASK") : "A-Z9d2twx9");
@@ -276,7 +281,10 @@ do_log(va_alist) va_dcl
 
 #endif
 		if (!check_log(fmt))
+		{
+			va_end(ap);
 			return;
+		}
 
 		if (fmt[0] == '@')
 		{

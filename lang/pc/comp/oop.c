@@ -830,6 +830,8 @@ int oop_call(struct node *expp, int inherited)
 	else
 	{
 		recv = implicit_receiver(md, &left->nd_token);
+		if (!recv)
+			return 0;
 		if (is_class && recv->nd_class == Arrow)
 		{
 			struct node *p = recv->nd_right;
