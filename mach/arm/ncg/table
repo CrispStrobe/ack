@@ -875,27 +875,27 @@ pat lol lol ror stl	inreg($1)==reg_any && inreg($2)==reg_any &&
 /* code for *p++ and *p-- (integers) */
 pat lol lol adp stl loi $1==$2 && $2==$4 && $5==4 && near($3) &&
 			inreg($1)==reg_any
-kills GENREG
+kills regind, local %ind==$1
 uses VREG
 gen LDR %a, {regrelpi, regvar($1), $3}    		yields %a
 
 pat lol lol adp stl sti $1==$2 && $2==$4 && $5==4 && near($3) &&
 			inreg($1)==reg_any
 with GENREG
-kills GENREG
+kills address, local %ind==$1
 gen STR %1, {regrelpi, regvar($1), $3}
 
 /* code for *p++ and *p-- (bytes)*/
 pat lol lol adp stl loi $1==$2 && $2==$4 && $5==1 && near($3) &&
 			inreg($1)==reg_any
-kills GENREG
+kills regind, local %ind==$1
 uses VREG
 gen LDR_B %a, {regrelpi, regvar($1), $3}    		yields %a
 
 pat lol lol adp stl sti $1==$2 && $2==$4 && $5==1 && near($3) &&
 			inreg($1)==reg_any
 with GENREG
-kills GENREG
+kills address, local %ind==$1
 gen STR_B %1, {regrelpi, regvar($1), $3}
 
 pat lol lol adp stl	$1==$2 && $2==$4 && offset($3) && inreg($1)==reg_any
@@ -3095,7 +3095,7 @@ gen move %1, {absolute, "_RegHp"}
 /* code for *p++ and *p-- (integers)*/
 pat lol dup adp stl loi $1==$4 && $2==4 && $5==4 && near($3) &&
 			inreg($1)!=reg_any
-kills GENREG
+kills address-(absolute+lb_local), lb_local %ind-4 < $1 && %ind+4 > $1
 uses VREG, VREG
 gen move {lb_local, $1}, %a
     LDR %b, {regrelpi, %a, $3}
@@ -3104,7 +3104,7 @@ gen move {lb_local, $1}, %a
 pat lol dup adp stl sti $1==$4 && $2==4 && $5==4 && near($3) &&
 			inreg($1)!=reg_any
 with GENREG
-kills GENREG
+kills address, local %ind==$1
 uses VREG
 gen move {lb_local,$1}, %a
     STR %1, {regrelpi, %a, $3}
@@ -3113,7 +3113,7 @@ gen move {lb_local,$1}, %a
 /* code for *p++ and *p-- (bytes)*/
 pat lol dup adp stl loi $1==$4 && $2==4 && $5==1 && near($3) &&
 			inreg($1)!=reg_any
-kills GENREG
+kills address-(absolute+lb_local), lb_local %ind-4 < $1 && %ind+4 > $1
 uses VREG, VREG
 gen move {lb_local, $1}, %a
     LDR_B %b, {regrelpi, %a, $3}
@@ -3122,7 +3122,7 @@ gen move {lb_local, $1}, %a
 pat lol dup adp stl sti $1==$4 && $2==4 && $5==1 && near($3) &&
 			inreg($1)!=reg_any
 with GENREG
-kills GENREG
+kills address, local %ind==$1
 uses VREG
 gen move {lb_local,$1}, %a
     STR_B %1, {regrelpi, %a, $3}

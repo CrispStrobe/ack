@@ -73,9 +73,55 @@ static void again(int a, int b)
 	add((s8)(short)a * (char)b); add((u8)(unsigned short)a * (unsigned char)b);
 }
 
+/* The product goes to a sum: SMLAL and UMLAL */
+static s8 dot(int *a, int *b, int n)
+{
+	s8 s = 0;
+	int i;
+
+	for (i = 0; i < n; i++)
+		s += (s8)a[i] * b[i];
+	return s;
+}
+
+static void sums(unsigned *a, unsigned *b, int n)
+{
+	register u8 s = 1, t = 2;
+	register int *p = (int *)a, *q = (int *)b;
+	s8 down = 3, last = 0;
+	int k = n;
+
+	add(dot(p, q, n));
+	while (k--) {
+		s += (u8)*a++ * *b++;
+		t = s + (u8)(unsigned)k * a[-1];
+		down -= (s8)*p * *q;
+		last = (s8)*p++ * *q++ + last;
+		if (last < down)
+			last += (s8)k * k;
+	}
+	add(s); add(t); add(down); add(last); add(a - (unsigned *)p + (b - (unsigned *)q));
+}
+
+/* Values wait while a pointer is stepped, or a word is written through one. */
+static void steps(int *a, int *b, int n)
+{
+	int copy[WORDS + 1], *c = copy, *d = copy;
+	register int *r = a;
+	register int total = 0;
+
+	while (n--) {
+		total += *r++ - *b++;
+		*c++ = (total ^ *a) + (*a++ & 0xff);
+		total = (total << 1) + (*r * 3 - (*d++ = total + n));
+		add((u8)(unsigned)total); add(d[-1]); add(r - a);
+	}
+}
+
 int main(void)
 {
 	int i, j;
+	static unsigned w1[WORDS + 1], w2[WORDS + 1];
 
 #define ALL(call) for (i = 0; i < WORDS; i++) for (j = 0; j < WORDS; j++) { \
 	unsigned a = words[i], b = words[j]; s8 c = (s8)((u8)b << 32 | a), d = (s8)((u8)a << 29 ^ b); \
@@ -90,5 +136,13 @@ int main(void)
 	ALL(add(deep(a, b, a + 3, b - 5))) show("deep");
 	ALL(constants(a, b, d)) show("constants");
 	ALL(again(a, b)) show("again");
+	for (i = 0; i <= WORDS; i++) {
+		for (j = 0; j < WORDS; j++) {
+			w1[j] = words[(i + j) % WORDS];
+			w2[j] = words[(3 * j + i) % WORDS] ^ i;
+		}
+		sums(w1, w2, WORDS); steps((int *)w1, (int *)w2, WORDS);
+	}
+	show("sums");
 	return 0;
 }

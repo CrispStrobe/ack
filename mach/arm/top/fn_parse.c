@@ -113,7 +113,8 @@ bool armfn_parse(const char *s, struct line *l)
 {
 	static const char *const alu[] = {
 		"MOV", "MVN", "ADD", "SUB", "RSB", "AND", "ORR", "EOR", "BIC", "ADC",
-		"SBC", "RSC", "MUL", "MLA", "UMULL", "SMULL", "ADR", 0
+		"SBC", "RSC", "MUL", "MLA", "UMULL", "SMULL", "UMLAL", "SMLAL",
+		"ADR", 0
 	};
 	static const char *const compare[] = { "CMP", "CMN", "TEQ", "TST", 0 };
 	static const char *const load[] = { "LDR", "LDRH", "LDRSB", "LDRSH", 0 };
@@ -265,6 +266,14 @@ bool armfn_parse(const char *s, struct line *l)
 				return false;
 			l->def[1] = true;
 		}
+		/* The first two are used and changed. So they are in an instruction
+		 * with a condition. */
+		if (strcmp(op, "UMLAL") == 0 || strcmp(op, "SMLAL") == 0) {
+			if (l->nregs != 4)
+				return false;
+			l->def[1] = true;
+			l->conditional = true;
+		}
 		if (l->reg[0] == PC)
 			return false;
 	}
@@ -344,7 +353,7 @@ bool armfn_legal(const struct line *l)
 				return false;
 	if (strncmp(l->text, "MUL ", 4) == 0 || strncmp(l->text, "MLA ", 4) == 0)
 		return l->reg[0] != l->reg[1];
-	if (strncmp(l->text + 1, "MULL ", 5) == 0)
+	if (strncmp(l->text + 1, "MULL ", 5) == 0 || strncmp(l->text + 1, "MLAL ", 5) == 0)
 		return l->reg[0] != l->reg[1] && l->reg[0] != l->reg[3]
 		    && l->reg[1] != l->reg[3];
 	if ((l->kind == LOAD || l->kind == STORE) && strstr(l->text, "],") != 0)
