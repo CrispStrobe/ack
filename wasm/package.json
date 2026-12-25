@@ -1,0 +1,57 @@
+{
+  "name": "@crispstrobe/ack-wasm",
+  "version": "0.1.0-rc.7",
+  "description": "WebAssembly-hosted Amsterdam Compiler Kit (ACK) compiler and EM/CP/M runners",
+  "type": "module",
+  "main": "./ack.mjs",
+  "types": "./ack.d.ts",
+  "exports": {
+    ".": {
+      "types": "./ack.d.ts",
+      "import": "./ack.mjs"
+    },
+    "./ack": {
+      "types": "./ack.d.ts",
+      "import": "./ack.mjs"
+    },
+    "./em": {
+      "types": "./em.d.ts",
+      "import": "./em.mjs"
+    },
+    "./cpm": {
+      "types": "./cpm.d.ts",
+      "import": "./cpm.mjs"
+    },
+    "./offline": {
+      "types": "./offline.d.ts",
+      "import": "./offline.mjs"
+    },
+    "./runtime": {
+      "types": "./runtime.d.ts",
+      "import": "./runtime.mjs"
+    },
+    "./targets.json": "./targets.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "ack.mjs",
+    "ack.d.ts",
+    "em.mjs",
+    "em.d.ts",
+    "cpm.mjs",
+    "cpm.d.ts",
+    "offline.mjs",
+    "offline.d.ts",
+    "runtime.mjs",
+    "runtime.d.ts",
+    "worker.mjs",
+    "em-worker.mjs",
+    "em-runtime.mjs",
+    "cpm-worker.mjs",
+    "cpm-runtime.mjs",
+    "offline-worker.js",
+    "targets.json"
+  ]
+}

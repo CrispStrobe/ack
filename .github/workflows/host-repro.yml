@@ -141,8 +141,7 @@ jobs:
         run: |
           bash scripts/setup-macos-build.sh make bison flex lua libconfig pkg-config ninja
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
-          sed 's/^PLATS = all$/PLATS = cpm em44/' Makefile > .obj/Makefile
-          gmake -f .obj/Makefile DEFAULT_PLATFORM=cpm +common util/ass/+all plat/cpm/+tools
+          gmake PLATS="cpm em44" DEFAULT_PLATFORM=cpm +common util/ass/+all plat/cpm/+tools
       - if: runner.os == 'Windows'
         uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
         with:
@@ -158,8 +157,7 @@ jobs:
         shell: msys2 {0}
         run: |
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
-          sed 's/^PLATS = all$/PLATS = em22/' Makefile > .obj/Makefile
-          make -f .obj/Makefile DEFAULT_PLATFORM=em22 AB_SANDBOX=no +common util/ass/+all
+          make PLATS=em22 DEFAULT_PLATFORM=em22 AB_SANDBOX=no +common util/ass/+all
       - name: Compare macOS against Linux and Wasm
         if: runner.os == 'macOS'
         run: bash scripts/host-repro-native.sh "${{ matrix.host }}"

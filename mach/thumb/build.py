@@ -1,6 +1,7 @@
 import importlib
 
 from mach.proto.mcg.build import build_mcg
+from mach.strict import strict
 
 # The assembler (mach/thumb/as). The Thumb-1 encodings depend on the operand
 # shapes, so the grammar encodes them by hand instead of from an
@@ -8,4 +9,8 @@ from mach.proto.mcg.build import build_mcg
 build_as = importlib.import_module("mach.proto.as.build").build_as
 build_as(name="as", arch="thumb")
 
-build_mcg(name="mcg", arch="thumb")
+build_mcg(
+    name="mcg",
+    arch="thumb",
+    arch_cflags=strict("-Wno-unused-parameter"),
+)

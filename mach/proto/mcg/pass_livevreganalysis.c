@@ -22,7 +22,7 @@ static inline bool bs_get(const uint32_t* bs, int idx)
     for (_w = 0; _w < (nwords); _w++) { \
         uint32_t _bits = (bs_ptr)[_w]; \
         while (_bits) { \
-            uint32_t _lsb = _bits & (uint32_t)(-(int32_t)_bits); \
+            uint32_t _lsb = _bits & (0u - _bits); \
             int _bit = 0; \
             uint32_t _t = _lsb; \
             while (_t > 1) { _t >>= 1; _bit++; } \
@@ -314,7 +314,7 @@ void pass_live_vreg_analysis(void)
                         uint32_t bits = src[mw];
                         while (bits)
                         {
-                            uint32_t lsb = bits & (uint32_t)(-(int32_t)bits);
+                            uint32_t lsb = bits & (0u - bits);
                             int bit = 0;
                             uint32_t t = lsb;
                             int idx;

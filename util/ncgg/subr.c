@@ -409,8 +409,8 @@ void freevi(struct varinfo *vip)
 
 int myatoi(char *s)
 {
-	int base = 10;
-	int sum = 0;
+	unsigned int base = 10;
+	unsigned int sum = 0;
 
 	if (*s == '0')
 	{
@@ -427,7 +427,7 @@ int myatoi(char *s)
 		switch (*s)
 		{
 			default:
-				return (sum);
+				return ((int)sum);
 			case '8':
 			case '9':
 				if (base == 8)
@@ -440,7 +440,7 @@ int myatoi(char *s)
 			case '5':
 			case '6':
 			case '7':
-				sum = sum * base + *s++ - '0';
+				sum = sum * base + (unsigned int)(*s++ - '0');
 				break;
 			case 'a':
 			case 'b':
@@ -450,7 +450,7 @@ int myatoi(char *s)
 			case 'f':
 				if (base != 16)
 					error("Hexletter in number not expected");
-				sum = sum * base + 10 + *s++ - 'a';
+				sum = sum * base + 10u + (unsigned int)(*s++ - 'a');
 				break;
 			case 'A':
 			case 'B':
@@ -460,7 +460,7 @@ int myatoi(char *s)
 			case 'F':
 				if (base != 16)
 					error("Hexletter in number not expected");
-				sum = sum * base + 10 + *s++ - 'A';
+				sum = sum * base + 10u + (unsigned int)(*s++ - 'A');
 				break;
 		}
 	}

@@ -337,7 +337,7 @@ int em_int_main(int argc, char* argv[])
 					break;
 				}
 				case 'm': /* messagefile name override */
-					strcpy(mess_file, argv[i] + 2);
+					snprintf(mess_file, sizeof(mess_file), "%s", argv[i] + 2);
 					break;
 				case 'r': /* FRALimit override */
 					FRALimit = atoi(argv[i] + 2);

@@ -2,6 +2,7 @@ from build.ab import export
 from build.ack import ackcfile
 from mach.proto.ncg.build import build_ncg
 from mach.proto.top.build import build_top
+from mach.strict import strict
 from plat.build import build_plat_libs
 import importlib
 
@@ -12,7 +13,19 @@ build_ncg(name="ncg", arch="arm")
 build_top(
     name="top",
     arch="arm",
-    srcs=["mach/arm/top/function.c", "mach/arm/top/function.h"],
+    extra_cflags=strict("-Wshadow"),
+    srcs=[
+        "mach/arm/top/function.c",
+        "mach/arm/top/function.h",
+        "mach/arm/top/fn_internal.h",
+        "mach/arm/top/fn_parse.c",
+        "mach/arm/top/fn_reg.c",
+        "mach/arm/top/fn_loop.c",
+        "mach/arm/top/fn_arith.c",
+        "mach/arm/top/fn_frame.c",
+        "mach/arm/top/fn_late.c",
+        "mach/arm/top/fn_verify.c",
+    ],
 )
 build_plat_libs(name="plat_libs", arch="arm", plat="linuxarm")
 

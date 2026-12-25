@@ -193,7 +193,7 @@ void putval(int c)
 
 int getval(int c)
 {
-	int64_t v;
+	uint64_t v;
 	int n = 0;
 	char* p = 0;
 
@@ -234,9 +234,9 @@ int getval(int c)
 			while (--n >= 0)
 			{
 				v <<= 8;
-				v |= getc(tempfile);
+				v |= (uint64_t)(unsigned char)getc(tempfile);
 			}
-			yylval.y_valu = v;
+			yylval.y_valu = (valu_t)v;
 			return (c);
 		case IDENT:
 		case FBSYM:

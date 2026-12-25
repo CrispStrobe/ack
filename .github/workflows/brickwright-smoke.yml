@@ -3,7 +3,7 @@ name: Brickwright DOS and CP/M compile matrix
 on:
   workflow_dispatch:
   push:
-    # main only: PR branches run this on demand (ci:full or the area label, docs/CI-ON-DEMAND.md).
+    # main only: PR branches run this on demand (ci:full or the area label, doc/CI-ON-DEMAND.md).
     branches: [main]
     paths:
       - 'scripts/*brickwright*'

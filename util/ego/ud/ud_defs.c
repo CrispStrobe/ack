@@ -310,7 +310,7 @@ void gen_sets(proc_p p)
 			{
 				if (does_expl_def(l))
 				{
-					if (defnr <= nrdefs && defs[defnr] == l)
+					if (defnr <= nrexpldefs && defs[defnr] == l)
 					{
 						rem_prev_defs(l, &GEN(b));
 						/* previous defs. of same var

@@ -24,14 +24,14 @@
 	                  | (btol(stack_loc(a + 2)) << 16)) + btos(stack_loc(a + 3)) * 16777216L))
 
 #define w_in_data(a)                                                                               \
-	((wsize == 2) ? (btol(data_loc(a)) | (btos(data_loc(a + 1)) << 8))                             \
-	              : (btol(data_loc(a)) | (btol(data_loc(a + 1)) << 8)                              \
-	                 | (btol(data_loc(a + 2)) << 16) | (btos(data_loc(a + 3)) << 24)))
+	((wsize == 2) ? (btol(data_loc(a)) + btos(data_loc(a + 1)) * 256L)                             \
+	              : ((btol(data_loc(a)) | (btol(data_loc(a + 1)) << 8)                             \
+	                  | (btol(data_loc(a + 2)) << 16)) + btos(data_loc(a + 3)) * 16777216L))
 
 #define w_in_FRA(a)                                                                                \
-	((wsize == 2) ? (btol(FRA[a]) | (btos(FRA[a + 1]) << 8))                                       \
-	              : (btol(FRA[a]) | (btol(FRA[a + 1]) << 8) | (btol(FRA[a + 2]) << 16)             \
-	                 | (btos(FRA[a + 3]) << 24)))
+	((wsize == 2) ? (btol(FRA[a]) + btos(FRA[a + 1]) * 256L)                                       \
+	              : ((btol(FRA[a]) | (btol(FRA[a + 1]) << 8) | (btol(FRA[a + 2]) << 16))           \
+	                 + btos(FRA[a + 3]) * 16777216L))
 
 #define LIN_in_stack(a)                                                                            \
 	((LINSIZE == 2) ? (btol(stack_loc(a)) | (btol(stack_loc(a + 1)) << 8))                         \

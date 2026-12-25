@@ -435,7 +435,11 @@ jobs:
           cat .obj/assets/missing.md
           files=(.obj/assets/files/*)
           if [[ ${#files[@]} -le 1 ]]; then
-            echo 'Nothing was built; the release is unchanged.' >&2
-            exit 1
+            if [[ "${{ needs.source.outputs.upload }}" == "true" ]]; then
+              echo 'Nothing was built; the release is unchanged.' >&2
+              exit 1
+            fi
+            echo '::warning::Optional macOS assets did not finish; release published without them.'
+            exit 0
           fi
           gh release upload "$RELEASE_VERSION" --clobber "${files[@]}"

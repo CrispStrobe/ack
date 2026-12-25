@@ -40,7 +40,7 @@ static int stdrawflag; /* set if unformatted stack dump */
 static char log_file[64] = "int.log"; /* Name of log file */
 static long at; /* patch to set log_start */
 static char* lmask; /* patch to set logmask */
-static char* logvar; /* Name of LOG variable */
+static char logvar[64] = "LOG"; /* Name of LOG variable */
 static int log_level[128]; /* Holds the log levels */
 static FILE* log_fp; /* Filepointer of log file */
 
@@ -99,7 +99,7 @@ void init_log(void)
 
 	if (getpar("LOGFILE"))
 	{
-		strcpy(log_file, getpar("LOGFILE"));
+		snprintf(log_file, sizeof(log_file), "%s", getpar("LOGFILE"));
 	}
 
 	if ((at = longpar("AT", 0L)))
@@ -129,7 +129,9 @@ void open_log(int firsttime)
 {
 	if (!firsttime)
 	{
-		sprintf(logvar, "%s%ld", logvar, mess_id);
+		size_t len = strlen(logvar);
+		if (len < sizeof(logvar))
+			snprintf(logvar + len, sizeof(logvar) - len, "%ld", mess_id);
 		if (log_fp)
 		{
 			fclose(log_fp);
@@ -138,14 +140,16 @@ void open_log(int firsttime)
 		logging = 0;
 		if ((must_log = getpar(logvar) != 0))
 		{
-			sprintf(log_file, "%s%ld", log_file, mess_id);
+			len = strlen(log_file);
+			if (len < sizeof(log_file))
+				snprintf(log_file + len, sizeof(log_file) - len, "%ld", mess_id);
 			log_start = atol(getpar(logvar));
 		}
 	}
 	else
 	{
 		/* first time, top level */
-		logvar = "LOG\0            ";
+		snprintf(logvar, sizeof(logvar), "LOG");
 
 		if (at)
 		{ /* patch */

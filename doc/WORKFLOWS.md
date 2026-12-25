@@ -74,6 +74,15 @@ python3 tests/frontend/check.py --ack .obj/staging/bin/ack \
     --platform linux68k --runner qemu-m68k
 ```
 
+To build a subset of platforms without editing `Makefile`, pass `PLATS` directly
+and run tiered local suites with [`scripts/ack-test.py`](../scripts/ack-test.py):
+
+```sh
+make PLATS="em44 linuxarm" +compiler +em-interpreter
+python3 scripts/ack-test.py --suite arm --suite wasm
+make check-sanitize
+```
+
 The [release guide](RELEASING.md) explains package manifests, checksums,
 `ACKDIR`, host prerequisites and relocation evidence. Historical build notes
 are preserved in [README](../README).
