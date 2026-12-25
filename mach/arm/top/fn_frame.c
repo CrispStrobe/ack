@@ -148,9 +148,13 @@ bool armfn_has_loop(void)
 /* The bytes that a routine takes from the stack, or -1 */
 static int pops(const char *name)
 {
-	static const char *const none[] = {
-		".adf", ".sbf", ".mlf", ".dvf", ".ngf", ".cmf", ".cff", ".cif", ".cfi",
-		".cuf", ".cfu", 0
+	/* two operands with the size at the end, and conversions with both sizes */
+	static const char *const two[] = {
+		".mli", ".mlu", ".dvi", ".dvu", ".rmi", ".rmu",
+		".adf", ".sbf", ".mlf", ".dvf", ".cmf", 0
+	};
+	static const char *const one[] = {
+		".cff", ".cif", ".cuf", ".cfi", ".cfu", 0
 	};
 	int i;
 
@@ -164,9 +168,13 @@ static int pops(const char *name)
 		return 4;
 	if (strcmp(name, ".dvi") == 0 || strcmp(name, ".dvu") == 0)
 		return 8;
-	for (i = 0; none[i] != 0; i++)
-		if (strncmp(name, none[i], 4) == 0)
-			return 0;
+	for (i = 0; two[i] != 0; i++)
+		if (strncmp(name, two[i], 4) == 0 && (name[4] == '4' || name[4] == '8')
+		    && name[5] == '\0')
+			return 2 * (name[4] - '0');
+	for (i = 0; one[i] != 0; i++)
+		if (strncmp(name, one[i], 4) == 0)
+			return name[4] - '0';
 	return -1;
 }
 
