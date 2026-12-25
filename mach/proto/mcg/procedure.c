@@ -261,6 +261,7 @@ void procedure_compile(struct procedure* proc)
     update_graph_data();
     pass_split_critical_edges();
     update_graph_data();
+    mcg_verify_cfg("post-critical-edges");
 
     /* Passes from here on can't alter the BB graph without also updating prevs
      * and nexts (and then calling update_graph_data()). */
@@ -276,15 +277,18 @@ void procedure_compile(struct procedure* proc)
     print_blocks('5');
     pass_remove_dead_phis();
     pass_infer_types();
+    mcg_verify_ssa("post-ssa");
     print_blocks('6');
 
     pass_instruction_selector();
     print_hops('7');
     pass_find_phi_congruence_groups();
     pass_live_vreg_analysis();
+    mcg_verify_liveness("post-liveness");
     print_hops('8');
     pass_register_allocator();
     pass_add_prologue_epilogue();
+    mcg_verify_regalloc("post-regalloc");
     print_hops('9');
 
     emit_procedure(proc);

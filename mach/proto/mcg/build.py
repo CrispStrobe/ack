@@ -69,6 +69,7 @@ def build_mcg(self, name, arch, cflags=[], arch_cflags=None, srcs=[], deps: Targ
             "mach/proto/mcg/reg.c",
             "mach/proto/mcg/symbol.c",
             "mach/proto/mcg/treebuilder.c",
+            "mach/proto/mcg/verify.c",
         ]
         + mcg_hdrs
         + tables_h,
