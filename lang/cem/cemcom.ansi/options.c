@@ -201,8 +201,8 @@ next_option: /* to allow combined one-char options */
 						flt_dbl_bits = sz;
 						break;
 					case 'n': /* IEEE unordered C comparison runtime */
-						if (sz != 0 && sz != 1)
-							error("-Vn expects 0 or 1");
+						if (sz < 0 || sz > 2)
+							error("-Vn expects 0, 1 or 2");
 						else
 							flt_unordered_compare = sz;
 						break;

@@ -16,6 +16,8 @@
 	ldr	r7, [pc, #4]
 	adr	r1, adr_target
 	adr	r2, adr_target
+	ldr	r3, adr_target
+	ldr	r4, adr_target
 
 ! shifts, immediate and register forms
 	lsls	r0, r1, #3

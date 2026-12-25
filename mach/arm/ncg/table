@@ -80,6 +80,12 @@ register	= { GENREG exp;} 4 exp  .
 
 imS		= { GENREG reg; ADDR S; INT shift;} 4 
 			reg "," S "#" shift  .
+/* The high word of a word that was extended to eight bytes: the sign of reg,
+   or 0. The low word is always the next one on the stack, so mli 8 can see
+   that it has two words to multiply. */
+signword	= { GENREG reg; } 4
+			reg ",ASR#31" .
+zeroword	= { INT num; } 4 "#" num .
 regS		= { GENREG reg; ADDR S; GENREG sreg;} 4 
 			reg "," S " "sreg  .
 regind		= { GENREG reg; } 4 
@@ -175,7 +181,7 @@ address		= absolute + regind + regrel + regrelwb + regregrel +
                   regiSregrel + regiSregrelwb + regrSregrelwb +
 		  regminregrel + regminiSregrel + regminrSregrel +
 		  regregrelwb + regrelpi + regregrelpi + lb_local .
-REGcon		= GENREG + imS + regS + fitcon  .
+REGcon		= GENREG + imS + regS + fitcon + signword + zeroword .
 reglist		= reglist1 + reglist2 + reglist3 + reglist4 +
 		  lb_reglist1 + sp_reglist1 + lb_pc_reglist2 +
 		  regexp + REGlist1 .
@@ -294,6 +300,10 @@ ADR 		 REG+LINKREGISTER+GENREG:wo,
 LABEL  "" 	 label kills :cc 				cost(4,1) .
 
 MUL		 GENREG:wo, GENREG:ro, GENREG:ro		cost(4,6) .
+/* low word, high word, two factors */
+UMULL		 GENREG:wo, GENREG:wo, GENREG:ro, GENREG:ro	cost(4,6) .
+SMULL		 GENREG:wo, GENREG:wo, GENREG:ro, GENREG:ro	cost(4,6) .
+MLA		 GENREG:wo, GENREG:ro, GENREG:ro, GENREG:ro	cost(4,6) .
 
 /* Dummy instructions for ncgg procedures : lxx is logical operator,	*/ 
 /* mxx is conditional move, bxx is conditional branch, rxx is arith-	*/
@@ -865,27 +875,27 @@ pat lol lol ror stl	inreg($1)==reg_any && inreg($2)==reg_any &&
 /* code for *p++ and *p-- (integers) */
 pat lol lol adp stl loi $1==$2 && $2==$4 && $5==4 && near($3) &&
 			inreg($1)==reg_any
-kills GENREG
+kills regind, local %ind==$1
 uses VREG
 gen LDR %a, {regrelpi, regvar($1), $3}    		yields %a
 
 pat lol lol adp stl sti $1==$2 && $2==$4 && $5==4 && near($3) &&
 			inreg($1)==reg_any
 with GENREG
-kills GENREG
+kills address, local %ind==$1
 gen STR %1, {regrelpi, regvar($1), $3}
 
 /* code for *p++ and *p-- (bytes)*/
 pat lol lol adp stl loi $1==$2 && $2==$4 && $5==1 && near($3) &&
 			inreg($1)==reg_any
-kills GENREG
+kills regind, local %ind==$1
 uses VREG
 gen LDR_B %a, {regrelpi, regvar($1), $3}    		yields %a
 
 pat lol lol adp stl sti $1==$2 && $2==$4 && $5==1 && near($3) &&
 			inreg($1)==reg_any
 with GENREG
-kills GENREG
+kills address, local %ind==$1
 gen STR_B %1, {regrelpi, regvar($1), $3}
 
 pat lol lol adp stl	$1==$2 && $2==$4 && offset($3) && inreg($1)==reg_any
@@ -1499,13 +1509,44 @@ pat loc mlu $1<11 && $1>0 && $2==4	leaving loc $1
 
 pat mlu $1==4				leaving mli 4
 
-pat mli $1==8
-kills ALL				/* the libem routine pops its arguments */
-gen	BAL_L {label, ".mli8"}		yields R1 R0
+/* Eight bytes. Before ARMv6 the first factor may not be a register of the
+   result. */
+pat loc loc mli $1==0 && $2>0 && $3==8
+with exact GENREG signword
+uses VREG={const4, $2}, VREG, VREG
+gen	SMULL %b, %c, %1, %a		yields %c %b
+with exact GENREG zeroword
+uses VREG={const4, $2}, VREG, VREG
+gen	UMULL %b, %c, %1, %a		yields %c %b
+with GENREG GENREG
+uses VREG={const4, $2}, VREG
+gen	UMULL %b, R11, %1, %a
+	MLA %2, %a, %2, R11		yields %2 %b
 
-pat mlu $1==8
-kills ALL				/* the libem routine pops its arguments */
-gen	BAL_L {label, ".mlu8"}		yields R1 R0
+pat loc loc mli $1==0-1 && $2<0 && $3==8
+with exact GENREG signword
+uses VREG={const4, $2}, VREG, VREG
+gen	SMULL %b, %c, %1, %a		yields %c %b
+with GENREG GENREG			yields %2 %1
+					leaving loc $1 loc $2 mlu 8
+
+pat loc loc mlu $1==0 && $2>0 && $3==8	leaving loc $1 loc $2 mli 8
+
+pat mli $1==8
+with exact GENREG signword GENREG signword
+uses VREG, VREG
+gen	SMULL %a, %b, %1, %3		yields %b %a
+with exact GENREG zeroword GENREG zeroword
+uses VREG, VREG
+gen	UMULL %a, %b, %1, %3		yields %b %a
+with GENREG GENREG GENREG GENREG
+uses VREG
+gen	UMULL %a, R11, %1, %3
+	MLA R11, %1, %4, R11
+	MLA R11, %2, %3, R11
+	MOV %2, R11			yields %2 %a
+
+pat mlu $1==8				leaving mli 8
 
 pat dvu $1==4
 with STACK
@@ -1818,20 +1859,64 @@ gen CMP %4, %2
  *									*
  ************************************************************************/
 
-pat adf $1==4           leaving cal ".adf4" asp 4
-pat adf $1==8           leaving cal ".adf8" asp 8
-pat sbf $1==4           leaving cal ".sbf4" asp 4
-pat sbf $1==8           leaving cal ".sbf8" asp 8
-pat mlf $1==4           leaving cal ".mlf4" asp 4
-pat mlf $1==8           leaving cal ".mlf8" asp 8
-pat dvf $1==4           leaving cal ".dvf4" asp 4
-pat dvf $1==8           leaving cal ".dvf8" asp 8
-pat ngf $1==4           leaving cal ".ngf4"
-pat ngf $1==8           leaving cal ".ngf8"
-pat fif $1==4           leaving lor 1 cal ".fif4" asp 4
-pat fif $1==8           leaving lor 1 cal ".fif8" asp 4
-pat fef $1==4           leaving lor 1 adp 0-4 cal ".fef4"
-pat fef $1==8           leaving lor 1 adp 0-4 cal ".fef8"
+/* The routines take their arguments from the stack and leave the result in
+   registers, except .fif and .fef, which leave it on the stack. */
+pat adf $1==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".adf4"}		yields R0
+pat adf $1==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".adf8"}		yields R1 R0
+pat sbf $1==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".sbf4"}		yields R0
+pat sbf $1==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".sbf8"}		yields R1 R0
+pat mlf $1==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".mlf4"}		yields R0
+pat mlf $1==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".mlf8"}		yields R1 R0
+pat dvf $1==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".dvf4"}		yields R0
+pat dvf $1==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".dvf8"}		yields R1 R0
+pat ngf $1==4
+with REG
+uses reusing %1, REG
+gen	EOR %a, %1, {fitcon, 0x80000000}	yields %a
+pat ngf $1==8
+with REG REG
+uses reusing %2, REG
+gen	EOR %a, %2, {fitcon, 0x80000000}	yields %a %1
+pat fif $1==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".fif4"}
+pat fif $1==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".fif8"}
+pat fef $1==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".fef4"}
+pat fef $1==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".fef8"}
 
 /************************************************************************
  *									*
@@ -1951,15 +2036,13 @@ gen MOV %a, {imS, %1, "LSL", 24}
 
 /* Keep both words in the layout used by eight-byte stack operands. */
 pat loc loc cii $1==4 && $2==8
-with GENREG
-uses VREG
-gen MOV %a, {imS, %1, "ASR", 31}		yields %a %1
+with GENREG					yields {signword, %1} %1
 
 pat loc loc cii ($1==1 || $1==2) && $2==8
 					leaving loc $1 loc 4 cii loc 4 loc 8 cii
 
 pat loc loc cuu $1==4 && $2==8
-with REGcon				yields {const4, 0} %1
+with REGcon				yields {zeroword, 0} %1
 
 pat loc loc cuu $1==8 && $2==4
 with REGcon REGcon			yields %1
@@ -1975,20 +2058,79 @@ pat loc loc cii ($1 > 2)
 pat cui
 with address +REGcon address + REGcon
 
-pat loc loc cif	$1==4 && $2==4 leaving loc 4 cal ".cif4" asp 4
-pat loc loc cif	$1==4 && $2==8 leaving loc 4 cal ".cif8"
-
-pat loc loc cuf	$1==4 && $2==4 leaving loc 4 cal ".cuf4" asp 4
-pat loc loc cuf	$1==4 && $2==8 leaving loc 4 cal ".cuf8"
-
-pat loc loc cfi	leaving loc $1 loc $2 cal ".cfi" asp 8+($1-4)
-
-pat loc loc cfu	leaving loc $1 loc $2 cal ".cfu" asp 8+($1-4)
-
-pat loc loc cff	$1==8 && $2==4 leaving cal ".cff4" asp 4
-
-/* this one expects a 4 byte hole on the stack */
-pat loc loc cff	$1==4 && $2==8	leaving dup 4 cal ".cff8"
+/* .cSSDD converts from SS to DD bytes. */
+pat loc loc cif $1==4 && $2==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".cif44"}		yields R0
+pat loc loc cif $1==4 && $2==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".cif48"}		yields R1 R0
+pat loc loc cif $1==8 && $2==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".cif84"}		yields R0
+pat loc loc cif $1==8 && $2==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".cif88"}		yields R1 R0
+pat loc loc cuf $1==4 && $2==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".cuf44"}		yields R0
+pat loc loc cuf $1==4 && $2==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".cuf48"}		yields R1 R0
+pat loc loc cuf $1==8 && $2==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".cuf84"}		yields R0
+pat loc loc cuf $1==8 && $2==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".cuf88"}		yields R1 R0
+pat loc loc cfi $1==4 && $2==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".cfi44"}		yields R0
+pat loc loc cfi $1==4 && $2==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".cfi48"}		yields R1 R0
+pat loc loc cfi $1==8 && $2==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".cfi84"}		yields R0
+pat loc loc cfi $1==8 && $2==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".cfi88"}		yields R1 R0
+pat loc loc cfu $1==4 && $2==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".cfu44"}		yields R0
+pat loc loc cfu $1==4 && $2==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".cfu48"}		yields R1 R0
+pat loc loc cfu $1==8 && $2==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".cfu84"}		yields R0
+pat loc loc cfu $1==8 && $2==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".cfu88"}		yields R1 R0
+pat loc loc cff $1==8 && $2==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".cff84"}		yields R0
+pat loc loc cff $1==4 && $2==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".cff48"}		yields R1 R0
 
 pat ciu
 with address +REGcon address + REGcon
@@ -2430,8 +2572,14 @@ gen CMP %2, %1
 
 pat cmp						leaving cmu 4
 
-pat cmf $1==4	leaving cal ".cmf4" asp 8 lfr 4
-pat cmf $1==8	leaving cal ".cmf8" asp 16 lfr 4
+pat cmf $1==4
+with STACK
+kills ALL
+gen	BAL_L {label, ".cmf4"}		yields R0
+pat cmf $1==8
+with STACK
+kills ALL
+gen	BAL_L {label, ".cmf8"}		yields R0
 
 pat loc cms !defined($2)			leaving cms $1
 
@@ -2947,7 +3095,7 @@ gen move %1, {absolute, "_RegHp"}
 /* code for *p++ and *p-- (integers)*/
 pat lol dup adp stl loi $1==$4 && $2==4 && $5==4 && near($3) &&
 			inreg($1)!=reg_any
-kills GENREG
+kills address-(absolute+lb_local), lb_local %ind-4 < $1 && %ind+4 > $1
 uses VREG, VREG
 gen move {lb_local, $1}, %a
     LDR %b, {regrelpi, %a, $3}
@@ -2956,7 +3104,7 @@ gen move {lb_local, $1}, %a
 pat lol dup adp stl sti $1==$4 && $2==4 && $5==4 && near($3) &&
 			inreg($1)!=reg_any
 with GENREG
-kills GENREG
+kills address, local %ind==$1
 uses VREG
 gen move {lb_local,$1}, %a
     STR %1, {regrelpi, %a, $3}
@@ -2965,7 +3113,7 @@ gen move {lb_local,$1}, %a
 /* code for *p++ and *p-- (bytes)*/
 pat lol dup adp stl loi $1==$4 && $2==4 && $5==1 && near($3) &&
 			inreg($1)!=reg_any
-kills GENREG
+kills address-(absolute+lb_local), lb_local %ind-4 < $1 && %ind+4 > $1
 uses VREG, VREG
 gen move {lb_local, $1}, %a
     LDR_B %b, {regrelpi, %a, $3}
@@ -2974,7 +3122,7 @@ gen move {lb_local, $1}, %a
 pat lol dup adp stl sti $1==$4 && $2==4 && $5==1 && near($3) &&
 			inreg($1)!=reg_any
 with GENREG
-kills GENREG
+kills address, local %ind==$1
 uses VREG
 gen move {lb_local,$1}, %a
     STR_B %1, {regrelpi, %a, $3}

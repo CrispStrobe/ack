@@ -12,6 +12,7 @@ static int current_section = SECTION_UNKNOWN;
 struct constant
 {
     struct symbol* symbol; /* NULL if it has no label */
+    bool names_procedure;
     char* text;
     size_t length;
 };
@@ -96,7 +97,7 @@ static bool is_unused(struct constant* constant)
 {
     struct symbol* symbol = constant->symbol;
 
-    return symbol && !symbol->is_used && !symbol->is_exported
+    return symbol && !constant->names_procedure && !symbol->is_used && !symbol->is_exported
         && !data_label_referenced(symbol->name);
 }
 
@@ -174,6 +175,14 @@ static void hold_constant(bool is_ro)
 #endif
 }
 
+/* The word just written is the name of a procedure. cem's -F puts one in a
+ * constant of its own so that the linker looks for it. */
+void data_names_procedure(void)
+{
+    if (held)
+        held->names_procedure = true;
+}
+
 void data_write_constants(void)
 {
 	int i;
@@ -244,9 +253,9 @@ static void emit_header(int desired_section)
 static void writehex(arith data, int size)
 {
     if (data < 0)
-        emit("-0x%0*lx", size*2, -data); 
+        emit("-0x%0*llx", size*2, -(unsigned long long)data);
     else
-        emit("0x%0*lx", size*2, data);
+        emit("0x%0*llx", size*2, (unsigned long long)data);
 }
 
 void data_int(arith data, size_t size, bool is_ro)

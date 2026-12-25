@@ -25,6 +25,7 @@ and the checks are:
 Exit status: 0 all pass, 1 a test failed, 77 nothing could be tested (no
 built platform, or neither RP2040 engine is available).
 """
+import importlib.util
 import json
 import os
 import shutil
@@ -162,12 +163,123 @@ int main(void) {
 ]
 
 
+FLOAT_PRINT = r"""
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+double table[4] = { 1.0, -2.5, 3.25e3, 0.001 };
+
+static double limit(double x) { return x > 1e30 ? 1.25 : x; }
+
+/* d1 and d2 must survive the calls in between */
+static void live(double d0, int i)
+{
+    double d1 = d0, d2 = 1;
+
+    table[1] = limit(-(i ? table[i & 3] : d0) - 1);
+    printf("%g %g %g\n", d1, d2, table[1]);
+}
+
+int main(void)
+{
+    float f = 3.5f;
+
+    live(9.0, 0);
+    live(9.0, 2);
+    printf("%.3f %e %g\n", 3.14159, -12345.678, f / 3);
+    printf("%.4f %.4f %d\n", sqrt(2.0), exp(1.0), (int) (atof("2.75") * 4));
+    return 0;
+}
+"""
+FLOAT_TEXT = r"9 1 -10\n9 1 -3251\n3.142 -1.234568e+04 1.16667\n1.4142 2.7183 11\n"
+
+
+LONG_LONG = r"""
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+long long a[8] = { 0, 1, -1, 0x123456789abcdefLL, -0x7fffffffffffffffLL - 1,
+    0x7fffffffffffffffLL, 0x100000000LL, -1000000007LL };
+
+static unsigned sum;
+
+static void put(unsigned long long x)
+{
+    unsigned lo = x, hi = x >> 32;
+
+    sum = (sum << 5 | sum >> 27) * 9 + lo;
+    sum = (sum << 5 | sum >> 27) * 9 + hi;
+}
+
+static void two(long long x, long long y)
+{
+    unsigned long long u = x, v = y;
+    int n;
+
+    put(u + v); put(u - v); put(u * v); put(x & y); put(x | y); put(x ^ y);
+    put(~x); put(0 - u); put(x < y); put(u < v); put(x >= y); put(x == y);
+    put(!x); put(x ? 3 : 4); put((int) x); put((short) x); put((char) x);
+    for (n = 0; n < 64; n++) {
+        put(u << n); put(u >> n); put(x >> n);
+    }
+    put(u << 1); put(u << 31); put(u << 32); put(u << 33); put(u << 63);
+    put(u >> 1); put(u >> 31); put(u >> 32); put(u >> 33); put(u >> 63);
+    put(x >> 1); put(x >> 31); put(x >> 32); put(x >> 33); put(x >> 63);
+    if (y) {
+        put(u / v); put(u % v);
+        if (y != -1) {
+            put(x / y); put(x % y);
+        }
+    }
+}
+
+int main(void)
+{
+    int i, j;
+    long long x;
+
+    for (i = 0; i < 8; i++)
+        for (j = 0; j < 8; j++)
+            two(a[i], a[j]);
+    printf("%08x %lld %llu %llx\n", sum, a[4], a[2], a[3]);
+    printf("%d %24lld|%-24lld|%+lld %ld\n", 7, a[3], a[7], a[6], -8L);
+#ifdef FLOATING
+    printf("%.1f %g\n", (double) a[6], (double) (unsigned long long) a[2]);
+#endif
+    x = strtoll("-9000000000", NULL, 10);
+    printf("%lld ", x);
+    if (sscanf("123456789012", "%lld", &x) != 1)
+        return 1;
+    printf("%" PRId64 " %d\n", x, (int) (llabs(a[7]) % 1000));
+    return 0;
+}
+"""
+LONG_FLOATS = r"4294967296.0 1.84467e+19\n"
+LONG_TEXT = (r"bae3473a -9223372036854775808 18446744073709551615 123456789abcdef\n"
+             r"7        81985529216486895|-1000000007             |+4294967296 -8\n"
+             r"%s-9000000000 123456789012 7\n")
+
+
+def arm_programs():
+    """The C programs of the ARM suite and their output, but for floats (above),
+    args (it has its own read()) and signals (there are none)."""
+    spec = importlib.util.spec_from_file_location(
+        "arm_run", os.path.join(ROOT, "mach/arm/tests/run.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [(name, os.path.join(ROOT, "mach/arm/tests", source), text)
+            for name, source, text in module.PROGRAMS
+            if source.endswith(".c") and name not in ("floats", "nan-order", "args", "signals")]
+
+
 def assemble_and_link(t, src_text, objdir, code_ext):
     """src already assembled to a .s or .m in objdir; returns the .out path."""
     src = os.path.join(objdir, "t." + code_ext)
     o = os.path.join(objdir, "t.o")
     out = os.path.join(objdir, "t.out")
-    r = run([t.asm, "-o", o, src])
+    r = run([t.asm, "-", "-o", o, src])
     if r.returncode:
         return None, r.stdout.decode(errors="replace")
     r = run([t.led] + ldflags() + ["-o", out, t.libs()[0], o]
@@ -213,8 +325,9 @@ def uf2_decode(data):
     return bytes(img.get(a, 0) for a in range(lo, hi)), lo, fam
 
 
-def verify_run(t, name, uf2, engine, want_status, want_text):
-    rr = run(["node", t.runner, "--uf2", uf2, "--engine", engine, "--json"])
+def verify_run(t, name, uf2, engine, want_status, want_text, steps=5000000):
+    rr = run(["node", t.runner, "--uf2", uf2, "--engine", engine, "--json",
+              "--max-steps", str(steps)])
     try:
         import json
         rep = json.loads(rr.stdout.decode())
@@ -318,6 +431,39 @@ def main():
         fail("basic", r.stdout.decode(errors="replace").strip())
     else:
         verify_run(t, "basic", uf2, engine, 0, "BASIC OK\\n")
+
+    # Floating point: every operation against sums from IEEE hardware, values
+    # that live across operations, and the C library's conversions.
+    floats = os.path.join(tmp, "float-print.c")
+    with open(floats, "w") as f:
+        f.write(FLOAT_PRINT)
+    longs = os.path.join(tmp, "long-long.c")
+    with open(longs, "w") as f:
+        f.write(LONG_LONG)
+    operations = os.path.join(ROOT, "mach/arm/tests/floats.c")
+    for name, source, flags, want_text in (
+            ("floats", operations, ["-DSHORT"], ""),
+            ("nan-order", os.path.join(ROOT, "mach/arm/tests/nan-order.c"), [], ""),
+            ("float-print", floats, [], FLOAT_TEXT),
+            ("long-long", longs, [], LONG_TEXT % ""),
+            ("long-long-float", longs, ["-DFLOATING"], LONG_TEXT % LONG_FLOATS)):
+        for level in ("-O0", "-O4"):
+            uf2 = os.path.join(tmp, name + level + ".uf2")
+            r = run([compiler, "-mrp2040", level] + flags + ["-o", uf2, source],
+                    cwd=tmp, env=ackenv)
+            if r.returncode:
+                fail(name + level, r.stdout.decode(errors="replace").strip())
+            else:
+                verify_run(t, name + level, uf2, engine, 0, want_text, 50000000)
+
+    for name, source, want_text in arm_programs():
+        uf2 = os.path.join(tmp, "arm-" + name + ".uf2")
+        r = run([compiler, "-mrp2040", "-O4", "-o", uf2, source], cwd=tmp, env=ackenv)
+        if r.returncode:
+            fail("arm/" + name, r.stdout.decode(errors="replace").strip())
+        else:
+            verify_run(t, "arm/" + name, uf2, engine, 0,
+                       want_text.replace("\\", "\\\\").replace("\n", "\\n"), 200000000)
 
     # Independent known answer from pico-sdk pad_checksum -s 0xffffffff.
     crc_fixture = os.path.join(tmp, "boot2-rom-seed.bin")

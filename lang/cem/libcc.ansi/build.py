@@ -7,6 +7,8 @@ I51_PLATS = {"stc12", "stc15", "stc15w", "stc89", "mcs51"}
 
 # Platforms with a bounded C library: integers only, console output, no files,
 # input, heap or time. Everything outside this list is left out of libc.a.
+# printf and scanf with float conversions in a library of their own, too
+THUMB_PLATS = {"rp2040", "mps2an385", "stm32f1", "stm32f2", "stm32f4", "microbit1"}
 BOUNDED_PLATS = {"atmega328p"}
 BOUNDED_LIBC = {
     f"./{directory}/{name}"
@@ -293,6 +295,32 @@ for plat in PLATS:
                 ],
                 cflags=["-DACKCONF_WANT_STDIO_FLOAT=1"],
                 deps=["lang/cem/libcc.ansi/headers"],
+            )
+        }
+    elif plat in THUMB_PLATS:
+        # The same, with the ordinary formatter: the one with float
+        # conversions has the name _doprnt_flt as well, so it is linked
+        # instead of the small one from libc.a.
+        fp = {
+            f"$(PLATIND)/{plat}/libfp.a": ackclibrary(
+                name=f"libfp_{plat}",
+                plat=plat,
+                srcs=[
+                    "./core/printf/doprnt.c",
+                    "./core/printf/doprnt.h",
+                    "./core/printf/llref.c",
+                    "./core/printf/doprntll.c",
+                    "./core/printf/fltpr.c",
+                    "./core/scanf/doscan.c",
+                    "./core/scanf/doscan.h",
+                    "./core/stdlib/ecvt.c",
+                    "./core/stdlib/ext_fmt.h",
+                ],
+                cflags=["-DFLOAT_LIBRARY"],
+                deps=[
+                    "lang/cem/libcc.ansi/headers",
+                    "./core/printf/doprnt.c",  # doprntll.c includes it
+                ],
             )
         }
 

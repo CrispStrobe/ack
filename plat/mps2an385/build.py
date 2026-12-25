@@ -31,6 +31,7 @@ export(
     items={
         "$(PLATDEP)/mps2an385/as$(EXT)": ".+as",
         "$(PLATDEP)/mps2an385/mcg$(EXT)": ".+mcg",
+        "$(PLATDEP)/mps2an385/top$(EXT)": "mach/thumb+top",
         "$(PLATIND)/descr/mps2an385": "./descr",
     },
 )

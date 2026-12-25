@@ -232,4 +232,11 @@ extern void init_vars(void);
 
 extern void error(const char* string1, ...);
 extern void werror(const char* string1, ...);
-extern void fatal(char* s);
+#ifndef NORETURN
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#define NORETURN _Noreturn
+#else
+#define NORETURN
+#endif
+#endif
+extern NORETURN void fatal(char* s);

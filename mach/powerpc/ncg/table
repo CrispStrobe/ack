@@ -237,6 +237,9 @@ TOKENS
 	CONDL_RR           = { GPR reg1; GPR reg2; }  4.
 	COND_FS            = { FSREG reg1; FSREG reg2; } 4.
 	COND_FD            = { FREG reg1; FREG reg2; }   4.
+	/* the same, with a NaN as greater */
+	COND_FSN           = { FSREG reg1; FSREG reg2; } 4.
+	COND_FDN           = { FREG reg1; FREG reg2; }   4.
 
 	XEQ                = { GPR reg; }             4.
 	XNE                = { GPR reg; }             4.
@@ -344,6 +347,7 @@ INSTRUCTIONS
     cmplw         GPR:ro, GPR:ro kills :cc.
   cmpli           CR:wo, CONST:ro, GPR:ro, CONST:ro kills :cc.
     cmplwi        GPR:ro, CONST:ro kills :cc.
+  cror            CONST:ro, CONST:ro, CONST:ro kills :cc.
   divw            GPR:wo, GPR:ro, GPR:ro cost(4, 23).
   divwu           GPR:wo, GPR:ro, GPR:ro cost(4, 23).
   eqv             GPR:wo, GPR:ro, GPR:ro.
@@ -708,6 +712,18 @@ MOVES
 	from COND_FD to GPR
 		gen
 			fcmpo cr0, %1.reg1, %1.reg2
+			mfcr %2
+
+	from COND_FSN to GPR
+		gen
+			fcmpo cr0, %1.reg1, %1.reg2
+			cror {C, 1}, {C, 1}, {C, 3}
+			mfcr %2
+
+	from COND_FDN to GPR
+		gen
+			fcmpo cr0, %1.reg1, %1.reg2
+			cror {C, 1}, {C, 1}, {C, 3}
 			mfcr %2
 
 	/* Given a copy of cr0 in %1.reg, extract a condition bit
@@ -2380,11 +2396,12 @@ PATTERNS
 
 	/* When a or b is NaN, then a < b, a <= b, a > b, a >= b
 	 * should all be false.  We can't make them false, because
-	 *  - EM's _cmf_ is only for ordered comparisons.
-	 *  - The peephole optimizer assumes (a < b) == !(a >= b).
+	 * the peephole optimizer assumes (a < b) == !(a >= b).
 	 *
-	 * We do make a == b false and a != b true, by checking the
-	 * eq (equal) bit or un (unordered) bit in cr0.
+	 * So a is greater then: a < b, a <= b and a == b are false.
+	 * The C compiler makes b < a of a > b (-Vn2 in descr).  The
+	 * un (unordered) bit in cr0 is added to the gt (greater) bit
+	 * where that one is tested.
 	 */
 
 	pat cmf $1==4                      /* Compare single */
@@ -2406,7 +2423,7 @@ PATTERNS
 
 	pat cmf tgt $1==4                  /* Single second > top */
 		with FSREG FSREG
-			uses REG={COND_FS, %2, %1}
+			uses REG={COND_FSN, %2, %1}
 			yields {XGT, %a}
 
 	pat cmf tge $1==4                  /* Single second >= top */
@@ -2421,7 +2438,7 @@ PATTERNS
 
 	pat cmf tle $1==4                  /* Single second <= top */
 		with FSREG FSREG
-			uses REG={COND_FS, %2, %1}
+			uses REG={COND_FSN, %2, %1}
 			yields {XLE, %a}
 
 	proc cmf4zxx example cmf zeq
@@ -2430,13 +2447,20 @@ PATTERNS
 				fcmpo cr0, %2, %1
 				bxx* {LABEL, $2}
 
+	proc cmf4gxx example cmf zgt
+		with FSREG FSREG STACK
+			gen
+				fcmpo cr0, %2, %1
+				cror {C, 1}, {C, 1}, {C, 3}
+				bxx* {LABEL, $2}
+
 	/* Pop 2 singles, branch if... */
 	pat cmf zeq $1==4    call cmf4zxx("beq")
 	pat cmf zne $1==4    call cmf4zxx("bne")
-	pat cmf zgt $1==4    call cmf4zxx("bgt")
+	pat cmf zgt $1==4    call cmf4gxx("bgt")
 	pat cmf zge $1==4    call cmf4zxx("bge")
 	pat cmf zlt $1==4    call cmf4zxx("blt")
-	pat cmf zle $1==4    call cmf4zxx("ble")
+	pat cmf zle $1==4    call cmf4gxx("ble")
 
 	pat loc loc cff $1==4 && $2==8     /* Convert single to double */
 		with FSREG
@@ -2557,7 +2581,7 @@ PATTERNS
 
 	pat cmf tgt $1==8                  /* Double second > top */
 		with FREG FREG
-			uses REG={COND_FD, %2, %1}
+			uses REG={COND_FDN, %2, %1}
 			yields {XGT, %a}
 
 	pat cmf tge $1==8                  /* Double second >= top */
@@ -2572,7 +2596,7 @@ PATTERNS
 
 	pat cmf tle $1==8                  /* Double second <= top */
 		with FREG FREG
-			uses REG={COND_FD, %2, %1}
+			uses REG={COND_FDN, %2, %1}
 			yields {XLE, %a}
 
 	proc cmf8zxx example cmf zeq
@@ -2581,13 +2605,20 @@ PATTERNS
 				fcmpo cr0, %2, %1
 				bxx* {LABEL, $2}
 
+	proc cmf8gxx example cmf zgt
+		with FREG FREG STACK
+			gen
+				fcmpo cr0, %2, %1
+				cror {C, 1}, {C, 1}, {C, 3}
+				bxx* {LABEL, $2}
+
 	/* Pop 2 doubles, branch if... */
 	pat cmf zeq $1==8    call cmf8zxx("beq")
 	pat cmf zne $1==8    call cmf8zxx("bne")
-	pat cmf zgt $1==8    call cmf8zxx("bgt")
+	pat cmf zgt $1==8    call cmf8gxx("bgt")
 	pat cmf zge $1==8    call cmf8zxx("bge")
 	pat cmf zlt $1==8    call cmf8zxx("blt")
-	pat cmf zle $1==8    call cmf8zxx("ble")
+	pat cmf zle $1==8    call cmf8gxx("ble")
 
 	/* Convert double to single */
 	/*   reg_float pattern must be first, or it goes unused! */

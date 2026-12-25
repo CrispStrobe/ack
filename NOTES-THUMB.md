@@ -541,19 +541,63 @@ result in r0, called from the table with `corrupted(volatile)`):
     emops.s    .and .ior .xor .com .cms .set .inn   EM set operations on the
                                          EM stack, .bls4-style .los4/.sts4,
                                          .trap_ecase
-    notimp.s   .notimp                   the floating-point trap
+    notimp.s   .notimp                   the trap for 8-byte division
+    fp*.s                                floating point, see below
 
 Measured, on qemu:
 
     $A/mach/thumb/+as/as -o /tmp/divu.o mach/thumb/libem/divu.s
     ... 100 / 7 -> exit 14, 100 % 7 -> exit 2
 
-Floating point is *not* implemented.  `ADDF.D`, `SUBF.D`, `MULF.D`, `DIVF.D`,
-`NEGF.D`, `COMPAREF.I`, `COMPARED.I` and the int<->double conversions are
-patterns that call `.notimp`, whose body is `bkpt 0x1f` followed by a loop:
-a program that uses floats compiles and links but stops at a known
-instruction instead of computing garbage.  `doc/THUMB-FEASIBILITY.md` places
-soft float in T-S4; this is the honest interim state.
+Floating point (`mach/thumb/libem/fp*.s`) is IEEE single and double precision
+in ARMv6-M instructions, rounded to nearest with ties to even. Subnormal
+numbers, infinities and quiet NaNs work and nothing traps. A conversion to an
+integer that does not fit gives the nearest integer, and 0 for a NaN. `cmf`
+gives one of three answers, so a comparison with a NaN counts as greater;
+`==` and `!=` are right.
+
+    operands    r0 and r1 (float), r1:r0 and r3:r2 (double); result r0 or r1:r0
+    changes     r0-r3 and r12; `.fif` and `.fef` work on the EM stack
+    names       .adf .sbf .mlf .dvf .cmf with 4 or 8, conversions .cSSDD:
+                .cif48 makes a double of an integer
+
+A program links only the routines it uses; all of them together are 2.4 KB.
+Average instructions of one call with random operands, next to the library of
+gcc for the Cortex-M0+:
+
+| | + | - | * | / | < | from int | to int |
+|---|---|---|---|---|---|---|---|
+| double, ACK | 128 | 133 | 203 | 622 | 48 | 58 | 32 |
+| double, gcc | 154 | 159 | 338 | 649 | 76 | 56 | 50 |
+| float, ACK | 88 | 92 | 95 | 251 | 32 | 54 | 21 |
+| float, gcc | 90 | 96 | 132 | 375 | 46 | 57 | 31 |
+
+A double and an 8-byte integer use the same register pairs under two names
+(`r2r3` and `r2r3_l`). Each must name the other one as an alias, or the
+register allocator puts two values in one pair.
+
+All register moves of one step are made by `platform_moves()`, a word at a
+time (`PLATFORM_PARALLEL_MOVES`, as on the AVR). The swaps in
+`pass_registerallocator.c` go wrong when an int and a pair that contains its
+register change places.
+
+`printf` and `scanf` with `%e`, `%f` and `%g` are in `libfp.a`. A program links
+them if one of its files passes a floating value, or a pointer to one, to a
+variadic function (`cem -F`); `ack -fp` links them in any case, `-nofp` never.
+Without them, a program that prints an integer has 7.8 KB on the STM32F4; with
+them, 19.6 KB.
+
+### `long long`
+
+C has 8-byte integers, aligned to 4 bytes. The helpers for multiplication,
+division, shifts and conversions are in `mach/thumb/libem/ll*.s`; the rest is
+inline. A division by zero gives 0, as for `int`.
+
+`printf` and `scanf` know `%lld` only in a program that needs it. `cem -F`
+refers to `_doprnt_ll` in a file that passes a `long long` to a variadic
+function, and `libfp.a` then supplies a formatter without floating point (9.1 KB
+on the STM32F4), or the one with it if the program prints floating values too.
+The order of the members in `libfp.a` decides this; see `core/printf/doprnt.c`.
 
 ### Sweep
 
@@ -650,7 +694,43 @@ it.  The open items, in the order they block things:
    the platform (which is also why `plat/mps2-an385` is not yet in the Makefile
    PLATS list used for the driver-based builds).
 2. Branch relaxation for `b` beyond +/-2046 bytes (three library files).
-3. Float: the patterns exist and trap; a soft-float library would replace
-   `.notimp`.
-4. `.los4`/`.sts4`/set operations are implemented but untested on qemu; only
+3. `.los4`/`.sts4`/set operations are implemented but untested on qemu; only
    `.bls4` is exercised (by `structs`).
+
+## 22. The optimizer after the code generator (`mach/thumb/top`)
+
+`ack -O` runs `mach/thumb/top` between `mcg` and `as` (phase `asopt` in the six
+Cortex-M descriptors). It is a program of its own, not a table for
+`mach/proto/top`, because it needs whole functions. The code generator writes
+each pattern as if nothing else existed; the optimizer
+
+- turns `bl` to a label of the same function into `b` or a condition, orders the
+  blocks so that most jumps disappear, and uses `bl` or a skipped jump only for
+  a label that is too far away;
+- puts addresses into the loads and stores, relative to `r7`, `sp` or another
+  register that is already there;
+- removes copies, comparisons, spills and constants that are not needed;
+- drops the frame pointer, and `lr` in a function without calls, if everything
+  on the stack can be reached from `sp`;
+- collects the constants in pools after a jump, each once per pool. The
+  assembler has `ldr rd, label` for that.
+
+Rules that must hold:
+
+- Only a function with mcg's comment `! locals_size` is changed. One with a line
+  that `thumb.c` does not know is copied as it came.
+- Loads and stores of variables are never removed, doubled or reordered: the
+  assembly does not say which ones are volatile. Spill slots are different: only
+  mcg knows of them, and the comments say where they are.
+- A helper that mcg calls with values on the stack must be known to `popped()`
+  in `flow.c`; for any other the optimizer does not know where `sp` is after the
+  call, and keeps the frame pointer. `.bls4` removes three words, `.fef8` leaves
+  one more than it got.
+- A new helper with an argument in another register than `r0`-`r3`, or one that
+  does not keep `r4`, `r5` and `r7`, needs a change in `masks()`.
+- `setjmp()` finds the frame of its caller through the saved `r7`. Its caller has
+  a label whose address is used, and so keeps its frame pointer.
+
+`tests/mach-thumb/run-tests.py` has small functions with the expected result
+(`top/...`); the C programs of the ARM suite run on the Pico simulator in
+`tests/rp2040/run-tests.py`.

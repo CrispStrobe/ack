@@ -476,20 +476,39 @@ void th_ltorg(void)
 	th_npending = 0;
 }
 
+/* A word of this section up to 1020 bytes after the instruction. */
+static int th_pc_word(expr_t e, const char *what)
+{
+	int t = e.typ & S_TYP;
+	int off = (int)e.val - (((int)DOTVAL + 4) & ~3);
+
+	if (pass != PASS_3)
+		return 0;
+	if (t != S_ABS && t != DOTTYP) {
+		serror("thumb: %s: the label must be in this section", what);
+		return 0;
+	}
+	if (off < 0 || off > 1020 || (off & 3)) {
+		serror("thumb: %s target out of range (0..1020, word aligned)", what);
+		return 0;
+	}
+	return off >> 2;
+}
+
 void th_adr(expr_t e, int rd)
 {
-	int imm8 = 0;
-
 	th_low(rd, "adr");
-	if (pass == PASS_3) {
-		int off = (int)e.val - (((int)DOTVAL + 4) & ~3);
+	th_emit16(0xa000 | (rd << 8) | th_pc_word(e, "adr"));
+}
 
-		if (off < 0 || off > 1020 || (off & 3))
-			serror("thumb: adr target out of range (0..1020, word aligned)");
-		else
-			imm8 = off >> 2;
+void th_ldr_label(int mnem, int rd, expr_t e)
+{
+	if (mnem != 0) {
+		serror("thumb: only ldr has the form with a label");
+		return;
 	}
-	th_emit16(0xa000 | (rd << 8) | imm8);
+	th_low(rd, "ldr");
+	th_emit16(0x4800 | (rd << 8) | th_pc_word(e, "ldr"));
 }
 
 /* ---------- stack, hints and system ---------- */

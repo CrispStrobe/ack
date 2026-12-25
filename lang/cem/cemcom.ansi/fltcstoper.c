@@ -25,7 +25,8 @@
 extern int ResultKnown;
 
 int flt_dbl_bits; /* 0: IEEE */
-int flt_unordered_compare; /* -Vn1: C runtime comparison helpers available */
+int flt_unordered_compare; /* -Vn1: C runtime comparison helpers available;
+			    * -Vn2: cmf gives a positive value if one is a NaN */
 
 void fltcstround(struct expr* expr)
 {

@@ -9,6 +9,47 @@ typedef int sig_atomic_t;
 #define SIG_DFL ((sighandler_t) 0)            /* Default action.  */
 #define SIG_IGN ((sighandler_t) 1)            /* Ignore signal.  */
 
+#ifdef __mips
+
+/* MIPS has numbers of its own; see below for the meaning. */
+
+#define SIGHUP          1
+#define SIGINT          2
+#define SIGQUIT         3
+#define SIGILL          4
+#define SIGTRAP         5
+#define SIGABRT         6
+#define SIGIOT          6
+#define SIGEMT          7
+#define SIGFPE          8
+#define SIGKILL         9
+#define SIGBUS          10
+#define SIGSEGV         11
+#define SIGSYS          12
+#define SIGPIPE         13
+#define SIGALRM         14
+#define SIGTERM         15
+#define SIGUSR1         16
+#define SIGUSR2         17
+#define SIGCLD          SIGCHLD
+#define SIGCHLD         18
+#define SIGPWR          19
+#define SIGWINCH        20
+#define SIGURG          21
+#define SIGPOLL         SIGIO
+#define SIGIO           22
+#define SIGSTOP         23
+#define SIGTSTP         24
+#define SIGCONT         25
+#define SIGTTIN         26
+#define SIGTTOU         27
+#define SIGVTALRM       28
+#define SIGPROF         29
+#define SIGXCPU         30
+#define SIGXFSZ         31
+
+#else
+
 #define SIGHUP          1       /* Hangup (POSIX).  */
 #define SIGINT          2       /* Interrupt (ANSI).  */
 #define SIGQUIT         3       /* Quit (POSIX).  */
@@ -45,13 +86,21 @@ typedef int sig_atomic_t;
 #define SIGSYS          31      /* Bad system call.  */
 #define SIGUNUSED       31
 
+#endif
+
 #define _NSIG           32      /* Biggest signal number + 1
                                    (not including real-time signals).  */
 
 /* sigprocmask */
+#ifdef __mips
+#define SIG_BLOCK       1
+#define SIG_UNBLOCK     2
+#define SIG_SETMASK     3
+#else
 #define SIG_BLOCK       0
 #define SIG_UNBLOCK     1
 #define SIG_SETMASK     2
+#endif
 typedef unsigned long sigset_t;
 
 /* sa_flags */

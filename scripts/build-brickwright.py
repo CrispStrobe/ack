@@ -13,6 +13,20 @@ import sys
 from brickwright_provenance import BUILD_PRODUCTS, sha256, source_metadata, staged_inventory
 
 
+def platform_arguments(source, build, parser):
+    """Arguments of make for the two platforms. The Makefile of the consumer pin
+    refuses PLATS on the command line: such a source gets a copy to use."""
+    makefile = (source / "Makefile").read_text()
+    if "Don't set PLATS on the command line" not in makefile:
+        return ["PLATS=msdos86 cpm"]
+    makefile, count = re.subn(r"^PLATS = all$", "PLATS = msdos86 cpm", makefile,
+                              flags=re.MULTILINE)
+    if count != 1:
+        parser.error("upstream PLATS configuration changed; review before building")
+    (build / "Makefile").write_text(makefile)
+    return ["-f", ".obj/brickwright/Makefile"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parents[1],
@@ -39,7 +53,7 @@ def main():
     receipt_path = staging / "share" / "ack" / "brickwright-build.json"
     receipt_path.unlink(missing_ok=True)
     # PREFIX must name staging: the installed driver locates its other tools here.
-    command = ["make", "PLATS=msdos86 cpm", "OBJ=.obj/brickwright",
+    command = ["make"] + platform_arguments(source, build, parser) + ["OBJ=.obj/brickwright",
                "DEFAULT_PLATFORM=msdos86", "PREFIX=" + str(staging), "LUA=" + lua,
                "PYTHON=" + sys.executable, "NINJA=ninja -j" + str(args.jobs), "+compiler"]
     # Preserve the host temporary-directory policy. In particular, do not point

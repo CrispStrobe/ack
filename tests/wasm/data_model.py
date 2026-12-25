@@ -121,7 +121,7 @@ class DescriptorControls(unittest.TestCase):
 
     def test_new_frontend_flags_fail_instead_of_silently_using_old_layout(self):
         for flags in ("-Vi2.2", "-Vq8", "-Vrqq8.4", "-Vrq8.4q8.4", "-Vm53",
-                      "-Vrq{missing}.4", "-Vrq{q?}.4", "-Vrq8.4n2", "-V", "-ansi"):
+                      "-Vrq{missing}.4", "-Vrq{q?}.4", "-Vrq8.4n3", "-V", "-ansi"):
             with self.subTest(flags=flags), fixture() as (root, path):
                 path.write_text(path.read_text().replace("-Vrq{q}.{qa}n1", flags))
                 with self.assertRaises(ValueError):

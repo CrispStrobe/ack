@@ -9,7 +9,8 @@ static struct ir** stack;
 struct jumptable
 {
 	struct basicblock* defaulttarget;
-	IMAPOF(struct basicblock) targets;
+	struct jumpcase { arith value; struct basicblock* target; }* cases;
+	int count;
 };
 
 static struct ir* convert(struct ir* src, int srcsize, int destsize, int opcode);
@@ -272,11 +273,23 @@ static struct ir* compare(struct ir* left, struct ir* right,
         );
 }
 
-/* Besides a word, a switch may have a long as its selector if words are
- * shorter. Longer values do not fit the case values of a jump table. */
+#ifdef MCGG_OPTION_GTO_KEEPS_RESULT
+/* Is there a function result here? See pass_returnvalues.c. */
+static bool follows_call(void)
+{
+    int i = current_bb->irs.count;
+
+    while (i > 0 && current_bb->irs.item[i - 1]->opcode == IR_STACKADJUST)
+        i--;
+    return i > 0 && current_bb->irs.item[i - 1]->opcode == IR_CALL;
+}
+#endif
+
+/* A switch has a word or two words as its selector. */
 static bool is_selector_size(int size)
 {
-    return size == EM_wordsize || (EM_wordsize == 2 && size == 4);
+    return size == EM_wordsize
+        || (size == 2 * EM_wordsize && size <= (int)sizeof(arith));
 }
 
 static struct ir* store(int size, struct ir* address, int offset, struct ir* value)
@@ -1350,7 +1363,7 @@ static void insn_ivalue(int opcode, arith value)
         case op_csa:
         {
             if (!is_selector_size(value))
-                fatal("csa selector must be one EM word, or a long");
+                fatal("csa selector must be one or two EM words");
             /* The descriptor address is pointer-sized; the selector is not. */
             struct ir* descriptor = pop(EM_pointersize);
             struct ir* targetvalue = appendir(pop(value));
@@ -1371,7 +1384,7 @@ static void insn_ivalue(int opcode, arith value)
         case op_csb:
         {
             if (!is_selector_size(value))
-                fatal("csb selector must be one EM word, or a long");
+                fatal("csb selector must be one or two EM words");
             struct ir* descriptor = pop(EM_pointersize);
             struct ir* targetvalue = appendir(pop(value));
             struct jumptable jumptable = {};
@@ -1697,6 +1710,26 @@ static void insn_lvalue(int opcode, const char* label, arith offset)
 
         case op_gto:
         {
+#ifdef MCGG_OPTION_GTO_KEEPS_RESULT
+            /* longjmp() has put its result in the function result area: a
+             * register, which must survive the loads. */
+            if (follows_call())
+            {
+                struct ir* result = appendir(new_ir0(IR_GETRET, EM_wordsize));
+                struct ir* fp = appendir(load(EM_pointersize,
+                    address_of_external(label, offset), EM_pointersize*2));
+                struct ir* sp = appendir(load(EM_pointersize,
+                    address_of_external(label, offset), EM_pointersize*1));
+                struct ir* pc = appendir(load(EM_pointersize,
+                    address_of_external(label, offset), 0));
+
+                appendir(new_ir1(IR_SETFP, EM_pointersize, fp));
+                appendir(new_ir1(IR_SETSP, EM_pointersize, sp));
+                appendir(new_ir1(IR_SETRET, EM_wordsize, result));
+                appendir(new_ir1(IR_JUMP, 0, pc));
+                break;
+            }
+#endif
             appendir(
                 new_ir1(
                     IR_SETFP, EM_pointersize,
@@ -1882,10 +1915,19 @@ static struct basicblock* parse_case_target(struct em* em)
 	return NULL;
 }
 
+static void add_case(struct jumptable* table, arith value, struct basicblock* target)
+{
+	table->cases = realloc(table->cases, (table->count + 1) * sizeof(*table->cases));
+	if (!table->cases)
+		fatal("out of memory for a switch");
+	table->cases[table->count].value = value;
+	table->cases[table->count++].target = target;
+}
+
 static void parse_csa(struct basicblock* data_bb, struct jumptable* table)
 {
 	struct em* em;
-	int lowerbound;
+	arith lowerbound;
 	int count;
 	int i;
 
@@ -1920,7 +1962,7 @@ static void parse_csa(struct basicblock* data_bb, struct jumptable* table)
 		em = data_bb->ems.item[3 + i];
 		target = parse_case_target(em);
 		if (target)
-			imap_put(&table->targets, lowerbound+i, target);
+			add_case(table, lowerbound + i, target);
 	}
 }
 
@@ -1949,7 +1991,7 @@ static void parse_csb(struct basicblock* data_bb, struct jumptable* table)
 
 	for (i=0; i<count; i++)
 	{
-		int value;
+		arith value;
 		struct basicblock* target;
 
 		em = data_bb->ems.item[2 + i*2];
@@ -1960,7 +2002,7 @@ static void parse_csb(struct basicblock* data_bb, struct jumptable* table)
 		em = data_bb->ems.item[3 + i*2];
 		target = parse_case_target(em);
 		if (target)
-			imap_put(&table->targets, value, target);
+			add_case(table, value, target);
 	}
 }
 
@@ -1969,17 +2011,23 @@ static void emit_jumptable(struct ir* targetvalue, int size, struct jumptable* j
 	int i;
 
 	materialise_stack();
-	for (i=0; i<jumptable->targets.count; i++)
+	for (i=0; i<jumptable->count; i++)
 	{
-		int value = jumptable->targets.item[i].left;
-		struct basicblock* target = jumptable->targets.item[i].right;
+		arith value = jumptable->cases[i].value;
+		struct basicblock* target = jumptable->cases[i].target;
+		struct ir* constant = new_constir(size, value);
 		struct basicblock* nextblock = bb_get(NULL);
+
+		/* An instruction has only a word of a constant. */
+		if (size == 8 && value != (int32_t)value)
+			constant = new_ir2(IR_FROMIPAIR, size,
+				new_wordir((int32_t)value), new_wordir((int32_t)((int64_t)value >> 32)));
 
 		array_append(&current_proc->blocks, nextblock);
 		appendir(
 			new_ir2(
 				IR_CJUMPEQ, 0,
-				compare(targetvalue, new_constir(size, value), size, IR_COMPARESI),
+				compare(targetvalue, constant, size, IR_COMPARESI),
 				new_ir2(
 					IR_PAIR, 0,
 					new_bbir(target),
@@ -1990,6 +2038,7 @@ static void emit_jumptable(struct ir* targetvalue, int size, struct jumptable* j
 
 		current_bb = nextblock;
 	}
+	free(jumptable->cases);
 
 	if (jumptable->defaulttarget)
 	{

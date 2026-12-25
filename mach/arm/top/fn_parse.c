@@ -60,8 +60,10 @@ static bool stack_only(const char *name)
 	static const char *const names[] = {
 		".cai", ".los", ".sts", ".mli8", ".mlu8", ".dvi8", ".dvu8", ".rmi8", ".rmu8",
 		".adf4", ".adf8", ".sbf4", ".sbf8", ".mlf4", ".mlf8", ".dvf4", ".dvf8",
-		".ngf4", ".ngf8", ".cmf4", ".cmf8", ".fif4", ".fif8", ".fef4", ".fef8",
-		".cff4", ".cff8", ".cfi", ".cfu", ".cif4", ".cif8", ".cuf4", ".cuf8", 0
+		".cmf4", ".cmf8", ".fif4", ".fif8", ".fef4", ".fef8",
+		".cff48", ".cff84", ".cif44", ".cif48", ".cif84", ".cif88",
+		".cuf44", ".cuf48", ".cuf84", ".cuf88", ".cfi44", ".cfi48", ".cfi84",
+		".cfi88", ".cfu44", ".cfu48", ".cfu84", ".cfu88", 0
 	};
 
 	return armfn_find(name, names) >= 0;
@@ -94,7 +96,9 @@ void armfn_masks(struct line *l)
 	if (l->kind == CALL) {
 		l->uses |= BIT(SP) | BIT(FP);
 		/* names of eight characters or more have no '_' in front */
-		if (l->target[0] != '.' || stack_only(l->target))
+		l->uses |= BIT(armfn_register_words(l->target)) - 1;
+		if (l->target[0] != '.' || stack_only(l->target)
+		    || armfn_register_words(l->target) != 0)
 			l->defs |= SCRATCH | BIT(11) | BIT(LR);
 		else if (strcmp(l->target, ".dvu") == 0 || strcmp(l->target, ".dvi") == 0)
 			l->defs |= BIT(0) | BIT(1) | BIT(2) | BIT(3) | BIT(11) | BIT(LR);
@@ -109,7 +113,8 @@ bool armfn_parse(const char *s, struct line *l)
 {
 	static const char *const alu[] = {
 		"MOV", "MVN", "ADD", "SUB", "RSB", "AND", "ORR", "EOR", "BIC", "ADC",
-		"SBC", "RSC", "MUL", "MLA", "UMULL", "SMULL", "ADR", 0
+		"SBC", "RSC", "MUL", "MLA", "UMULL", "SMULL", "UMLAL", "SMLAL",
+		"ADR", 0
 	};
 	static const char *const compare[] = { "CMP", "CMN", "TEQ", "TST", 0 };
 	static const char *const load[] = { "LDR", "LDRH", "LDRSB", "LDRSH", 0 };
@@ -261,6 +266,14 @@ bool armfn_parse(const char *s, struct line *l)
 				return false;
 			l->def[1] = true;
 		}
+		/* The first two are used and changed. So they are in an instruction
+		 * with a condition. */
+		if (strcmp(op, "UMLAL") == 0 || strcmp(op, "SMLAL") == 0) {
+			if (l->nregs != 4)
+				return false;
+			l->def[1] = true;
+			l->conditional = true;
+		}
 		if (l->reg[0] == PC)
 			return false;
 	}
@@ -340,7 +353,7 @@ bool armfn_legal(const struct line *l)
 				return false;
 	if (strncmp(l->text, "MUL ", 4) == 0 || strncmp(l->text, "MLA ", 4) == 0)
 		return l->reg[0] != l->reg[1];
-	if (strncmp(l->text + 1, "MULL ", 5) == 0)
+	if (strncmp(l->text + 1, "MULL ", 5) == 0 || strncmp(l->text + 1, "MLAL ", 5) == 0)
 		return l->reg[0] != l->reg[1] && l->reg[0] != l->reg[3]
 		    && l->reg[1] != l->reg[3];
 	if ((l->kind == LOAD || l->kind == STORE) && strstr(l->text, "],") != 0)

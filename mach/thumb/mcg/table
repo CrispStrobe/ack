@@ -16,21 +16,24 @@
 OPTIONS
 
     DROP_SWITCH_DESCRIPTORS;
+    PLATFORM_PARALLEL_MOVES;
+    GTO_KEEPS_RESULT;
+    WORD_SHIFT_COUNT;
     UNIQUE_SPILL_HOMES;
 
 REGISTERS
 
     r0 int volatile iret;
     r1 int volatile;
-    r2 int volatile;
+    r2 int volatile icount;
     r3 int volatile;
     r4 int;
     r5 int;
     r0r1_l named("r0", "r1") aliases(r0, r1) long volatile lret;
-    r2r3_l named("r2", "r3") aliases(r2, r3) long volatile;
+    r2r3_l named("r2", "r3") aliases(r2, r3) long volatile lret1;
     r4r5_l named("r4", "r5") aliases(r4, r5) long;
-    r2r3 named("r2", "r3") aliases(r2, r3) double volatile;
-    r4r5 named("r4", "r5") aliases(r4, r5) double;
+    r2r3 named("r2", "r3") aliases(r2, r3, r2r3_l) double volatile;
+    r4r5 named("r4", "r5") aliases(r4, r5, r4r5_l) double;
 
 DECLARATIONS
 
@@ -925,10 +928,8 @@ PATTERNS
         emit "! copy"
         cost 1;
 
-/* Float values.  ARMv6-M has no floating-point unit and the arithmetic traps
- * (.notimp), but a 4-byte float value still has to be loaded and stored:
- * the C library's scanf (doscan.c) declares `float` objects and stores
- * through a computed pointer. */
+/* Float values.  ARMv6-M has no floating-point unit: a float is held in an
+ * int register and mach/thumb/libem does the arithmetic. */
 
     out:(int)reg = LOAD.F(addr:address)
         emit "ldr %out, [%addr]"
@@ -971,6 +972,30 @@ PATTERNS
         emit "1:"
         emit "str %value, [r6]"
         cost 8;
+
+    PUSH.F(in:(int)reg)
+        emit "push {%in}"
+        cost 4;
+
+    out:(int)reg = POP.F
+        emit "pop {%out}"
+        cost 4;
+
+    out:(int)reg = value:CONST.F
+        when specific_constant(%value, 0)
+        emit "movs %out, #0"
+        cost 2;
+
+    out:(int)reg = value:CONST.F
+        emit "ldr %out, =$value"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
+        cost 4;
+
+    out:(int)reg = ANY.F
+        emit "! copy"
+        cost 1;
 
     out:(long)reg = ADD.L(left:(long)reg, right:(long)reg)
         emit "adds r6, %left.0, %right.0"
@@ -1088,34 +1113,159 @@ PATTERNS
         emit "blx %dest"
         cost 2;
 
-    out:(long)reg = DIV.L(left:(long)reg, right:(long)reg)
-        with corrupted(volatile)
-        emit "bl .notimp"
+/* 8-byte integers: `long long`. The helpers are in mach/thumb/libem/ll*.s. */
+
+#define LHELPER(name, helper) \
+    out:(lret)reg = name(left:(lret)reg, right:(lret1)reg) \
+        with corrupted(volatile) \
+        emit "bl " helper \
         cost 30;
 
-    out:(long)reg = DIVU.L(left:(long)reg, right:(long)reg)
-        with corrupted(volatile)
-        emit "bl .notimp"
+    LHELPER(MUL.L, ".mli8")
+    LHELPER(DIV.L, ".dvi8")
+    LHELPER(DIVU.L, ".dvu8")
+    LHELPER(MOD.L, ".rmi8")
+    LHELPER(MODU.L, ".rmu8")
+
+#define LALU2(name, insn) \
+    out:(long)reg = name(left:(long)reg, right:(long)reg) \
+        emit "mov r6, %left.0" \
+        emit insn " r6, %right.0" \
+        emit "mov %out.0, r6" \
+        emit "mov r6, %left.1" \
+        emit insn " r6, %right.1" \
+        emit "mov %out.1, r6" \
+        cost 12;
+
+    LALU2(AND.L, "ands")
+    LALU2(OR.L, "orrs")
+    LALU2(EOR.L, "eors")
+
+    out:(long)reg = NOT.L(in:(long)reg)
+        emit "mvns %out.0, %in.0"
+        emit "mvns %out.1, %in.1"
+        cost 4;
+
+    out:(long)reg = NEG.L(in:(long)reg)
+        emit "rsbs %out.0, %in.0, #0"
+        emit "movs r6, #0" /* keeps the carry */
+        emit "sbcs r6, %in.1"
+        emit "mov %out.1, r6"
+        cost 8;
+
+    out:(long)reg = FROMSL.L(in:(long)reg)
+        with %out == %in
+        emit "! fromsl: long"
+        cost 1;
+
+    out:(long)reg = FROMUL.L(in:(long)reg)
+        with %out == %in
+        emit "! fromul: long"
+        cost 1;
+
+/* The count of a shift is an int, which the tree widens. */
+
+#define LSHIFT(name, helper) \
+    out:(lret)reg = name(left:(lret)reg, FROMUI.L(right:(icount)reg)) \
+        with corrupted(volatile) \
+        emit "bl " helper \
+        cost 30; \
+    \
+    out:(lret)reg = name(left:(lret)reg, right:(lret1)reg) \
+        with corrupted(volatile) \
+        emit "bl " helper \
+        cost 34;
+
+    LSHIFT(ASL.L, ".sli8")
+    LSHIFT(LSL.L, ".sli8")
+    LSHIFT(ASR.L, ".sri8")
+    LSHIFT(LSR.L, ".sru8")
+
+#define LSHIFTL(name) \
+    out:(long)reg = name(left:(long)reg, FROMUI.L(right:CONST.I)) \
+        when constant_within_inclusive_range(%right, 1, 31) \
+        emit "lsls %out.1, %left.1, #$right" \
+        emit "lsrs r6, %left.0, #32-$right" \
+        emit "orrs %out.1, r6" \
+        emit "lsls %out.0, %left.0, #$right" \
+        cost 8; \
+    \
+    out:(long)reg = name(left:(long)reg, FROMUI.L(right:CONST.I)) \
+        when constant_within_inclusive_range(%right, 32, 63) \
+        emit "lsls %out.1, %left.0, #$right-32" \
+        emit "movs %out.0, #0" \
+        cost 4;
+
+    LSHIFTL(ASL.L)
+    LSHIFTL(LSL.L)
+
+#define LSHIFTR(name, insn, rest) \
+    out:(long)reg = name(left:(long)reg, FROMUI.L(right:CONST.I)) \
+        when constant_within_inclusive_range(%right, 1, 31) \
+        emit "lsrs %out.0, %left.0, #$right" \
+        emit "lsls r6, %left.1, #32-$right" \
+        emit "orrs %out.0, r6" \
+        emit insn " %out.1, %left.1, #$right" \
+        cost 8; \
+    \
+    out:(long)reg = name(left:(long)reg, FROMUI.L(right:CONST.I)) \
+        when specific_constant(%right, 32) \
+        emit "movs %out.0, %left.1" \
+        emit rest \
+        cost 4; \
+    \
+    out:(long)reg = name(left:(long)reg, FROMUI.L(right:CONST.I)) \
+        when constant_within_inclusive_range(%right, 33, 63) \
+        emit insn " %out.0, %left.1, #$right-32" \
+        emit rest \
+        cost 4;
+
+    LSHIFTR(LSR.L, "lsrs", "movs %out.1, #0")
+    LSHIFTR(ASR.L, "asrs", "asrs %out.1, %out.0, #31")
+
+#define LTOD(name, helper) \
+    out:(double)reg = name(in:(lret)reg) \
+        with corrupted(volatile) \
+        emit "bl " helper \
+        emit "movs %out.0, r0" \
+        emit "movs %out.1, r1" \
         cost 30;
 
-    out:(long)reg = MOD.L(left:(long)reg, right:(long)reg)
-        with corrupted(volatile)
-        emit "bl .notimp"
+    LTOD(FROMSL.D, ".cif88")
+    LTOD(FROMUL.D, ".cuf88")
+
+#define DTOL(name, helper) \
+    out:(lret)reg = name(in:(double)reg) \
+        with corrupted(volatile) \
+        emit "movs r0, %in.0" \
+        emit "movs r1, %in.1" \
+        emit "bl " helper \
         cost 30;
 
-    out:(long)reg = MODU.L(left:(long)reg, right:(long)reg)
-        with corrupted(volatile)
-        emit "bl .notimp"
+    DTOL(FROMSD.L, ".cfi88")
+    DTOL(FROMUD.L, ".cfu88")
+
+#define LTOF(name, helper) \
+    out:(iret)reg = name(in:(lret)reg) \
+        with corrupted(volatile) \
+        emit "bl " helper \
         cost 30;
 
+    LTOF(FROMSL.F, ".cif84")
+    LTOF(FROMUL.F, ".cuf84")
 
-/* 8-byte values (doubles, and `long long` if it ever appears) live in the
+#define FTOL(name, helper) \
+    out:(lret)reg = name(in:(iret)reg) \
+        with corrupted(volatile) \
+        emit "bl " helper \
+        cost 30;
+
+    FTOL(FROMSF.L, ".cfi48")
+    FTOL(FROMUF.L, ".cfu48")
+
+/* 8-byte values (doubles and `long long`) live in the
  * r2r3 register pair or in the frame.  ARMv6-M has no ldrd/strd, so every
  * access is two word loads or stores (%0H/%1H name the two registers).
- *
- * Floating point itself is *not* implemented: the arithmetic and conversion
- * rules below call .notimp, which traps, so a program that uses floating
- * point fails loudly instead of computing garbage.  See mach/thumb/libem.
  */
 
     out:(double)reg = LOAD.D(addr:address)
@@ -1192,14 +1342,13 @@ PATTERNS
         emit "pop {%out.1, %out.0}"
         cost 8;
 
+    /* Only zero: the EM instruction zrf. */
+
     out:(double)reg = value:CONST.D
-        emit "ldr r6, =$value ! low word of a double constant"
-        emit "b 1f"
-        emit ".ltorg"
-        emit "1:"
-        emit "ldr %out.0, [r6]"
-        emit "ldr %out.1, [r6, #4]"
-        cost 12;
+        when specific_constant(%value, 0)
+        emit "movs %out.0, #0"
+        emit "movs %out.1, #0"
+        cost 4;
 
     out:(double)reg = ANY.D
         emit "! copy"
@@ -1236,40 +1385,35 @@ PATTERNS
         emit "mov %out, %in.1"
         cost 4;
 
-    out:(double)reg = FROMSI.D(in:(int)reg)
-        with corrupted(volatile)
-        emit "mov r0, %in"
-        emit "bl .notimp"
+/* The floating-point routines (mach/thumb/libem/fp*.s) take the first operand
+ * in r0 or r1:r0, the second one in r1 or r3:r2, and return in r0 or r1:r0.
+ * No double is ever in r0 or r1, so moving the operands is safe. */
+
+#define TODOUBLE(name, helper) \
+    out:(double)reg = name(in:(int)reg) \
+        with corrupted(volatile) \
+        emit "mov r0, %in" \
+        emit "bl " helper \
+        emit "movs %out.0, r0" \
+        emit "movs %out.1, r1" \
         cost 30;
 
-    out:(double)reg = FROMUI.D(in:(int)reg)
-        with corrupted(volatile)
-        emit "mov r0, %in"
-        emit "bl .notimp"
+    TODOUBLE(FROMSI.D, ".cif48")
+    TODOUBLE(FROMUI.D, ".cuf48")
+    TODOUBLE(FROMSF.D, ".cff48")
+
+#define FROMDOUBLE(name, helper) \
+    out:(int)reg = name(in:(double)reg) \
+        with corrupted(volatile) \
+        emit "mov r0, %in.0" \
+        emit "mov r1, %in.1" \
+        emit "bl " helper \
+        emit "movs %out, r0" \
         cost 30;
 
-    out:(int)reg = FROMSD.F(in:(double)reg)
-        with corrupted(volatile)
-        emit "bl .notimp"
-        cost 30;
-
-/* float -> double widening: real arithmetic, so it traps like the rest. */
-
-    out:(double)reg = FROMSF.D(in:(int)reg)
-        with corrupted(volatile)
-        emit "mov r0, %in"
-        emit "bl .notimp"
-        cost 30;
-
-    out:(int)reg = FROMSD.I(in:(double)reg)
-        with corrupted(volatile)
-        emit "bl .notimp"
-        cost 30;
-
-    out:(int)reg = FROMUD.I(in:(double)reg)
-        with corrupted(volatile)
-        emit "bl .notimp"
-        cost 30;
+    FROMDOUBLE(FROMSD.I, ".cfi84")
+    FROMDOUBLE(FROMUD.I, ".cfu84")
+    FROMDOUBLE(FROMSD.F, ".cff84")
 
 #define DHELPER(name, helper) \
     out:(double)reg = name(left:(double)reg, right:(double)reg) \
@@ -1283,25 +1427,58 @@ PATTERNS
         emit "movs %out.1, r1" \
         cost 30;
 
-    DHELPER(ADDF.D, ".notimp")
-    DHELPER(SUBF.D, ".notimp")
-    DHELPER(MULF.D, ".notimp")
-    DHELPER(DIVF.D, ".notimp")
-
-    out:(double)reg = NEGF.D(in:(double)reg)
-        with corrupted(volatile)
-        emit "bl .notimp"
-        cost 30;
-
-    out:(int)reg = COMPAREF.I(left:(double)reg, right:(double)reg)
-        with corrupted(volatile)
-        emit "bl .notimp"
-        cost 30;
+    DHELPER(ADDF.D, ".adf8")
+    DHELPER(SUBF.D, ".sbf8")
+    DHELPER(MULF.D, ".mlf8")
+    DHELPER(DIVF.D, ".dvf8")
 
     out:(int)reg = COMPARED.I(left:(double)reg, right:(double)reg)
         with corrupted(volatile)
-        emit "bl .notimp"
+        emit "mov r0, %left.0"
+        emit "mov r1, %left.1"
+        emit "mov r2, %right.0"
+        emit "mov r3, %right.1"
+        emit "bl .cmf8"
+        emit "movs %out, r0"
         cost 30;
+
+    out:(double)reg = NEGF.D(in:(double)reg)
+        with %out == %in
+        emit "movs r6, #1"
+        emit "lsls r6, r6, #31"
+        emit "eors %out.1, r6"
+        cost 6;
+
+    DIVCALL(ADDF.F, ".adf4")
+    DIVCALL(SUBF.F, ".sbf4")
+    DIVCALL(MULF.F, ".mlf4")
+    DIVCALL(DIVF.F, ".dvf4")
+    DIVCALL(COMPAREF.I, ".cmf4")
+
+    out:(int)reg = NEGF.F(in:(int)reg)
+        with %out == %in
+        emit "movs r6, #1"
+        emit "lsls r6, r6, #31"
+        emit "eors %out, r6"
+        cost 6;
+
+#define FCONVERT(name, helper) \
+    out:(int)reg = name(in:(int)reg) \
+        with corrupted(volatile) \
+        emit "mov r0, %in" \
+        emit "bl " helper \
+        emit "movs %out, r0" \
+        cost 30;
+
+    FCONVERT(FROMSI.F, ".cif44")
+    FCONVERT(FROMUI.F, ".cuf44")
+    FCONVERT(FROMSF.I, ".cfi44")
+    FCONVERT(FROMUF.I, ".cfu44")
+
+    out:(int)reg = FROMSF.F(in:(int)reg)
+        with %out == %in
+        emit "! fromsf: float"
+        cost 1;
 
     out:(double)reg = FROMSD.D(in:(double)reg)
         with %out == %in
@@ -1331,6 +1508,16 @@ PATTERNS
     out:(int)reg = COPYF.I(in:(int)reg)
         with %out == %in
         emit "! copyf.i: same register"
+        cost 1;
+
+    out:(int)reg = COPYI.F(in:(int)reg)
+        with %out == %in
+        emit "! copyi.f: same register"
+        cost 1;
+
+    out:(int)reg = NOP.F(in:(int)reg)
+        with %out == %in
+        emit "! nop"
         cost 1;
 
 /* The epilogue is built by platform_epilogue, which replaces every hop of

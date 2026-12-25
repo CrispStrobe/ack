@@ -6,7 +6,8 @@
  *
  *      movs r0, #42            adds r0, r1, #7        subs r0, #3
  *      ldr r0, [r1, #4]        ldr r0, [sp, #4]       ldr r0, [r1, r2]
- *      ldr r0, [pc, #8]        ldr r0, =symbol        adr r0, label
+ *      ldr r0, [pc, #8]        ldr r0, =symbol        ldr r0, label
+ *      adr r0, label
  *      push {r4-r7, lr}        pop {r4-r7, pc}
  *      bl label                bne label              bx lr
  *      mrs r0, primask         msr primask, r0        dmb sy
@@ -71,6 +72,13 @@ operation
 	/* loads and stores */
 	|	LDST REG ',' '=' expr
 			{ th_ldr_lit($1, $2, $5); }
+	|	LDST REG ',' id_fb
+			{	expr_t e;
+
+				e.val = load($4);
+				e.typ = $4->i_type & ~S_EXT;
+				th_ldr_label($1, $2, e);
+			}
 	|	LDST REG ',' '[' REG ']'
 			{ th_ldst($1, $2, $5, -1, 0, th_zero); }
 	|	LDST REG ',' '[' REG ',' REG ']'

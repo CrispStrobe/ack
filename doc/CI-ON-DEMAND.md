@@ -10,16 +10,17 @@ Every non-draft pull request runs:
 - **`C/C++ CI / quick`** ([`.github/workflows/ccpp.yml`](../.github/workflows/ccpp.yml)):
   builds the compiler and full EM interpreter and runs fast frontend, driver,
   EM44/EM22, and Cortex-M smoke tests.
-- **Path-scoped PR checks** in [`ccpp.yml`](../.github/workflows/ccpp.yml):
-  - **`arm-check`**: runs automatically when a PR modifies `mach/arm/**`,
-    `plat/linuxarm/**`, `mach/proto/top/**`, or `util/ego/**`. Builds
-    `PLATS=linuxarm` and executes `mach/arm/tests/run.py` under `qemu-arm` with
+- **Path-scoped steps** at the end of the same job. They use its build, and wait
+  for no second runner:
+  - **ARM**: runs automatically when a PR modifies `mach/arm/**`,
+    `plat/linuxarm/**`, `mach/proto/top/**`, or `util/ego/**`. Executes
+    `mach/arm/tests/run.py` under `qemu-arm` with
     `ACK_ARM_TOP_VERIFY=1`, plus a bounded ARM random-C differential check.
-  - **`avr-check`**: runs automatically when a PR modifies `mach/avr/**`,
+  - **AVR**: runs automatically when a PR modifies `mach/avr/**`,
     `plat/atmega328p/**`, `tests/mach-avr/**`, `tests/atmega328p/**`, or
-    `mach/proto/mcg/**`. Builds `PLATS=atmega328p` and runs the ATmega328P
+    `mach/proto/mcg/**`. Runs the ATmega328P
     driver probe and SDK tests under `avr8js`.
-  - **`wasm-contracts`**: runs automatically when a PR modifies `wasm/**`,
+  - **Wasm contracts**: runs automatically when a PR modifies `wasm/**`,
     `tests/wasm/**`, or `scripts/generate-target-data-models.py`, verifying the
     Wasm JS/TS API and target catalog contracts.
 

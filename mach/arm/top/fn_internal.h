@@ -117,6 +117,7 @@ void armfn_unused_labels(void);
 /* fn_frame.c: frame elimination, stack drops, shortening, and tail sharing */
 bool armfn_prologue(struct frame *f);
 void armfn_save_registers(struct frame *f, unsigned saved);
+void armfn_new_frame(struct frame *f, long long locals, unsigned saved);
 bool armfn_has_loop(void);
 bool armfn_balanced(const struct frame *f);
 void armfn_small_frame(struct frame *f);
@@ -139,6 +140,18 @@ void armfn_equal_parts(void);
 void armfn_loaded_before_branch(void);
 void armfn_same_tests(void);
 void armfn_park(const struct frame *f);
+
+/* fn_args.c: arguments in registers */
+int armfn_register_words(const char *name);
+bool armfn_args_label(const char *s);
+void armfn_args_other(void);
+void armfn_args_print(const struct line *l);
+void armfn_args_begin(bool improved);
+void armfn_args_end(void);
+void armfn_arguments(struct frame *f);
+void armfn_lists(void);
+void armfn_find_tails(void);
+bool armfn_print_tail(int i);
 
 /* fn_verify.c: post-pass structural and CFG invariant verifier */
 bool armfn_verify(const char *stage, bool check_parse);

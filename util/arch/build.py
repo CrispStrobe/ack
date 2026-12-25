@@ -1,5 +1,6 @@
 from build.ab import export
 from build.c import cprogram
+from mach.strict import strict
 
 cprogram(
     name="aal",
@@ -11,7 +12,7 @@ cprogram(
         "modules/src/string",
         "modules/src/system",
     ],
-    cflags=["-DAAL"],
+    cflags=["-DAAL", *strict("-Wno-unused-parameter")],
 )
 
 export(

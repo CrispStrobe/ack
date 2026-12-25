@@ -104,6 +104,9 @@ allsets = {
         "tests/plat/long-long/llshift,e,.c",
         "tests/plat/long-long/llswitch,e,.c",
     ],
+    "nan-order": [
+        "tests/plat/nan-order/nan-order,c,.c",
+    ],
     "m2": [
         "tests/plat/m2/ConvTest,mod,.mod",
         "tests/plat/m2/NestProc,mod,.mod",

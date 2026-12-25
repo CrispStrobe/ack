@@ -357,6 +357,18 @@ void EVAL(struct expr* expr, int val, int code, label true_label, label false_la
 				case GREATEREQ:
 				case EQUAL:
 				case NOTEQUAL:
+					if (flt_unordered_compare == 2 && (oper == '>' || oper == GREATEREQ)
+					    && (tp->tp_fund == FLOAT || tp->tp_fund == DOUBLE
+					        || tp->tp_fund == LNGDBL))
+					{
+						/* The target's cmf calls a NaN greater:
+						 * < and <= are false then, as they should. */
+						expr->OP_LEFT = right;
+						expr->OP_RIGHT = left;
+						left = expr->OP_LEFT;
+						right = expr->OP_RIGHT;
+						oper = expr->OP_OPER = oper == '>' ? '<' : LESSEQ;
+					}
 					operands(expr, gencode);
 					if (gencode)
 					{
@@ -376,7 +388,7 @@ void EVAL(struct expr* expr, int val, int code, label true_label, label false_la
 							case FLOAT:
 							case DOUBLE:
 							case LNGDBL:
-								if (flt_unordered_compare && !flt_dbl_bits && word_size == 4
+								if (flt_unordered_compare == 1 && !flt_dbl_bits && word_size == 4
 								    && (size == 4 || size == 8))
 								{
 									/* The existing EM cmf ABI has three results.

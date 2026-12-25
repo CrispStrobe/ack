@@ -26,7 +26,7 @@
 static char Xtable[NR_CHARS];
 
 /* Counts must also cover long fields on targets with a 16-bit int. */
-#if _EM_LLSIZE == 8
+#if _EM_LLSIZE == 8 && ACKCONF_WANT_STDIO_LONG_LONG
 typedef unsigned long long scan_count_t;
 #else
 typedef unsigned long scan_count_t;
@@ -355,7 +355,7 @@ int _doscan(const char* format, va_list ap)
 				}
 				break;
 			case 'l':
-#if _EM_LLSIZE == 8
+#if _EM_LLSIZE == 8 && ACKCONF_WANT_STDIO_LONG_LONG
 				if (format[1] == 'l')
 				{
 					flags |= FL_LONGLONG;
@@ -404,7 +404,7 @@ int _doscan(const char* format, va_list ap)
 						*va_arg(ap, signed char*) = (signed char)nrchars;
 					else if (flags & FL_SHORT)
 						*va_arg(ap, short*) = (short)nrchars;
-#if _EM_LLSIZE == 8
+#if _EM_LLSIZE == 8 && ACKCONF_WANT_STDIO_LONG_LONG
 					else if (flags & FL_LONGLONG)
 						*va_arg(ap, long long*) = (long long)nrchars;
 #endif
@@ -436,7 +436,7 @@ int _doscan(const char* format, va_list ap)
 
 				if (!(flags & FL_NOASSIGN))
 				{
-#if _EM_LLSIZE == 8
+#if _EM_LLSIZE == 8 && ACKCONF_WANT_STDIO_LONG_LONG
 					if (flags & FL_LONGLONG)
 					{
 						if (kind == 'd' || kind == 'i')

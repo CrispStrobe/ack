@@ -490,6 +490,75 @@ static bool order_pops(int i)
 }
 
 /* Two or three instructions for which there is a shorter form */
+/* xMULL Rl,Rh,Rp,Rq ... ADD.S Rd,Rx,Rl : ADC Re,Ry,Rh, where i is the ADD.S:
+ *	xMLAL Rx,Ry,Rp,Rq : MOV Rd,Rx : MOV Re,Ry
+ * Most of the time the copies go later. */
+static bool accumulate(int i)
+{
+	struct line *b = &armfn_line[i], *c = &armfn_line[i + 1], *m = 0;
+	int low, high, x, y, d, e, k, p, q;
+	unsigned used = 0, changed = 0, after;
+	char s[2 * MAXTEXT];
+	char sign;
+
+	if (!armfn_is(b, "ADD.S", 3) || strlen(b->text) != 11
+	    || !armfn_is(c, "ADC", 3) || strlen(c->text) != 9 || c->live & FLAGS)
+		return false;
+	for (k = i - 1; k >= 0 && !armfn_ends_block(&armfn_line[k]); k--) {
+		m = &armfn_line[k];
+		if ((armfn_is(m, "SMULL", 4) || armfn_is(m, "UMULL", 4))
+		    && (m->reg[0] == b->reg[1] || m->reg[0] == b->reg[2])
+		    && (m->reg[1] == c->reg[1] || m->reg[1] == c->reg[2]))
+			break;
+		used |= m->uses;
+		changed |= m->defs;
+	}
+	if (k < 0 || armfn_ends_block(&armfn_line[k]))
+		return false;
+	low = m->reg[0];
+	high = m->reg[1];
+	p = m->reg[2];
+	q = m->reg[3];
+	sign = m->text[0];
+	d = b->reg[0];
+	e = c->reg[0];
+	x = b->reg[1] == low ? b->reg[2] : b->reg[1];
+	y = c->reg[1] == high ? c->reg[2] : c->reg[1];
+	if ((used | changed) & (BIT(low) | BIT(high)) || changed & (BIT(p) | BIT(q)))
+		return false;
+	/* four values, and the ADD.S does not change one that the ADC uses */
+	if (x == low || x == high || y == low || y == high || x == y
+	    || d == y || d == high || d == e)
+		return false;
+	/* what the new instructions leave in other registers */
+	after = c->live & ~(BIT(d) | BIT(e));
+	if (after & (BIT(low) | BIT(high) | BIT(x) | BIT(y)))
+		return false;
+	if (x >= SP || y >= SP || d >= SP || e >= SP)
+		return false;
+	if (x == q || y == q) {
+		k = p;
+		p = q;
+		q = k;
+		k = m - armfn_line;
+		if (x == q || y == q)
+			return false;
+	}
+	sprintf(s, "%cMLAL R%d,R%d,R%d,R%d", sign, x, y, p, q);
+	armfn_set(b, s);
+	sprintf(s, "MOV R%d,R%d", d, x);
+	armfn_set(c, s);
+	sprintf(s, "MOV R%d,R%d", e, y);
+	armfn_insert(i + 2, s);
+	if (e == y)
+		armfn_erase(i + 2);
+	if (d == x)
+		armfn_erase(i + 1);
+	armfn_erase(k);
+	armfn_analyze();
+	return true;
+}
+
 void armfn_combine(void)
 {
 	char s[2 * MAXTEXT];
@@ -500,6 +569,10 @@ void armfn_combine(void)
 		struct line *a = &armfn_line[i], *b = &armfn_line[i + 1], *c = &armfn_line[i + 2];
 		int t = a->nregs ? a->reg[0] : -1;
 
+		if (accumulate(i)) {
+			i--;
+			continue;
+		}
 		/* MOV Rt,#n : RSB Rd,Rt,#0 */
 		if (armfn_is(a, "MOV", 1) && armfn_is(b, "RSB", 2) && b->reg[1] == t
 		    && (b->reg[0] == t || !(b->live & BIT(t))) && b->reg[0] < SP

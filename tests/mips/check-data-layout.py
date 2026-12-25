@@ -55,21 +55,26 @@ def main():
     if not runner:
         parser.error("--runner must name a command")
     records = []
-    for opt in ("-O0", "-O1"):
-        executable = output / ("data-layout" + opt)
-        executable.unlink(missing_ok=True)
-        compiled = run([ack, "-mlinuxmips", opt, "-o", executable, source], env, output)
-        record = {"optimization": opt, "compile": compiled, "passed": False}
-        if compiled["returncode"] == 0 and executable.is_file():
-            record["artifact_sha256"] = hashlib.sha256(executable.read_bytes()).hexdigest()
-            executed = run(runner + [executable], env, output)
-            record["execute"] = executed
-            record["passed"] = (executed["returncode"] == 0
-                                and executed["stdout"] == expected
-                                and executed["stderr"] == "")
-        records.append(record)
+    plain = [("data-layout", source, expected),
+             ("signals", ROOT / "mach/arm/tests/signals.c", "signals ok\n"),
+             ("longjmp", ROOT / "mach/arm/tests/longjmp.c", "10 13 16 19 250 1\n")]
+    for name, program, wanted in plain:
+        for opt in ("-O0", "-O1"):
+            executable = output / (name + opt)
+            executable.unlink(missing_ok=True)
+            compiled = run([ack, "-mlinuxmips", opt, "-o", executable, program], env, output)
+            record = {"test": name, "optimization": opt, "compile": compiled, "passed": False}
+            if compiled["returncode"] == 0 and executable.is_file():
+                record["artifact_sha256"] = hashlib.sha256(executable.read_bytes()).hexdigest()
+                executed = run(runner + [executable], env, output)
+                record["execute"] = executed
+                record["passed"] = (executed["returncode"] == 0
+                                    and executed["stdout"] == wanted
+                                    and executed["stderr"] == "")
+            records.append(record)
     library = ROOT / "tests/plat/lib"
-    for test in sorted((ROOT / "tests/plat/floats").glob("*.c")):
+    for test in sorted([*(ROOT / "tests/plat/floats").glob("*.c"),
+                       *(ROOT / "tests/plat/nan-order").glob("*.c")]):
         for opt in ("-O0", "-O1", "-O4"):
             name, language = test.name.split(",")[:2]
             executable = output / (name + opt)

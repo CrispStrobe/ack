@@ -44,6 +44,7 @@ export(
     items={
         "$(PLATDEP)/rp2040/as$(EXT)": ".+as",
         "$(PLATDEP)/rp2040/mcg$(EXT)": ".+mcg",
+        "$(PLATDEP)/rp2040/top$(EXT)": "mach/thumb+top",
         "$(PLATIND)/descr/rp2040": "./descr",
     },
 )

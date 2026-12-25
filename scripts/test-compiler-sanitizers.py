@@ -117,6 +117,9 @@ def main():
                 run([ack, "-mlinuxarm", opt, f"-I{gen_inc}", "-c", cfile,
                      "-o", work / f"rand_{seed}_arm_{opt.lstrip('-')}.o"],
                     env=run_env, cwd=work)
+                run([ack, "-mlinuxarm", opt, "-fregister-arguments", f"-I{gen_inc}", "-c", cfile,
+                     "-o", work / f"rand_{seed}_arm_r_{opt.lstrip('-')}.o"],
+                    env=run_env, cwd=work)
         if "atmega328p" in plats:
             run([ack, "-matmega328p", "-O2", f"-I{gen_inc}", "-c", cfile,
                  "-o", work / f"rand_{seed}_avr.o"],

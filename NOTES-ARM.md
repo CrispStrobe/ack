@@ -74,8 +74,8 @@ Each item below was found by a concrete failure; the failure is named.
    libem routines for multiply and divide.
 10. **No trap runtime.**  `Undefined: _Lineno _Filna` when linking Pascal.
     Added in `mach/arm/libem/trp.s`.
-11. **Float entry points did not exist.**  Defined in `fpstub.s`; they
-    trap with EILLINS because there is no floating point runtime yet.
+11. **Float entry points did not exist.**  At first they only trapped; see
+    "Floating point" for the routines that replaced the traps.
 12. **`__syscall` clobbered R7**, a register-variable register in this
     backend: `puts` printed the whole 4 KB stdio buffer plus garbage,
     because caller register variables (FILE pointers) were destroyed.
@@ -341,6 +341,31 @@ figures were wrong and are not repeated here.
   `svc`.  The frame conventions, the assembler and the libem routines are
   hardware-independent.  No work on this was done here.
 
+## Arguments in registers (`-fregister-arguments`)
+
+Off by default. With it, a function `_f` has a second entry `.r__f` that takes
+the first four words of its arguments in R0 to R3. `_f` itself still takes them
+from the stack and falls through to `.r__f`.
+
+- Calls with at most four words of arguments use the second entry. All other
+  calls, calls through pointers and calls of the `printf` family use the stack.
+  So old objects and assembly can call every function, and get called through
+  pointers.
+- A function that needs its arguments in memory (`&a`, `va_start`) has a second
+  entry that pushes R0 to R3 and calls the first one. A function that uses more
+  than four words has none.
+- A call at the end of a function becomes a branch, if no address of the
+  function's own frame can be known to the callee.
+- What is dropped after a call shows how large its arguments are. So `em_ego -k`
+  leaves out the phase that collects drops (SP), and the EM optimizer does not
+  join a drop with a reservation on the stack.
+
+The libraries of linuxarm are built with it, and work for programs without it.
+A function in assembly, or in an object that was compiled without the option or
+with `-O0`, has no second entry: a direct call from code with the option does
+not link. For assembly, add the entry as in `plat/linuxarm/libsys/_syscall.s`.
+The work is done in `mach/arm/top/fn_args.c`.
+
 ## What is verified and what is not
 
 Verified by running under `qemu-arm` on the VPS: build, ELF shape, hello
@@ -351,8 +376,43 @@ Pascal hello, 12/16/24-byte structs by value and returned by value
 (`structs.c`, including a struct with a `char` member), and Modula-2 hello
 and open arrays (`hello.mod`, `m2openarray.mod`).
 
-Not verified: the `gto` path, anything on real ARM hardware, and float
-(traps by design).
+Not verified: the `gto` path and anything on real ARM hardware.
+
+## Floating point
+
+`mach/arm/libem/fp*.s` does IEEE single and double precision in ARMv4
+instructions: no coprocessor and no `CLZ` is needed. Results are rounded to
+nearest with ties to even, subnormal numbers, infinities and quiet NaNs work,
+and nothing traps. A conversion to an integer that does not fit gives the
+nearest integer, and 0 for a NaN.
+
+* The operands are on the EM stack; the routine takes them from there and
+  returns the result in R0, or R1:R0. Only `.fif` and `.fef` leave it on the
+  stack. `pops()` in `mach/arm/top/fn_frame.c` knows how much each one takes.
+* Each routine has a second entry, `.radf8` for `.adf8`, that takes the
+  operands in R0 to R3. `mach/arm/top` uses it where it knows the operands
+  (`routines()` in `fn_args.c`), and exchanges those of an addition or
+  multiplication if that saves moving a result. Without the pass, or without
+  optimization, the first entry works as before.
+* Conversions are named `.cSSDD`: `.cif84` makes a float of an eight-byte
+  integer. That one must not go through double, which would round twice.
+* Division multiplies by an estimate of the reciprocal, never too large (tried
+  for every leading word of a divisor), and corrects the last digit.
+* `cmf` gives one of three answers, so a comparison with a NaN can not be
+  false for `<` and for `>`: it counts as greater. `==` and `!=` are right.
+
+Instructions for one operation, with the loads and the store, next to those of
+gcc -O2 and its library for the ARM7TDMI:
+
+| | + | - | * | / | < | int to double | double to int |
+|---|---|---|---|---|---|---|---|
+| double, ACK | 68 | 71 | 63 | 109 | 30 | 36 | 20 |
+| double, gcc | 69 | 72 | 52 | 526 | 41 | 43 | 17 |
+| float, ACK | 56 | | 45 | 77 | | | |
+| float, gcc | 49 | | 32 | 119 | | | |
+
+`mach/arm/tests/floats.c` compares sums over random bit patterns with those of
+IEEE hardware; compile it with `-DSHOW` on such a machine to make them again.
 
 ## The lvalue base register — the real cause, and the fix
 

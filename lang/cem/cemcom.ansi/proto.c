@@ -420,10 +420,11 @@ void remove_proto_idfs(struct proto* pl)
 	}
 }
 
-/* -F: a floating value, and a pointer to one, passed to a variadic
- * function (the integer printf and scanf of a platform link their float
- * conversions only then; lang/cem/libcc.ansi/i51/fltfmt.s). */
-int vararg_float, vararg_floatp;
+/* -F: a floating value, a long long, and a pointer to one of them, passed
+ * to a variadic function (the integer printf and scanf of a platform link
+ * their other conversions only then; lang/cem/libcc.ansi/i51/fltfmt.s and
+ * core/printf/doprnt.c). */
+int vararg_float, vararg_llong, vararg_floatp;
 
 static int is_float(struct type* tp)
 {
@@ -435,7 +436,10 @@ static void note_vararg(struct type* tp)
 {
 	if (is_float(tp))
 		vararg_float = 1;
-	else if (tp->tp_fund == POINTER && is_float(tp->tp_up))
+	else if (tp->tp_fund == LNGLNG)
+		vararg_llong = 1;
+	else if (tp->tp_fund == POINTER
+	    && (is_float(tp->tp_up) || tp->tp_up->tp_fund == LNGLNG))
 		vararg_floatp = 1;
 }
 

@@ -375,6 +375,8 @@ PROGRAMS = [
      "char=Z str=ack width=[   42] left=[42   ] zero=[00042]\n"
      "percent=% done\n"),
     ("exact64-stdio", "exact64-stdio.c", "exact64 integer stdio ok\n"),
+    ("floats", "floats.c", ""),
+    ("nan-order", "nan-order.c", ""),
     ("structs", "structs.c",
      "p=(3,4)\nrect area 50\nrs areas 2 and 6\ntagged A: 72\n"
      "big sum 21, v[5] 6\nnested 10\n"),
@@ -454,6 +456,23 @@ PROGRAMS = [
     ("again", "again.c", AGAIN),
     ("laststep", "laststep.c", LASTSTEP),
     ("capital", "capital.c", "9 15 4\n"),
+    ("args", "args.c", "ok\n"),
+    ("signals", "signals.c", "signals ok\n"),
+    ("longjmp", "longjmp.c", "10 13 16 19 250 1\n"),
+    ("multiply8", "multiply8.c",
+     "signed 37d19e41b6defe4f\n"
+     "unsigned f25ce7c4478c9f30\n"
+     "mixed da727d7fad7cc88c\n"
+     "half f84a7172257e3fc1\n"
+     "full 96d4b329d76f0c19\n"
+     "add 1c8f8b031999fe86\n"
+     "high 316c51a62c422cbe\n"
+     "deep 22b4228c02cb08e9\n"
+     "constants d90244695b9cb751\n"
+     "again 1efbd72b68486f67\n"
+     "sums 19df09b8a9b8e406\n"),
+    ("long-function", "long-function.c",
+     "180df8b2 72d8d73b b98b9edb 7d46d0c5 a31ff687 571971ef 4fce 6408\n"),
     ("calls", "calls.c",
      "5 610 13 4\n6 5 11 0\n45 9999300000\n18 -18 42\n72 -5 20\n306 0\n"
      "11 22 33 44 55 66\n"),
@@ -476,6 +495,8 @@ def main():
                     help="emulator prefix for the executables (empty = run natively)")
     ap.add_argument("--output", type=Path, default=ROOT / ".obj/arm-tests")
     ap.add_argument("--only", help="comma separated program names")
+    ap.add_argument("--flag", action="append", default=[],
+                    help="one more option for the compiler, as --flag=-fsomething")
     args = ap.parse_args()
 
     ack = args.ack.resolve()
@@ -494,7 +515,8 @@ def main():
         src = HERE / source
         exe = output / (name + ".exe")
         exe.unlink(missing_ok=True)
-        compiled = run([ack, "-m" + args.platform, level, "-o", exe, src], env, output)
+        compiled = run([ack, "-m" + args.platform, level, *args.flag, "-o", exe, src],
+                       env, output)
         if compiled.returncode != 0:
             failures += 1
             print("FAIL %s: compile failed\n%s" % (name, compiled.stderr))

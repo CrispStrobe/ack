@@ -25,17 +25,35 @@
  */
 #if ACKCONF_WANT_STDIO_FLOAT
 #define BUFSIZE PRINTF_FLOAT_BUFSIZE
-#elif _EM_LLSIZE == 8
+#elif _EM_LLSIZE == 8 && ACKCONF_WANT_STDIO_LONG_LONG
 #define BUFSIZE (64 + 2)
 #else
 #define BUFSIZE (8 * _EM_LSIZE + 2)
 #endif
 
-/* Without float conversions and long long, the formatter at the end of
- * this file is used: the same output from less code and stack. */
-#define LEAN (!ACKCONF_WANT_STDIO_FLOAT && _EM_LLSIZE != 8)
+/* Without float conversions, the formatter at the end of this file is
+ * used: the same output from less code and stack. */
+#define LEAN (!ACKCONF_WANT_STDIO_FLOAT)
 
 int (*_doprnt_put)(int c);
+
+/* A file that passes a floating value to a variadic function refers to
+ * _doprnt_flt (cem's -F), and one that passes a long long to _doprnt_ll.
+ * This links the formatter for it from libfp.a, which has, in this order:
+ * this file with float conversions and long long; llref.c, which defines
+ * _doprnt_ll and refers to _doprnt_any; and doprntll.c, this file with only
+ * long long, which is linked if the first one was not. */
+#ifdef FLOAT_LIBRARY
+#if ACKCONF_WANT_STDIO_FLOAT
+void _doprnt_flt(void)
+{
+}
+#endif
+
+void _doprnt_any(void)
+{
+}
+#endif
 
 /* n times c, and n characters from s; nonzero if output failed. */
 static int
@@ -540,12 +558,22 @@ int _vfprintf(const char* fmt, va_list ap)
 #else /* LEAN */
 
 /*
- * The integer-only formatter, for small code and a small stack (the i51
+ * The formatter without float conversions, for small code and a small stack (the i51
  * platforms): one procedure whose locals have no address taken, so that
  * a code generator can keep them in registers; if-chains instead of
  * switches, whose case tables are data; digits made by a loop, not by
  * recursion. Its output is that of the formatter above.
  */
+
+#if _EM_LLSIZE == 8 && ACKCONF_WANT_STDIO_LONG_LONG
+#define LEAN_LL 1
+typedef unsigned long long value_t;
+typedef long long signed_value_t;
+#else
+#define LEAN_LL 0
+typedef unsigned long value_t;
+typedef long signed_value_t;
+#endif
 
 static int num; /* gnum()'s result */
 
@@ -574,7 +602,7 @@ int _vfprintf(const char* fmt, va_list ap)
 	char* s;
 	int c, flags, width, precision, prefix, j;
 	int nrchars = 0;
-	unsigned long val;
+	value_t val;
 
 	while ((c = *fmt++) != 0)
 	{
@@ -653,6 +681,13 @@ int _vfprintf(const char* fmt, va_list ap)
 			flags |= FL_SHORT;
 		else if (c == 'l')
 			flags |= FL_LONG;
+#if LEAN_LL
+		if (c == 'l' && fmt[1] == 'l')
+		{
+			flags ^= FL_LONG | FL_LONGLONG;
+			fmt++;
+		}
+#endif
 		if (c == 'h' || c == 'l' || c == 'L')
 			fmt++;
 #if _EM_PSIZE == 8
@@ -689,6 +724,11 @@ int _vfprintf(const char* fmt, va_list ap)
 				*va_arg(ap, short*) = nrchars;
 			else
 #endif
+#if LEAN_LL
+			if (flags & FL_LONGLONG)
+				*va_arg(ap, long long*) = nrchars;
+			else
+#endif
 #if _EM_LSIZE > _EM_WSIZE
 			if (flags & FL_LONG)
 				*va_arg(ap, long*) = nrchars;
@@ -717,10 +757,17 @@ int _vfprintf(const char* fmt, va_list ap)
 					flags |= FL_LONG;
 			}
 #endif
-			/* a signed value is sign-extended: negative as a long */
+			/* a signed value is sign-extended: negative as a value_t */
 #if _EM_PSIZE == 8
 			if (c == 'p' || (flags & FL_SIZE))
 				val = WIDE_ARG(ap, c);
+			else
+#endif
+#if LEAN_LL
+			if (flags & FL_LONGLONG)
+				val = va_arg(ap, unsigned long long);
+			else if ((flags & FL_LONG) && c == 'd')
+				val = va_arg(ap, long);
 			else
 #endif
 			if (flags & FL_LONG)
@@ -742,7 +789,7 @@ int _vfprintf(const char* fmt, va_list ap)
 			j = 10;
 			if (c == 'd')
 			{
-				if ((long)val < 0)
+				if ((signed_value_t)val < 0)
 				{
 					buf[prefix++] = '-';
 					val = -val;

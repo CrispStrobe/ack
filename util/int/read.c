@@ -118,7 +118,8 @@ void rd_header(void)
 
 void rd_text(void)
 {
-	fread(text, 1, (int)DB, load_fp);
+	if (fread(text, 1, (size_t)DB, load_fp) != (size_t)DB)
+		fatal("Truncated text segment");
 }
 
 void rd_gda(void)

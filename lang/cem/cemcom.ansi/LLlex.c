@@ -430,6 +430,8 @@ static char* string_token(char* nm, int stop_char, int* plen)
 	char* str = malloc((unsigned)(str_size = ISTRSIZE));
 	int pos = 0;
 
+	if (!str)
+		fatal("out of memory reading %s", nm);
 	ch = GetChar();
 	while (ch != stop_char)
 	{
@@ -448,7 +450,12 @@ static char* string_token(char* nm, int stop_char, int* plen)
 			ch = quoted(GetChar());
 		str[pos++] = ch;
 		if (pos == str_size)
-			str = realloc(str, (unsigned)(str_size += RSTRSIZE));
+		{
+			char* grown = realloc(str, (unsigned)(str_size += RSTRSIZE));
+			if (!grown)
+				fatal("out of memory reading %s", nm);
+			str = grown;
+		}
 		ch = GetChar();
 	}
 	str[pos++] = '\0'; /* for filenames etc. */

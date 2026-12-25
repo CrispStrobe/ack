@@ -141,10 +141,15 @@ static struct string* GetString(int upto)
 	int ch;
 	struct string* str = (struct string*)malloc((unsigned)sizeof(struct string));
 	char* p;
+	char* shrunk;
 	int len;
 
+	if (!str)
+		fatal("out of memory");
 	len = ISTRSIZE;
 	str->s_str = p = malloc((unsigned int)ISTRSIZE);
+	if (!p)
+		fatal("out of memory");
 	while (LoadChar(ch), ch != upto)
 	{
 		if (!(ch & 0200) && class(ch) == STNL)
@@ -164,7 +169,10 @@ static struct string* GetString(int upto)
 		*p++ = ch;
 		if (p - str->s_str == len)
 		{
-			str->s_str = realloc(str->s_str, (unsigned int)len + RSTRSIZE);
+			char* grown = realloc(str->s_str, (unsigned int)len + RSTRSIZE);
+			if (!grown)
+				fatal("out of memory");
+			str->s_str = grown;
 			p = str->s_str + len;
 			len += RSTRSIZE;
 		}
@@ -175,7 +183,9 @@ static struct string* GetString(int upto)
 	{
 		*p++ = '\0';
 	}
-	str->s_str = realloc(str->s_str, (unsigned)len);
+	shrunk = realloc(str->s_str, (unsigned)len);
+	if (shrunk)
+		str->s_str = shrunk;
 	if (str->s_length == 0)
 		str->s_length = 1;
 	/* ??? string length at least 1 ??? */

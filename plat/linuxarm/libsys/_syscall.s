@@ -17,16 +17,16 @@
 
 .sect .text
 
-.define __syscall
+.define __syscall, .r___syscall
 
 __syscall:
 	! The arguments are on the EM stack, the first one at the stack
 	! pointer; the caller removes them.
-	LDR R0, [R12]		! op
-	LDR R1, [R12, #4]
-	LDR R2, [R12, #8]
-	LDR R3, [R12, #12]
+	LDMIA R12, {R0,R1,R2,R3}	! op and arguments
 
+	! The entry for calls with arguments in registers, see
+	! mach/arm/top/fn_args.c.
+.r___syscall:
 	STMFD R12<, {R7}
 	MOV R7, R0		! syscall number
 	MOV R0, R1
