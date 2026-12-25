@@ -79,12 +79,18 @@ static int epilogue(int i, const struct frame *f)
 /* Give the function another list of registers to save. */
 void armfn_save_registers(struct frame *f, unsigned saved)
 {
+	if (saved != f->saved)
+		armfn_new_frame(f, f->locals, saved);
+}
+
+/* The same, and with this number of bytes for local variables */
+void armfn_new_frame(struct frame *f, long long locals, unsigned saved)
+{
 	int i, n, regs = 0;
 	unsigned r;
 	char s[2 * MAXTEXT];
 
-	if (saved == f->saved)
-		return;
+	f->locals = locals;
 	for (r = saved; r != 0; r &= r - 1)
 		regs++;
 	for (i = armfn_nlines - 1; i >= f->body; i--) {
@@ -148,9 +154,13 @@ bool armfn_has_loop(void)
 /* The bytes that a routine takes from the stack, or -1 */
 static int pops(const char *name)
 {
-	static const char *const none[] = {
-		".adf", ".sbf", ".mlf", ".dvf", ".ngf", ".cmf", ".cff", ".cif", ".cfi",
-		".cuf", ".cfu", 0
+	/* two operands with the size at the end, and conversions with both sizes */
+	static const char *const two[] = {
+		".mli", ".mlu", ".dvi", ".dvu", ".rmi", ".rmu",
+		".adf", ".sbf", ".mlf", ".dvf", ".cmf", 0
+	};
+	static const char *const one[] = {
+		".cff", ".cif", ".cuf", ".cfi", ".cfu", 0
 	};
 	int i;
 
@@ -158,15 +168,19 @@ static int pops(const char *name)
 		return 8;
 	if (strcmp(name, "_Csa8") == 0 || strcmp(name, "_Csb8") == 0)
 		return 12;
-	if (*name != '.')
+	if (*name != '.' || armfn_register_words(name) != 0)
 		return 0;	/* C: the caller takes them */
 	if (strcmp(name, ".cai") == 0)
 		return 4;
 	if (strcmp(name, ".dvi") == 0 || strcmp(name, ".dvu") == 0)
 		return 8;
-	for (i = 0; none[i] != 0; i++)
-		if (strncmp(name, none[i], 4) == 0)
-			return 0;
+	for (i = 0; two[i] != 0; i++)
+		if (strncmp(name, two[i], 4) == 0 && (name[4] == '4' || name[4] == '8')
+		    && name[5] == '\0')
+			return 2 * (name[4] - '0');
+	for (i = 0; one[i] != 0; i++)
+		if (strncmp(name, one[i], 4) == 0)
+			return name[4] - '0';
 	return -1;
 }
 

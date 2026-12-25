@@ -24,6 +24,7 @@ build_top(
         "mach/arm/top/fn_arith.c",
         "mach/arm/top/fn_frame.c",
         "mach/arm/top/fn_late.c",
+        "mach/arm/top/fn_args.c",
         "mach/arm/top/fn_verify.c",
     ],
 )

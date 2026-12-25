@@ -66,6 +66,9 @@ def ackclibrary(name, plat=None, **kwargs):
     elif plat in I51_PLATS:
         # the i51 back end leaves out the SFR window checks in -LIB code
         kwargs["cflags"] = list(kwargs.get("cflags", [])) + ["-LIB"]
+    elif plat == "linuxarm":
+        # so that programs with and without this option can use the libraries
+        kwargs["cflags"] = list(kwargs.get("cflags", [])) + ["-fregister-arguments"]
     kwargs["deps"] = kwargs.get("deps", []) + [
         f"plat/{plat}+tools",
         f"plat/{plat}/include",

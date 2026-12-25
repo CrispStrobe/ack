@@ -115,7 +115,7 @@ class Tester:
                 command = [self.staging / "bin/ack", f"-m{platform}", f"-O{level}",
                            f"-I{SOURCE}", *(["-DRANDOM_AVR"] if avr else []),
                            *(["-DRANDOM_SMALL"] if platform in BOARDS else []),
-                           "-o", image, directory / "program.c"]
+                           *self.args.flag, "-o", image, directory / "program.c"]
                 status, text = run(command, 120, cwd=directory, env=environment)
                 if status != 0:
                     problem = "does not compile"
@@ -162,6 +162,8 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--staging", type=Path, required=True)
     parser.add_argument("--platform", action="append", choices=sorted(RUNNERS))
+    parser.add_argument("--flag", action="append", default=[],
+                        help="one more option for ack, as --flag=-fsomething")
     parser.add_argument("--levels", default="0,1,4", help="optimization levels")
     parser.add_argument("--first", type=int, default=1, help="the first seed")
     parser.add_argument("--count", type=int, default=40)

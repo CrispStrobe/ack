@@ -13,6 +13,7 @@ LABEL_STARTER 'I';
 #include "function.h"
 #define WRITE_LINE(s)	function_line(s)
 #define WRITE_END()	function_end()
+#define OPTION(s)	function_option(s)
 static int first(const char *, const char *, char *);
 static int last(const char *, const char *, char *);
 static int below(const char *, const char *);
@@ -176,7 +177,8 @@ ADD R12,R12,#4 : STMFD R12<,A { strip(A, Z) }
                               -> STR Z,[R12] ;
 
 /* The epilogue sets the stack pointer. */
-ADD R12,R12,X : MOV R12,R13   -> MOV R12,R13 ;
+ADD R12,R12,X : MOV R12,R13 { !function_arguments() }
+                              -> MOV R12,R13 ;
 ADD R12,R12,X : ADD R12,R12,Y { sum(X, Y, Z) }
                               -> ADD R12,R12,Z ;
 
@@ -275,6 +277,9 @@ static int sum(const char *a, const char *b, char *out)
 	long n;
 
 	if (*a != '#' || *b != '#')
+		return 0;
+	/* fn_args.c finds the size of the arguments in what is dropped */
+	if ((atol(a + 1) < 0) != (atol(b + 1) < 0))
 		return 0;
 	n = atol(a + 1) + atol(b + 1);
 	if (n < 0 || n > 255)

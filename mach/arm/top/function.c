@@ -72,6 +72,7 @@ static bool improve(void)
 		}
 	if (!armfn_verify("initial", true))
 		return false;
+	armfn_arguments(&f);
 	armfn_unused_labels();
 	armfn_constant_loads();
 	armfn_known_branches();
@@ -135,10 +136,15 @@ static bool improve(void)
 		armfn_small_frame(&f);
 	}
 	armfn_analyze();
+	armfn_lists();
 	armfn_shorten();
 	if (!armfn_analyze() || !armfn_verify("final", false))
 		return false;
+	armfn_args_begin(true);
+	armfn_find_tails();
 	for (i = 0; i < armfn_nlines; i++) {
+		if (armfn_print_tail(i))
+			continue;
 		/* A call through a pointer. R15 is two instructions ahead: at the
 		 * one after the jump. */
 		if (i + 1 < armfn_nlines && armfn_line[i].kind == PUSH && armfn_line[i].nregs == 2
@@ -148,7 +154,9 @@ static bool improve(void)
 			i++;
 			continue;
 		}
-		if (!armfn_line[i].table || armfn_line[i].kind != BRANCH) {
+		if (armfn_line[i].kind == CALL && armfn_register_words(armfn_line[i].target) != 0)
+			armfn_args_print(&armfn_line[i]);
+		else if (!armfn_line[i].table || armfn_line[i].kind != BRANCH) {
 			armfn_print(&armfn_line[i], s);
 			puts(s);
 		}
@@ -174,8 +182,13 @@ static void append(char **buffer, size_t *length, size_t *room, const char *s)
 
 static void flush(void)
 {
-	if (!improve())
-		fwrite(raw, 1, rawlength, stdout);
+	if (collecting) {
+		if (!improve()) {
+			armfn_args_begin(false);
+			fwrite(raw, 1, rawlength, stdout);
+		}
+		armfn_args_end();
+	}
 	if (asidelength != 0)
 		fwrite(aside, 1, asidelength, stdout);
 	rawlength = asidelength = 0;
@@ -187,6 +200,7 @@ void function_end(void)
 {
 	if (collecting)
 		flush();
+	armfn_args_other();	/* a label at the end of an assembly file */
 }
 
 /* The labels 1:, 2: .. can be defined again and again, and 1F and 1B are the
@@ -292,7 +306,9 @@ void function_line(const char *s)
 		flush();
 	if (!collecting) {
 		if (strncmp(s, "STMFD R12<,{", 12) != 0 || strstr(s, "R13,R14}") == 0) {
-			fputs(s, stdout);
+			armfn_args_other();
+			if (!armfn_args_label(s))
+				fputs(s, stdout);
 			return;
 		}
 		collecting = true;

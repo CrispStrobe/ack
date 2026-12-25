@@ -8,6 +8,7 @@
 ! Exit: product in R1:R0; the arguments are popped.
 
 .define .mli8, .mlu8
+.define .rmli8, .rmlu8
 
 .sect .text
 .sect .rom
@@ -18,6 +19,8 @@
 .mli8:
 .mlu8:
 	LDMFD R12<, {R0,R1,R2,R3}	! a0 a1 b0 b1
+.rmli8:
+.rmlu8:
 	STMFD R12<, {R4,R5}
 
 	UMULL R4, R5, R0, R2		! a0*b0
