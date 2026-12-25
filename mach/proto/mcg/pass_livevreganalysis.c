@@ -12,11 +12,6 @@ static inline void bs_clr(uint32_t* bs, int idx)
     bs[idx >> 5] &= ~((uint32_t)1u << (idx & 31));
 }
 
-static inline bool bs_get(const uint32_t* bs, int idx)
-{
-    return (bs[idx >> 5] & ((uint32_t)1u << (idx & 31))) != 0;
-}
-
 #define BS_APPEND_TO_ARRAY(dst_ptr, bs_ptr, nwords, map_ptr, nvr) do { \
     int _w; \
     for (_w = 0; _w < (nwords); _w++) { \

@@ -85,8 +85,6 @@ static void consider_push(struct ir* ir)
 			break;
 		if (accesses_stack_pointer(ir))
 			break;
-
-		delta += ir->size;
 	}
 
 	tracef('P', "found end of run at IR index %d\n", cursor);
