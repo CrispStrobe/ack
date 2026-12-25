@@ -983,6 +983,13 @@ PATTERNS
         emit "movs %out, #0"
         cost 2;
 
+    out:(int)reg = value:CONST.F
+        emit "ldr %out, =$value"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
+        cost 4;
+
     out:(int)reg = ANY.F
         emit "! copy"
         cost 1;
