@@ -1,4 +1,5 @@
 from build.c import clibrary
+from mach.strict import strict
 
 clibrary(
     name="data",
@@ -23,4 +24,5 @@ clibrary(
             "./stringlist.h",
         ]
     },
+    cflags=strict("-Wno-unused-parameter"),
 )

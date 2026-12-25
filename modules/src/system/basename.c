@@ -10,8 +10,6 @@ void sys_basename(char *str, char *dst)
 {
 	char *p1 = str;
 	char *p2 = p1;
-	char *end;
-	char *start;
 	int len;
 
 	if ((str == NULL) || (*str == '\0'))
@@ -24,7 +22,6 @@ void sys_basename(char *str, char *dst)
 	len = strlen(str);
 	/* Point to the end of the string. */
 	p1 = p1 + len - 1;
-	end = p1;
 
 
 

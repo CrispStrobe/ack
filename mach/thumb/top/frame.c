@@ -52,6 +52,15 @@ static bool slots_known(void)
 			if (offset < -locals_size && offset >= -locals_size - spills_size)
 				return false;
 		}
+		if (c->use & BIT(FP)) {
+			if (c->kind == PUSH || c->kind == RETURN)
+				continue;
+			if (c->kind == MOV && c->rd == SP && c->rm == FP)
+				continue;
+			if ((c->kind == LOAD || c->kind == STORE) && c->rn == FP && c->imm >= 0)
+				continue;
+			return false;
+		}
 	}
 	return true;
 }

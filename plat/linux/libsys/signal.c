@@ -38,7 +38,8 @@ extern void _sigbr(int signum);
 
 void _sigrun(int signum)
 {
-	handlers[signum](signum);
+	if (signum > 0 && signum < 32 && handlers[signum])
+		handlers[signum](signum);
 }
 #endif
 
@@ -81,9 +82,10 @@ sighandler_t signal(int signum, sighandler_t handler)
 	new.mask[0] = 0;
 #ifdef __mips
 	new.mask[1] = new.mask[2] = new.mask[3] = 0;
+#else
+	new.restorer = 0;
 #endif
 #ifdef __arm
-	new.restorer = 0;
 	if (bridge)
 	{
 		/* The bridge allows the signals again. */

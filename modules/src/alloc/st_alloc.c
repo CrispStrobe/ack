@@ -31,6 +31,8 @@ char* st_alloc(char** phead, unsigned int size, int count)
 		{
 			count >>= 1;
 		}
+		if (!p)
+			abort();
 		((_PALLOC_)p)->_A_next = 0;
 		while (--count)
 		{

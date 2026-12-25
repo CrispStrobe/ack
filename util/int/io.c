@@ -189,7 +189,7 @@ void close_down(int rc)
  * Module.onInstructionLimit, then exits with INSTRUCTION_LIMIT_STATUS. */
 /* Stop the process the way an exhausted budget does: SIGXCPU natively, so no
  * guest exit status can be mistaken for it, and `status` in Wasm. */
-static void stop_machine(int status)
+static NORETURN void stop_machine(int status)
 {
 	close_files();
 	fflush(NULL);

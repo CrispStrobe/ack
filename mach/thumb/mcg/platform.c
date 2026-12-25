@@ -353,8 +353,13 @@ struct hop* platform_moves(struct basicblock* bb, hreg_copies_t* copies)
 
         for (j = 0; j < words; j++)
         {
-            from[count] = place_of(src, j);
-            to[count++] = place_of(dest, j);
+            struct place pfrom = place_of(src, j);
+            struct place pto = place_of(dest, j);
+
+            if (same_place(pfrom, pto))
+                continue;
+            from[count] = pfrom;
+            to[count++] = pto;
         }
     }
 

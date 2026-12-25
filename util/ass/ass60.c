@@ -79,7 +79,7 @@ void dump(int n)
 	locl_t* lbp;
 	locl_t* lbhead;
 	proc_t* pl;
-	int i;
+	int i = 0;
 	int insno;
 	extern char em_mnem[][4];
 

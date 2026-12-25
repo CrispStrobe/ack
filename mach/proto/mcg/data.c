@@ -253,9 +253,9 @@ static void emit_header(int desired_section)
 static void writehex(arith data, int size)
 {
     if (data < 0)
-        emit("-0x%0*lx", size*2, -data); 
+        emit("-0x%0*llx", size*2, -(unsigned long long)data);
     else
-        emit("0x%0*lx", size*2, data);
+        emit("0x%0*llx", size*2, (unsigned long long)data);
 }
 
 void data_int(arith data, size_t size, bool is_ro)

@@ -136,8 +136,10 @@ char* temp_arch;
 void do_object(FILE* f, long size);
 void do_names(struct outhead* headp);
 void enter_name(struct outname* namep);
+#ifdef AAL
 static long prepare_symdef(void);
 static void write_symdef(FILE* ar, long size);
+#endif
 
 void error(bool quit, char* str1, char* str2);
 FILE* open_archive(char* name, int mode);
@@ -824,7 +826,7 @@ bool add(char* name, FILE* dst, const MEMBER* existing, char* mess)
 		size_t x = IO_SIZE;
 
 		read_chars = x;
-		if (status.st_size < x)
+		if ((size_t)status.st_size < x)
 		{
 			x = status.st_size;
 			read_chars = x;
@@ -859,7 +861,7 @@ void extract(FILE* ar, MEMBER* member)
 	FILE* file = stdout;
 	char buf[sizeof(member->ar_name) + 1];
 
-	strncpy(buf, member->ar_name, sizeof(member->ar_name));
+	memcpy(buf, member->ar_name, sizeof(member->ar_name));
 	buf[sizeof(member->ar_name)] = 0;
 	if (pr_fl == false)
 	{
@@ -907,12 +909,12 @@ void copy_member(MEMBER* member, FILE* from, FILE* to, bool extracting)
 #endif
 	do
 	{
-		rest = mem_size > (size_t)IO_SIZE ? IO_SIZE : (size_t)mem_size;
+		rest = mem_size > (long)IO_SIZE ? IO_SIZE : (size_t)mem_size;
 		if (fread(io_buffer, 1, rest, from) != rest)
 		{
 			char buf[sizeof(member->ar_name) + 1];
 
-			strncpy(buf, member->ar_name, sizeof(member->ar_name));
+			memcpy(buf, member->ar_name, sizeof(member->ar_name));
 			buf[sizeof(member->ar_name)] = 0;
 			error(true, "read error on %s\n", buf);
 		}
@@ -1024,7 +1026,7 @@ static long prepare_symdef(void)
  */
 static void write_symdef(FILE* ar, long size)
 {
-	int i;
+	size_t i;
 	time_t time_value;
 	MEMBER arbuf;
 
