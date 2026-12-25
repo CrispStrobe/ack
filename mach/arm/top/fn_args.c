@@ -711,7 +711,8 @@ void armfn_find_tails(void)
 		/* a drop, or a load or store at the stack pointer */
 		if (armfn_is(l, "ADD", 2) && l->reg[0] == SP && l->reg[1] == SP)
 			continue;
-		if ((l->kind == LOAD || l->kind == STORE) && l->reg[l->nregs - 1] == SP) {
+		if ((l->kind == LOAD || l->kind == STORE) && l->nregs >= 2
+		    && l->reg[l->nregs - 1] == SP) {
 			for (k = 0; k < l->nregs - 1; k++)
 				if (l->reg[k] >= SP && l->reg[k] != LR)
 					return;
