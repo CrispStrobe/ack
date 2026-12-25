@@ -2134,6 +2134,39 @@ static void straighten(void)
 	unused_labels();
 }
 
+/* The line in the same block that puts a number in register r, which is still
+ * there before line at; or -1. */
+static int number_from(int at, int r, long long *n)
+{
+	int i;
+
+	for (i = at - 1; i >= 0 && !ends_block(&line[i]); i--)
+		if (line[i].defs & BIT(r))
+			return !line[i].conditional && loads_number(&line[i], n) ? i : -1;
+	return -1;
+}
+
+/* The same if the number is needed after the test, as in a loop that counts */
+static bool known_entry(int i, int r, long long m)
+{
+	int k;
+	long long n;
+	bool taken, any = false;
+	char s[2 * MAXTEXT];
+
+	for (k = 1; k < nlines; k++) {
+		if (line[k].kind != BRANCH || line[k].conditional || line[k].table
+		    || line[k].to != i || number_from(k, r, &n) < 0
+		    || !outcome(&line[i + 2], n, m, &taken) || !taken)
+			continue;
+		sprintf(s, "BAL %s", line[i + 2].target);
+		set(&line[k], s);
+		analyze();
+		any = true;
+	}
+	return any;
+}
+
 /* A label with a comparison and a branch: if a number is known where the
  * code comes from, it can go straight to the end of the branch. */
 static void known_branches(void)
@@ -2153,8 +2186,13 @@ static void known_branches(void)
 		    || !outcome(&line[i + 2], 0, 0, &taken))
 			continue;
 		r = line[i + 1].reg[0];
-		if (line[i + 2].live & (FLAGS | BIT(r)))
+		if (line[i + 2].live & FLAGS)
 			continue;
+		if (line[i + 2].live & BIT(r)) {
+			if (known_entry(i, r, m))
+				any = true;
+			continue;
+		}
 		*next = '\0';
 		for (k = 1; k < nlines; k++) {
 			bool falls = k == i;
@@ -2970,23 +3008,38 @@ static bool steps(const struct line *l, long long *n)
 	return true;
 }
 
-/* ADD Rn,Rn,#n : L: LDR Rd,[Rn], with BAL L before the loop: the access also
- * goes to that place, and L behind it. Then it can step Rn. */
+/* ADD Rn,Rn,#n : .. : L: LDR Rd,[Rn], with BAL L before the loop: the access
+ * also goes to that place, and L behind it. Then it can step Rn. */
 static void step_in_loop(void)
 {
 	char s[2 * MAXTEXT];
 	long long n;
-	int i, k;
+	int i, k, first;
 
-	for (i = 0; i + 2 < nlines; i++) {
-		if (!steps(&line[i], &n) || line[i + 1].kind != LABEL
-		    || !plain_access(&line[i + 2]) || line[i + 2].reg[1] != line[i].reg[0]
+	for (first = 0; first + 2 < nlines; first++) {
+		if (!steps(&line[first], &n))
+			continue;
+		/* the step goes behind what does not use Rn */
+		for (i = first; i + 2 < nlines && !ends_block(&line[i + 1])
+		    && !((line[i + 1].defs | line[i + 1].uses) & BIT(line[first].reg[0])); i++)
+			;
+		if (i + 2 >= nlines || line[i + 1].kind != LABEL
+		    || !plain_access(&line[i + 2]) || line[i + 2].reg[1] != line[first].reg[0]
 		    || references(i + 1) != 1)
 			continue;
 		for (k = 0; line[k].kind != BRANCH || line[k].to != i + 1; k++)
 			;
 		if (line[k].conditional || line[k].table)
 			continue;
+		if (i > first) {
+			print(&line[first], s);
+			insert(i + 1, s);
+			erase(first);
+			if (k > first)
+				k--;
+			if (k > i)
+				k++;
+		}
 		print(&line[i + 2], s);
 		erase(i + 2);
 		insert(i + 1, s);
@@ -3350,6 +3403,47 @@ static void negations(void)
 	}
 }
 
+/* a[n++]: MOV Rt,Rn : ADD Rn,Rn,#k : .. Rt .. is .. Rn .. : ADD Rn,Rn,#k if
+ * nothing else needs the new value before. */
+static void later_steps(void)
+{
+	int i, k, last, from, to;
+	long long n;
+	char s[2 * MAXTEXT];
+
+	for (i = 0; i + 2 < nlines; i++) {
+		if (!is(&line[i], "MOV", 2) || strcmp(line[i].text, "MOV \1,\2") != 0
+		    || line[i].conditional || line[i].reg[0] >= SP || line[i].reg[1] >= SP
+		    || !steps(&line[i + 1], &n) || line[i + 1].conditional
+		    || (line[i + 1].defs & FLAGS)
+		    || line[i + 1].reg[0] != line[i].reg[1])
+			continue;
+		from = line[i].reg[0];
+		to = line[i].reg[1];
+		if (from == to)
+			continue;
+		last = last_use(i, from);
+		if (last <= i + 1 || modified(i, last, from) || ends_block(&line[last]))
+			continue;
+		for (k = i + 2; k <= last; k++)
+			if ((line[k].uses | line[k].defs) & BIT(to))
+				break;
+		if (k <= last)
+			continue;
+		save(i, last);
+		if (!rename_value(i, last, from, to)) {
+			restore(i, last);
+			continue;
+		}
+		print(&line[i + 1], s);
+		insert(last + 1, s);
+		erase(i + 1);
+		erase(i);
+		analyze();
+		i--;
+	}
+}
+
 /* while (n--): MOV Rt,Rn : SUB Rn,Rn,#1 : CMP Rt,#0 : BNE. The subtraction
  * has no borrow if n was not 0. */
 static void count_down(void)
@@ -3387,6 +3481,228 @@ static void count_down(void)
 		erase(i + 2);
 		erase(i);
 		analyze();
+	}
+}
+
+/* How often does a loop run that starts with n, adds step and ends with the
+ * test in line test and the branch after it? 0 if this is not known. */
+static int turns(int test, long long n, long long step)
+{
+	enum { MANY = 70000 };
+	long long m;
+	bool taken;
+	int count;
+
+	if (!number(&line[test], &m))
+		return 0;
+	for (count = 1; count < MANY; count++) {
+		n += step;
+		if (n > 0x7FFFFFFFL || !outcome(&line[test + 1], n, m, &taken))
+			return 0;
+		if (!taken)
+			return count;
+	}
+	return 0;
+}
+
+/* A register that only counts how often a loop runs: MOV R,#a : L: .. :
+ * ADD R,R,#b : .. : CMP R,#c : Bcc L. Count down to 0 with one instruction. */
+static void only_counts(void)
+{
+	int first, last, i, start, add, count;
+	long long n, step;
+	char s[2 * MAXTEXT];
+
+	for (last = 2; last + 1 < nlines; last++) {
+		unsigned r;
+
+		if (line[last].kind != BRANCH || !line[last].conditional || line[last].table
+		    || (first = line[last].to) >= last - 1 || (line[last].live & FLAGS)
+		    || !is(&line[last - 1], "CMP", 1) || line[last - 1].conditional)
+			continue;
+		r = line[last - 1].reg[0];
+		if (r >= SP || entry(first, last) != first)
+			continue;
+		add = -1;
+		for (i = first; i <= last; i++) {
+			const struct line *l = &line[i];
+
+			if (l->kind == BRANCH && (l->to < first || l->to > last)
+			    && (line[l->to].live & BIT(r)))
+				break;
+			if (i == last - 1 || !((l->defs | l->uses) & BIT(r)))
+				continue;
+			if (add >= 0 || !is(l, "ADD", 2) || l->conditional
+			    || l->reg[0] != (int) r || l->reg[1] != (int) r
+			    || !number(l, &step) || step <= 0)
+				break;
+			add = i;
+		}
+		if (i <= last || add < 0
+		    || ((line[last + 1].uses | (line[last + 1].live & ~line[last + 1].defs))
+		    & BIT(r)))
+			continue;
+		for (i = add + 1; i < last - 1; i++)
+			if (line[i].kind == LABEL || line[i].kind == BRANCH
+			    || line[i].kind == RETURN || line[i].table)
+				break;
+		if (i < last - 1 || (start = number_from(first, r, &n)) < 0)
+			continue;
+		for (i = start + 1; i < first; i++)
+			if (line[i].uses & BIT(r))
+				break;
+		if (i < first || (count = turns(last - 1, n, step)) == 0 || size_of(count) > 4)
+			continue;
+		sprintf(s, "MOV R%d,#%d", r, count);
+		set(&line[start], s);
+		sprintf(s, "SUB.S R%d,R%d,#1", r, r);
+		set(&line[last - 1], s);
+		sprintf(s, "BNE %s", line[last].target);
+		set(&line[last], s);
+		erase(add);
+		last--;
+		analyze();
+	}
+}
+
+/* LDRSB or LDRSH Rr whose only use is line test */
+static int signed_load(int test, int r)
+{
+	int i, k;
+
+	for (i = test - 1; i >= 0 && !ends_block(&line[i]); i--)
+		if (line[i].defs & BIT(r))
+			break;
+	if (i < 0 || ends_block(&line[i]) || line[i].kind != LOAD || line[i].conditional
+	    || line[i].reg[0] != r || (line[i].defs & ~BIT(r))
+	    || (strncmp(line[i].text, "LDRSB ", 6) != 0
+		&& strncmp(line[i].text, "LDRSH ", 6) != 0)
+	    || last_use(i, r) != test)
+		return -1;
+	for (k = i + 1; k < test; k++)
+		if (line[k].uses & BIT(r))
+			return -1;
+	return i;
+}
+
+/* Two bytes are equal with or without their signs. Without, more addresses are
+ * possible, and the value may be in a register already. */
+static void equal_parts(void)
+{
+	int i, k, n, at[2], length[2];
+	long long m;
+	char s[2 * MAXTEXT];
+
+	for (i = 1; i + 1 < nlines; i++) {
+		const struct line *b = &line[i + 1];
+
+		if (line[i].conditional || b->kind != BRANCH || !b->conditional || b->table
+		    || (b->live & FLAGS) || (strncmp(b->text, "BEQ ", 4) != 0
+			&& strncmp(b->text, "BNE ", 4) != 0))
+			continue;
+		if (is(&line[i], "CMP", 1) && number(&line[i], &m) && m >= 0 && m <= 127)
+			n = 1;
+		else if (is(&line[i], "CMP", 2) && strcmp(line[i].text, "CMP \1,\2") == 0
+		    && line[i].reg[0] != line[i].reg[1])
+			n = 2;
+		else
+			continue;
+		for (k = 0; k < n; k++) {
+			if ((at[k] = signed_load(i, line[i].reg[k])) < 0)
+				break;
+			length[k] = line[at[k]].text[4];
+		}
+		if (k < n || (n == 2 && length[0] != length[1]))
+			continue;
+		for (k = 0; k < n; k++) {
+			char rest[2 * MAXTEXT];
+
+			print(&line[at[k]], rest);
+			sprintf(s, "%s%s", length[k] == 'B' ? "LDR.B" : "LDRH", rest + 5);
+			set(&line[at[k]], s);
+		}
+		analyze();
+	}
+}
+
+/* The same address in both loads, and the same size */
+static bool same_load(const struct line *a, const struct line *b)
+{
+	int i;
+
+	if (a->nregs != b->nregs || strcmp(a->text, b->text) != 0)
+		return false;
+	for (i = 1; i < a->nregs; i++)
+		if (a->reg[i] != b->reg[i])
+			return false;
+	return true;
+}
+
+/* A line after which a loaded value may be another one */
+static bool may_store(const struct line *l)
+{
+	return l->kind == STORE || l->kind == PUSH || l->kind == CALL || l->kind == RETURN
+	    || l->table;
+}
+
+/* Line at starts what is only reached from the branch after line from, which
+ * loads a value: look for the same load there. */
+static bool load_again(int from, int at)
+{
+	const struct line *l = &line[from];
+	int k, r = l->reg[0];
+	char s[MAXTEXT];
+
+	for (k = at; k < nlines; k++) {
+		struct line *m = &line[k];
+
+		if (may_store(m) || m->kind == LABEL || m->kind == BRANCH)
+			return false;
+		if (m->kind == LOAD && !m->conditional && same_load(l, m)) {
+			if (m->reg[0] == r)
+				erase(k);
+			else {
+				sprintf(s, "MOV R%d,R%d", m->reg[0], r);
+				set(m, s);
+			}
+			analyze();
+			return true;
+		}
+		if (m->defs & l->defs || m->defs & l->uses)
+			return false;
+	}
+	return false;
+}
+
+/* if (*p != 0 && *p != x): the second load is not necessary. */
+static void loaded_before_branch(void)
+{
+	int i, k, to;
+
+	if (marked)
+		return;
+	for (i = 0; i < nlines; i++) {
+		const struct line *l = &line[i];
+
+		if (l->kind != LOAD || l->conditional || l->nregs < 2 || l->reg[0] >= SP
+		    || l->defs != BIT(l->reg[0]) || (l->uses & BIT(l->reg[0])))
+			continue;
+		for (k = i + 1; k < nlines && line[k].kind != BRANCH && line[k].kind != LABEL
+		    && !may_store(&line[k]) && !(line[k].defs & (l->defs | l->uses)); k++)
+			;
+		if (k + 1 >= nlines || line[k].kind != BRANCH || !line[k].conditional
+		    || line[k].table)
+			continue;
+		if (load_again(i, k + 1)) {
+			i--;
+			continue;
+		}
+		to = line[k].to;
+		if (to > 0 && references(to) == 1 && (line[to - 1].kind == RETURN
+			|| (line[to - 1].kind == BRANCH && !line[to - 1].conditional)
+			|| to - 1 == k)
+		    && load_again(i, to + 1))
+			i = -1;
 	}
 }
 
@@ -3572,7 +3888,9 @@ static bool improve(void)
 	joins();
 	while (remove_copies())
 		;
+	later_steps();
 	rotate();
+	unused_labels();
 	known_tests();
 	unused_labels();
 	pack();
@@ -3592,7 +3910,10 @@ static bool improve(void)
 	share_tails();
 	conditional();
 	unused_labels();
+	only_counts();
 	count_down();
+	equal_parts();
+	loaded_before_branch();
 	same_tests();
 	if (prologue(&f)) {
 		drop_later(&f);
