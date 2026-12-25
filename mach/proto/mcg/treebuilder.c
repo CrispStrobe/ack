@@ -788,6 +788,60 @@ static void logical_shift_right(int opcode, int size)
     shift(opcode, size, IR_LSR);
 }
 
+/* Divide a signed word by a constant power of two: add divisor - 1 if it is
+ * negative, and shift. The remainder is the low bits of that sum, less what
+ * was added. */
+static void divide(int opcode, int size, bool remainder)
+{
+    int bits = 8 * size;
+    int shift = 0;
+    struct ir* divisor = stackptr ? stack[stackptr-1] : NULL;
+    struct ir* value;
+    struct ir* bias;
+    struct ir* quotient;
+
+    if (size == EM_wordsize && divisor && divisor->opcode == IR_CONST && divisor->size == size
+        && divisor->u.ivalue > 1 && (divisor->u.ivalue & (divisor->u.ivalue - 1)) == 0)
+        while ((divisor->u.ivalue >> shift) != 1)
+            shift++;
+    if (shift == 0 || shift > bits - 2)
+    {
+        simple_alu2(opcode, size, remainder ? IR_MOD : IR_DIV, NULL);
+        return;
+    }
+
+    pop(size);
+    value = appendir(pop(size));
+    if (EM_wordsize == 2 && shift > 1)
+        /* A small machine masks more easily than it shifts. */
+        bias = new_ir2(IR_AND, size,
+            new_ir2(IR_ASR, size, value, new_wordir(bits - 1)),
+            new_wordir((1L << shift) - 1));
+    else
+    {
+        bias = value;
+        if (shift > 1)
+            bias = new_ir2(IR_ASR, size, value, new_wordir(bits - 1));
+        bias = new_ir2(IR_LSR, size, bias, new_wordir(bits - shift));
+    }
+    if (remainder)
+    {
+        bias = appendir(bias);
+        quotient = new_ir2(IR_ADD, size, value, bias);
+        if (EM_wordsize == 2)
+            quotient = new_ir2(IR_AND, size, quotient, new_wordir((1L << shift) - 1));
+        else
+            quotient = new_ir2(IR_LSR, size,
+                new_ir2(IR_ASL, size, quotient, new_wordir(bits - shift)),
+                new_wordir(bits - shift));
+        push(new_ir2(IR_SUB, size, quotient, bias));
+        return;
+    }
+    quotient = new_ir2(IR_ASR, size,
+        new_ir2(IR_ADD, size, value, bias), new_wordir(shift));
+    push(quotient);
+}
+
 static void rotate(int opcode, int size, int irop, int irop_reverse)
 {
     if (size > (2*EM_wordsize))
@@ -867,8 +921,8 @@ static void insn_ivalue(int opcode, arith value)
         case op_adi: simple_alu2(opcode, value, IR_ADD, NULL); break;
         case op_sbi: simple_alu2(opcode, value, IR_SUB, NULL); break;
         case op_mli: simple_alu2(opcode, value, IR_MUL, NULL); break;
-        case op_dvi: simple_alu2(opcode, value, IR_DIV, NULL); break;
-        case op_rmi: simple_alu2(opcode, value, IR_MOD, NULL); break;
+        case op_dvi: divide(opcode, value, false); break;
+        case op_rmi: divide(opcode, value, true); break;
         case op_sli: shift(opcode, value, IR_ASL); break;
         case op_sri: shift(opcode, value, IR_ASR); break;
         case op_ngi: simple_alu1(opcode, value, IR_NEG, NULL); break;
