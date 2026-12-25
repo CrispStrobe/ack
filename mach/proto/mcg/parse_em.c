@@ -194,14 +194,15 @@ static void data_block_label(const char* label)
 	}
 }
 
-static arith safe_atol(const char* s)
+/* An arith has 32 bits on some hosts, but a constant can have 64. */
+static long long safe_atoll(const char* s)
 {
-	arith result;
+	long long result;
 
 	errno = 0;
-	result = strtoul(s, NULL, 0);
+	result = strtoull(s, NULL, 0);
 	if (errno == ERANGE)
-		result = strtol(s, NULL, 0);
+		result = strtoll(s, NULL, 0);
 	if (errno == ERANGE)
 		fatal("constant '%s' not parseable", s);
 	return result;
@@ -265,7 +266,7 @@ static void parse_bss(void)
 
             case ico_ptyp:
             case uco_ptyp:
-                data_int(safe_atol(em.em_string), width, false);
+                data_int(safe_atoll(em.em_string), width, false);
                 break;
 
             case fco_ptyp:
@@ -335,7 +336,7 @@ static void parse_pseu(void)
 				case ico_ptyp:
 				case uco_ptyp:
                 {
-                    arith val = safe_atol(em.em_string);
+                    long long val = safe_atoll(em.em_string);
                     data_int(val, em.em_size, ro);
                     data_block_int(val);
                     break;
