@@ -469,6 +469,24 @@ static bool parameters(struct frame *f)
 	return true;
 }
 
+/* Does the function use a fifth word? Then its arguments are always on the
+ * stack: a call drops all of them. */
+static bool more_arguments(void)
+{
+	long long offset;
+	int i;
+
+	for (i = 0; i < armfn_nlines; i++) {
+		const struct line *l = &armfn_line[i];
+
+		if ((l->kind == LOAD || l->kind == STORE) && l->nregs == 2 && l->reg[1] == FP
+		    && (armfn_word(l, l->kind, &offset) || armfn_part(l, &offset) != 0)
+		    && offset >= FIRST + 4 * WORDS)
+			return true;
+	}
+	return false;
+}
+
 void armfn_arguments(struct frame *f)
 {
 	int before;
@@ -477,7 +495,10 @@ void armfn_arguments(struct frame *f)
 	words = 0;
 	if (!enabled || *current == '\0')
 		return;
-	form = !only_stack(current) && parameters(f) ? REGISTERS : BOTH;
+	if (more_arguments())
+		form = STACK;
+	else
+		form = !only_stack(current) && parameters(f) ? REGISTERS : BOTH;
 	calls();
 	last_drops();
 	do {
