@@ -6,29 +6,17 @@ The compiler/optimizer comes from --staging; --interpreter allows a focused
 interpreter component build to be tested against a retained compiler SDK.
 """
 
-import argparse
 import itertools
-import json
-import os
 from pathlib import Path
 import random
 import runpy
-import subprocess
-import sys
 
-em = runpy.run_path(str(Path(__file__).with_name("em64-values.py")))
-MODELS, prefix, finish, raw, sha256 = (em[k] for k in ("MODELS", "prefix", "finish", "raw", "sha256"))
-ROUTES = ("plain", "em_opt", "em_opt2")
+from em64_runner import MODELS, ODD, finish, prefix, qualify, raw
+
 MINIMUM, MAXIMUM = -(1 << 63), (1 << 63) - 1
-ODD, OVERFLOW = "Illegal odd or zero argument", "Integer overflow"
+OVERFLOW = "Integer overflow"
 DIVZERO = "Divide by 0"
-FRA_WARNING = "Returned function result may be garbled"
 unsigned = runpy.run_path(str(Path(__file__).with_name("em64-unsigned.py")))
-
-
-def source_identity():
-    metadata = em["source_metadata"](em["ROOT"], excluded_paths=em["BUILD_PRODUCTS"] + ("bdos.img",))
-    return {key: value for key, value in metadata.items() if key != "files"}
 
 
 def quotient(left, right):
@@ -206,151 +194,75 @@ def remainder_fixtures(model, fixture, report):
         " zer 16\n zer 16\n rmi 16\n asp 16\n"), 1, ODD)
 
 
+def division_fixtures(model, fixture, report):
+    for mode in ("checked", "masked", "unchecked"):
+        source, oracle = arithmetic(model, mode, vectors())
+        report["oracles"][f"{model}-{mode}"] = oracle
+        fixture(model, "quotients-" + mode, source, checked=mode != "unchecked")
+    source, _ = arithmetic(model, "checked", [(-(1 << 53) - 1, 3)])
+    fixture(model, "new-wide-quotient", source, before=True)
+    source, _ = arithmetic(model, "checked", [(-7, 13)], wrong=True)
+    fixture(model, "wrong-high-bit", source, 41)
+    fixture(model, "transport", transport(model))
+    fixture(model, "narrow-controls", narrow(model))
+    source = prefix(model) + raw("minimum", MINIMUM) + raw("minusone", -1)
+    fixture(model, "minimum-divided-by-minus-one", source + finish(
+        " lae minimum\n loi 8\n lae minusone\n loi 8\n dvi 8\n asp 8\n"), 1, OVERFLOW)
+    # Both failure paths in the returning-overflow handler must be live.
+    for label, change, status in (("wrong-trap", {"expected_trap": 7}, 42),
+                                  ("wrong-stack", {"expected_guard": 1235}, 41)):
+        source, _ = arithmetic(model, "checked", [(MINIMUM, -1)], **change)
+        fixture(model, "overflow-handled-" + label, source, status)
+    # Dividing zero by MIN is valid. Moving the following NGI ahead of
+    # DVI would negate MIN and create an integer overflow.
+    source = prefix(model) + raw("minimum", MINIMUM) + raw("zero", 0)
+    fixture(model, "zero-quotient-before-negation", source + finish(
+        " lae zero\n loi 8\n lae minimum\n loi 8\n dvi 8\n ngi 8\n" + compare("zero")))
+    fixture(model, "negation-before-zero-quotient", source + finish(
+        " lae zero\n loi 8\n lae minimum\n loi 8\n ngi 8\n dvi 8\n asp 8\n"), 1, OVERFLOW)
+    # A zero divisor stays a trap when TEST is disabled. SIM alone
+    # masks EIDIVZ; restoring SIM must re-enable the first trap.
+    for checked in (True, False):
+        for dynamic in (False, True):
+            for mode in ("trap", "ignored", "restored"):
+                source = unsigned["zero_divisor"](model, "dvi", mode)
+                fixture(model, f"zero-{mode}-checked-{checked}-dynamic-{dynamic}",
+                        dynamic_width(source) if dynamic else source,
+                        0 if mode == "ignored" else 1,
+                        None if mode == "ignored" else DIVZERO, checked=checked)
+            source = unsigned["handled_zero_divisor"](model, "dvi")
+            fixture(model, f"zero-handled-checked-{checked}-dynamic-{dynamic}",
+                    dynamic_width(source) if dynamic else source, checked=checked)
+    for label, change, status in (("wrong-trap", {"expected_trap": 7}, 42),
+                                  ("wrong-stack", {"expected_guard": 1235}, 41)):
+        fixture(model, "zero-handled-" + label,
+                unsigned["handled_zero_divisor"](model, "dvi", **change), status)
+    source = prefix(model) + raw("minimum", MINIMUM) + raw("minusone", -1)
+    fixture(model, "overflow-before-division-by-zero", source + finish(
+        " lae minimum\n loi 8\n lae minusone\n loi 8\n dvi 8\n zer 8\n dvi 8\n asp 8\n"),
+        1, OVERFLOW)
+    fixture(model, "division-by-zero-before-negation", source + finish(
+        " lae minimum\n loi 8\n zer 8\n dvi 8\n ngi 8\n asp 8\n"), 1, DIVZERO)
+    word = MODELS[model][0]
+    source = prefix(model) + raw("left", -7) + raw("right", 3)
+    helper = f" pro $marker,0\n loc 7\n ret {word}\n end 0\n"
+    load = " lae left\n loi 8\n lae right\n loi 8\n"
+    fixture(model, "fra-division", source + finish(
+        load + f" cal $marker\n dvi 8\n lfr {word}\n asp {8 + word}\n", helper), fra=True)
+    fixture(model, "fra-positive-control", source + finish(
+        load + f" dvi 8\n cal $marker\n lfr {word}\n asp {8 + word}\n", helper), fra=False)
+    for width in (0, 1, 6, 16) + ((2,) if MODELS[model][0] == 4 else ()):
+        source = prefix(model) + f"width\n con {width}\n"
+        fixture(model, f"invalid-dynamic-width-{width}", source + finish(
+            " zer 16\n zer 16\n loe width\n dvi\n asp 32\n"), 1, ODD)
+    fixture(model, "invalid-immediate-width-16", prefix(model) + finish(
+        " zer 16\n zer 16\n dvi 16\n asp 16\n"), 1, ODD)
+
+
 def main(operation="dvi"):
-    parser = argparse.ArgumentParser(description=__doc__ if operation == "dvi" else
-                                     "Qualify signed RMI 8 using the exact EM integer oracle.")
-    parser.add_argument("--staging", required=True, type=Path)
-    parser.add_argument("--interpreter", type=Path)
-    parser.add_argument("--baseline-interpreter", type=Path,
-                        help="prove the predecessor refuses the identical valid wide-operation images")
-    parser.add_argument("--output", required=True, type=Path)
-    args = parser.parse_args()
-    lib = args.staging.resolve() / "lib/ack"
-    interpreter = (args.interpreter or lib / "em_int").resolve()
-    baseline = args.baseline_interpreter.resolve() if args.baseline_interpreter else None
-    output = args.output.resolve()
-    output.mkdir(parents=True, exist_ok=True)
-    em["require"](not any(output.iterdir()), "use a fresh evidence directory")
-    work = output / "run"
-    work.mkdir()
-    env = dict(os.environ, TMPDIR=str(work), TMP=str(work))
-    tools = [lib / name for name in ("em_encode", "em_opt", "em_opt2", "em_ass")]
-    tools += [interpreter] + ([baseline] if baseline else [])
-    report = {"schemaVersion": 1, "status": "running", "scope": f"{operation.upper()}8 on EM22/24/44",
-              "sourceCheckout": source_identity(), "tools": {str(path): sha256(path) for path in tools},
-              "checks": [], "runtimeCases": [], "oracles": {}}
-
-    def run(command):
-        return subprocess.run(command, cwd=work, env=env, capture_output=True, timeout=30)
-
-    def execute(name, runner, image, status, diagnostic, fra=None):
-        messages = work / "int.mess"
-        messages.unlink(missing_ok=True)
-        result = run([runner, "-n1000000", image])
-        stderr = result.stderr.decode(errors="replace")
-        observed = messages.read_text(errors="replace") if messages.is_file() else ""
-        ok = (result.returncode == status and not result.stdout
-              and (diagnostic in stderr if diagnostic else not stderr)
-              and (fra is None or (FRA_WARNING in observed) == fra))
-        report["checks"].append({"name": name, "pass": ok, "status": result.returncode,
-                                 "stdoutHex": result.stdout.hex(), "stderr": stderr,
-                                 "messages": observed, "expectedFraWarning": fra})
-        em["require"](ok, f"{name}: expected {status}, {diagnostic!r}; got {result.returncode}, {stderr!r}")
-
-    def fixture(model, label, source, status=0, diagnostic=None, *, checked=True, before=False, fra=None):
-        for route in ROUTES:
-            name = f"{model}-{label}-{route}"
-            text, compact, image = (output / (name + suffix) for suffix in (".e", ".k", ".out"))
-            text.write_text(source)
-            encoded = run([lib / "em_encode", text, compact])
-            em["require"](encoded.returncode == 0, f"{name} encode: {encoded.stderr!r}")
-            if route != "plain":
-                optimized = run([lib / route, compact])
-                em["require"](optimized.returncode == 0, f"{name} optimize: {optimized.stderr!r}")
-                compact = output / (name + ".m")
-                compact.write_bytes(optimized.stdout)
-            assembled = run([lib / "em_ass", "-sx", "-+t" if checked else "--t", "-o", image, compact])
-            em["require"](assembled.returncode == 0, f"{name} assemble: {assembled.stderr!r}")
-            execute(name, interpreter, image, status, diagnostic, fra)
-            case = {"name": name, "model": model, "image": image.name, "imageSha256": sha256(image),
-                    "expectStatus": status, "expectStdoutHex": "", "expectStderrEmpty": diagnostic is None}
-            if diagnostic:
-                case["expectStderrIncludes"] = diagnostic
-            report["runtimeCases"].append(case)
-            if before and baseline:
-                execute(name + "-predecessor", baseline, image, 1, ODD)
-
-    try:
-        for model in MODELS:
-            if operation == "rmi":
-                remainder_fixtures(model, fixture, report)
-                continue
-            for mode in ("checked", "masked", "unchecked"):
-                source, oracle = arithmetic(model, mode, vectors())
-                report["oracles"][f"{model}-{mode}"] = oracle
-                fixture(model, "quotients-" + mode, source, checked=mode != "unchecked")
-            source, _ = arithmetic(model, "checked", [(-(1 << 53) - 1, 3)])
-            fixture(model, "new-wide-quotient", source, before=True)
-            source, _ = arithmetic(model, "checked", [(-7, 13)], wrong=True)
-            fixture(model, "wrong-high-bit", source, 41)
-            fixture(model, "transport", transport(model))
-            fixture(model, "narrow-controls", narrow(model))
-            source = prefix(model) + raw("minimum", MINIMUM) + raw("minusone", -1)
-            fixture(model, "minimum-divided-by-minus-one", source + finish(
-                " lae minimum\n loi 8\n lae minusone\n loi 8\n dvi 8\n asp 8\n"), 1, OVERFLOW)
-            # Both failure paths in the returning-overflow handler must be live.
-            for label, change, status in (("wrong-trap", {"expected_trap": 7}, 42),
-                                          ("wrong-stack", {"expected_guard": 1235}, 41)):
-                source, _ = arithmetic(model, "checked", [(MINIMUM, -1)], **change)
-                fixture(model, "overflow-handled-" + label, source, status)
-            # Dividing zero by MIN is valid. Moving the following NGI ahead of
-            # DVI would negate MIN and create an integer overflow.
-            source = prefix(model) + raw("minimum", MINIMUM) + raw("zero", 0)
-            fixture(model, "zero-quotient-before-negation", source + finish(
-                " lae zero\n loi 8\n lae minimum\n loi 8\n dvi 8\n ngi 8\n" + compare("zero")))
-            fixture(model, "negation-before-zero-quotient", source + finish(
-                " lae zero\n loi 8\n lae minimum\n loi 8\n ngi 8\n dvi 8\n asp 8\n"), 1, OVERFLOW)
-            # A zero divisor stays a trap when TEST is disabled. SIM alone
-            # masks EIDIVZ; restoring SIM must re-enable the first trap.
-            for checked in (True, False):
-                for dynamic in (False, True):
-                    for mode in ("trap", "ignored", "restored"):
-                        source = unsigned["zero_divisor"](model, "dvi", mode)
-                        fixture(model, f"zero-{mode}-checked-{checked}-dynamic-{dynamic}",
-                                dynamic_width(source) if dynamic else source,
-                                0 if mode == "ignored" else 1,
-                                None if mode == "ignored" else DIVZERO, checked=checked)
-                    source = unsigned["handled_zero_divisor"](model, "dvi")
-                    fixture(model, f"zero-handled-checked-{checked}-dynamic-{dynamic}",
-                            dynamic_width(source) if dynamic else source, checked=checked)
-            for label, change, status in (("wrong-trap", {"expected_trap": 7}, 42),
-                                          ("wrong-stack", {"expected_guard": 1235}, 41)):
-                fixture(model, "zero-handled-" + label,
-                        unsigned["handled_zero_divisor"](model, "dvi", **change), status)
-            source = prefix(model) + raw("minimum", MINIMUM) + raw("minusone", -1)
-            fixture(model, "overflow-before-division-by-zero", source + finish(
-                " lae minimum\n loi 8\n lae minusone\n loi 8\n dvi 8\n zer 8\n dvi 8\n asp 8\n"),
-                1, OVERFLOW)
-            fixture(model, "division-by-zero-before-negation", source + finish(
-                " lae minimum\n loi 8\n zer 8\n dvi 8\n ngi 8\n asp 8\n"), 1, DIVZERO)
-            word = MODELS[model][0]
-            source = prefix(model) + raw("left", -7) + raw("right", 3)
-            helper = f" pro $marker,0\n loc 7\n ret {word}\n end 0\n"
-            load = " lae left\n loi 8\n lae right\n loi 8\n"
-            fixture(model, "fra-division", source + finish(
-                load + f" cal $marker\n dvi 8\n lfr {word}\n asp {8 + word}\n", helper), fra=True)
-            fixture(model, "fra-positive-control", source + finish(
-                load + f" dvi 8\n cal $marker\n lfr {word}\n asp {8 + word}\n", helper), fra=False)
-            for width in (0, 1, 6, 16) + ((2,) if MODELS[model][0] == 4 else ()):
-                source = prefix(model) + f"width\n con {width}\n"
-                fixture(model, f"invalid-dynamic-width-{width}", source + finish(
-                    " zer 16\n zer 16\n loe width\n dvi\n asp 32\n"), 1, ODD)
-            fixture(model, "invalid-immediate-width-16", prefix(model) + finish(
-                " zer 16\n zer 16\n dvi 16\n asp 16\n"), 1, ODD)
-        em["require"](all(sha256(Path(path)) == digest for path, digest in report["tools"].items()),
-                      "tool fingerprint changed during qualification")
-        report["status"] = "passed"
-    except Exception as error:
-        report.update(status="failed", error=str(error))
-    finally:
-        report["sourceAtEnd"] = source_identity()
-        if report["sourceAtEnd"] != report["sourceCheckout"]:
-            report.update(status="failed", error="source changed during qualification")
-        (output / "qualification.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(f"{report['status']}: {len(report['checks'])} checks, {len(report['runtimeCases'])} images")
-    if "error" in report:
-        print(report["error"], file=sys.stderr)
-    return int(report["status"] != "passed")
+    if operation == "rmi":
+        return qualify("rmi", "Qualify signed RMI 8 using the exact EM integer oracle.", remainder_fixtures)
+    return qualify("dvi", __doc__, division_fixtures)
 
 
 if __name__ == "__main__":
