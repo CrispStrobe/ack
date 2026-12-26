@@ -267,7 +267,7 @@ void DoRCK(size l)
 {
 	LOG(("@M6 DoRCK(%ld)", l));
 	spoilFRA();
-	range_check(arg_wi(l));
+	range_check(l == 8 ? l : arg_wi(l));
 }
 
 /** RTT -: Return from trap */
@@ -487,6 +487,17 @@ static void search_jump(size nbytes)
 	newPC(nPC);
 }
 
+/* Read a validated eight-byte span without popping the checked value.
+ * As in CMI 8, flipping the sign bit gives unsigned keys in signed order.
+ * Each load fits even when the host has a four-byte long. */
+static uint64_t range_key64(ptr addr)
+{
+	uint64_t low = mem_ldu(addr, 4L);
+	uint64_t high = mem_ldu(addr + 4, 4L);
+
+	return ((high << 32) | low) ^ (UINT64_C(1) << 63);
+}
+
 /********************************************************
  *			Range check			*
  *							*
@@ -498,8 +509,25 @@ static void search_jump(size nbytes)
 static void range_check(size nbytes)
 {
 	ptr rdp = dppop(); /* Range check Descriptor Pointer */
-	long cv = /* Check Value */
-	    st_lds(SP, nbytes);
+	long cv;
+
+	if (nbytes == 8)
+	{
+		uint64_t value;
+
+		ch_in_stack(SP, 8L);
+		value = range_key64(SP);
+		if (must_test && !(IgnMask & BIT(ERANGE)))
+		{
+			if (!is_in_mem(rdp, 16L))
+				trap(EMEMFLT);
+			if (value < range_key64(rdp) || value > range_key64(rdp + 8))
+				trap(ERANGE);
+		}
+		return;
+	}
+
+	cv = st_lds(SP, nbytes);
 
 	if (must_test && !(IgnMask & BIT(ERANGE)))
 	{
