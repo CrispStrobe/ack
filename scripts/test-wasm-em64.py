@@ -14,6 +14,7 @@ import hashlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from importlib.metadata import version
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -69,7 +70,7 @@ def result_area_contract(item, fatal):
     return expected
 
 
-def file_contract(item):
+def file_contract(item, oracles):
     expected = {}
     for key in ("inputFilesHex", "expectFilesHex"):
         if key not in item:
@@ -80,6 +81,19 @@ def file_contract(item):
             and isinstance(value, str) and re.fullmatch(r"(?:[0-9a-f]{2})*", value)
             for name, value in files.items()), "invalid guest byte-file contract")
         expected[key] = files
+    if "result.bin" in expected.get("expectFilesHex", {}):
+        rows = oracles.get(item["model"] + "-binary-files")
+        require(isinstance(rows, list) and rows, "missing EM64 record oracle")
+        # Carry decimal strings through JSON. The native fixture independently
+        # calculates the output bytes with Python integers.
+        expected["inputRecords"] = [{"kind": row["kind"], "decimal": row["decimal"]} for row in rows]
+        expected["resultRecords"] = [
+            {"kind": row["kind"], "decimal": str(int.from_bytes(
+                bytes.fromhex(row["outputHex"]), "little", signed=row["kind"] == "I"))}
+            for row in rows]
+        require("".join(row["inputHex"] for row in rows) == expected["inputFilesHex"]["records.bin"]
+                and "".join(row["outputHex"] for row in rows) == expected["expectFilesHex"]["result.bin"],
+                "EM64 record oracle differs from guest file contract")
     return expected
 
 
@@ -158,7 +172,7 @@ def read_inputs(args):
         case["expectCoreDump"] = expected_core_dump(item)
         case["expectIgnoreMask"] = expected_ignore_mask(item)
         case.update(result_area_contract(item, case["expectCoreDump"]))
-        case.update(file_contract(item))
+        case.update(file_contract(item, native.get("oracles", {})))
         case.update(artifactSha256=sha256(data), artifactBase64=base64.b64encode(data).decode("ascii"))
         cases.append(case)
     read(HARNESS)
@@ -215,7 +229,8 @@ async def browser_suite(args, case_file):
     observation = {"requests": [], "externalRequests": [], "workers": [], "pageErrors": []}
     try:
         async with async_playwright() as playwright:
-            browser = await getattr(playwright, args.browser).launch(headless=True)
+            executable = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH") if args.browser == "chromium" else None
+            browser = await getattr(playwright, args.browser).launch(headless=True, executable_path=executable)
             try:
                 context = await browser.new_context()
                 page = await context.new_page()
@@ -234,13 +249,13 @@ async def browser_suite(args, case_file):
                 await context.route("**/*", only_local)
                 await page.goto(origin + "/")
                 result = await asyncio.wait_for(page.evaluate("""async () => {
-                    const {createEmRunner} = await import('/package/em.mjs');
+                    const em = await import('/package/em.mjs');
                     const {qualifyEm64} = await import('/harness.mjs');
                     const payload = await (await fetch('/cases.json')).json();
                     let ticks = 0;
                     const timer = setInterval(() => ticks++, 10);
                     try {
-                        const result = await qualifyEm64(createEmRunner, payload, location.origin + '/package/');
+                        const result = await qualifyEm64(em, payload, location.origin + '/package/');
                         result.mainThreadTimerTicks = ticks;
                         return result;
                     } finally { clearInterval(timer); }
@@ -291,6 +306,8 @@ def verify_result(result, payload):
             if "expectFloatWarning" in fixture:
                 require((FLOAT_WARNING in bytes.fromhex(row["messagesHex"])) == fixture["expectFloatWarning"],
                         "host floating warning differs from the independent expectation")
+            require(row.get("resultRecords") == fixture.get("resultRecords"),
+                    "host EM64 decimal records differ from the native oracle")
             files = row.get("filesHex")
             require(isinstance(files, dict), "missing returned-file evidence")
             files = dict(files)

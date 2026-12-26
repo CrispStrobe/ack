@@ -25,6 +25,14 @@ export interface EmImageModel {
 
 export declare function emLoadImageModel(bytes: Uint8Array): EmImageModel | null;
 
+export interface Em64Record {
+  kind: 'I' | 'U';
+  decimal: string;
+}
+
+export declare function encodeEm64Records(records: readonly Em64Record[]): Uint8Array;
+export declare function decodeEm64Records(bytes: Uint8Array, kinds: readonly Em64Record['kind'][]): Em64Record[];
+
 export type EmBreakpoint = number | { file: string; line: number };
 export type EmStepMode = 'into' | 'over' | 'out';
 

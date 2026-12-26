@@ -119,6 +119,7 @@ def suite_commands(staging: Path, output: Path):
             ("Wasm targets contract", [node, "tests/wasm/targets.mjs"]),
             ("Wasm data-models contract", [node, "tests/wasm/data-models.mjs"]),
             ("Wasm requests contract", [node, "tests/wasm/requests.mjs"]),
+            ("EM64 typed file records", [node, "tests/wasm/em64-records.mjs"]),
             ("Wasm external-EM requests contract", [node, "tests/wasm/external-em-requests.mjs"]),
             ("Wasm offline contract", [node, "tests/wasm/offline-contract.mjs"]),
             ("Wasm TypeScript declaration contract", [node, "tests/wasm/types-contract.mjs"]),

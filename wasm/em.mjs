@@ -37,6 +37,59 @@ function failure(name, code, message, details = {}) {
   return Object.assign(new Error(message), {name, code}, details);
 }
 
+function recordBytes(items) {
+  if (!Array.isArray(items)) throw failure('TypeError', 'INVALID_REQUEST', 'Expected an array of EM64 records or kinds');
+  if (items.length > EM_LIMITS.fileBytes / 8) throw failure('RangeError', 'INPUT_LIMIT', 'EM64 file exceeds 1 MiB');
+  return items.length * 8;
+}
+
+function signedRecord(kind) {
+  if (kind === 'I') return true;
+  if (kind === 'U') return false;
+  throw failure('TypeError', 'INVALID_REQUEST', 'EM64 record kind must be I or U');
+}
+
+/** Encode canonical decimal strings as consecutive little-endian 64-bit values. */
+export function encodeEm64Records(records) {
+  const bytes = new Uint8Array(recordBytes(records));
+  const view = new DataView(bytes.buffer);
+  for (let i = 0; i < records.length; i++) {
+    const record = records[i];
+    if (!record || typeof record !== 'object' || Array.isArray(record) ||
+        !Object.hasOwn(record, 'kind') || !Object.hasOwn(record, 'decimal') || Object.keys(record).length !== 2) {
+      throw failure('TypeError', 'INVALID_REQUEST', 'Expected an EM64 record with kind and decimal');
+    }
+    const signed = signedRecord(record.kind);
+    const text = record.decimal;
+    if (typeof text !== 'string' || text.length > 20 || !/^(?:0|-?[1-9][0-9]*)$/.test(text)) {
+      throw failure('TypeError', 'INVALID_REQUEST', 'Expected a canonical decimal string');
+    }
+    const value = BigInt(text);
+    // DataView setters silently wrap out-of-range values.
+    if ((signed ? BigInt.asIntN(64, value) : BigInt.asUintN(64, value)) !== value) {
+      throw failure('RangeError', 'INVALID_REQUEST', 'EM64 record outside its integer range');
+    }
+    if (signed) view.setBigInt64(i * 8, value, true);
+    else view.setBigUint64(i * 8, value, true);
+  }
+  return bytes;
+}
+
+/** Signedness and the exact record count come from the caller's file schema. */
+export function decodeEm64Records(bytes, kinds) {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength !== recordBytes(kinds)) {
+    throw failure('TypeError', 'INVALID_REQUEST', 'Expected exactly eight bytes per EM64 record');
+  }
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const records = [];
+  for (let i = 0; i < kinds.length; i++) {
+    const kind = kinds[i];
+    const value = signedRecord(kind) ? view.getBigInt64(i * 8, true) : view.getBigUint64(i * 8, true);
+    records.push({kind, decimal: value.toString()});
+  }
+  return records;
+}
+
 function integer(value, maximum, label) {
   if (!Number.isSafeInteger(value) || value < 1 || value > maximum) {
     throw failure('RangeError', 'INVALID_REQUEST', `${label} must be an integer from 1 to ${maximum}`);

@@ -12,6 +12,9 @@ import zipfile
 
 INTERPRETER = "/ack/lib/ack/em_int"
 STAGE = {"module": "stage-em-int.mjs", "wasm": "stage-em-int.wasm"}
+# The v1 adapter shipped before the optional EM64 file helpers (e.g. rc.3).
+# Repacking an earlier SDK must preserve the exact adapter it shipped.
+PRE_EM64_ADAPTER_SHA256 = "392a276c04c21d82384322411116da73bfca27bd1a96fcbc0dc2763d4abbc7f3"
 # em-runtime imports asset helpers from cpm-runtime, which imports cpm.mjs.
 # The CP/M emulator binary, compiler stages and virtual SDK are independent.
 ASSETS = {
@@ -78,7 +81,8 @@ def verified_payload(archive):
     # Older unversioned SDKs also used the name em.mjs. Bind v1 to the actual
     # public adapter implementing version-3 image admission and budget requests.
     adapter = Path(__file__).resolve().parents[1] / "wasm" / "em.mjs"
-    if payload["em.mjs"] != adapter.read_bytes():
+    if (inventory["em.mjs"]["sha256"] != PRE_EM64_ADAPTER_SHA256
+            and payload["em.mjs"] != adapter.read_bytes()):
         raise ValueError("unsupported SDK public EM adapter for runner API version 1")
     if not payload[STAGE["wasm"]].startswith(b"\x00asm\x01\x00\x00\x00"):
         raise ValueError("full EM interpreter payload lacks a WebAssembly v1 header")

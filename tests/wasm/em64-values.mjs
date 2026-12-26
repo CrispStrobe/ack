@@ -127,7 +127,7 @@ export function checkEm64Result(fixture, result, packageIdentity, expectedFiles 
         fixture.name + ': wrong returned files or state leaked across runs');
 }
 
-export async function qualifyEm64(createEmRunner, payload, baseURL) {
+export async function qualifyEm64(em, payload, baseURL) {
     const report = {schemaVersion: 1, status: 'failed', scope: 'EM22/EM44 public Wasm runner; EM24 API refusals',
         package: payload.package, cases: [], controls: []};
     let runner;
@@ -151,9 +151,19 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
                 && fixture.model === `em${bytes[8] | bytes[9] << 8}${bytes[10] | bytes[11] << 8}`,
                 'image/model mismatch: ' + fixture.name);
         }
-        runner = createEmRunner({baseURL, timeoutMs: 20000});
-        const run = (fixture, files = Object.fromEntries(Object.entries(fixture.inputFilesHex ?? {})
-            .map(([name, data]) => [name, unhex(data)]))) => runner.run({artifact: fixture.artifact, files,
+        runner = em.createEmRunner({baseURL, timeoutMs: 20000});
+        function inputFiles(fixture) {
+            const files = Object.fromEntries(Object.entries(fixture.inputFilesHex ?? {})
+                .map(([name, data]) => [name, unhex(data)]));
+            if (fixture.inputRecords) {
+                const bytes = em.encodeEm64Records(fixture.inputRecords);
+                requireValue(hex(bytes) === fixture.inputFilesHex['records.bin'],
+                    fixture.name + ': decimal input differs from native bytes');
+                files['records.bin'] = bytes;
+            }
+            return files;
+        }
+        const run = (fixture, files = inputFiles(fixture)) => runner.run({artifact: fixture.artifact, files,
             instructionLimit: 10000000, maxOutputBytes: 65536});
         let lastGood, lastGoodResult, lastTrap, lastTrapResult, binaryFixture, binaryResult;
         for (const fixture of payload.cases) {
@@ -181,6 +191,12 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
                 record.manifestSha256 = result.manifestSha256;
                 record.executed = true;
                 checkEm64Result(fixture, result, payload.package);
+                if (fixture.inputRecords) {
+                    const kinds = fixture.inputRecords.map(row => row.kind);
+                    record.resultRecords = em.decodeEm64Records(result.files['result.bin'], kinds);
+                    requireValue(canonical(record.resultRecords) === canonical(fixture.resultRecords),
+                        fixture.name + ': decimal output differs from native oracle');
+                }
                 record.status = 'passed';
                 if (fixture.expectStatus === 0 && fixture.expectStderrEmpty) {
                     if (fixture.expectFilesHex?.['result.bin']) {
@@ -294,6 +310,12 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
                     catch { refused = true; }
                     requireValue(refused, 'binary-file oracle accepted changed, short or extra bytes');
                 }
+                const roundedInput = binaryFixture.inputRecords.map(row => row.decimal === exact.toString()
+                    ? {...row, decimal: String(Number(exact))} : row);
+                let roundedInputRejected = false;
+                try { inputFiles({...binaryFixture, inputRecords: roundedInput}); }
+                catch { roundedInputRejected = true; }
+                requireValue(roundedInputRejected, 'accepted a rounded decimal input');
                 const rounded = output.slice();
                 new DataView(rounded.buffer).setBigUint64(offset, BigInt(Number(exact)), true);
                 let refused = false;
@@ -336,8 +358,8 @@ if (typeof process !== 'undefined' && process.versions?.node && process.argv[1])
         requireValue(process.argv.length === 5, 'usage: em64-values.mjs PACKAGE CASES_JSON OUTPUT_JSON');
         const baseURL = pathToFileURL(resolve(process.argv[2]) + '/');
         const payload = JSON.parse(await readFile(process.argv[3], 'utf8'));
-        const {createEmRunner} = await import(new URL('em.mjs', baseURL));
-        const report = await qualifyEm64(createEmRunner, payload, baseURL);
+        const em = await import(new URL('em.mjs', baseURL));
+        const report = await qualifyEm64(em, payload, baseURL);
         report.engine = {name: 'node', version: process.versions.node};
         await mkdir(dirname(resolve(process.argv[4])), {recursive: true});
         await writeFile(process.argv[4], JSON.stringify(report, null, 2) + '\n');
