@@ -863,6 +863,16 @@ jobs:
         .obj/staging/lib/ack/ego .obj/staging/share/ack/ego/*.descr
     - name: Check integer parsing algorithms
       run: python3 scripts/test-stdlib-conversions.py
+    - name: Run the test programs of the ARM backend on four more processors
+      run: |
+        # floats: the x87 rounds sums of doubles twice (gcc gets the same);
+        # floats, globals and known look at the words or bytes of a number,
+        # lowest first
+        run() { python3 mach/arm/tests/run.py --ack .obj/staging/bin/ack --platform "$1" --runner "$2" --output ".obj/programs-$1" "${@:3}"; }
+        run linux386 qemu-i386 --skip floats
+        run linux68k qemu-m68k --skip floats,globals,known
+        run linuxmips qemu-mipsel --no-long-long
+        run linuxppc qemu-ppc --no-long-long
     - name: Check numeric algorithms and formatted I/O bounds
       run: |
         python3 scripts/test-native-numerics.py --cflags=-m64 --require-long-bits=64

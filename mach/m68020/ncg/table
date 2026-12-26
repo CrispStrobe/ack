@@ -740,7 +740,7 @@ ror_w  "ror.w"	shconreg:ro,	D_REG:rw:cc		cost(2,4).
 #endif
 roxl "roxl #1,"	memalt2:rw:cc				cost(2,4).
 roxr "roxr #1,"	memalt2:rw:cc				cost(2,4).
-slt		datalt1:rw				cost(2,3).
+smi		datalt1:rw				cost(2,3).
 sne		datalt1:rw				cost(2,3).
 sub_l  "sub.l"	any4:ro,	D_REG4:rw:cc		cost(2,3).
 sub_l  "sub.l"	any4+areg:ro,	A_REG+areg:rw		cost(2,3).
@@ -3880,7 +3880,8 @@ with STACK
 
 #ifdef TBL68020
 pat mli $1==8
-with exact data4 data4 DD_REG4 DD_REG4	/* yh yl xh xl */
+/* yl or xl is used twice: not *p++ */
+with exact data4 data4-pre_post DD_REG4 DD_REG4	/* yh yl xh xl */
     uses DD_REG4 = %4
     gen mulu_l %1, %a			/* xl * yh */
 	mulu_l %2, %3			/* xh * yl */
@@ -3889,7 +3890,7 @@ with exact data4 data4 DD_REG4 DD_REG4	/* yh yl xh xl */
 	killreg %4			/* the pair changed it */
 	add_l %a, %3
 			yields	%4 %3
-with DD_REG4 DD_REG4 data4 data4	/* yh yl xh xl */
+with DD_REG4 DD_REG4 data4 data4-pre_post	/* yh yl xh xl */
     uses DD_REG = %2
     gen mulu_l %3, %a			/* yl * xh */
 	mulu_l %4, %1			/* yh * xl */
@@ -4858,6 +4859,10 @@ with D_REG STACK
 	fsub_l {const,0-2147483648},%a
 	1:
 	fmove_d %a,{pre_dec4,sp}
+pat loc loc cif $1==8 && $2==8		leaving loc 8 cal ".cif64" asp 4
+pat loc loc cif $1==8 && $2==4		leaving loc 8 cal ".cif64f" asp 8
+pat loc loc cfi $1==8 && $2==8		leaving loc 8 cal ".cfi64" asp 4
+pat loc loc cfi $1==4 && $2==8		leaving loc 4 loc 8 cff loc 8 loc 8 cfi
 pat loc loc cuf $1==8 && $2==8		leaving loc 8 cal ".cuf64" asp 4
 pat loc loc cuf $1==8 && $2==4		leaving loc 8 cal ".cuf64f" asp 8
 pat loc loc cfu $1==8 && $2==8		leaving loc 8 cal ".cfu64" asp 4
@@ -7047,10 +7052,11 @@ pat loc loc cui $1==$2	/* skip this */
 pat loc loc cii $1==4 && $2==8
 with exact test_set1+test_set2
 			yields	%1 {zero_const, 0}
-with test_set4
+with test_set4-pre_post			/* it is used twice */
     uses DD_REG4
     gen test %1
-	slt {dreg1, %a}
+	/* not slt: `test` can use the flags of a sub or neg that overflowed */
+	smi {dreg1, %a}
 #ifdef TBL68020
 	extb_l %a
 #else

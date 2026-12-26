@@ -459,6 +459,59 @@ PROGRAMS = [
     ("args", "args.c", "ok\n"),
     ("signals", "signals.c", "signals ok\n"),
     ("longjmp", "longjmp.c", "10 13 16 19 250 1\n"),
+    ("convert8", "convert8.c",
+     " +0000000000000000 +0000000000000000 +0000000000000000 +0000000000000000 0000000000000000 0000000000000000\n"
+     " +0000000000000001 +0000000000000001 +0000000000000000 +0000000000000000 0000000000000001 0000000000000001\n"
+     " -0000000000000001 -0000000000000001 +8000000000000000 +8000000000000000 ffffffffffffffff ffffffffffffffff\n"
+     " +0000000000000005 +0000000000000005 +0000000000000002 +0000000000000002 0000000000000005 0000000000000005\n"
+     " -0000000000000007 -0000000000000007 +8000000000000000 +8000000000000000 fffffffffffffff9 fffffffffffffff9\n"
+     " +00000000b2d05e00 +00000000b2d05e00 +0000000059682f00 +0000000059682f00 00000000b2d05e00 00000000b2d05e00\n"
+     " -00000000b2d05e00 -00000000b2d05e00 +7fffffffa697d000 +8000000000000000 ffffffff4d2fa200 ffffffff4d2fa200\n"
+     " +0000000001000001 +0000000001000000 +0000000000800000 +0000000000800000 0000000001000001 0000000001000000\n"
+     " -0000000001000001 -0000000001000000 +7fffffffff800000 +8000000000000000 fffffffffeffffff ffffffffff000000\n"
+     " +0000000002000003 +0000000002000004 +0000000001000001 +0000000001000000 0000000002000003 0000000002000004\n"
+     " +8000000000000000 +8000000000000000 +4000000000000000 +4000000000000000\n"
+     " -8000000000000000 -8000000000000000 +4000000000000000 +4000000000000000 8000000000000000 8000000000000000\n"
+     " +0020000000000000 +0020000000000000 +0010000000000000 +0010000000000000 0020000000000000 0020000000000000\n"
+     " -0020000000000004 -0020000000000000 +7ff0000000000000 +7ff0000000000000 ffdffffffffffffc ffe0000000000000\n"
+     " +0123456789abcdf0 +0123456800000000 +0091a2b3c4d5e6f8 +0091a2b400000000 0123456789abcdf0 0123456800000000\n"
+     " +4000004000000000 +4000008000000000 +2000002000000000 +2000000000000000 4000004000000000 4000008000000000\n"
+     " +4000004000000000 +4000000000000000 +2000002000000000 +2000000000000000 4000004000000000 4000000000000000\n"
+     " -4000004000000000 -4000008000000000 +5fffffe000000000 +6000000000000000 bfffffc000000000 bfffff8000000000\n"
+     " +0000000100000000 +0000000100000000 +0000000080000000 +0000000080000000 0000000100000000 0000000100000000\n"
+     " -0000000100000000 -0000000100000000 +7fffffff80000000 +8000000000000000 ffffffff00000000 ffffffff00000000\n"
+     " 0000000000000000 0000000000000000\n"
+     " 0000000000000000 0000000000000000\n"
+     " 0000000000000001 0000000000000001\n"
+     " ffffffffffffffff ffffffffffffffff\n"
+     " 0000000080000000 0000000080000000\n"
+     " ffffffff7fffffff ffffffff80000000\n"
+     " 00000000ffffffff 0000000100000000\n"
+     " fffffffeffffffff ffffffff00000000\n"
+     " 00038d7ea4c68000 00038d7ea4000000\n"
+     " fffc72815b398000 fffc72815c000000\n"
+     " 7facf7419d980000 7facf78000000000\n"
+     " 805308be62680000 8053088000000000\n"),
+    ("widen", "widen.c",
+     "0000000000000006 1 1\n"
+     "0000000000000007 1 1\n"
+     "fffffffffffffff6 2 0\n"
+     "ffffffffffffffee 0 3\n"
+     "ffffffffffffffd6 2 2\n"
+     "fffffffffffffffb 2 0\n"
+     "fffffffffffffffb 1 0\n"
+     "ffffffffffffffff 2 2\n"
+     "fffffffb1c4d6e00 1 1\n"
+     "0000000000000010 0 0\n"),
+    ("wrapped", "wrapped.c",
+     "0000 f011 f011 f011 ff10 0f00 0f00 f011 01\n"
+     "0001 0001 f011 ff10 ff10 ff10 0000 f011 f0\n"
+     "0001 0001 0001 ff10 ff10 ff10 0001 f011 f0\n"
+     "0001 0f00 0f00 0f00 ff10 f010 f011 0f00 f0\n"
+     "ff10 0f00 0f00 0f00 0000 f011 f011 0f00 f0\n"
+     "ff10 ff10 0f00 0000 0001 0001 ff10 0f00 01\n"
+     "ff10 f010 f011 f011 0001 0f00 0f00 f011 01\n"
+     "0001 0001 0001 ff10 ff10 ff10 0001 0f00 f0\n"),
     ("dropped", "dropped.c",
      "1 2 0 10\n-3 70 0 10\n5 7 0 6\n"),
     ("pushes", "pushes.c",
@@ -501,6 +554,9 @@ def main():
                     help="emulator prefix for the executables (empty = run natively)")
     ap.add_argument("--output", type=Path, default=ROOT / ".obj/arm-tests")
     ap.add_argument("--only", help="comma separated program names")
+    ap.add_argument("--skip", help="comma separated programs to leave out")
+    ap.add_argument("--no-long-long", action="store_true",
+                    help="leave out the programs that need long long")
     ap.add_argument("--flag", action="append", default=[],
                     help="one more option for the compiler, as --flag=-fsomething")
     args = ap.parse_args()
@@ -511,11 +567,19 @@ def main():
     env = dict(os.environ, ACKDIR=str(ack.parent.parent))
     runner = shlex.split(args.runner)
     only = set(args.only.split(",")) if args.only else None
+    skip = set(args.skip.split(",")) if args.skip else set()
+    unknown = (skip | (only or set())) - {name for name, _, _ in PROGRAMS}
+    if unknown:
+        ap.error("no such program: " + ", ".join(sorted(unknown)))
+    if args.no_long_long:
+        skip |= {name for name, source, _ in PROGRAMS
+                 if "long long" in (HERE / source).read_text()}
 
     failures = 0
     # -O4 adds the global optimizer.
     programs = [(name + level, level, source, expected)
-                for name, source, expected in PROGRAMS if not only or name in only
+                for name, source, expected in PROGRAMS
+                if name not in skip and (not only or name in only)
                 for level in ("-O", "-O4")]
     for name, level, source, expected in programs:
         src = HERE / source
