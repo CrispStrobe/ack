@@ -8,7 +8,9 @@ tests/random-c/generate.py writes the programs. Those for 32-bit targets are
 compared with gcc -m32, those for the ATmega328P with avr-gcc in avr8js. The
 Cortex-M boards run in qemu-system-arm; they are only tested when named.
 tests/random-c/generate64.py writes programs with long long for the targets that
-have it; they are compared with the host's gcc. Each is built at every level in --levels. The reference is built twice, at -O0 and
+have it, and tests/random-c/generate-calls.py programs that call functions with
+many kinds of arguments; they are compared with the host's gcc.
+Each is built at every level in --levels. The reference is built twice, at -O0 and
 -O2; a program on which the two differ is not used. Programs that fail are kept
 in --output, with the command to repeat them. A seed always gives the same
 program.
@@ -48,6 +50,7 @@ LONG_LONG = ("linux386", "linuxarm", "linux68k")
 KINDS = [
     ("c", "generate.py", GCC, tuple(p for p in RUNNERS if p not in AVR)),
     ("c64", "generate64.py", GCC64, LONG_LONG),
+    ("calls", "generate-calls.py", GCC64, tuple(p for p in RUNNERS if p not in AVR)),
     ("avr", "generate.py", AVR_GCC, AVR),
 ]
 

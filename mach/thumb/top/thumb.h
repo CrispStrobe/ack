@@ -105,6 +105,7 @@ bool remove_dead(void);
 bool test_bits(void);
 bool join_moves(void);
 bool join_stack(void);
+bool delay_pushes(void);
 bool improve_slots(void);
 bool drop_saves(void);
 bool drop_frame_pointer(void);
