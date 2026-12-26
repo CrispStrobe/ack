@@ -116,14 +116,6 @@ controls and receipts. Claim one target or profile at a time.
   Reuse source/image binding and the existing step/frame API. Require
   line/step/value parity, stale-map refusal and clean restart after cancel.
 
-### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
-
-- [ ] **W64-1-capacity — Specify and test small-target limits.** Pick the
-  first uncovered EM22/24 or compact target operation. Verify a bounded
-  helper or an explicit refusal, with plain and optimized images, exact
-  byte/stack oracles, trap order and returning-handler behavior as
-  applicable. Track frontend admission separately from raw EM support.
-
 ### P0-6. Expand DOS and MINIX execution coverage (SC07)
 
 - [ ] **MINIX-host — Replay the published MINIX68K profile in remaining

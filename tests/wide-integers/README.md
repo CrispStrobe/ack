@@ -215,6 +215,37 @@ The [remainder gate](../../doc/EM64-SIGNED-REMAINDER.md) uses the division
 suite's fixture harness, independently computes remainders with Python
 integers, and checks all three classic models and optimizer routes.
 
+## Full EM signed range checks
+
+The full interpreter accepts `RCK 8` on EM22, EM24 and EM44. The stack
+holds the eight-byte signed value below a pointer to two consecutive
+eight-byte signed bounds, lower first. Both bounds are inclusive. The
+instruction pops the descriptor pointer and leaves the value unchanged,
+including after a handler returns with `RTT`.
+
+With TEST set and `ERANGE` unmasked, the descriptor must span 16 bytes
+in data or on the stack, aligned to the model word. Values outside
+the interval raise trap 1. Clearing TEST or setting bit 1 in the ignore
+mask skips descriptor access. An invalid width still traps before the
+interpreter reads either operand. Width 4 remains valid on all three
+models and width 2 on EM22 and EM24.
+
+Run the suite with a fresh output directory and staged EM tools.
+
+```sh
+python3 tests/wide-integers/em64-rck.py --staging .obj/staging \
+  --output .obj/em64-rck
+```
+
+The suite checks plain, `em_opt` and `em_opt2` images with immediate
+and stack-supplied widths. It compares all value bytes, the stack
+descriptor and a guard word, and checks trap numbers and counts.
+Optionally supply `--baseline-interpreter /path/to/old/em_int` to
+require the previous width refusal on the same wide images.
+
+This is a raw EM operation. The default C descriptors for these targets
+still reject `long long`. The compact EMVM has a separate instruction set.
+
 ## Full EM signed integer conversion
 
 `CII` accepts 1/2/4/8-byte signed sources and model-word or larger

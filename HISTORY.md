@@ -10,6 +10,35 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-26 — Full EM signed range checks (W64-1-capacity)
+
+`4fbedb6ec` adds [eight-byte signed range checks](tests/wide-integers/README.md#full-em-signed-range-checks)
+to the full interpreter. `RCK 8` consumes the descriptor pointer and
+preserves the checked value, including after a returning range trap.
+The default C frontends for EM22, EM24 and EM44 still compiled a
+`long` control and rejected its `long long` counterpart without producing
+an object at both default optimization and `-O6`.
+
+On Linux x86-64 with GCC 13.3, the private Kaggle CPU run passed 228
+images across EM22, EM24 and EM44 with plain, `em_opt` and `em_opt2`
+assembly. A second interpreter built with fatal UBSan passed the same
+images. Each run checked 2,160 wide operations and 414 range trap returns
+in the main vector sets. Controls covered narrow values, incorrect bytes,
+guard words, trap order, invalid widths, truncated descriptors, masking
+and function-result invalidation. The interpreter from `b6922585b`
+rejected all 27 wide vector images with the original width error.
+
+The shared runner in `b7f555597` preserved all division and remainder
+fixtures and oracles. All 354 division and 336 remainder images passed.
+The quick suite passed with 63 EM44 and 62 EM22 target cases and 13
+documented skips. This run covered native full EM execution only.
+
+The interpreter SHA-256 was
+`c5ae0458a4bf2c77a75dd2d863d7a921f5f095141b97143f9ef3bfa975b7bd51`.
+The SHA-256 of the 228 lowercase image hashes in report order, each
+followed by LF, was
+`fe0524f2d8d1fe42843232a8734359c97145f605c1f625d0ef51d0d3e33a5954`.
+
 ## 2026-12-26 — Linux ARM integer stdio (W64-1-stdio)
 
 `e5103e8d3` makes the floating-point formatter respect
