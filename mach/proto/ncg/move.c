@@ -89,8 +89,14 @@ int move(token_p tp1, token_p tp2, int ply, int toplevel, unsigned maxcost) {
 				}
 		}
 	}
-	else if (tp1->t_token == -1)
-		machregs[tp1->t_att[0].ar].r_contents = *tp2;
+	else {
+		/* A register that was loaded from this place has the old value. */
+		for (rp = machregs; rp < machregs + NREGS; rp++)
+			if (rp->r_contents.t_token > 0 && eqtoken(&rp->r_contents, tp2))
+				rp->r_contents.t_token = 0;
+		if (tp1->t_token == -1)
+			machregs[tp1->t_att[0].ar].r_contents = *tp2;
+	}
 	return(t);
 }
 

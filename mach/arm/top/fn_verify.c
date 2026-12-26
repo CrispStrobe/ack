@@ -70,6 +70,13 @@ bool armfn_verify(const char *stage, bool check_parse)
 				return fail(stage, i, "register index out of range");
 			}
 		}
+		/* the processor stores the lowest register at the lowest address */
+		if (l->kind == PUSH || l->kind == POP)
+			for (k = 2; k < l->nregs; k++)
+				if (l->reg[k - 1] >= l->reg[k]) {
+					free(next);
+					return fail(stage, i, "register list out of order");
+				}
 		for (p = l->text; *p != '\0'; p++) {
 			unsigned char c = (unsigned char)*p;
 			if (c >= 1 && c <= MAXREGS && c - 1 >= l->nregs) {

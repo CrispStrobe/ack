@@ -290,7 +290,18 @@ bool armfn_parse(const char *s, struct line *l)
 		return false;
 	armfn_masks(l);
 	armfn_print(l, back);
-	return strcmp(back, start) == 0;
+	if (strcmp(back, start) != 0)
+		return false;
+	/* The processor does not know in which order a list is written. */
+	if (l->kind == PUSH || l->kind == POP || l->kind == RETURN)
+		for (k = 2; k < l->nregs; k++) {
+			int j, r = l->reg[k];
+
+			for (j = k; j > 1 && l->reg[j - 1] > r; j--)
+				l->reg[j] = l->reg[j - 1];
+			l->reg[j] = r;
+		}
+	return true;
 }
 
 void armfn_set(struct line *l, const char *s)
@@ -342,7 +353,7 @@ bool armfn_number(const struct line *l, long long *n)
 	return end != p + 1 && *end == '\0';
 }
 
-/* Rd, Rm and shifts have limits in some instructions. */
+/* Rd, Rm, shifts and lists have limits in some instructions. */
 bool armfn_legal(const struct line *l)
 {
 	int i;
@@ -358,6 +369,12 @@ bool armfn_legal(const struct line *l)
 		    && l->reg[1] != l->reg[3];
 	if ((l->kind == LOAD || l->kind == STORE) && strstr(l->text, "],") != 0)
 		return l->reg[0] != l->reg[1];
+	/* The lowest register is at the lowest address: another order would
+	 * exchange the words. */
+	if (l->kind == PUSH || l->kind == POP)
+		for (i = 2; i < l->nregs; i++)
+			if (l->reg[i - 1] >= l->reg[i])
+				return false;
 	return true;
 }
 
