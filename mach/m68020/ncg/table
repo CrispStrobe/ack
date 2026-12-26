@@ -3880,7 +3880,8 @@ with STACK
 
 #ifdef TBL68020
 pat mli $1==8
-with exact data4 data4 DD_REG4 DD_REG4	/* yh yl xh xl */
+/* yl or xl is used twice: not *p++ */
+with exact data4 data4-pre_post DD_REG4 DD_REG4	/* yh yl xh xl */
     uses DD_REG4 = %4
     gen mulu_l %1, %a			/* xl * yh */
 	mulu_l %2, %3			/* xh * yl */
@@ -3889,7 +3890,7 @@ with exact data4 data4 DD_REG4 DD_REG4	/* yh yl xh xl */
 	killreg %4			/* the pair changed it */
 	add_l %a, %3
 			yields	%4 %3
-with DD_REG4 DD_REG4 data4 data4	/* yh yl xh xl */
+with DD_REG4 DD_REG4 data4 data4-pre_post	/* yh yl xh xl */
     uses DD_REG = %2
     gen mulu_l %3, %a			/* yl * xh */
 	mulu_l %4, %1			/* yh * xl */
@@ -7047,7 +7048,7 @@ pat loc loc cui $1==$2	/* skip this */
 pat loc loc cii $1==4 && $2==8
 with exact test_set1+test_set2
 			yields	%1 {zero_const, 0}
-with test_set4
+with test_set4-pre_post			/* it is used twice */
     uses DD_REG4
     gen test %1
 	/* not slt: `test` can use the flags of a sub or neg that overflowed */
