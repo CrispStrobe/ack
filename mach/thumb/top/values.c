@@ -762,6 +762,145 @@ bool remove_dead(void)
 	return changed;
 }
 
+/* ---------- tests of bits ---------- */
+
+/* The instruction that gives r its value at `at', or -1 if that is not in
+ * this block. */
+static int origin(int at, int r)
+{
+	while (--at >= 0 && code[at].kind != LABEL && !ends_block(&code[at]))
+		if (code[at].def & BIT(r))
+			return at;
+	return -1;
+}
+
+/* Is r a constant at `at'? */
+static bool constant_at(int at, int r, uint32_t *n)
+{
+	const struct insn *c;
+
+	if ((at = origin(at, r)) < 0)
+		return false;
+	c = &code[at];
+	switch (c->kind) {
+	case MOVI:
+		*n = c->imm;
+		return true;
+	case LDRC:
+		*n = c->imm;
+		return c->sym == NULL;
+	case MOV:
+		return constant_at(at, c->rm, n);
+	case MVNS:
+		if (!constant_at(at, c->rm, n))
+			return false;
+		*n = ~*n;
+		return true;
+	case SHIFTI:
+		if (strcmp(c->name, "lsls") != 0 || !constant_at(at, c->rm, n))
+			return false;
+		*n <<= c->imm;
+		return true;
+	default:
+		return false;
+	}
+}
+
+/* The register that r is a copy of at `at', if it still has that value; or r. */
+static int copied(int at, int r)
+{
+	int from = origin(at, r), i;
+
+	if (from < 0 || code[from].kind != MOV || !low(code[from].rm))
+		return r;
+	for (i = from + 1; i < at; i++)
+		if (code[i].def & BIT(code[from].rm))
+			return r;
+	return code[from].rm;
+}
+
+/* The branch that is the only one to use the result of a test at `at', if it
+ * is an eq or ne; or -1. */
+static int only_branch(int at)
+{
+	while (++at < ncode && code[at].kind != LABEL) {
+		const struct insn *c = &code[at];
+
+		if (c->kind == BRANCH)
+			return c->cond < 2 && !(c->live & NZ) ? at : -1;
+		if (ends_block(c) || ((c->use | c->def) & NZ))
+			return -1;
+	}
+	return -1;
+}
+
+/* `ands' for the flags alone needs no copy of its operand: `tst' keeps it.
+ * A shift can drop the other bits, and then the mask is not needed either. */
+bool test_bits(void)
+{
+	bool changed = false;
+	int i;
+
+	liveness();
+	for (i = 0; i < ncode; i++) {
+		struct insn *c = &code[i];
+		int from, mask, branch;
+		uint32_t n;
+
+		if (c->kind != ALU || strcmp(c->name, "ands") != 0
+		    || (c->live & BIT(c->rd)) || !(c->live & NZ) || c->rd == c->rm)
+			continue;
+		from = c->rd;
+		mask = c->rm;
+		if (constant_at(i, from, &n)) {
+			from = c->rm;
+			mask = c->rd;
+		} else if (!constant_at(i, mask, &n))
+			n = 0;
+		from = copied(i, from);
+		branch = n && !(c->live & CV) ? only_branch(i) : -1;
+		if (branch >= 0) {
+			struct insn shift = new_insn(SHIFTI, c->rd, -1, from, 0);
+			int bits = 0;
+
+			while (!(n >> bits & 1))
+				bits++;
+			shift.name = "lsls";
+			if (n == 1u << bits && bits < 31) {
+				/* the bit becomes the sign: eq is pl, ne is mi */
+				shift.imm = 31 - bits;
+				code[branch].cond = code[branch].cond == 0 ? 5 : 4;
+			} else if (bits == 0 && (n & (n + 1)) == 0 && n != ~0u) {
+				while (n >> bits & 1)
+					bits++;
+				shift.imm = 32 - bits;
+			} else if (bits > 0 && n == ~0u << bits) {
+				shift.name = "lsrs";
+				shift.imm = bits;
+			}
+			if (shift.imm) {
+				shift.live = c->live;
+				*c = shift;
+				masks(c);
+				masks(&code[branch]);
+				changed = true;
+				continue;
+			}
+		}
+		mask = mask == c->rd ? copied(i, mask) : mask;
+		if (from != c->rd && mask != c->rd) {
+			unsigned live = c->live;
+
+			*c = new_insn(CMPR, -1, from, mask, 0);
+			c->name = "tst";
+			c->live = live;
+			masks(c);
+			changed = true;
+		}
+	}
+	return changed;
+}
+
 /* ---------- copies ---------- */
 
 static void rename_register(struct insn *i, int from, int to)

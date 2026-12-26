@@ -102,6 +102,7 @@ bool order_blocks(void);
 bool improve_values(void);
 bool share_addresses(void);
 bool remove_dead(void);
+bool test_bits(void);
 bool join_moves(void);
 bool join_stack(void);
 bool improve_slots(void);

@@ -788,6 +788,7 @@ static bool optimize(void)
 		changed |= order_blocks();
 		changed |= improve_values();
 		changed |= join_moves();
+		changed |= test_bits();
 		changed |= remove_dead();
 		changed |= join_stack();
 		changed |= drop_saves();
