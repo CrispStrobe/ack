@@ -21,6 +21,7 @@
 #include "def.h"
 #include "sizes.h"
 #include "ch3.h"
+#include "cstoper.h"
 #include "error.h"
 
 extern char options[];
@@ -135,10 +136,13 @@ void ch3mon(int oper, struct expr** expp)
 			{
 				writh o1 = (*expp)->VL_VALUE;
 
-				o1 = (oper == '-') ? -o1 : ~o1;
+				/* unsigned: the smallest number has no opposite */
+				o1 = (oper == '-') ? (writh)(0 - (unsigned writh)o1) : ~o1;
 				if ((*expp)->ex_type->tp_unsigned)
 					o1 &= full_mask[(int)(*expp)->ex_type->tp_size];
 				(*expp)->VL_VALUE = o1;
+				if (!(*expp)->ex_type->tp_unsigned)
+					cut_size(*expp);
 			}
 			else if (is_fp_cst(*expp))
 				switch_sign_fp(*expp);

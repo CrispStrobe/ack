@@ -89,8 +89,14 @@ int move(token_p tp1, token_p tp2, int ply, int toplevel, unsigned maxcost) {
 				}
 		}
 	}
-	else if (tp1->t_token == -1)
-		machregs[tp1->t_att[0].ar].r_contents = *tp2;
+	else {
+		/* A register that was loaded from this place has the old value. */
+		for (rp = machregs; rp < machregs + NREGS; rp++)
+			if (rp->r_contents.t_token > 0 && eqtoken(&rp->r_contents, tp2))
+				rp->r_contents.t_token = 0;
+		if (tp1->t_token == -1)
+			machregs[tp1->t_att[0].ar].r_contents = *tp2;
+	}
 	return(t);
 }
 
@@ -108,7 +114,9 @@ int test(token_p tp, int ply, int toplevel, unsigned maxcost) {
 	if (cocoreg.t_token!=0) {
 		if (eqtoken(tp,&cocoreg))
 			return(0);
-		if (tp->t_token == -1) {
+		/* The sign of a shorter value is not that of the register. */
+		if (tp->t_token == -1 && cocoreg.t_token > 0
+		    && tokens[cocoreg.t_token].t_size >= machregs[tp->t_att[0].ar].r_size) {
 			if (eqtoken(&machregs[tp->t_att[0].ar].r_contents,&cocoreg))
 				return(0);
 		}

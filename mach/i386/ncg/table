@@ -1142,9 +1142,11 @@ with REG REG
       sar %2,{ANYCON,$1&31}	yields %2 %1
 pat loc sri ($1&63)==32
 with a_word ACC
+  uses reusing %1, DXREG
   gen cdq.			yields edx eax
 pat loc sri ($1&32)!=0 && $2==8
 with a_word ACC
+  uses reusing %1, DXREG
   gen sar eax,{ANYCON,$1&31}
       cdq.			yields edx eax
 
@@ -2210,6 +2212,7 @@ gen movsx %a,%1			yields %a
 
 pat loc loc cii $1==4 && $2==8
 with ACC
+  uses DXREG
   gen cdq.			yields edx eax
 
 pat loc loc cii $1<4 && $2==8	leaving loc $1 loc 4 cii loc 4 loc $2 cii
