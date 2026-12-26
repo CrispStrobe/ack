@@ -516,6 +516,34 @@ static void add_input_register(struct vreg* vreg, struct hreg* hreg)
     ra_add_in(hreg, vreg);
 }
 
+/* Both operands are this value, and each has to be in a register of its own
+ * kind, like the arguments of a helper function. */
+static void add_second_input_register(struct vreg* vreg)
+{
+    struct constraint* c = pmap_findleft(&current_hop->constraints, vreg);
+    struct hreg* hreg;
+    uint32_t first;
+    int i;
+
+    if (!c || !c->second_attrs)
+        return;
+
+    first = c->attrs;
+    c->attrs = c->second_attrs;
+    for (i=0; i<num_hw_hregs; i++)
+    {
+        hreg = hregs.item[i];
+        if (constraints_match(hreg, vreg) && ra_find_in(hreg) == vreg)
+            goto done;
+    }
+    hreg = find_input_reg(vreg);
+    if (!hreg)
+        hreg = evict(vreg);
+    ra_add_in(hreg, vreg);
+done:
+    c->attrs = first;
+}
+
 static void add_output_register(struct vreg* vreg)
 {
     struct hreg* hreg;
@@ -666,6 +694,8 @@ static void select_registers(struct hop* hop,
         struct hreg* hreg = ra_lookup_old(vreg);
         add_input_register(vreg, hreg);
     }
+    for (i=0; i<hop->ins.count; i++)
+        add_second_input_register(hop->ins.item[i]);
 
     /* Any output registers will be *new* vregs (because SSA). So, allocate
      * new hregs for them. */

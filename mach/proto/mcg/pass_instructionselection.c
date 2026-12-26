@@ -95,6 +95,25 @@ static void constrain_input_reg(int child, uint32_t attr)
 
     assert(vreg);
 
+    if (array_contains(&current_hop->ins, vreg))
+    {
+        /* Two operands with the same value, as in x*x. If no register can be
+         * both, the value has to be in two registers. */
+        struct constraint* c = get_constraint(vreg);
+
+        if (c->attrs & attr)
+            c->attrs &= attr;
+        else if (!c->attrs)
+            c->attrs = attr;
+        else
+        {
+            if (c->second_attrs && c->second_attrs != attr)
+                fatal("a value is needed in more than two kinds of registers");
+            c->second_attrs = attr;
+        }
+        return;
+    }
+
     array_appendu(&current_hop->ins, vreg);
     get_constraint(vreg)->attrs = attr;
 }

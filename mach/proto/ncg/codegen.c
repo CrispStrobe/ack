@@ -641,17 +641,19 @@ unsigned codegen(byte* codep, int ply, int toplevel, unsigned costlimit, int for
 						machregs[0].r_contents.t_token = 0;
 					}
 				}
+				/* A register can overlap this one, as f1 with single and with
+				 * double precision do. */
 				for (tp = &fakestack[stackheight - tokpatlen - 1]; tp >= &fakestack[0]; tp--)
 					if (tp->t_token == -1)
 					{
-						if (tp->t_att[0].ar == result.e_v.e_reg)
+						if (clash(tp->t_att[0].ar, result.e_v.e_reg))
 							goto gotone;
 					}
 					else
 					{
 						tdp = &tokens[tp->t_token];
 						for (i = 0; i < TOKENSIZE; i++)
-							if (tdp->t_type[i] == EV_REG && tp->t_att[i].ar == result.e_v.e_reg)
+							if (tdp->t_type[i] == EV_REG && clash(tp->t_att[i].ar, result.e_v.e_reg))
 								goto gotone;
 					}
 				break;
