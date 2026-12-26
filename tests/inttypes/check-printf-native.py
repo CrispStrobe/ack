@@ -66,7 +66,8 @@ def main():
             for floating in (0, 1):
                 binary = directory / f"printf-fields-ll{longlong}-float{floating}"
                 run(cc + ["-std=c99", "-g", "-O1", "-fno-builtin", "-DNATIVE_PRINTF",
-                          "-DACKCONF_WANT_STDIO=1", f"-D_EM_LLSIZE={longlong}",
+                          "-DACKCONF_WANT_STDIO=1", "-DACKCONF_WANT_STDIO_LONG_LONG=1",
+                          f"-D_EM_LLSIZE={longlong}",
                           f"-DACKCONF_WANT_STDIO_FLOAT={floating}",
                           '-DACK_FORMATTER_SOURCE="' + str(formatter) + '"',
                           "-I" + str(ROOT / "lang/cem/libcc.ansi/core/printf")]
