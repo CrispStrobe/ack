@@ -352,9 +352,61 @@ static int busiest_spill(int start)
 	return best;
 }
 
+/* The words of the frame that nothing uses, from its lowest one up. */
+static bool unused[508 / 4];
+
+/* How many of them are below this offset from FP? */
+static int unused_below(int offset, int low_end)
+{
+	int at, n = 0;
+
+	for (at = low_end; at < offset && at < 0; at += 4)
+		n += unused[(at - low_end) / 4];
+	return n;
+}
+
+/* The offset from FP of what a load, a store or an address needs. */
+static int from_fp(const struct insn *c)
+{
+	return c->rn == FP ? c->imm : c->imm + c->sp;
+}
+
+/* Find them. The word that goes to R7 is one of them. */
+static void find_unused(int start, int frame, int saved, int spill)
+{
+	int low_end = -(locals_size + spills_size), i;
+
+	memset(unused, 0, sizeof unused);
+	if (locals_size % 4 || spills_size % 4 || frame + low_end != saved)
+		return;
+	for (i = 0; i < -low_end / 4; i++)
+		unused[i] = true;
+	for (i = start; i < ncode; i++) {
+		const struct insn *c = &code[i];
+		int offset;
+
+		if (c->kind != ADDSP && !(c->kind == ADDI && c->rn == FP)
+		    && !((c->kind == LOAD || c->kind == STORE)
+			&& (c->rn == FP || c->rn == SP)))
+			continue;
+		offset = from_fp(c);
+		if (offset < low_end || offset >= 8)
+			continue;
+		if (c->kind == LOAD || c->kind == STORE) {
+			if (offset < 0 && !(spill && offset == spill))
+				unused[(offset - low_end) / 4] = false;
+			continue;
+		}
+		/* An address: any of the variables can be used with it. It can be
+		 * that of the word after them, too. */
+		memset(unused + (offset < -locals_size ? 0 : spills_size / 4), 0,
+			sizeof unused - (offset < -locals_size ? 0 : spills_size / 4));
+	}
+}
+
 bool drop_frame_pointer(void)
 {
-	int saved = 0, restored = 0, start, pushed, spill, i, n, frame;
+	int saved = 0, restored = 0, start, pushed, spill, i, n, frame, low_end, useless;
 	int order[2];			/* the registers that it saves */
 	unsigned regs = 0;
 	bool leaf = true;
@@ -469,6 +521,9 @@ bool drop_frame_pointer(void)
 		regs |= BIT(FP);
 		pushed += 4;
 	}
+	find_unused(start, frame, 4 * saved, spill);
+	low_end = -(locals_size + spills_size);
+	useless = 4 * unused_below(0, low_end);
 	for (i = start; i < ncode; i++) {
 		struct insn *c = &code[i];
 
@@ -480,7 +535,7 @@ bool drop_frame_pointer(void)
 			if (code[n].kind == MOV && code[n].rd == SP)
 				last--;
 			if (code[n].kind == MOV && code[n].rd == SP) {
-				bytes = -code[n].sp - 4 * saved;
+				bytes = -code[n].sp - 4 * saved - useless;
 				code[n] = new_insn(SPADJ, SP, -1, -1, bytes);
 				if (bytes == 0)
 					delete(n);
@@ -508,6 +563,7 @@ bool drop_frame_pointer(void)
 			struct insn a = new_insn(ADDSP, r, -1, -1, 0);
 
 			a.imm = moved(c->imm & ~3, c->sp, frame, 4 * saved, pushed);
+			a.imm -= 4 * unused_below(c->imm & ~3, low_end);
 			a.sp = c->sp;
 			*c = a;
 			if (rest)
@@ -516,7 +572,7 @@ bool drop_frame_pointer(void)
 		}
 		if (((c->kind == LOAD || c->kind == STORE) && (c->rn == FP || c->rn == SP))
 		    || c->kind == ADDSP) {
-			int offset = c->rn == FP ? c->imm : c->imm + c->sp;
+			int offset = from_fp(c);
 
 			if (spill && offset == spill && c->kind != ADDSP) {
 				*c = c->kind == LOAD ? new_insn(MOV, c->rd, -1, FP, 0)
@@ -524,6 +580,7 @@ bool drop_frame_pointer(void)
 				continue;
 			}
 			c->imm = moved(offset, c->sp, frame, 4 * saved, pushed);
+			c->imm -= 4 * unused_below(offset, low_end);
 			if (c->kind != ADDSP)
 				c->rn = SP;
 		}
@@ -534,7 +591,7 @@ bool drop_frame_pointer(void)
 		delete(0);
 	delete(1);
 	if (frame) {
-		code[2].imm = -(frame - 4 * saved);
+		code[2].imm = -(frame - 4 * saved - useless);
 		if (code[2].imm == 0)
 			delete(2);
 		for (i = 3; i < start; i++)
