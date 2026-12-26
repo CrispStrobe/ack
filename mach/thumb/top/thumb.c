@@ -791,6 +791,7 @@ static bool optimize(void)
 		changed |= test_bits();
 		changed |= remove_dead();
 		changed |= join_stack();
+		changed |= delay_pushes();
 		changed |= drop_saves();
 		changed |= improve_slots();
 		if (changed)

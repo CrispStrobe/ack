@@ -1107,6 +1107,120 @@ bool join_stack(void)
 	return changed;
 }
 
+/* Where the value of r that is pushed at `at' begins, if r is only used for
+ * it: then it can be in another register. Or -1. */
+static int only_pushed(int at, int r)
+{
+	if (code[at].live & BIT(r))
+		return -1;
+	while (--at >= 0) {
+		const struct insn *c = &code[at];
+
+		if (c->kind == LABEL || c->kind == BRANCH || c->kind == CALL
+		    || c->kind == CALLR || ends_block(c))
+			return -1;
+		if (!((c->use | c->def) & BIT(r)))
+			continue;
+		if (c->kind == PUSH || c->kind == POP)
+			return -1;
+		if (c->kill & BIT(r) && !(c->use & BIT(r)))
+			return at;
+	}
+	return -1;
+}
+
+/* A register for a value from `from' to the push at `to', between two others. */
+static int free_between(int from, int to, int above, int below, unsigned not)
+{
+	int r, i;
+
+	for (r = below - 1; r > above; r--) {
+		if (r == 4 || r == 5 || r == FP || not & BIT(r) || code[from].live & BIT(r))
+			continue;
+		for (i = from; i <= to; i++)
+			if ((code[i].use | code[i].def) & BIT(r))
+				break;
+		if (i > to)
+			return r;
+	}
+	return -1;
+}
+
+/* Two pushes with the computation of the second value between them: push both
+ * at the end. The register with the higher number goes to the higher address,
+ * so the first value often has to be in another register. */
+static bool delay_push(int at)
+{
+	unsigned regs = code[at].regs, changed = 0, taken = 0, all;
+	int size = 0, next, top, below = 7, r, i;
+	int start[8], to[8];
+
+	if (code[at].kind != PUSH || regs & ~LOW)
+		return false;
+	for (r = 0; r < 8; r++)
+		if (regs & BIT(r))
+			size += 4;
+	for (next = at + 1; next < ncode && code[next].kind != PUSH; next++) {
+		const struct insn *c = &code[next];
+
+		if (c->kind == LABEL || c->kind == BRANCH || c->kind == CALL
+		    || c->kind == CALLR || ends_block(c) || c->def & BIT(SP))
+			return false;
+		if (c->use & BIT(SP)
+		    && ((c->kind != LOAD && c->kind != STORE && c->kind != ADDSP)
+			|| c->imm < size))
+			return false;
+		changed |= c->def;
+	}
+	if (next >= ncode || code[next].regs & ~LOW)
+		return false;
+	top = highest(code[next].regs);
+	all = code[next].regs;
+	for (r = 7; r >= 0; r--) {
+		if (!(regs & BIT(r)))
+			continue;
+		start[r] = -1;
+		to[r] = r;
+		if (r <= top || r >= below || changed & BIT(r)) {
+			if ((start[r] = only_pushed(at, r)) < 0)
+				return false;
+			to[r] = free_between(start[r], next, top, below, taken);
+			if (to[r] < 0)
+				return false;
+		}
+		below = to[r];
+		taken |= BIT(below);
+	}
+	for (r = 7; r >= 0; r--)
+		if (regs & BIT(r) && to[r] != r) {
+			code[start[r]].rd = to[r];
+			for (i = start[r] + 1; i < at; i++)
+				rename_register(&code[i], r, to[r]);
+		}
+	for (i = at + 1; i < next; i++)
+		if (code[i].use & BIT(SP))
+			code[i].imm -= size;
+	code[next].regs = all | taken;
+	delete(at);
+	return true;
+}
+
+bool delay_pushes(void)
+{
+	bool changed = false;
+	int i;
+
+	liveness();
+	for (i = 0; i < ncode; i++)
+		if (delay_push(i)) {
+			compact();
+			liveness();
+			changed = true;
+			i--;
+		}
+	return changed;
+}
+
 /* ---------- constants ---------- */
 
 /* From two instructions if the flags are free, instead of six bytes. */

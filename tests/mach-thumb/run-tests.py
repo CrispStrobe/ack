@@ -433,6 +433,22 @@ TOP_CASES = (
      + "movs r6, #8\nands r0, r6\nbeq 1f\nbl .yes\n1:\nbl .end\n"
      ".ltorg\n.yes:\nadds r0, r0, #1\n.end:\n" + LEAVE,
      "movs r6, #8\nands r0, r6\nbeq .end\nadds r0, r0, #1\n.end:\nbx lr\n"),
+    # two arguments that are computed in the same register: one push
+    ("delayed-push", frame(0, 0, 0)
+     + "movs r0, #1\npush {r0}\nmovs r0, #2\npush {r0}\nbl _g\nadd sp, #8\n" + LEAVE,
+     "push {lr}\nmovs r6, #1\nmovs r0, #2\npush {r0, r6}\nbl _g\nadd sp, #8\npop {pc}\n"),
+    # the first of them is needed later: it stays where it is
+    ("needed-push", frame(0, 0, 0)
+     + "movs r0, #1\npush {r0}\nmovs r1, #2\npush {r1}\nbl .f\nadd sp, #8\n" + LEAVE,
+     "push {r7, lr}\nadd r7, sp, #0\nmovs r0, #1\npush {r0}\nmovs r1, #2\npush {r1}\nbl .f\nmov sp, r7\npop {r7, pc}\n"),
+    # SP is still higher when the second one is loaded
+    ("push-from-stack", frame(0, 0, 0)
+     + "movs r0, #1\npush {r0}\nldr r0, [sp, #12]\npush {r0}\nbl _g\nadd sp, #8\n" + LEAVE,
+     "push {lr}\nmovs r6, #1\nldr r0, [sp, #4]\npush {r0, r6}\nbl _g\nadd sp, #8\npop {pc}\n"),
+    # this load reads the word that was pushed
+    ("push-and-load", frame(0, 0, 0)
+     + "movs r0, #1\npush {r0}\nldr r1, [sp, #0]\nadds r1, r1, #1\npush {r1}\nbl _g\nadd sp, #8\n" + LEAVE,
+     "push {lr}\nmovs r0, #1\npush {r0}\nldr r1, [sp]\nadds r1, r1, #1\npush {r1}\nbl _g\nadd sp, #8\npop {pc}\n"),
     # a function with an instruction that is not known, and one of a person
     ("unknown", frame(0, 0, 0) + "dmb sy\nmov r0, r0\n" + LEAVE, None),
     ("by-hand", "movs r3, #1\nmov r0, r0\nbl .end\n.end:\nbx lr\n", None),
