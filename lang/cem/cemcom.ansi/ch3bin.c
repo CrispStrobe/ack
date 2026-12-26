@@ -351,8 +351,12 @@ static void divide_exactly(struct expr** expp, arith size)
 	inverse = (uint32_t)size;
 	for (i = 0; i < 4; i++)
 		inverse *= 2 - (uint32_t)size * inverse;
-	ch3bin(expp, '*', intexpr(
-	    pa_type->tp_size == 2 ? (arith)(int16_t)inverse : (arith)(int32_t)inverse, fund));
+	if (pa_type->tp_size == 2)
+		inverse &= 0xffff;
+	/* The unsigned constant makes it an unsigned product: a signed one may
+	   trap when it overflows, and so may a conversion of the operands. */
+	fund = pa_type == int_type ? UNSIGNED : pa_type == long_type ? ULONG : ULNGLNG;
+	*expp = new_oper(pa_type, *expp, '*', intexpr((arith)inverse, fund));
 }
 
 void pntminuspnt(struct expr** expp, int oper, struct expr* expr)
