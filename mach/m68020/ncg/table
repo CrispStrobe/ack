@@ -937,16 +937,19 @@ from any4-sconsts4 to A_REG+areg
 from any2 to dreg4
     gen clr_l %2
 	move_w %1, %2
+	killcc.		/* the sign is not that of %2 */
 #endif
 
 from any1 to dreg_int
     gen clr_i %2
 	move_b %1, %2
+	killcc.
 
 #if WORD_SIZE==2
 from any1 to dreg2
     gen clr_w %2
 	move_b %1, %2
+	killcc.
 #endif
 
 #if TBL68881
@@ -1206,7 +1209,11 @@ from memory2
 #if WORD_SIZE!=2
 		= {zero_const, 0}
 #endif
-    gen move_w %1, %a	yields	%a
+    gen move_w %1, %a
+#if WORD_SIZE!=2
+	killcc.		/* the sign is not that of %a */
+#endif
+			yields	%a
 
 from memory1
     uses DD_REG = {zero_const, 0}

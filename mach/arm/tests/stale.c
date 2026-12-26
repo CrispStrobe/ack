@@ -30,8 +30,22 @@ void steps(void)
 	show(k, g);
 }
 
+/* The top bit of a short is not the sign of the int. */
+int half(unsigned short a)
+{
+	return a / 2;
+}
+
+int quarter(unsigned char *p)
+{
+	return *p / 4;
+}
+
 int main(void)
 {
+	unsigned char c = 200;
+
 	steps();
+	show(half(65535), quarter(&c));
 	return 0;
 }

@@ -114,7 +114,9 @@ int test(token_p tp, int ply, int toplevel, unsigned maxcost) {
 	if (cocoreg.t_token!=0) {
 		if (eqtoken(tp,&cocoreg))
 			return(0);
-		if (tp->t_token == -1) {
+		/* The sign of a shorter value is not that of the register. */
+		if (tp->t_token == -1 && cocoreg.t_token > 0
+		    && tokens[cocoreg.t_token].t_size >= machregs[tp->t_att[0].ar].r_size) {
 			if (eqtoken(&machregs[tp->t_att[0].ar].r_contents,&cocoreg))
 				return(0);
 		}
