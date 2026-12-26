@@ -63,8 +63,7 @@ def expected_archive(members):
     headers, padding = [], []
     for member in entries:
         headers.append(len(data))
-        name = member.name.encode("ascii")
-        assert len(name) <= 14
+        name = member.name.encode("ascii")[:14]
         size = len(member.data)
         data += name.ljust(14, b"\0") + b"\0" * 8
         data += struct.pack("<HH", size >> 16, size & 0xFFFF)
@@ -247,6 +246,20 @@ def main():
         check_archive("indexed-delete", "d", [seed, odd, empty, last],
                       initial=indexed, operands=[first.name], legacy_padding=True)
 
+        # Both exports must keep distinct index offsets even though the
+        # on-disk names coincide and a single lookup selects the first.
+        left = object_member("abcdefghijklmn-left.o", "left")
+        right = object_member("abcdefghijklmn-right.o", "right")
+        check_archive("indexed-collision", "qc", [left, right])
+        directory = work / "indexed-collision"
+        archive = directory / "library.a"
+        listing = run("t", archive, [], directory)
+        selected = run("p", archive, [right.name], directory)
+        passed = (listing.stdout.splitlines() == [b"abcdefghijklmn"] * 2
+                  and selected.stdout == left.data)
+        receipt["controls"].append({"name": "collision-lookup",
+            "status": "passed" if passed else "failed"})
+
         directory = work / "replace-if-newer"
         directory.mkdir()
         archive = directory / "library.a"
@@ -308,11 +321,15 @@ def main():
         date_offset = headers[0] + 14
         before[date_offset:date_offset + 4] = struct.pack("<HH", (legacy_date >> 16) & 0xFFFF,
                                                          legacy_date & 0xFFFF)
+        owner = headers[0] + 18
+        before[owner:owner + 2] = bytes([128, 255])
         archive.write_bytes(before)
         result = run("tv", archive, [], directory, "legacy-negative-date")
         listed = b"1969 " in result.stdout or b"seconds -15897600 " in result.stdout
         receipt["controls"].append({"name": "legacy-negative-date",
             "status": "passed" if listed and archive.read_bytes() == before else "failed"})
+
+        unsigned_ids = b"128/255" in result.stdout.split()
 
         future = directory / "future.m"
         future.write_bytes(b"first")
@@ -326,6 +343,9 @@ def main():
         encoded = struct.pack("<HH", latest >> 16, latest & 0xFFFF)
         future_date_offset = len(before) + 14
         preserved = result[date_offset:date_offset + 4] == before[date_offset:date_offset + 4]
+        receipt["controls"].append({"name": "legacy-owner-bytes",
+            "status": "passed" if unsigned_ids and result[owner:owner + 2] == bytes([128, 255])
+                      else "failed"})
         clamped = result[future_date_offset:future_date_offset + 4] == encoded
         receipt["controls"].append({"name": "future-date-clamped",
             "status": "passed" if preserved and clamped else "failed"})
