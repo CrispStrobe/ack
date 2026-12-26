@@ -8,6 +8,21 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 
 ## Unreleased
 
+Wrong code in v0.1.0-rc.8 that is fixed:
+
+- ARM: `i--` and `i++` of a variable whose address is taken could give the old
+  value where the variable is used next (since rc.5).
+- ARM at `-O1` and higher: arguments of a function could change places (new in
+  rc.8).
+- Cortex-M: `x * x`, `x / x` and `x % x` of a `long long` could be wrong (new in
+  rc.8).
+- i386: an argument could be overwritten when an `int` before it becomes a
+  `long long`.
+- m68k: an `unsigned short` above 32767 divided by a power of two.
+- PowerPC at `-O3` and higher: a function could get a `float` in place of a
+  `double`.
+- The constant `-(-2147483647 - 1)` had the wrong sign as a `long long`.
+
 ## v0.1.0-rc.8
 
 - Fix wrong code at `-O2` and higher on all targets: a call could get wrong
