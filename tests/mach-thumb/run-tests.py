@@ -520,6 +520,30 @@ TOP_CASES = (
     # longjmp(): a label in a function has no Thumb bit
     ("jump", frame(0, 0, 0) + "ldr r1, [r0, #8]\nldr r2, [r0, #4]\nmov sp, r2\nmov pc, r1\n",
      "push {r7, lr}\nadd r7, sp, #0\nldr r1, [r0, #8]\nldr r2, [r0, #4]\nmov sp, r2\nmov pc, r1\n"),
+    # a private function takes its arguments in the registers that it loads
+    ("private", frame(0, 0, 0)
+     + "push {r1}\npush {r0}\nbl _h\nadd sp, #8\n" + LEAVE + ".sect .text\n.thumb_func\n_h:\n" + frame(0, 0, 0) + "ldr r0, [r7, #12]\nldr r1, [r7, #8]\nsubs r0, r1, r0\n"
+     + LEAVE,
+     "push {lr}\nmov r3, r1\nmov r1, r0\nmov r0, r3\nbl .r_h\npop {pc}\n.sect .text\n.thumb_func\n.r_h:\nsubs r0, r1, r0\nbx lr\n"),
+    # one that others can call has both entries; a call with too few words
+    ("exported", frame(0, 0, 0)
+     + "push {r1}\npush {r0}\nbl _h\nadd sp, #8\npush {r0}\nbl _h\nadd sp, #4\n" + LEAVE + ".sect .text\n.extern _h\n.thumb_func\n_h:\n" + frame(0, 0, 0) + "ldr r0, [r7, #12]\nldr r1, [r7, #8]\nsubs r0, r1, r0\n"
+     + LEAVE,
+     "push {lr}\nmov r3, r1\nmov r1, r0\nmov r0, r3\nbl .r_h\npush {r0}\nbl _h\nadd sp, #4\npop {pc}\n.sect .text\n.extern _h\n.thumb_func\n_h:\nldr r1, [sp]\nldr r0, [sp, #4]\n.r_h:\nsubs r0, r1, r0\nbx lr\n"),
+    # an argument that stays on the stack during another call
+    ("nested", frame(0, 0, 0)
+     + "push {r1}\npush {r0}\nbl _g\nadd sp, #4\npush {r0}\nbl _h\nadd sp, #8\n" + LEAVE + ".sect .text\n.thumb_func\n_h:\n" + frame(0, 0, 0) + "ldr r0, [r7, #12]\nldr r1, [r7, #8]\nsubs r0, r1, r0\n"
+     + LEAVE,
+     "push {lr}\npush {r0, r1}\nbl _g\nadd sp, #4\nmov r1, r0\npop {r0}\nbl .r_h\npop {pc}\n.sect .text\n.thumb_func\n.r_h:\nsubs r0, r1, r0\nbx lr\n"),
+    # a byte, and an argument whose address is needed
+    ("byte-argument", frame(0, 0, 0)
+     + "push {r0}\nbl _h\nadd sp, #4\n" + LEAVE + ".sect .text\n.thumb_func\n_h:\n" + frame(0, 0, 0) + "movs r6, #8\nadds r6, r6, r7\nldrb r0, [r6]\n"
+     + LEAVE,
+     "push {lr}\nbl .r_h\npop {pc}\n.sect .text\n.thumb_func\n.r_h:\nuxtb r0, r0\nbx lr\n"),
+    ("address-of-argument", frame(0, 0, 0)
+     + "push {r0}\nbl _h\nadd sp, #4\n" + LEAVE + ".sect .text\n.thumb_func\n_h:\n" + frame(0, 0, 0) + "adds r1, r7, #4\nadds r1, #4\npush {r1}\nbl _g\nadd sp, #4\n"
+     + LEAVE,
+     "push {lr}\npush {r0}\nbl _h\nadd sp, #4\npop {pc}\n.sect .text\n.thumb_func\n_h:\npush {lr}\nadd r1, sp, #4\npush {r1}\nbl _g\nadd sp, #4\npop {pc}\n"),
     # a function with an instruction that is not known, and one of a person
     ("unknown", frame(0, 0, 0) + "dmb sy\nmov r0, r0\n" + LEAVE, None),
     ("by-hand", "movs r3, #1\nmov r0, r0\nbl .end\n.end:\nbx lr\n", None),

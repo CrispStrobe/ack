@@ -113,6 +113,11 @@ bool drop_saves(void);
 bool drop_frame_pointer(void);
 extern bool frame_dropped;	/* R7 is a register like R4 */
 extern int locals_size, spills_size, saved_size;
+int argument_words(int *place);
+void take_arguments(int words, const int *place);
+bool call_drops(int at, int words);
+void pass_arguments(void);
+int register_entry(const char *name, const char **entry, const int **place);
 void use_negatives(void);
 void join_words(void);
 void choose_constants(void);
