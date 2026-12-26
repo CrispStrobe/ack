@@ -459,6 +459,8 @@ PROGRAMS = [
     ("args", "args.c", "ok\n"),
     ("signals", "signals.c", "signals ok\n"),
     ("longjmp", "longjmp.c", "10 13 16 19 250 1\n"),
+    ("dropped", "dropped.c",
+     "1 2 0 10\n-3 70 0 10\n5 7 0 6\n"),
     ("pushes", "pushes.c",
      "209096712 -6288 1234 44\n"
      "20075874 18\n"

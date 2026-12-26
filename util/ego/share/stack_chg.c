@@ -17,6 +17,15 @@
 
 #define IS_LOC(l) (l != (line_p)0 && INSTR(l) == op_loc && TYPE(l) == OPSHORT)
 
+static short on_stack(short size)
+{
+	/* E.g. a LOI 1 loads word-size bytes, not 1 byte, and a conversion
+	 * from 2 bytes takes a whole word.
+	 */
+
+	return size < ws ? ws : size;
+}
+
 static int stack_change(line_p l, char sign)
 {
 	/* Interpret the string in the third column of the em_table file */
@@ -35,14 +44,7 @@ static int stack_change(line_p l, char sign)
 	}
 	if (TYPE(l) == OPSHORT)
 	{
-		arg = SHORT(l);
-		if (arg < ws)
-		{
-			/* E.g. a LOI 1 loads word-size bytes,
-			 * not 1 byte!
-			 */
-			arg = ws;
-		}
+		arg = on_stack(SHORT(l));
 		argdef = true;
 	}
 	else
@@ -75,7 +77,7 @@ static int stack_change(line_p l, char sign)
 				case 'x':
 					if (IS_LOC(p))
 					{
-						sum += SHORT(p);
+						sum += on_stack(SHORT(p));
 						break;
 					}
 					else
@@ -85,7 +87,7 @@ static int stack_change(line_p l, char sign)
 				case 'y':
 					if (IS_LOC(pp))
 					{
-						sum += SHORT(pp);
+						sum += on_stack(SHORT(pp));
 						break;
 					}
 					else
