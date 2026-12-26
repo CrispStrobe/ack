@@ -949,7 +949,8 @@ static bool join_move(int at)
 	const struct insn *move = &code[at];
 	int from = move->rm, to = move->rd, i;
 
-	if (!low(from) || !low(to) || from == to || from == FP || to == FP
+	if (!low(from) || !low(to) || from == to
+	    || ((from == FP || to == FP) && !frame_dropped)
 	    || move->live & BIT(from) || (move->setflags && move->live & NZ))
 		return false;
 	for (i = at - 1; i >= 0; i--) {

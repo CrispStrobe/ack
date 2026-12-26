@@ -805,8 +805,14 @@ static bool optimize(void)
 			break;
 		shared = true;
 	}
-	if (drop_frame_pointer())
+	frame_dropped = false;
+	if (drop_frame_pointer()) {
+		/* copies from and to R7 */
+		for (round = 0; round < 5; round++)
+			if (!(improve_values() | join_moves() | remove_dead()))
+				break;
 		clean_jumps();
+	}
 	use_negatives();
 	join_words();
 	choose_constants();

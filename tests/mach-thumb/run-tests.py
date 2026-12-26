@@ -485,6 +485,17 @@ TOP_CASES = (
     ("cmn", frame(0, 0, 0)
      + "ldr r2, =-100\ncmp r0, r2\nblt 1f\npush {r0}\nbl _g\nadd sp, #4\n1:\n" + LEAVE,
      "push {lr}\nmovs r2, #100\ncmn r0, r2\nblt .top_1\npush {r0}\nbl _g\nadd sp, #4\n.top_1:\npop {pc}\n"),
+    # the spill that is used most is in r7, which has no frame to point to
+    ("spill-in-r7", frame(0, 8, 0)
+     + "str r0, [r7, #-4]\nstr r1, [r7, #-8]\nbl _g\nldr r1, [r7, #-4]\n"
+       "cmp r1, #0\nbeq 1f\nldr r0, [r7, #-4]\nbl .dvi4\nstr r0, [r7, #-8]\n"
+       "1:\nldr r0, [r7, #-4]\nldr r1, [r7, #-8]\n" + LEAVE,
+     "push {r7, lr}\nsub sp, #8\nmov r7, r0\nstr r1, [sp]\nbl _g\nmov r1, r7\ncmp r7, #0\nbeq .top_1\nmov r0, r7\nbl .dvi4\nstr r0, [sp]\n.top_1:\nmov r0, r7\nldr r1, [sp]\nadd sp, #8\npop {r7, pc}\n"),
+    # not if something has the address of a spill
+    ("spill-address", frame(0, 4, 0)
+     + "str r0, [r7, #-4]\nadd r2, sp, #0\npush {r2}\nbl _g\nadd sp, #4\n"
+       "ldr r1, [r7, #-4]\npush {r1}\nbl _g\nadd sp, #4\nldr r0, [r7, #-4]\n" + LEAVE,
+     "push {lr}\nsub sp, #4\nstr r0, [sp]\nadd r2, sp, #0\npush {r2}\nbl _g\nldr r1, [sp, #4]\nstr r1, [sp]\nbl _g\nldr r0, [sp, #4]\nadd sp, #8\npop {pc}\n"),
     # a function with an instruction that is not known, and one of a person
     ("unknown", frame(0, 0, 0) + "dmb sy\nmov r0, r0\n" + LEAVE, None),
     ("by-hand", "movs r3, #1\nmov r0, r0\nbl .end\n.end:\nbx lr\n", None),

@@ -111,6 +111,7 @@ bool delay_pushes(void);
 bool improve_slots(void);
 bool drop_saves(void);
 bool drop_frame_pointer(void);
+extern bool frame_dropped;	/* R7 is a register like R4 */
 extern int locals_size, spills_size, saved_size;
 void use_negatives(void);
 void join_words(void);
