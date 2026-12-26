@@ -83,6 +83,31 @@ jobs:
         --platform em44 --platform em22 --output .obj/target-kit-quick
     - name: Pascal malloc/free runtime names
       run: python3 scripts/test-pascal-runtime-name-conflict.py --staging .obj/staging
+    # Cheap checks that otherwise fail first on the main branch: the C data
+    # models of cemcom, and the C library's conversions on the host compiler.
+    - name: C data models and native printf and scanf
+      run: |
+        mkdir -p .obj/quick
+        pids=
+        check() {
+          name=$1; shift
+          "$@" > ".obj/quick/$name.log" 2>&1 &
+          pids="$pids $!:$name"
+        }
+        check lp64 python3 tests/wide-model/c-lp64.py --staging .obj/staging --workdir .obj/quick/lp64
+        check llp64 python3 tests/wide-model/c-llp64.py --staging .obj/staging --workdir .obj/quick/llp64
+        check numerics python3 scripts/test-native-numerics.py --cflags=-m64 --require-long-bits=64
+        for bits in 64 32; do
+          check scanf$bits python3 tests/inttypes/check-native.py --cflags=-m$bits --require-long-bits=$bits
+          check printf$bits python3 tests/inttypes/check-printf-native.py --cflags=-m$bits --require-long-bits=$bits
+        done
+        failed=0
+        for entry in $pids; do
+          name=${entry#*:}
+          if wait "${entry%%:*}"; then echo "ok $name"
+          else failed=1; echo "FAILED $name"; tail -n 60 ".obj/quick/$name.log"; fi
+        done
+        exit $failed
     - name: Cortex-M bare-metal platforms
       run: |
         make plat/stm32f4/+all plat/microbit1/+all plat/stm32f1/+all plat/stm32f2/+all
