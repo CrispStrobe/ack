@@ -52,7 +52,18 @@ static void emit_pool_barrier(struct hop* hop)
     hop_add_insel(hop, "1:");
 }
 
-static ARRAYOF(struct hreg) saved_regs;
+/* The names of the registers that this procedure saves, r4 and r5 at most. */
+static ARRAYOF(const char) saved_regs;
+
+static void save_register(const char* name)
+{
+    int i;
+
+    for (i = 0; i < saved_regs.count; i++)
+        if (strcmp(saved_regs.item[i], name) == 0)
+            return;
+    array_append(&saved_regs, (void*)name);
+}
 
 void platform_calculate_offsets(void)
 {
@@ -65,20 +76,16 @@ void platform_calculate_offsets(void)
 
         if (hreg->attrs & burm_volatile_ATTR)
             continue;
+        /* A pair consists of registers that can also be used alone. */
         if (hreg->attrs & (burm_long_ATTR | burm_double_ATTR))
         {
-            /* An 8-byte register pair: two words, saved together. */
-            hreg->offset = current_proc->saved_size;
-            current_proc->saved_size += 8;
-            array_append(&saved_regs, hreg);
+            save_register(hreg->brd->names[0]);
+            save_register(hreg->brd->names[1]);
         }
         else if (hreg->attrs & (burm_int_ATTR | burm_float_ATTR))
-        {
-            hreg->offset = current_proc->saved_size;
-            current_proc->saved_size += 4;
-            array_append(&saved_regs, hreg);
-        }
+            save_register(hreg->brd->names[0]);
     }
+    current_proc->saved_size += 4 * saved_regs.count;
 
     current_proc->fp_to_ab = 8;
     current_proc->fp_to_lb = 0;
@@ -118,28 +125,7 @@ struct hop* platform_prologue(void)
 
     /* Saved registers live at sp + offset (the bottom of the frame). */
     for (i = 0; i < saved_regs.count; i++)
-    {
-        struct hreg* hreg = saved_regs.item[i];
-
-        if (hreg->offset <= 124 && !(hreg->offset & 3))
-        {
-            hop_add_insel(hop, "str %H, [sp, #%d]", hreg, hreg->offset);
-            if (hreg->attrs & (burm_long_ATTR | burm_double_ATTR))
-                hop_add_insel(hop, "str %1H, [sp, #%d]", hreg,
-                    hreg->offset + 4);
-        }
-        else
-        {
-            hop_add_insel(hop, "mov r6, sp");
-            hop_add_insel(hop, "push {r5}");
-            hop_add_insel(hop, "ldr r5, =%d", hreg->offset);
-            hop_add_insel(hop, "adds r6, r6, r5");
-            hop_add_insel(hop, "pop {r5}");
-            hop_add_insel(hop, "str %H, [r6]", hreg);
-            if (hreg->attrs & (burm_long_ATTR | burm_double_ATTR))
-                hop_add_insel(hop, "str %1H, [r6, #4]", hreg);
-        }
-    }
+        hop_add_insel(hop, "str %s, [sp, #%d]", saved_regs.item[i], 4 * i);
 
     return hop;
 }
@@ -150,28 +136,7 @@ struct hop* platform_epilogue(void)
     int i;
 
     for (i = 0; i < saved_regs.count; i++)
-    {
-        struct hreg* hreg = saved_regs.item[i];
-
-        if (hreg->offset <= 124 && !(hreg->offset & 3))
-        {
-            hop_add_insel(hop, "ldr %H, [sp, #%d]", hreg, hreg->offset);
-            if (hreg->attrs & (burm_long_ATTR | burm_double_ATTR))
-                hop_add_insel(hop, "ldr %1H, [sp, #%d]", hreg,
-                    hreg->offset + 4);
-        }
-        else
-        {
-            hop_add_insel(hop, "mov r6, sp");
-            hop_add_insel(hop, "push {r5}");
-            hop_add_insel(hop, "ldr r5, =%d", hreg->offset);
-            hop_add_insel(hop, "adds r6, r6, r5");
-            hop_add_insel(hop, "pop {r5}");
-            hop_add_insel(hop, "ldr %H, [r6]", hreg);
-            if (hreg->attrs & (burm_long_ATTR | burm_double_ATTR))
-                hop_add_insel(hop, "ldr %1H, [r6, #4]", hreg);
-        }
-    }
+        hop_add_insel(hop, "ldr %s, [sp, #%d]", saved_regs.item[i], 4 * i);
 
     hop_add_insel(hop, "mov sp, r7");
     hop_add_insel(hop, "pop {r7, pc}");

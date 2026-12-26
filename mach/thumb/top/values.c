@@ -185,6 +185,27 @@ static bool improve_address(struct insn *i, struct insn *before, bool *changed)
 	return true;
 }
 
+/* An address in the frame that is not a multiple of 4: from SP in two steps,
+ * instead of a constant and an addition. The first step is *before. */
+static bool split_sum(struct insn *i, const struct value *v, struct insn *before)
+{
+	int32_t at;
+
+	if (v->kind != SUM || v->base != FP || i->live & FLAGS || i->sp == UNKNOWN_SP)
+		return false;
+	at = v->offset - i->sp;
+	if (at < 0 || at > 1020 || at % 4 == 0)
+		return false;
+	*before = new_insn(ADDSP, i->rd, -1, -1, at & ~3);
+	before->live = i->live | BIT(i->rd);
+	before->sp = i->sp;
+	i->kind = ADDI;
+	i->rn = i->rd;
+	i->rm = -1;
+	i->imm = at & 3;
+	return true;
+}
+
 /* An addition with this result: is there a shorter one? */
 static void improve_sum(struct insn *i, const struct value *v, bool *changed)
 {
@@ -462,6 +483,15 @@ bool improve_values(void)
 				break;
 			}
 			improve_sum(&c, &v, &changed);
+			if (c.kind == ADD3 && split_sum(&c, &v, &before)) {
+				insert(ncode, before);
+				value[c.rd].kind = NOTHING;
+				version[c.rd]++;
+				tested = tested == c.rd ? -1 : tested;
+				if (compared.use & BIT(c.rd))
+					compared.kind = LABEL;
+				changed = true;
+			}
 			break;
 
 		case SUB3:
@@ -1221,7 +1251,104 @@ bool delay_pushes(void)
 	return changed;
 }
 
+/* ---------- words that are next to each other ---------- */
+
+/* Several loads or stores from an address that nobody needs after them, with
+ * one instruction. An interrupt can make the processor start such an
+ * instruction again, which matters for a register of a device; so only for
+ * an address with a name. */
+void join_words(void)
+{
+	int i, n, last, base;
+
+	liveness();
+	for (i = 0; i < ncode; i++) {
+		struct insn *c = &code[i];
+		unsigned regs = 0;
+
+		if ((c->kind != LOAD && c->kind != STORE) || c->imm != 0 || !low(c->rn))
+			continue;
+		base = c->rn;
+		last = -1;
+		for (n = 0; i + n < ncode; n++) {
+			const struct insn *w = &code[i + n];
+
+			if (w->kind != c->kind || w->name[3] || w->rn != base
+			    || w->imm != 4 * n || w->rd <= last || w->rd == base || !low(w->rd))
+				break;
+			last = w->rd;
+			regs |= BIT(last);
+		}
+		if (n < 2 || code[i + n - 1].live & BIT(base))
+			continue;
+		last = origin(i, base);
+		if (last < 0 || code[last].kind != LDRC || !code[last].sym)
+			continue;
+		last = c->kind == LOAD ? LOADM : STOREM;
+		*c = new_insn(last, -1, base, -1, 0);
+		c->regs = regs;
+		masks(c);
+		c->live = code[i + n - 1].live;
+		while (--n > 0)
+			delete(i + n);
+	}
+	compact();
+}
+
 /* ---------- constants ---------- */
+
+/* A constant from -255 to -1 takes two instructions. If only one addition or
+ * comparison needs it, that one can use the positive value: x + -n and x - n
+ * set the same flags, and so do cmp x, -n and x + n. */
+void use_negatives(void)
+{
+	int i;
+
+	liveness();
+	for (i = 0; i < ncode; i++) {
+		int k = code[i].rd, n, x, j;
+		struct insn u;
+
+		if (code[i].kind != LDRC || code[i].sym
+		    || code[i].imm < -255 || code[i].imm > -1)
+			continue;
+		n = -code[i].imm;
+		for (j = i + 1; j < ncode; j++)
+			if (code[j].kind == LABEL || code[j].kind == BRANCH
+			    || ends_block(&code[j]) || (code[j].use | code[j].def) & BIT(k))
+				break;
+		if (j >= ncode || code[j].kind == LABEL || code[j].kind == BRANCH)
+			continue;
+		u = code[j];
+		if (u.live & BIT(k) && !(u.def & BIT(k)))
+			continue;
+		if (u.kind == ADD3) {
+			x = u.rn == k ? u.rm : u.rn;
+			if (x == k)
+				continue;
+			if (u.rd != x && n > 7) {
+				code[j] = new_insn(ADDI, u.rd, u.rd, -1, -n);
+				insert(j, new_insn(MOV, u.rd, -1, x, 0));
+			} else
+				code[j] = new_insn(ADDI, u.rd, x, -1, -n);
+			delete(i);
+		} else if (u.kind == CMPR && !strcmp(u.name, "cmp") && u.rm == k
+			   && u.rn != k && low(u.rn)) {
+			x = u.rn;
+			if (n <= 7)
+				code[j] = new_insn(ADDI, k, x, -1, n);
+			else if (!(u.live & BIT(x)))
+				code[j] = new_insn(ADDI, x, x, -1, n);
+			else {
+				code[i].imm = n;
+				code[j].name = "cmn";
+				continue;
+			}
+			delete(i);
+		}
+	}
+	compact();
+}
 
 /* From two instructions if the flags are free, instead of six bytes. */
 void choose_constants(void)

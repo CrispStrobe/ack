@@ -27,6 +27,8 @@ enum kind
 	STORE,
 	LOADX,		/* name rd, [rn, rm] */
 	STOREX,
+	LOADM,		/* ldmia rn!, {regs}: only join_words() makes these */
+	STOREM,
 	ADDH,		/* add rd, rm: no flags */
 	SPADJ,		/* add sp, #imm; sub if imm < 0 */
 	ADDSP,		/* add rd, sp, #imm */
@@ -60,7 +62,7 @@ struct insn
 	const char *sym;	/* CALL, LDRC */
 	int label;		/* LABEL, JUMP, BRANCH */
 	int cond;
-	unsigned regs;		/* PUSH, POP, RETURN */
+	unsigned regs;		/* PUSH, POP, RETURN, LOADM, STOREM */
 	bool setflags;
 	int size;		/* layout() */
 	/* masks() */
@@ -110,6 +112,8 @@ bool improve_slots(void);
 bool drop_saves(void);
 bool drop_frame_pointer(void);
 extern int locals_size, spills_size, saved_size;
+void use_negatives(void);
+void join_words(void);
 void choose_constants(void);
 void place_constants(void);
 void layout(int start);

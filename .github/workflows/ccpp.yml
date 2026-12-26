@@ -923,12 +923,14 @@ jobs:
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-macos
       cancel-in-progress: true
-    runs-on: macos-latest
-    timeout-minutes: 60
+    # The arm64 pool gave ten of twelve runs no runner at all. host-repro.yml
+    # builds there.
+    runs-on: macos-15-intel
+    timeout-minutes: 90
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Install macOS build dependencies
-      run: bash scripts/setup-macos-build.sh python lua@5.4 coreutils make libconfig pkg-config
+      run: bash scripts/setup-macos-build.sh make bison flex lua coreutils libconfig pkg-config
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
     - name: Check reproducible MIPS assembler tables
@@ -1002,7 +1004,8 @@ jobs:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-windows
       cancel-in-progress: true
     runs-on: windows-latest
-    timeout-minutes: 60
+    # Usually 45 minutes, but some runners take half as long again.
+    timeout-minutes: 90
     defaults:
       run:
         shell: msys2 {0}

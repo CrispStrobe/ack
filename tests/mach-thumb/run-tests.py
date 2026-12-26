@@ -141,6 +141,10 @@ def gas_source(src, globals_=(), funcs=()):
             out.append(".balign 4, 0\n")
             continue
         line = line.split("!", 1)[0]
+        # GNU as wants a "!" unless ldmia loads its base; here that is a comment
+        m = re.match(r"^\s*(ldm|stm)(ia)?\s+(r\d),\s*(\{.*\})", line)
+        if m and (m.group(1) == "stm" or m.group(3) not in m.group(4)):
+            line = "\t%s %s!, %s" % (m.group(1), m.group(3), m.group(4))
         m = re.match(r"^([A-Za-z_.][A-Za-z0-9_.]*):", line)
         if m:
             if m.group(1) in globals_:
@@ -449,6 +453,38 @@ TOP_CASES = (
     ("push-and-load", frame(0, 0, 0)
      + "movs r0, #1\npush {r0}\nldr r1, [sp, #0]\nadds r1, r1, #1\npush {r1}\nbl _g\nadd sp, #8\n" + LEAVE,
      "push {lr}\nmovs r0, #1\npush {r0}\nldr r1, [sp]\nadds r1, r1, #1\npush {r1}\nbl _g\nadd sp, #8\npop {pc}\n"),
+    # two words of an object with a name: one instruction
+    ("ldmia", frame(0, 0, 0)
+     + "ldr r6, =_d\nldr r0, [r6, #0]\nldr r1, [r6, #4]\n" + LEAVE,
+     "ldr r6, .top_1\nldmia r6, {r0, r1}\nbx lr\n.align 4\n.top_1: .data4 _d\n"),
+    # an address that is a number can be a device: two loads
+    ("two-loads", frame(0, 0, 0)
+     + "ldr r6, =1073741824\nldr r0, [r6, #0]\nldr r1, [r6, #4]\n" + LEAVE,
+     "movs r6, #1\nlsls r6, r6, #30\nldr r0, [r6]\nldr r1, [r6, #4]\nbx lr\n"),
+    # the same for stores
+    ("stmia", frame(0, 0, 0)
+     + "ldr r6, =_d\nstr r0, [r6, #0]\nstr r1, [r6, #4]\n" + LEAVE,
+     "ldr r6, .top_1\nstmia r6, {r0, r1}\nbx lr\n.align 4\n.top_1: .data4 _d\n"),
+    # an address that is not a multiple of 4
+    ("odd-address", frame(8, 0, 0)
+     + "movs r6, #6\nmvns r6, r6\nadds r0, r7, r6\npush {r0}\nbl _g\nadd sp, #4\n" + LEAVE,
+     "push {lr}\nsub sp, #8\nadd r0, sp, #0\nadds r0, r0, #1\npush {r0}\nbl _g\nadd sp, #12\npop {pc}\n"),
+    # the saved registers in the other order
+    ("save-order", frame(0, 0, 8)
+     + "str r5, [sp, #0]\nstr r4, [sp, #4]\nmovs r4, #1\nmovs r5, #2\nbl _g\nadds r0, r4, r5\nldr r5, [sp, #0]\nldr r4, [sp, #4]\n" + LEAVE,
+     "push {r4, r5, lr}\nbl _g\nmovs r0, #3\npop {r4, r5, pc}\n"),
+    # a comparison with -1, with a value that is needed later and one that is not
+    ("minus-one", frame(0, 0, 0)
+     + "ldr r2, =-1\ncmp r0, r2\nbne 1f\nbl _g\n1:\n" + LEAVE,
+     "push {lr}\nadds r2, r0, #1\nbne .top_1\nbl _g\n.top_1:\npop {pc}\n"),
+    # x + -8
+    ("minus-eight", frame(0, 0, 0)
+     + "ldr r6, =-8\nadds r1, r0, r6\npush {r0, r1}\nbl _g\nadd sp, #8\n" + LEAVE,
+     "push {lr}\nmov r1, r0\nsubs r1, #8\npush {r0, r1}\nbl _g\nadd sp, #8\npop {pc}\n"),
+    # cmn if both registers are needed
+    ("cmn", frame(0, 0, 0)
+     + "ldr r2, =-100\ncmp r0, r2\nblt 1f\npush {r0}\nbl _g\nadd sp, #4\n1:\n" + LEAVE,
+     "push {lr}\nmovs r2, #100\ncmn r0, r2\nblt .top_1\npush {r0}\nbl _g\nadd sp, #4\n.top_1:\npop {pc}\n"),
     # a function with an instruction that is not known, and one of a person
     ("unknown", frame(0, 0, 0) + "dmb sy\nmov r0, r0\n" + LEAVE, None),
     ("by-hand", "movs r3, #1\nmov r0, r0\nbl .end\n.end:\nbx lr\n", None),
@@ -469,6 +505,38 @@ def test_top(tools):
                  % (r.returncode, got, r.stderr.decode()))
         else:
             ok("top/" + name)
+
+
+def test_saves(tools):
+    """r4 and r5 are saved once, also when they are used as a pair too."""
+    if not os.path.exists(tools.mcg) or not os.path.exists(tools.cem):
+        skip("saves", "mach/thumb/+mcg or em_cemcom.ansi not built")
+        return
+    tmp = tempfile.mkdtemp()
+    try:
+        c, em, gen = (os.path.join(tmp, "t." + e) for e in ("c", "m", "s"))
+        open(c, "w").write(
+            "int g(int); double h(double);\n"
+            "int f(int a, double d) {\n"
+            "  int i, s = 0; double e = d * 2;\n"
+            "  for (i = 0; i < a; i++) s += g(i) + a;\n"
+            "  for (i = 0; i < a; i++) e = h(e) + d;\n"
+            "  return s + (int)h(e); }\n")
+        r = run([tools.cem, c, em])
+        if not r.returncode:
+            r = run([tools.mcg, "-o", gen, em])
+        if r.returncode:
+            fail("saves", "does not compile: " + r.stdout.decode())
+            return
+        text = open(gen).read()
+        size = int(re.search(r"saved_size = (\d+)", text).group(1))
+        stores = re.findall(r"^\s*str (r[45]), \[sp", text, re.M)
+        if size == 4 * len(set(stores)) == 4 * len(stores):
+            ok("saves", "%d bytes" % size)
+        else:
+            fail("saves", "%d bytes for %s" % (size, " ".join(stores)))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def test_m3(tools):
@@ -898,7 +966,8 @@ def main(argv):
         return 77
     for t in (test_instructions, test_link, test_bl_range, test_bl_high_bits,
               test_pool_object_alignment, test_thumbfunc,
-              test_large, test_top, test_plat, test_plat_printf, test_m3):
+              test_large, test_top, test_saves, test_plat, test_plat_printf,
+              test_m3):
         try:
             t(tools)
         except RuntimeError as e:

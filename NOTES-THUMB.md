@@ -710,6 +710,15 @@ each pattern as if nothing else existed; the optimizer
 - puts addresses into the loads and stores, relative to `r7`, `sp` or another
   register that is already there;
 - removes copies, comparisons, spills and constants that are not needed;
+- tests bits with one shift or with `tst`, without a copy of the value;
+- delays a push to the next one and joins them, with the first value in a free
+  register that has a higher number;
+- loads and stores several words of an object with `ldmia` and `stmia`. An
+  interrupt can make the processor start these again, so this is only done for
+  an address with a name: a device register must be used through a pointer or a
+  number. ACK writes no `!` after the base register, where a comment would start;
+- uses `x - 8` and `x + 1` instead of `x + -8` and `cmp x, -1`: the flags are
+  the same, and a negative constant takes two instructions;
 - drops the frame pointer, and `lr` in a function without calls, if everything
   on the stack can be reached from `sp`;
 - collects the constants in pools after a jump, each once per pool. The

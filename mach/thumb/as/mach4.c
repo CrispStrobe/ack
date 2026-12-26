@@ -9,6 +9,7 @@
  *      ldr r0, [pc, #8]        ldr r0, =symbol        ldr r0, label
  *      adr r0, label
  *      push {r4-r7, lr}        pop {r4-r7, pc}
+ *      ldmia r0, {r1, r2}      stmia r0, {r1-r3}: these change r0
  *      bl label                bne label              bx lr
  *      mrs r0, primask         msr primask, r0        dmb sy
  *      svc #1                  bkpt 0xab              cpsid i
@@ -95,6 +96,10 @@ operation
 	|	POP	{ rl_mask = 0; rl_bad = 0; }
 		reglist
 			{ th_pop(rl_mask, rl_bad); }
+
+	|	LDSTM REG ','	{ rl_mask = 0; rl_bad = 0; }
+		reglist
+			{ th_multiple($1, $2, rl_mask, rl_bad); }
 
 	/* hints, exceptions, system registers */
 	|	HINT

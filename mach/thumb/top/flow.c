@@ -77,6 +77,14 @@ void masks(struct insn *i)
 		i->use = d | n | m;
 		i->def = 0;
 		break;
+	case LOADM:
+		i->use = n;
+		i->def = n | i->regs;
+		break;
+	case STOREM:
+		i->use = n | i->regs;
+		i->def = n;
+		break;
 	case ADDH:
 		i->use = d | m;
 		break;
