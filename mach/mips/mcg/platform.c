@@ -83,6 +83,22 @@ static void add_fp_double_load(struct hop* hop, struct hreg* reg, int offset)
     hop_add_insel(hop, "mthc1 at, %H", reg);
 }
 
+/* Is the only word of this register saved already, in a pair? */
+static bool is_saved(const struct hreg* hreg)
+{
+    int i, j;
+
+    for (i=0; i<saved_regs.count; i++)
+    {
+        const struct hreg* pair = saved_regs.item[i];
+
+        for (j=0; j<((pair->attrs & burm_long_ATTR) ? 2 : 1); j++)
+            if (strcmp(pair->brd->names[j], hreg->brd->names[0]) == 0)
+                return true;
+    }
+    return false;
+}
+
 void platform_calculate_offsets(void)
 {
     int i;
@@ -105,7 +121,8 @@ void platform_calculate_offsets(void)
         struct hreg* hreg = current_proc->usedregs.item[i];
 
         if (!(hreg->attrs & burm_volatile_ATTR) &&
-            ((hreg->attrs & burm_int_ATTR) || (hreg->attrs & burm_float_ATTR)))
+            ((hreg->attrs & burm_int_ATTR) || (hreg->attrs & burm_float_ATTR)) &&
+            !is_saved(hreg))
         {
             hreg->offset = current_proc->saved_size;
             current_proc->saved_size += 4;

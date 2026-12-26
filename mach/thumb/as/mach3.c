@@ -111,6 +111,11 @@
 
 /* stack, hint, exception and system instructions */
 {0,	PUSH,	0,	"push"},
+/* "!" starts a comment: these always change the base register */
+{0,	LDSTM,	0,	"stm"},
+{0,	LDSTM,	0,	"stmia"},
+{0,	LDSTM,	1,	"ldm"},
+{0,	LDSTM,	1,	"ldmia"},
 {0,	POP,	0,	"pop"},
 {0,	HINT,	0,	"nop"},
 {0,	HINT,	1,	"yield"},

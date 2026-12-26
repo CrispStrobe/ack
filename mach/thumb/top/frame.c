@@ -309,19 +309,20 @@ static int moved(int offset, int sp, int frame, int saved, int pushed)
 	return offset - 8 + pushed - (sp + saved);
 }
 
-static bool saves(int i, int n, enum kind kind)
+static bool saves(int i, int r, int n, enum kind kind)
 {
 	return i < ncode && code[i].kind == kind && code[i].rn == SP
-		&& code[i].rd == 4 + n && code[i].imm == 4 * n && !code[i].name[3];
+		&& code[i].rd == r && code[i].imm == 4 * n && !code[i].name[3];
 }
 
 bool drop_frame_pointer(void)
 {
 	int saved = 0, restored = 0, start, pushed, i, n, frame;
-	unsigned regs;
+	int order[2];			/* the registers that it saves */
+	unsigned regs = 0;
 	bool leaf = true;
 
-	index_labels();
+	liveness();
 	stack_depth();
 	if (ncode < 3 || code[0].kind != PUSH || code[0].regs != (BIT(FP) | BIT(LR))
 	    || code[1].kind != ADDSP || code[1].rd != FP || code[1].imm != 0)
@@ -331,16 +332,21 @@ bool drop_frame_pointer(void)
 	if (code[2].kind == SPADJ && code[2].imm < 0) {
 		frame = -code[2].imm;
 		start = 3;
-		/* the code generator has them in this order: R4, R5 */
-		while (saved < 2 && saves(start + saved, saved, STORE))
-			saved++;
-		if (saved == 0 && saves(start, 1, STORE))
+		/* R4 and R5, in any order */
+		while (saved < 2) {
+			int r = saves(start + saved, 4, saved, STORE) ? 4 : 5;
+
+			if (regs & BIT(r) || !saves(start + saved, r, saved, STORE))
+				break;
+			regs |= BIT(r);
+			order[saved++] = r;
+		}
+		if (saved == 0 && (saves(start, 4, 1, STORE) || saves(start, 5, 1, STORE)))
 			return false;
 	}
 	if (saved * 4 != saved_size || frame > 508)
 		return false;
 	start += saved;
-	regs = saved == 2 ? BIT(4) | BIT(5) : saved == 1 ? BIT(4) : 0;
 
 	for (i = start; i < ncode; i++) {
 		struct insn *c = &code[i];
@@ -378,7 +384,8 @@ bool drop_frame_pointer(void)
 			if (n - saved + 1 < start)
 				return false;
 			for (offset = 0; offset < saved; offset++)
-				if (!saves(n - saved + 1 + offset, offset, LOAD))
+				if (!saves(n - saved + 1 + offset, order[offset],
+					   offset, LOAD))
 					return false;
 			if (saved && code[n].sp != -frame)
 				return false;
@@ -387,8 +394,8 @@ bool drop_frame_pointer(void)
 		}
 		if (c->def & BIT(FP) || c->sp > -frame)
 			return false;
-		if (c->rd == 4 + restored && c->sp == -frame && restored < saved
-		    && saves(i, restored, LOAD)) {
+		if (restored < saved && c->sp == -frame
+		    && saves(i, order[restored], restored, LOAD)) {
 			restored++;
 			continue;
 		}
@@ -398,6 +405,8 @@ bool drop_frame_pointer(void)
 				return false;
 		} else if (c->kind == ADDSP)
 			offset = c->sp + c->imm;
+		else if (c->kind == ADDI && c->rn == FP && !(c->live & FLAGS))
+			offset = c->imm & ~3;
 		else if (c->kind == SPADJ || c->kind == PUSH || c->kind == POP) {
 			if (c->regs & BIT(FP))
 				return false;
@@ -448,6 +457,17 @@ bool drop_frame_pointer(void)
 					*c = new_insn(JUMPR, -1, -1, LR, 0);
 			} else
 				c->regs = regs | BIT(PC);
+			continue;
+		}
+		if (c->kind == ADDI && c->rn == FP) {
+			int rest = c->imm & 3, r = c->rd;
+			struct insn a = new_insn(ADDSP, r, -1, -1, 0);
+
+			a.imm = moved(c->imm & ~3, c->sp, frame, 4 * saved, pushed);
+			a.sp = c->sp;
+			*c = a;
+			if (rest)
+				insert(++i, new_insn(ADDI, r, r, -1, rest));
 			continue;
 		}
 		if (((c->kind == LOAD || c->kind == STORE) && (c->rn == FP || c->rn == SP))

@@ -53,6 +53,7 @@ void th_thumb_func(void);
 
 /* misc */
 void th_push(int mask, int bad);
+void th_multiple(int load, int rn, int mask, int bad);
 void th_pop(int mask, int bad);
 void th_hint(int n);
 void th_imm16(int base, expr_t e);

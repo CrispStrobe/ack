@@ -682,6 +682,11 @@ static void write_insn(const struct insn *i)
 	case SHIFTI:
 		printf("%s %s, %s, #%d\n", i->name, d, m, (int)i->imm);
 		return;
+	case LOADM:
+	case STOREM:
+		printf("%s %s, ", i->kind == LOADM ? "ldmia" : "stmia", n);
+		write_list(i->regs);
+		return;
 	case CMPI:
 		printf("cmp %s, #%d\n", n, (int)i->imm);
 		return;
@@ -802,6 +807,7 @@ static bool optimize(void)
 	}
 	if (drop_frame_pointer())
 		clean_jumps();
+	join_words();
 	choose_constants();
 	index_labels();
 	place_constants();

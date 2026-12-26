@@ -106,6 +106,12 @@
 	pop	{r7, pc}
 	pop	{r0-r7}
 	pop	{r4-r7, pc}
+	ldmia	r6, {r2, r3}
+	ldmia	r1, {r0, r1, r7}
+	ldm	r7, {r0-r6}
+	stmia	r0, {r1}
+	stmia	r2, {r2, r5-r7}
+	stm	r7, {r0-r3}
 
 ! branches: forward, backward, conditional, long
 	b	b_forward

@@ -513,6 +513,19 @@ void th_ldr_label(int mnem, int rd, expr_t e)
 
 /* ---------- stack, hints and system ---------- */
 
+/* ldmia/stmia rn, {r0-r7}: rn is higher by four bytes for each register after
+ * it, unless ldmia loads rn itself. */
+void th_multiple(int load, int rn, int mask, int bad)
+{
+	if (rn < 0 || rn > 7 || bad || (mask & ~0xff) || mask == 0) {
+		serror("thumb: ldmia and stmia take r0-r7, {r0-r7}");
+		return;
+	}
+	if (!load && (mask & (1 << rn)) && (mask & ((1 << rn) - 1)))
+		serror("thumb: stmia with its base register, which is not the first");
+	th_emit16((load ? 0xc800 : 0xc000) | (rn << 8) | mask);
+}
+
 void th_push(int mask, int bad)
 {
 	if (bad || (mask & ~((1 << 8) - 1 | (1 << 14))))
