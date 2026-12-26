@@ -1,0 +1,193 @@
+{
+  "cds.c": {
+    "-Wdeprecated-non-prototype": 1,
+    "-Wimplicit-function-declaration": 1,
+    "-Wparentheses": 1
+  },
+  "data.c": {
+    "-Wdeprecated-non-prototype": 21,
+    "-Wimplicit-function-declaration": 8,
+    "-Wparentheses": 1,
+    "-Wpointer-to-int-cast": 1,
+    "-Wreturn-type": 7,
+    "-Wstrict-prototypes": 64
+  },
+  "equiv.c": {
+    "-Wdangling-else": 1,
+    "-Wdeprecated-non-prototype": 18,
+    "-Wimplicit-function-declaration": 4,
+    "-Wparentheses": 3,
+    "-Wreturn-type": 5,
+    "-Wstrict-prototypes": 66
+  },
+  "error.c": {
+    "-Wdeprecated-non-prototype": 2,
+    "-Wstrict-prototypes": 61
+  },
+  "exec.c": {
+    "-Wdeprecated-non-prototype": 75,
+    "-Wimplicit-function-declaration": 18,
+    "-Wparentheses": 3,
+    "-Wreturn-type": 27,
+    "-Wstrict-prototypes": 101
+  },
+  "expr.c": {
+    "-Wdangling-else": 3,
+    "-Wdeprecated-non-prototype": 116,
+    "-Wimplicit-function-declaration": 23,
+    "-Wparentheses": 3,
+    "-Wreturn-type": 13,
+    "-Wstrict-prototypes": 102
+  },
+  "format.c": {
+    "-Wcomment": 2,
+    "-Wdangling-else": 1,
+    "-Wdeprecated-non-prototype": 211,
+    "-Wformat": 1,
+    "-Wformat-security": 2,
+    "-Wimplicit-function-declaration": 7,
+    "-Wparentheses": 16,
+    "-Wpointer-to-int-cast": 1,
+    "-Wreturn-type": 3,
+    "-Wstrict-prototypes": 163
+  },
+  "formatdata.c": {
+    "-Wdangling-else": 1,
+    "-Wdeprecated-non-prototype": 54,
+    "-Wimplicit-function-declaration": 8,
+    "-Wint-to-pointer-cast": 2,
+    "-Wparentheses": 4,
+    "-Wpointer-to-int-cast": 15,
+    "-Wreturn-type": 2,
+    "-Wstrict-prototypes": 99
+  },
+  "gram.y": {
+    "-Wimplicit-function-declaration": 70
+  },
+  "init.c": {
+    "-Wdeprecated-non-prototype": 5,
+    "-Wimplicit-function-declaration": 3,
+    "-Wparentheses": 3,
+    "-Wreturn-type": 5,
+    "-Wstrict-prototypes": 88,
+    "-Wstring-plus-char": 2,
+    "-Wtrigraphs": 1
+  },
+  "intr.c": {
+    "-Wdangling-else": 2,
+    "-Wdeprecated-non-prototype": 26,
+    "-Wimplicit-function-declaration": 3,
+    "-Wparentheses": 1,
+    "-Wstrict-prototypes": 76
+  },
+  "io.c": {
+    "-Wdangling-else": 4,
+    "-Wdeprecated-non-prototype": 129,
+    "-Wimplicit-function-declaration": 23,
+    "-Wparentheses": 8,
+    "-Wreturn-type": 4,
+    "-Wstrict-prototypes": 104
+  },
+  "lex.c": {
+    "-Wdangling-else": 6,
+    "-Wdeprecated-non-prototype": 23,
+    "-Wimplicit-function-declaration": 3,
+    "-Wparentheses": 4,
+    "-Wreturn-type": 3,
+    "-Wstrict-prototypes": 99
+  },
+  "main.c": {
+    "-Wdangling-else": 1,
+    "-Wdeprecated-non-prototype": 19,
+    "-Wimplicit-function-declaration": 9,
+    "-Wparentheses": 4,
+    "-Wreturn-type": 2,
+    "-Wstrict-prototypes": 88
+  },
+  "mem.c": {
+    "-Wdeprecated-non-prototype": 16,
+    "-Wparentheses": 2,
+    "-Wstrict-prototypes": 83
+  },
+  "misc.c": {
+    "-Wdangling-else": 1,
+    "-Wdeprecated-non-prototype": 65,
+    "-Wimplicit-function-declaration": 3,
+    "-Wparentheses": 9,
+    "-Wreturn-type": 11,
+    "-Wstrict-prototypes": 63
+  },
+  "names.c": {
+    "-Wdeprecated-non-prototype": 36,
+    "-Wimplicit-function-declaration": 1,
+    "-Wreturn-type": 6,
+    "-Wstrict-prototypes": 94
+  },
+  "niceprintf.c": {
+    "-Wdeprecated-non-prototype": 6,
+    "-Wparentheses": 1,
+    "-Wreturn-type": 2,
+    "-Wstrict-prototypes": 89
+  },
+  "output.c": {
+    "-Wdangling-else": 1,
+    "-Wdeprecated-non-prototype": 85,
+    "-Wformat-security": 3,
+    "-Wimplicit-function-declaration": 10,
+    "-Wreturn-type": 2,
+    "-Wstrict-prototypes": 97
+  },
+  "p1output.c": {
+    "-Wdeprecated-non-prototype": 98,
+    "-Wformat": 1,
+    "-Wimplicit-function-declaration": 1,
+    "-Wpointer-to-int-cast": 1,
+    "-Wstrict-prototypes": 123
+  },
+  "parse_args.c": {
+    "-Wdeprecated-non-prototype": 19,
+    "-Wimplicit-function-declaration": 3,
+    "-Wparentheses": 1,
+    "-Wstrict-prototypes": 7
+  },
+  "pread.c": {
+    "-Wdeprecated-non-prototype": 33,
+    "-Wparentheses": 3,
+    "-Wstrict-prototypes": 69
+  },
+  "proc.c": {
+    "-Wdangling-else": 6,
+    "-Wdeprecated-non-prototype": 98,
+    "-Wimplicit-function-declaration": 23,
+    "-Wparentheses": 15,
+    "-Wreturn-type": 28,
+    "-Wstrict-prototypes": 130
+  },
+  "put.c": {
+    "-Wdeprecated-non-prototype": 37,
+    "-Wimplicit-function-declaration": 2,
+    "-Wreturn-type": 1,
+    "-Wstrict-prototypes": 92
+  },
+  "putpcc.c": {
+    "-Wdeprecated-non-prototype": 241,
+    "-Wimplicit-function-declaration": 6,
+    "-Wparentheses": 4,
+    "-Wreturn-type": 7,
+    "-Wstrict-prototypes": 125
+  },
+  "sysdep.c": {
+    "-Wdeprecated-non-prototype": 9,
+    "-Wimplicit-function-declaration": 2,
+    "-Wparentheses": 3,
+    "-Wstrict-prototypes": 64
+  },
+  "vax.c": {
+    "-Wdangling-else": 1,
+    "-Wdeprecated-non-prototype": 33,
+    "-Wparentheses": 2,
+    "-Wreturn-type": 5,
+    "-Wstrict-prototypes": 79
+  },
+  "version.c": {}
+}

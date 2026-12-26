@@ -78,6 +78,14 @@ export(
 # The full checked EM interpreter is an optional POSIX host tool.
 export(name="em-interpreter", deps=["util/int+all"])
 
+# EM smoke tests need only C, Pascal and Modula-2 runtimes. The driver
+# test also uses the host Occam frontend and its installed include files.
+if {"em22", "em44"} <= PLATS:
+    export(name="quick-tools", deps=[
+        ".+common", ".+em-interpreter", "lang/occam/headers+all", "plat/em44+bootstrap",
+        "plat/em22+bootstrap", "lang/m2/libm2+all_em22", "lang/m2/libm2+all_em44",
+    ])
+
 # The e6800 suite requires an external emulator and is run explicitly.
 if "e6800" in PLATS:
     export(name="e6800-tests", deps=["plat/e6800/tests+tests"])

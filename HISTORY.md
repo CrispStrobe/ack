@@ -10,6 +10,111 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-26 — Differential replay, indirect stores and Fortran I/O (Q-2–Q-4)
+
+The random C runner records a one-case replay command per failure. The
+`--generator` filter rejects unsupported targets. A simulated wrong output
+replayed one generator, target and level, including a flag containing a
+space, and left the original report and source intact.
+
+The NCG verifier checks unconditional kill sets against cached tokens
+before allocating registers for the next instructions. This covers the
+ARM `address` and PowerPC `MEMORY` sets used by indirect word stores.
+Controls cover a stale load, a valid unrelated load, register frames,
+condition codes and a set crossing the first 16-bit word.
+
+The Fortran frontend now declares and defines `startioctl`, `ioclause`,
+`endioctl` and `doio` with typed arguments and void returns. Apple Clang
+17 on macOS arm64 counted 4,147 warnings across the same 27 handwritten
+translation units, down from 4,158. The separate grammar check counted
+70 implicit calls, down from 103. Removing the `startioctl` declaration
+raised that count to 71 and failed the check.
+
+The private Linux x86-64 CPU run used GCC 13.3 and source tree
+`3ce503f6191f1abbf5d750ef0e2adfcc56faa58e` based on `df5e95b3f`. The grammar
+warning gate and replay command were tested separately on macOS.
+The quick run passed 63 EM44 and 62 EM22 cases with 13 documented
+skips. All 36 Fortran runtime checks passed, including formatted and
+list-directed input at both optimization levels on EM44 and EM22.
+
+At `-O3`, `aliases.c` produced identical assembly with verification
+enabled and disabled on each of Linux ARM and PowerPC. Suppressing
+unconditional invalidation in a separate build triggered stale-token
+errors for both `aliases` and `stale` on both targets. With normal
+invalidation, QEMU passed those cases and `overlap` at two levels on
+Linux ARM, PowerPC, i386, m68k and MIPS. Seeds 4–9 on those targets
+matched GCC in 540 comparisons at levels 0 through 4 with all references
+usable. No failing seed was available for Q-2.
+
+SHA-256 digests of the unmodified builds and assembly follow.
+
+```text
+917b774e6417ad209f150e38c6753508aba8a91e5a471f6ff1eac51df4909e21  linuxarm/ncg
+5c03aa2c789ccc26349ceda555985b1f13d6a6a53a48f2b4551f66caea419060  linuxppc/ncg
+f6be67b1db1293e7538288412c97a8d5ca2de570980fa056957a172e532da849  f2c
+ebf7d2a012486b23a359ad6996521d62e21156c6c30c2104750253243e5aca60  em_int
+6e0e2f5974570c0fe87ad295fcbea46acf15922ffc30c6a630fee608560fef0f  linuxarm/aliases.s
+de9d4676b90be7346ecd7c479085e66d9d90dac391ae62a43b1b165a9f4d11ce  linuxppc/aliases.s
+```
+
+## 2026-12-26 — Compiler checks and incremental builds (Q-1)
+
+Based on `df5e95b3f`. The target kit checks guest termination, the PC86
+halt marker, DOS launcher status and empty selections. Five negative
+controls failed on the original runners and passed with the changes.
+A real EM44 copy of `hello42.c` that returned 7 had previously passed.
+
+Build configuration uses explicit Make variables and hashes the contents
+of build definitions. The regression changes a file without changing its
+length or timestamp, varies a synthetic environment variable and checks
+both dry and ordinary Ninja invocations. The EM quick build skips Algol
+and stages the Occam headers needed by the driver test. Full bootstrap
+commands accept `ACK_A68_STEP_TIMEOUT`.
+
+The NCG verifier compares physical register membership with the overlap
+bitmap and invalidation list. The random C runner covers levels 0 through
+4, records coverage and differing bytes, and tries bounded reduction on
+the first wrong output. The PR job shares local suites and selects build
+targets. The weekly budget changed from 400 seeds at three levels to
+240 at five.
+
+On macOS arm64, Apple Clang 17 reported 5,123 warnings before and 4,158
+after for the same 27 hand-written f2c translation units, counting shared
+header diagnostics per inclusion. Implicit function declaration warnings
+fell from 584 to 161. A deliberate undeclared call failed the stricter
+diagnostics check. All 13 Wasm contract steps passed, including the
+process control that now avoids a redundant signal after pipe EOF.
+
+Private CPU checks on Linux x86-64 used GCC and QEMU user emulators.
+The clean quick build ran 63 EM44 and 62 EM22 cases with 13 documented
+skips. All 36 Fortran EM checks passed. The `aliases`, `stale` and
+`overlap` cases passed at two optimization levels on Linux i386, ARM,
+MIPS, PowerPC and m68k. Across those targets, seeds 1–3 gave 270 matches
+at five levels with no unusable references. The focused run also built
+the Cortex-M and AVR targets and passed the MC6800 link checks. These
+checks did not exercise physical boards or the hosted GitHub workflow.
+
+## Earlier checkpoints transferred from PLAN.md
+
+Antigravity reported the following results on `improve/post-519-hardening`
+based on `cf4c990dd`.
+
+- HP-6 covered host widths, bounds, allocation failures, bitfield signs and
+  `strict()` warnings in `modules/src/{em_code,read_em,em_mes}` and
+  `util/{ack,opt,led}`. Checks included GCC ASan/UBSan and Clang with
+  `-Werror`, `test-host-{widths,symbols,images}.py` and ASan checks of
+  `em_encode` and `em_decode`.
+- P1-9 covered `signal` and `raise` in `mach/arm/tests/signals.c` and NaN
+  ordering in `tests/plat/nan-order/nan-order,c,.c` on Linux i386, m68k,
+  ARM and MIPS at `-O0`, `-O4` and `-O6`. The negative-zero fix in
+  `ext_comp.c` for `strtod` and `sscanf` added `tests/cuf64/strtod-negzero.c`
+  to `scripts/check-c-runtime.sh`.
+
+The experimental ATmega328P integer C platform entered default builds and
+releases in rc.6. An extracted SDK passed avr8js and simavr tests, and
+generated C cases matched avr-gcc. See [AVR notes](NOTES-AVR.md), sections
+17–23.
+
 ## 2026-12-23 — Random C programs and ATmega328P in releases
 
 `scripts/test-random-c.py` compares ACK with GCC on random C programs: the

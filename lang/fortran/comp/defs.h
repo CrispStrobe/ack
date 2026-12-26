@@ -725,13 +725,45 @@ extern char Letters[];
 struct Dims { expptr lb, ub; };
 
 
+/* Diagnostics */
+void done(int k);
+void warni(char *s, int t);
+void warn1(char *s, char *t);
+void warn(char *s);
+void errstr(char *s, char *t);
+void erri(char *s, int t);
+void errl(char *s, long t);
+void err(char *s);
+void yyerror(char *s);
+void dclerr(char *s, Namep v);
+void execerr(char *s, char *n);
+void Fatal(char *t);
+void fatalstr(char *t, char *s);
+void fatali(char *t, int d);
+void badthing(char *thing, char *r, int t);
+void badop(char *r, int t);
+void badtag(char *r, int t);
+void badstg(char *r, int t);
+void badtype(char *r, int t);
+void many(char *s, int c, int n);
+void err66(char *s);
+void errext(char *s);
+
+void frexpr(tagptr);
+void frchain(chainp *);
+
+void startioctl(void);
+void ioclause(int, expptr);
+void endioctl(void);
+void doio(chainp);
+
 /* popular functions with non integer return values */
 
 
 int *ckalloc();
 char *varstr(), *nounder(), *addunder();
 char *copyn(), *copys();
-chainp hookup(), mkchain(), revchain();
+chainp hookup(), mkchain(char *, chainp), revchain();
 ftnint convci();
 char *convic();
 char *setdoto();
@@ -742,9 +774,9 @@ Extsym *mkext(), *newentry();
 expptr addrof(), call1(), call2(), call3(), call4();
 Addrp builtin(), mktmp(), mktmp0(), mktmpn(), autovar();
 Addrp mkplace(), mkaddr(), putconst(), memversion();
-expptr mkprim(), mklhs(), mkexpr(), mkconv(), mkfunct(), fixexpr(), fixtype();
-expptr errnode(), mkaddcon(), mkintcon(), putcxop();
-tagptr cpexpr();
+expptr mkprim(), mklhs(), mkexpr(int, expptr, expptr), mkconv(), mkfunct(), fixexpr(), fixtype();
+expptr errnode(), mkaddcon(), mkintcon(ftnint), putcxop();
+tagptr cpexpr(tagptr);
 ftnint lmin(), lmax(), iarrlen();
 char *dbconst(), *flconst();
 

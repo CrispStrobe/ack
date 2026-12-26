@@ -164,6 +164,7 @@ time.sleep(30)
         os.mkfifo(self.root / "child-output")
         outgoing = os.open(self.root / "child-input", os.O_RDWR | os.O_NONBLOCK)
         incoming = os.open(self.root / "child-output", os.O_RDONLY | os.O_NONBLOCK)
+        descendant_closed = False
         try:
             logfile = self.root / "command.log"
             record = gate.run_command(
@@ -176,11 +177,14 @@ time.sleep(30)
             self.assertEqual(select.select([incoming], [], [], 2)[0], [incoming])
             response = os.read(incoming, 1)
             self.assertEqual(response, b"", "descendant survived and accepted work after command returned")
+            descendant_closed = True
             self.assertFalse((self.root / "late-output").exists())
             self.assertEqual(record["output"], gate.file_info(logfile))
         finally:
             leader = self.root / "leader.pid"
-            if leader.exists():
+            # EOF proves the only descendant closed its writer. Avoid signalling
+            # an already reaped or reused group after successful verification.
+            if not descendant_closed and leader.exists():
                 try:
                     os.killpg(int(leader.read_text()), signal.SIGKILL)
                 except ProcessLookupError:

@@ -18,7 +18,7 @@ import os
 import platform as host_platform
 import re
 import resource
-import select
+import selectors
 import shutil
 import subprocess
 import sys
@@ -167,29 +167,53 @@ def run_command(argv, cwd, stdin_data, timeout, read_until=None):
     started_wall = time.monotonic()
     process = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.PIPE,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    stdout = b""
-    stderr = b""
-    try:
+    with process:
         if read_until is None:
-            stdout, stderr = process.communicate(stdin_data, timeout=timeout)
+            try:
+                stdout, stderr = process.communicate(stdin_data, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                stdout, stderr = process.communicate()
+                record["timedOut"] = True
         else:
+            # Boot images halt without exiting. Drain both pipes while waiting
+            # for the marker, including when the guest stops reading input.
             marker = read_until.encode("latin-1")
-            process.stdin.write(stdin_data)
-            process.stdin.close()
-            deadline = time.monotonic() + timeout
-            while marker not in stdout and time.monotonic() < deadline:
-                if select.select([process.stdout], [], [], 0.2)[0]:
-                    chunk = process.stdout.read1(4096)
-                    if not chunk:
+            streams = {process.stdout: bytearray(), process.stderr: bytearray()}
+            stdout, stderr = streams.values()
+            deadline = started_wall + timeout
+            with selectors.DefaultSelector() as poll:
+                for pipe in streams:
+                    poll.register(pipe, selectors.EVENT_READ)
+                if stdin_data:
+                    poll.register(process.stdin, selectors.EVENT_WRITE)
+                else:
+                    process.stdin.close()
+                while marker not in stdout and not process.stdout.closed:
+                    left = deadline - time.monotonic()
+                    if left <= 0:
+                        record["timedOut"] = True
                         break
-                    stdout += chunk
+                    for key, _ in poll.select(left):
+                        pipe = key.fileobj
+                        if pipe is process.stdin:
+                            try:
+                                stdin_data = stdin_data[os.write(pipe.fileno(), stdin_data[:512]):]
+                            except BrokenPipeError:
+                                stdin_data = b""
+                            if stdin_data:
+                                continue
+                        else:
+                            chunk = pipe.read1(4096)
+                            if chunk:
+                                streams[pipe].extend(chunk)
+                                continue
+                        poll.unregister(pipe)
+                        pipe.close()
+            record["markerSeen"] = marker in stdout
             process.kill()
-            stderr = process.stderr.read()
-    except subprocess.TimeoutExpired:
-        process.kill()
-        rest = process.communicate()[0]
-        stdout += rest
-        record["timedOut"] = True
+            process.wait()
+            stdout, stderr = bytes(stdout), bytes(stderr)
     record["wallSeconds"] = round(time.monotonic() - started_wall, 4)
     record["cpuSeconds"] = round(cpu_times() - started_cpu, 4)
     record["exitCode"] = process.returncode
@@ -327,12 +351,16 @@ def compare(program, actual, platform_conf, stack_probe):
         same = " ".join(expected.split()) == " ".join(text.split())
     else:
         same = expected == text
-    if same and not actual["timedOut"]:
-        result["status"] = "passed"
-    elif actual["timedOut"]:
+    if actual["timedOut"]:
         result["status"] = "timeout"
+    elif platform_conf.get("exit_status") and actual["exitCode"] != 0:
+        result.update(status="failed", reason="unexpected exit status")
+    elif actual.get("dosStatus", "passed") != "passed":
+        result.update(status="failed", reason="DOS execution failed")
+    elif platform_conf.get("console", {}).get("read_until") and not actual.get("markerSeen"):
+        result.update(status="failed", reason="missing halt marker")
     else:
-        result["status"] = "failed"
+        result["status"] = "passed" if same else "failed"
     return result, measurement
 
 
@@ -365,6 +393,11 @@ def main(argv=None):
                                      program["source"].relative_to(HERE)))
         return 0
 
+    names = {name for p in programs for name in
+             (p["source"].stem, p["language"] + "/" + p["source"].stem)}
+    unknown = set(args.program or []) - names
+    if unknown:
+        parser.error("unknown program(s): " + ", ".join(sorted(unknown)))
     staging = args.staging.resolve()
     ack = staging / "bin/ack"
     if not ack.is_file():
@@ -407,6 +440,8 @@ def main(argv=None):
         if spec.get("unavailable"):
             receipt["status"] = "skipped"
             receipt["reason"] = spec["unavailable"]
+            if args.platform:
+                all_ok = False
             summaries.append((name, "skipped", 0, 0, 0, 0, 0))
             (output / ("%s.json" % name)).write_text(json.dumps(receipt, indent=2) + "\n")
             print("%s: skipped (%s)" % (name, receipt["reason"]))
@@ -415,6 +450,8 @@ def main(argv=None):
             receipt["status"] = "skipped"
             receipt["reason"] = ("DOS execution needs --dosbox or ACK_DOSBOX; "
                                  "no emulator is packaged with ACK")
+            if args.platform:
+                all_ok = False
             summaries.append((name, "skipped", 0, 0, 0, 0, 0))
             (output / ("%s.json" % name)).write_text(json.dumps(receipt, indent=2) + "\n")
             print("%s: skipped (%s)" % (name, receipt["reason"]))
@@ -428,6 +465,8 @@ def main(argv=None):
         if missing:
             receipt["status"] = "skipped"
             receipt["reason"] = "missing runner or toolchain: " + ", ".join(missing)
+            if args.platform:
+                all_ok = False
             summaries.append((name, "skipped", 0, 0, 0, 0, 0))
             (output / ("%s.json" % name)).write_text(json.dumps(receipt, indent=2) + "\n")
             print("%s: skipped (%s)" % (name, receipt["reason"]))
@@ -524,6 +563,9 @@ def main(argv=None):
                           "stdoutText": printable(actual["stdout"]),
                           "stdoutHex": actual["stdout"].hex(),
                           "stderrHex": actual["stderr"].hex()}
+            for field in ("markerSeen", "dosStatus"):
+                if field in actual:
+                    row["run"][field] = actual[field]
             if "dosTermination" in actual:
                 row["run"]["dosTermination"] = actual["dosTermination"]
             row["measurements"] = {"cpuSeconds": actual["cpuSeconds"],
@@ -544,7 +586,10 @@ def main(argv=None):
             receipt["programs"].append(row)
             print("%s/%s: %s (cpu %ss)" % (name, row["name"], row["status"],
                                            actual["cpuSeconds"]))
-        ok = counts["failed"] == 0 and counts["timeout"] == 0
+        ran = counts["passed"] + counts["refused"] + counts["failed"] + counts["timeout"]
+        ok = ran > 0 and counts["failed"] == 0 and counts["timeout"] == 0
+        if not ran:
+            receipt["reason"] = "no applicable programs executed"
         all_ok = all_ok and ok
         receipt["summary"] = dict(counts, ok=ok)
         receipt["status"] = "passed" if ok else "failed"
@@ -559,7 +604,7 @@ def main(argv=None):
     for row in summaries:
         print("%-10s %-8s %6d %6d %7d %7d %7d" % row)
     print("receipts: %s" % output)
-    return 0 if all_ok else 1
+    return 0 if all_ok and any(row[1] == "passed" for row in summaries) else 1
 
 
 if __name__ == "__main__":

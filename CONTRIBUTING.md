@@ -16,15 +16,22 @@ Amsterdam Compiler Kit (ACK).
 
    ```sh
    python3 scripts/ack-test.py --list
-   make PLATS="em44 em22" check-quick
+   python3 scripts/ack-test.py --suite controls
+   make check-quick
    make PLATS="linuxarm" check-arm
    make check-wasm
    make check-sanitize
    ```
 
+`make check-quick` selects EM22 and EM44 by default and skips the Algol
+bootstrap. Use `gmake` on macOS. For full builds on busy hosts, set
+`ACK_A68_STEP_TIMEOUT` to a positive number of seconds per bootstrap
+command. The default is 30. Limit Ninja jobs with `NINJA="ninja -j2"`.
+
 ## Pull Requests and Verification
 
 - Open pull requests against `main` from a feature or fix branch.
+- See the [random C workflow](tests/random-c/README.md) to reduce mismatches.
 - Every compiler or runtime bug fix should include a minimal regression test
   that fails before the fix and passes after.
 - For changes to new C backends (`mach/arm/top`, `mach/avr/mcg`, `mach/i51/be`,

@@ -80,6 +80,7 @@ int main(int argc, char **argv) {
 		error("Usage: %s [ EMfile ] [ asfile ]",progname);
 	in_init(argc >= 1 ? argv[0] : (char *) 0);
 	out_init(argc >= 2 ? argv[1] : (char *) 0);
+	verify_registers();
 	readcodebytes();
 	itokcost();
 	in_start();

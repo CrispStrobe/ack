@@ -40,6 +40,7 @@ jobs:
     env:
       ACK_WERROR: '1'
       ACK_MCG_VERIFY: '1'
+      ACK_NCG_VERIFY: '1'
       ACK_AVR_MCG_VERIFY: '1'
       ACK_ARM_TOP_VERIFY: '1'
     steps:
@@ -56,33 +57,42 @@ jobs:
         area() {
           if echo "$files" | grep -Eq "$2"; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"
         }
+        area ncg '^(tests/ncg/|mach/proto/ncg/|util/ncgg/|mach/(i386|m68020|powerpc)/ncg/)'
+        area fortran '^(lang/fortran/comp/|scripts/check-fortran-warnings\.py$)'
         area arm '^(mach/arm/|plat/linuxarm/|mach/proto/top/|util/ego/)'
         area avr '^(mach/avr/|plat/atmega328p/|tests/mach-avr/|tests/atmega328p/|mach/proto/mcg/)'
         area wasm '^(wasm/|tests/wasm/|scripts/generate-target-data-models\.py|scripts/target_data_model\.py)'
     - uses: ./.github/actions/setup-linux-env
       with:
         extra-apt: gcc-multilib qemu-system-arm qemu-user
-    - name: Check that the Wasm catalog lists every platform
-      run: python3 scripts/generate-target-data-models.py --check
-    - name: Build the compiler and the EM interpreter
+    - name: Build tools and runtimes for selected checks
       id: build
-      run: make +compiler +em-interpreter
-    - name: Check per-input ACK driver language selection
-      run: python3 scripts/test-driver-language.py --staging .obj/staging
-    - name: Modula-2 warning locations
-      run: python3 scripts/test-m2-warning-location.py --staging .obj/staging
-    - name: Pascal extensions
-      run: python3 scripts/test-pascal-extensions.py --staging .obj/staging
+      env:
+        ARM: ${{ steps.changed.outputs.arm }}
+        NCG: ${{ steps.changed.outputs.ncg }}
+        AVR: ${{ steps.changed.outputs.avr }}
+      run: |
+        targets=(+quick-tools plat/e6800/+as plat/mps2an385/+all
+                 plat/stm32f4/+all plat/microbit1/+all plat/stm32f1/+all plat/stm32f2/+all
+                 mach/thumb/+as mach/thumb/+top mach/thumb/+mcg)
+        if [[ $ARM == true || $NCG == true ]]; then targets+=(plat/linuxarm/+all); fi
+        if [[ $NCG == true ]]; then
+          for p in linux386 linux68k linuxppc; do
+            targets+=("plat/$p/+tools" "plat/$p/include/+all")
+          done
+        fi
+        if [[ $AVR == true ]]; then targets+=(plat/atmega328p/+all); fi
+        make "${targets[@]}"
+    - name: Local controls and EM quick suite
+      run: python3 scripts/ack-test.py --suite controls --suite quick
     - name: MC6800 byte-half relocations
       run: sh mach/mc6800/tests/run-link-test.sh
-    - name: C function-pointer initializer offsets
-      run: python3 scripts/test-c-function-pointer-init.py --staging .obj/staging
-    - name: Target qualification kit on the EM targets
-      run: >-
-        python3 tests/targets/run.py --staging .obj/staging
-        --platform em44 --platform em22 --output .obj/target-kit-quick
-    - name: Pascal malloc/free runtime names
-      run: python3 scripts/test-pascal-runtime-name-conflict.py --staging .obj/staging
+    - name: Shared register regressions
+      if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changed.outputs.ncg == 'true' }}
+      run: python3 scripts/ack-test.py --suite ncg
+    - name: Check Fortran frontend diagnostics
+      if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changed.outputs.fortran == 'true' }}
+      run: python3 scripts/ack-test.py --suite fortran-warnings
     # Cheap checks that otherwise fail first on the main branch: the C data
     # models of cemcom, and the C library's conversions on the host compiler.
     - name: C data models and native printf and scanf
@@ -109,36 +119,11 @@ jobs:
         done
         exit $failed
     - name: Cortex-M bare-metal platforms
-      run: |
-        make plat/stm32f4/+all plat/microbit1/+all plat/stm32f1/+all plat/stm32f2/+all
-        make mach/thumb/+as mach/thumb/+top mach/thumb/+mcg
-        python3 tests/mach-thumb/run-tests.py . || test $? -eq 77
-        python3 tests/cortex-m/test-vectors.py
-        python3 tests/stm32f4/run-tests.py .
-        python3 tests/microbit1/run-tests.py .
-        python3 tests/stm32f1/run-tests.py .
-        python3 tests/stm32f2/run-tests.py .
-        python3 scripts/test-random-c.py --staging .obj/staging \
-          --platform microbit1 --first 1 --count 8 --output .obj/random-c-m0
-        # Not for this board: other languages, the register arguments of ARM
-        # and signals; offsets needs more memory.
-        python3 mach/arm/tests/run.py --ack .obj/staging/bin/ack \
-          --platform microbit1 --runner "$PWD/tests/cortex-m/qemu-run.sh microbit" \
-          --skip hellop,hello-m2,m2openarray,args,signals,offsets --output .obj/arm-m0
+      run: python3 scripts/ack-test.py --suite cortex-m
     # An area is checked even if a check before it failed.
     - name: ARM codegen and optimizer suite
       if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changed.outputs.arm == 'true' }}
-      run: |
-        python3 mach/arm/tests/run.py --ack .obj/staging/bin/ack --runner qemu-arm
-        python3 mach/arm/tests/run.py --ack .obj/staging/bin/ack --runner qemu-arm --flag=-fregister-arguments --output .obj/arm-tests-r
-    - name: Bounded ARM random-C differential check
-      if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changed.outputs.arm == 'true' }}
-      run: |
-        python3 scripts/test-random-c.py --staging .obj/staging \
-          --platform linuxarm --first 1 --count 20 --output .obj/random-c-arm
-        python3 scripts/test-random-c.py --staging .obj/staging \
-          --platform linuxarm --first 21 --count 10 --flag=-fregister-arguments \
-          --output .obj/random-c-arm-r
+      run: python3 scripts/ack-test.py --suite arm --suite arm-random --keep-going
     - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
       if: ${{ !cancelled() && (steps.changed.outputs.avr == 'true' || steps.changed.outputs.wasm == 'true') }}
       with:
@@ -151,8 +136,7 @@ jobs:
         AVR8JS_DIR: ${{ github.workspace }}/.obj/avrjs
       run: |
         npm install --prefix .obj/avrjs --ignore-scripts --no-audit --no-fund avr8js@0.21.1
-        sh plat/atmega328p/probe-driver.sh
-        sh tests/atmega328p/run-sdk.sh
+        python3 scripts/ack-test.py --suite avr
     - name: Wasm SDK contracts and TypeScript declaration checks
       if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changed.outputs.wasm == 'true' }}
       run: python3 scripts/ack-test.py --suite wasm
@@ -198,7 +182,7 @@ jobs:
     - name: Check accesses to volatile globals
       run: python3 scripts/test-volatile.py --staging .obj/staging
     - name: Compare random C programs with GCC
-      run: python3 scripts/test-random-c.py --staging .obj/staging --count 40
+      run: python3 scripts/test-random-c.py --staging .obj/staging --count 40 --levels 0,1,4
     - name: Preserve failing random C programs
       if: failure()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -869,15 +853,7 @@ jobs:
     - name: Check integer parsing algorithms
       run: python3 scripts/test-stdlib-conversions.py
     - name: Run the test programs of the ARM backend on four more processors
-      run: |
-        # floats: the x87 rounds sums of doubles twice (gcc gets the same);
-        # floats, globals and known look at the words or bytes of a number,
-        # lowest first
-        run() { python3 mach/arm/tests/run.py --ack .obj/staging/bin/ack --platform "$1" --runner "$2" --output ".obj/programs-$1" "${@:3}"; }
-        run linux386 qemu-i386 --skip floats
-        run linux68k qemu-m68k --skip floats,globals,known
-        run linuxmips qemu-mipsel --no-long-long
-        run linuxppc qemu-ppc --no-long-long
+      run: python3 scripts/ack-test.py --suite linux-programs
     - name: Check numeric algorithms and formatted I/O bounds
       run: |
         python3 scripts/test-native-numerics.py --cflags=-m64 --require-long-bits=64

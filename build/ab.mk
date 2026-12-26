@@ -85,8 +85,10 @@ $(call check_for_command,cmp)
 $(call check_for_command,$(PYTHON))
 
 pkg-config-hash = $(shell ($(PKG_CONFIG) --list-all && $(HOST_PKG_CONFIG) --list-all) | md5sum)
-build-files = $(shell find . \( -name .obj -o -path './$(patsubst ./%,%,$(OBJ))' \) -prune -o \( -name 'build.py' -a -type f \) -print) $(wildcard build/*.py) $(wildcard mach/*.py) $(wildcard config.py)
-build-file-timestamps = $(shell ls -l $(build-files) | md5sum)
+build-fingerprint := $(shell $(PYTHON) build/fingerprint.py "$(OBJ)")
+ifeq ($(build-fingerprint),)
+$(error Could not fingerprint build definitions)
+endif
 
 # Detect the presence of bubblewrap.
 
@@ -100,15 +102,18 @@ endif
 # Wipe the build file (forcing a regeneration) if the make environment is different.
 # (Conveniently, this includes the pkg-config hash calculated above.)
 
-ignored-variables = MAKE_RESTARTS .VARIABLES MAKECMDGOALS MAKEFLAGS MFLAGS PAGER _ \
-	DESKTOP_STARTUP_ID XAUTHORITY ICEAUTHORITY SSH_AUTH_SOCK SESSION_MANAGER \
-	INVOCATION_ID SYSTEMD_EXEC_PID MANAGER_PID SSH_AGENT_PID JOURNAL_STREAM \
-	GPG_TTY WINDOWID MANAGERPID MAKE_TERMOUT MAKE_TERMERR OLDPWD
+# Only pass inputs consumed by the generator. Make also imports unrelated
+# environment variables (including credentials) into .VARIABLES.
+build-vars := AB_SANDBOX ACK_WERROR ACKCFLAGS ACKLDFLAGS AR BISON BWRAP CC \
+ CFLAGS CP CXX CXXFLAGS DEFAULT_PLATFORM EXT FLEX HOSTAR HOSTCC HOSTCFLAGS \
+ HOSTCXX HOSTCXXFLAGS HOSTLDFLAGS HOST_PKG_CONFIG INSDIR LDFLAGS LINUX LUA \
+ OBJ OSX PKG_CONFIG PLATDEP PLATIND PLATS PREFIX PYTHON SHELL WINDOWS \
+ build-fingerprint pkg-config-hash
 $(shell mkdir -p $(OBJ))
-$(file >$(OBJ)/newvars.txt,$(foreach v,$(filter-out $(ignored-variables),$(.VARIABLES)),$(v)=$($(v))$(newline)))
+$(file >$(OBJ)/newvars.txt,$(foreach v,$(build-vars),$(if $(filter-out undefined,$(origin $(v))),$(v)=$($(v))$(newline))))
 $(shell touch $(OBJ)/vars.txt)
 #$(shell diff -u $(OBJ)/vars.txt $(OBJ)/newvars.txt >&2)
-$(shell cmp -s $(OBJ)/newvars.txt $(OBJ)/vars.txt || (rm -f $(OBJ)/build.ninja && echo "Environment changed --- regenerating" >&2))
+$(shell cmp -s $(OBJ)/newvars.txt $(OBJ)/vars.txt || (rm -f $(OBJ)/build.ninja $(OBJ)/build.targets && echo "Environment changed --- regenerating" >&2))
 $(shell mv $(OBJ)/newvars.txt $(OBJ)/vars.txt)
 
 .PHONY: update-ab
@@ -123,8 +128,11 @@ clean::
 	@echo CLEAN
 	$(hide) rm -rf $(OBJ)
 
+# Share jobserver descriptors on real runs only. A leading + otherwise
+# forces the recipe to execute even for a dry run.
+ninja-prefix = $(if $(findstring n,$(firstword -$(MAKEFLAGS))),,+)
 compile_commands.json: $(OBJ)/build.ninja
-	+$(hide) $(NINJA) -f $(OBJ)/build.ninja -t compdb > $@
+	$(ninja-prefix)$(hide) $(NINJA) -f $(OBJ)/build.ninja -t compdb > $@
 
 export PYTHONHASHSEED = 1
 $(OBJ)/build.ninja $(OBJ)/build.targets &:
@@ -139,4 +147,4 @@ include $(OBJ)/build.targets
 .PHONY: $(ninja-targets)
 .NOTPARALLEL:
 $(ninja-targets): $(OBJ)/build.ninja
-	+$(hide) $(NINJA) -f $(OBJ)/build.ninja $@
+	$(ninja-prefix)$(hide) $(NINJA) -f $(OBJ)/build.ninja $@

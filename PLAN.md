@@ -24,6 +24,13 @@ owns cross-project dependencies.
   commits. Preserve release tags and original receipts. Treat SDCC, Keil,
   sdas and ASEM-51 as black-box references.
 
+## Compiler correctness
+
+- [ ] **Q-2 — Promote the next differential failure.** Reproduce the first
+  failing seed using its `report.json` replay command. Check
+  the reduced C for undefined behavior, commit a standalone fixture and
+  expected output, then demonstrate failure before and success after the fix.
+
 ## Audit lanes
 
 Use the [audit workflow](doc/AUDIT-WORKFLOW.md) for comparison, failure
@@ -88,13 +95,8 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - *In progress (Antigravity, branch `improve/post-519-hardening`, base `main` `cf4c990dd`)*:
-    Completed host-width, bounds/OOM, bitfield-sign, and `strict()` warning
-    hardening across `modules/src/{em_code,read_em,em_mes}` and
-    `util/{ack,opt,led}` (verified on GCC ASan+UBSan+`-Werror` and Clang
-    `-Werror`, plus `test-host-{widths,symbols,images}.py` and `em_encode`/
-    `em_decode` ASan regressions). Next targets: `util/ass`, `mach/proto/as`,
-    `util/ego`, and frontends `lang/{cem,m2,pc}`.
+  - Antigravity (`improve/post-519-hardening`) to audit `util/ass`,
+    `mach/proto/as`, `util/ego` and `lang/{cem,m2,pc}` next.
 - [ ] **ARCH-185 — Decide archive format extensions.** Inventory the
   readers of the signed 32-bit mtime, uid/gid and 14-byte name fields.
   Compare preserving current limits with a versioned encoding. Write the
@@ -217,14 +219,8 @@ controls and receipts. Claim one target or profile at a time.
   [runtime audit](doc/audit/2026-12-15/c-runtime-linux-local.json) or a new
   reproducer. Require exact reference output and malformed-input controls
   on Linux i386 and m68k at default optimization and `-O6`.
-  - *In progress (Antigravity, branch `improve/post-519-hardening`, base `main` `cf4c990dd`)*:
-    Verified `signal()`/`raise()` (`mach/arm/tests/signals.c`) and IEEE NaN
-    ordering (`tests/plat/nan-order/nan-order,c,.c`) across `linux386`,
-    `linux68k`, `linuxarm`, and `linuxmips` at `-O0`/`-O4`/`-O6`, and fixed
-    negative-zero loss in `libcc.ansi` `strtod()`/`sscanf()` (`ext_comp.c`)
-    with `tests/cuf64/strtod-negzero.c` wired into `scripts/check-c-runtime.sh`.
-    Next: audit remaining `libcc.ansi` `printf`/`scanf` and `math` edge cases
-    across Linux targets (including `linuxppc`) and 16-bit targets (`msdos86`/`cpm`).
+  - Antigravity (`improve/post-519-hardening`) to check `printf`, `scanf`
+    and math edge cases on Linux including PowerPC, MS-DOS 86 and CP/M.
 
 ### P1-10. Turbo51 and i51
 
@@ -299,11 +295,8 @@ controls and receipts. Claim one target or profile at a time.
 
 ### Embedded, retro and emulator lanes
 
-- [ ] **T-AVR — Qualify the ATmega328P platform on boards.** The integer C
-  platform is in the default build and in releases from 0.1.0-rc.6, marked
-  experimental. An extracted copy passes in avr8js and simavr, and random C
-  programs match avr-gcc. [AVR notes](NOTES-AVR.md) sections 17 to 23 have the
-  measurements. Remaining, in order:
+- [ ] **T-AVR — Qualify the ATmega328P platform on boards.** Use the
+  [AVR measurements](NOTES-AVR.md) in sections 17–23 as a baseline.
   1. Boot a physical Uno R3 and Nano: startup, UART output and reset.
   2. Shorten calls and jumps between modules in the linker. They are most of
      the flash that could still be saved.

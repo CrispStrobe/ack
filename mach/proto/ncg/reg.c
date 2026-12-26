@@ -12,6 +12,32 @@ static char rcsid[] = "$Id$";
 #include "data.h"
 #include "result.h"
 #include "extern.h"
+#include "verify.h"
+
+static int verifying;
+
+void verify_invalidation(set_p killed)
+{
+	if (verifying) {
+		int bad = stale_register(killed);
+		if (bad >= 0)
+			error("ncg: stale token %d in register %d after invalidation",
+			      machregs[bad].r_contents.t_token, bad);
+	}
+}
+
+void verify_registers(void)
+{
+	const char *v = getenv("ACK_NCG_VERIFY");
+	verifying = v && *v && !(v[0] == '0' && !v[1]);
+#if MAXMEMBERS != 0
+	if (verifying) {
+		int bad = invalid_register();
+		if (bad)
+			error("ncg: inconsistent register members or clash table at register %d", bad);
+	}
+#endif
+}
 
 /*
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.

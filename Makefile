@@ -13,7 +13,11 @@ DEFAULT_PLATFORM ?= pc86
 # regenerates build.ninja automatically when it changes.
 
 ifeq ($(origin PLATS),undefined)
+ifeq ($(MAKECMDGOALS),check-quick)
+PLATS = em44 em22
+else
 PLATS = all
+endif
 endif
 ifneq ($(ACK_PLATS),)
 PLATS := $(ACK_PLATS)
@@ -73,7 +77,7 @@ LUA ?= lua
 .PHONY: all check-quick check-arm check-avr check-wasm check-sanitize
 all: +all
 
-check-quick: +compiler +em-interpreter
+check-quick: +quick-tools
 	$(PYTHON) scripts/ack-test.py --staging $(INSDIR) --suite quick
 
 check-arm: +compiler

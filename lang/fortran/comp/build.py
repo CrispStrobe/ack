@@ -1,5 +1,5 @@
 from build.ab import export, simplerule
-from build.c import cprogram
+from build.c import cprogram, cfile
 from build.yacc import bison
 from glob import glob
 
@@ -32,8 +32,19 @@ sources = [
     "p1output", "pread", "put", "putpcc", "vax", "formatdata",
     "parse_args", "niceprintf", "cds", "sysdep", "version",
 ]
+
+
+def frontend_file(**kwargs):
+    if kwargs["srcs"][0].endswith("/error.c"):
+        kwargs["cflags"] = [flag for flag in kwargs["cflags"]
+                            if not flag.startswith("-Wno-error=") or flag.endswith("strict-prototypes")]
+        kwargs["cflags"].append("-Werror=implicit-int")
+    return cfile(**kwargs)
+
+
 cprogram(
     name="f2c",
+    cfilerule=frontend_file,
     srcs=([f"./{s}.c" for s in sources] + sorted(glob("lang/fortran/comp/*.h"))
           + [".+tokens", ".+grammar"]),
     deps=["modules/src/system", "modules/src/string"],

@@ -185,9 +185,7 @@ chainp p;
 }
 
 
-chainp mkchain(p,q)
-char * p;
-chainp q;
+chainp mkchain(char *p, chainp q)
 {
 	chainp r;
 
@@ -524,8 +522,7 @@ chainp *list_store;
 } /* add_extern_to_list */
 
 
-frchain(p)
-chainp *p;
+void frchain(chainp *p)
 {
 	chainp q;
 

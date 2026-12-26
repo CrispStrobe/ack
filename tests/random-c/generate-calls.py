@@ -35,6 +35,13 @@ double gd = 2.5;
 S gs = {3, 4};
 volatile int vol = 1;
 void mix(unsigned x) { h = h * 33u + x; }
+void overlap(int *a, int *b, unsigned short u, int old, double d, float f, double again)
+{
+  int before = *a;
+  *b = (int)u;
+  mix(before); mix(*a); mix(old); mix((unsigned char)old);
+  mix((unsigned)(int)(d*4)); mix((unsigned)(int)(f*4)); mix((unsigned)(int)(again*4));
+}
 int many(int n, ...)
 {
   va_list l; int s = n;
@@ -110,6 +117,12 @@ class Program:
         lines.append("int main(void)\n{\n  int i;\n  for (i = 0; i < 5; i++) {")
         lines += [f'    t{i}(i*7-3, 100-i*i*9, &ga[i], i*0.5-1.0); printf("%u\\n", h);'
                   for i in range(CALLERS)]
+        # Draw after the other calls so existing seed sequences stay stable.
+        for pointer in ("&g1", "&g2"):
+            edge = self.random.choice([0, 127, 255, 32767, 32768, 65535])
+            d = self.random.choice(["gd", "-3.25", "0.5"])
+            lines.append(f"    overlap(&g1, {pointer}, {edge}, g1, {d}, (float)gd, {d});")
+        lines.append('    printf("%u\\n", h);')
         lines.append("  }\n  return 0;\n}")
         return "\n".join(lines)
 

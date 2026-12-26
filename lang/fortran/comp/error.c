@@ -23,26 +23,21 @@ this software.
 
 #include "defs.h"
 
-warni(s,t)
- char *s;
- int t;
+void warni(char *s, int t)
 {
 	char buf[100];
-	sprintf(buf,s,t);
+	snprintf(buf, sizeof buf, s, t);
 	warn(buf);
-	}
+}
 
-warn1(s,t)
-char *s, *t;
+void warn1(char *s, char *t)
 {
 	char buff[100];
-	sprintf(buff, s, t);
+	snprintf(buff, sizeof buff, s, t);
 	warn(buff);
 }
 
-
-warn(s)
-char *s;
+void warn(char *s)
 {
 	if(nowarnflag)
 		return;
@@ -55,39 +50,30 @@ char *s;
 	++nwarn;
 }
 
-
-errstr(s, t)
-char *s, *t;
+void errstr(char *s, char *t)
 {
 	char buff[100];
-	sprintf(buff, s, t);
+	snprintf(buff, sizeof buff, s, t);
 	err(buff);
 }
 
-
-
-erri(s,t)
-char *s;
-int t;
+void erri(char *s, int t)
 {
 	char buff[100];
-	sprintf(buff, s, t);
+	snprintf(buff, sizeof buff, s, t);
 	err(buff);
 }
 
-errl(s,t)
-char *s;
-long t;
+void errl(char *s, long t)
 {
 	char buff[100];
-	sprintf(buff, s, t);
+	snprintf(buff, sizeof buff, s, t);
 	err(buff);
 }
 
- char *err_proc = 0;
+char *err_proc = 0;
 
-err(s)
-char *s;
+void err(char *s)
 {
 	if (err_proc)
 		fprintf(diagfile,
@@ -102,45 +88,33 @@ char *s;
 	++nerr;
 }
 
-
-yyerror(s)
-char *s;
+void yyerror(char *s)
 {
 	err(s);
 }
 
-
-
-dclerr(s, v)
-char *s;
-Namep v;
+void dclerr(char *s, Namep v)
 {
 	char buff[100];
 
 	if(v)
 	{
-		sprintf(buff, "Declaration error for %s: %s", v->fvarname, s);
+		snprintf(buff, sizeof buff, "Declaration error for %s: %s", v->fvarname, s);
 		err(buff);
 	}
 	else
 		errstr("Declaration error %s", s);
 }
 
-
-
-execerr(s, n)
-char *s, *n;
+void execerr(char *s, char *n)
 {
-	char buf1[100], buf2[100];
+	char detail[100];
 
-	sprintf(buf1, "Execution error %s", s);
-	sprintf(buf2, buf1, n);
-	err(buf2);
+	snprintf(detail, sizeof detail, s, n);
+	errstr("Execution error %s", detail);
 }
 
-
-Fatal(t)
-char *t;
+void Fatal(char *t)
 {
 	fprintf(diagfile, "Compiler error line %ld", lineno);
 	if (infname)
@@ -149,103 +123,64 @@ char *t;
 	done(3);
 }
 
-
-
-
-fatalstr(t,s)
-char *t, *s;
+void fatalstr(char *t, char *s)
 {
 	char buff[100];
-	sprintf(buff, t, s);
+	snprintf(buff, sizeof buff, t, s);
 	Fatal(buff);
 }
 
-
-
-fatali(t,d)
-char *t;
-int d;
+void fatali(char *t, int d)
 {
 	char buff[100];
-	sprintf(buff, t, d);
+	snprintf(buff, sizeof buff, t, d);
 	Fatal(buff);
 }
 
-
-
-badthing(thing, r, t)
-char *thing, *r;
-int t;
+void badthing(char *thing, char *r, int t)
 {
 	char buff[50];
-	sprintf(buff, "Impossible %s %d in routine %s", thing, t, r);
+	snprintf(buff, sizeof buff, "Impossible %s %d in routine %s", thing, t, r);
 	Fatal(buff);
 }
 
-
-
-badop(r, t)
-char *r;
-int t;
+void badop(char *r, int t)
 {
 	badthing("opcode", r, t);
 }
 
-
-
-badtag(r, t)
-char *r;
-int t;
+void badtag(char *r, int t)
 {
 	badthing("tag", r, t);
 }
 
-
-
-
-
-badstg(r, t)
-char *r;
-int t;
+void badstg(char *r, int t)
 {
 	badthing("storage class", r, t);
 }
 
-
-
-
-badtype(r, t)
-char *r;
-int t;
+void badtype(char *r, int t)
 {
 	badthing("type", r, t);
 }
 
-
-many(s, c, n)
-char *s, c;
-int n;
+void many(char *s, int c, int n)
 {
 	char buff[250];
 
-	sprintf(buff,
+	snprintf(buff, sizeof buff,
 	    "Too many %s.\nTable limit now %d.\nTry recompiling using the -N%c%d option\n",
 	    s, n, c, 2*n);
 	Fatal(buff);
 }
 
-
-err66(s)
-char *s;
+void err66(char *s)
 {
 	errstr("Fortran 77 feature used: %s", s);
 	--nerr;
 }
 
-
-
-errext(s)
-char *s;
+void errext(char *s)
 {
 	errstr("F77 compiler extension used: %s", s);
 	--nerr;

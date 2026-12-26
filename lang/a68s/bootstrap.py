@@ -99,7 +99,11 @@ def main():
                         help="also build the actual A68 compiler and emit a tiny Algol program")
     parser.add_argument("--build-only", action="store_true",
                         help="build all compiler images without probe-only controls")
+    parser.add_argument("--step-timeout", type=int, default=os.getenv("ACK_A68_STEP_TIMEOUT", "30"),
+                        help="seconds per bootstrap command (ACK_A68_STEP_TIMEOUT, default 30)")
     args = parser.parse_args()
+    if args.step_timeout <= 0:
+        parser.error("--step-timeout must be positive")
     args.host = args.host or ("em24" if args.model == "24" else "linux386")
     if args.model == "24" and args.host != "em24":
         parser.error("model24 currently uses its genuine EM24 bootstrap host")
@@ -142,7 +146,7 @@ def main():
         record = {"step": label, "argv": command}
         try:
             result = subprocess.run(command, input=stdin, cwd=out, env=env,
-                                    capture_output=True, timeout=30)
+                                    capture_output=True, timeout=args.step_timeout)
             record.update(returncode=result.returncode,
                           stderr=result.stderr.decode(errors="replace"))
             if stdout_file:
@@ -152,7 +156,7 @@ def main():
             else:
                 record["stdout"] = result.stdout.decode(errors="replace")
         except subprocess.TimeoutExpired as error:
-            record.update(timeoutSeconds=30,
+            record.update(timeoutSeconds=args.step_timeout,
                           stdout=(error.stdout or b"").decode(errors="replace"),
                           stderr=(error.stderr or b"").decode(errors="replace"))
             records.append(record)

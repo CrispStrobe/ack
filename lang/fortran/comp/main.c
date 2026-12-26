@@ -599,9 +599,7 @@ clf(p, what, quit)
 	*p = NULL;
 }
 
-
-done(k)
-int k;
+void done(int k)
 {
 	clf(&initfile, "initfile", 0);
 	clf(&c_file, "c_file", 0);

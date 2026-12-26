@@ -56,6 +56,7 @@ void chrefcount(int, int, int);
 int getrefcount(int, int);
 void erasereg(int);
 void cleanregs(void);
+void verify_registers(void);
 void chkregs(void);
 /* salloc.c */
 string myalloc(int);

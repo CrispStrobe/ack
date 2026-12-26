@@ -37,6 +37,7 @@ def build_ncg(self, name, arch, cflags=[], deps: Targets = [], table=None):
             "mach/proto/ncg/nextem.c",
             "mach/proto/ncg/param.h",
             "mach/proto/ncg/reg.c",
+            "mach/proto/ncg/verify.h",
             "mach/proto/ncg/regvar.c",
             "mach/proto/ncg/regvar.h",
             "mach/proto/ncg/result.h",

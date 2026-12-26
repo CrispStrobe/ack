@@ -44,7 +44,13 @@ artifact and compiler diagnostic. Useful options:
     --dosbox /path/dosbox-x DOS execution for msdos86
     --output DIR           another receipt directory
 
-Exit status is 0 only when every selected platform passed.
+Explicitly requested platforms must run at least one applicable case.
+A missing runner, unknown program or empty selection fails the check. With
+no platform filter, unavailable platforms are reported as skipped and at
+least one platform must pass. Platforms declaring `exit_status` require
+exit code zero. DOS must also pass its launcher checks. A console with
+`read_until` must produce the marker before the deadline, even when the
+program has already printed the expected output.
 
 ## The receipt
 

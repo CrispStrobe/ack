@@ -370,7 +370,7 @@ struct Labelblock *lp;
 
 
 
-startioctl()
+void startioctl(void)
 {
 	int i;
 
@@ -391,7 +391,7 @@ newiolabel() {
 	}
 
 
-endioctl()
+void endioctl(void)
 {
 	int i;
 	expptr p;
@@ -538,9 +538,7 @@ iocname()
 }
 
 
-ioclause(n, p)
-int n;
-expptr p;
+void ioclause(int n, expptr p)
 {
 	struct Ioclist *iocp;
 
@@ -606,8 +604,7 @@ expptr p;
 
 /* io list item */
 
-doio(list)
-chainp list;
+void doio(chainp list)
 {
 	expptr call0();
 

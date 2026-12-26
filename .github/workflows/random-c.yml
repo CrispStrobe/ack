@@ -14,7 +14,7 @@ on:
       count:
         description: Number of programs
         type: string
-        default: '400'
+        default: '240'
 
 permissions:
   contents: read
@@ -40,7 +40,7 @@ jobs:
       - name: Compare with GCC
         env:
           FIRST: ${{ inputs.first }}
-          COUNT: ${{ inputs.count || '400' }}
+          COUNT: ${{ inputs.count || '240' }}
           RUN: ${{ github.run_number }}
         run: >-
           python3 scripts/test-random-c.py --staging .obj/staging

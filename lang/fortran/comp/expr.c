@@ -65,8 +65,7 @@ int l;
 
 /* mkintcon -- Make Integer Constant */
 
-expptr mkintcon(l)
-ftnint l;
+expptr mkintcon(ftnint l)
 {
 	Constp p;
 
@@ -309,8 +308,7 @@ expptr p;
 
 /* cpexpr - Returns a new copy of input expression   p   */
 
-tagptr cpexpr(p)
-tagptr p;
+tagptr cpexpr(tagptr p)
 {
 	tagptr e;
 	int tag;
@@ -396,8 +394,7 @@ tagptr p;
 
 /* frexpr -- Free expression -- frees up memory used by expression   p   */
 
-frexpr(p)
-tagptr p;
+void frexpr(tagptr p)
 {
 	chainp q;
 
@@ -1681,9 +1678,7 @@ inferdcl(np,type)
    order is not preserved).  Assumes that   lp   is nonempty, and uses
    fold()   to simplify adjacent constants */
 
-expptr mkexpr(opcode, lp, rp)
-int opcode;
-expptr lp, rp;
+expptr mkexpr(int opcode, expptr lp, expptr rp)
 {
 	expptr e, e1;
 	int etype;

@@ -469,6 +469,10 @@ PROGRAMS = [
      "7 6\n"
      "6 7\n"
      "32767 50\n"),
+    ("aliases", "aliases.c",
+     "-1 65535 65535 -1 65535\n"
+     "65535 32768 65535 65535 65535\n"
+     "32768 1 1 32768 32768\n"),
     ("overlap", "overlap.c",
      "10 10 -13 4 7 4\n"
      "10 10 -13 200 7 200\n"),
@@ -615,6 +619,8 @@ def main():
                 for name, source, expected in PROGRAMS
                 if name not in skip and (not only or name in only)
                 for level in ("-O", "-O4")]
+    if not programs:
+        ap.error("no tests selected after applying platform and program filters")
     for name, level, source, expected in programs:
         src = HERE / source
         exe = output / (name + ".exe")

@@ -612,6 +612,8 @@ unsigned codegen(byte* codep, int ply, int toplevel, unsigned costlimit, int for
 							rp->r_contents.t_token = 0;
 						}
 					}
+				if (doremove && !nodeno)
+					verify_invalidation(&machsets[texpno]);
 				break;
 			}
 			case DO_KILLREG:

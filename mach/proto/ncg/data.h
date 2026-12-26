@@ -84,6 +84,8 @@ void printlabel(int);
 int move(token_p, token_p, int, int, unsigned);
 void setcc(token_p);
 int test(token_p, int, int, unsigned);
+/* reg.c */
+void verify_invalidation(set_p);
 /* subr.c */
 int match(token_p, set_p, int);
 void instance(int, token_p);

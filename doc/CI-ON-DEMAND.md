@@ -8,7 +8,7 @@ and release builds.
 Every non-draft pull request runs:
 
 - **`C/C++ CI / quick`** ([`.github/workflows/ccpp.yml`](../.github/workflows/ccpp.yml)):
-  builds the compiler and full EM interpreter and runs fast frontend, driver,
+  builds the tools and runtimes needed for frontend, driver,
   EM44/EM22, and Cortex-M smoke tests.
 - **Path-scoped steps** at the end of the same job. They use its build, and wait
   for no second runner:
@@ -16,6 +16,17 @@ Every non-draft pull request runs:
     `plat/linuxarm/**`, `mach/proto/top/**`, or `util/ego/**`. Executes
     `mach/arm/tests/run.py` under `qemu-arm` with
     `ACK_ARM_TOP_VERIFY=1`, plus a bounded ARM random-C differential check.
+  - **Shared NCG** checks register overlaps and invalidation regressions
+    on ARM, then generates assembly for i386, m68k and PowerPC. Run
+    `python3 scripts/ack-test.py --suite ncg` with these tools staged.
+    `ACK_NCG_VERIFY=1` checks register tables and detects cached tokens
+    left behind by unconditional set invalidation. The suite compares
+    ARM and PowerPC assembly for pointer stores with verification off and on.
+  - **Fortran** checks Clang diagnostics for changes to `lang/fortran/comp`,
+    including implicit function calls in the grammar actions.
+    Run `python3 scripts/ack-test.py --suite fortran-warnings` after building.
+    Review per-file changes before using
+    `python3 scripts/check-fortran-warnings.py --write-baseline`.
   - **AVR**: runs automatically when a PR modifies `mach/avr/**`,
     `plat/atmega328p/**`, `tests/mach-avr/**`, `tests/atmega328p/**`, or
     `mach/proto/mcg/**`. Runs the ATmega328P
@@ -43,9 +54,23 @@ or the `Makefile` convenience targets:
 
 ```sh
 python3 scripts/ack-test.py --list
-make PLATS="em44 em22" check-quick
+python3 scripts/ack-test.py --suite controls
+make check-quick
 make PLATS="linuxarm" check-arm
 make PLATS="atmega328p" check-avr
 make check-wasm
 make check-sanitize
 ```
+
+
+## Differential test budgets
+
+Run `python3 scripts/ack-test.py --suite cortex-m` with the Thumb tools and
+the MPS2, micro:bit and STM32 runtimes staged. Use `--suite linux-programs`
+with the Linux i386, 68k, MIPS and PowerPC SDKs and QEMU user emulators.
+
+The weekly job runs 240 seeds at five levels. The ARM pull-request check
+runs 12 ordinary seeds and six with register arguments. The micro:bit
+check runs five. The main and target matrix jobs keep their fixed seed
+counts and three levels. See the [replay guide](../tests/random-c/README.md)
+for failure artifacts and reduction.
