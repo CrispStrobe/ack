@@ -315,9 +315,46 @@ static bool saves(int i, int r, int n, enum kind kind)
 		&& code[i].rd == r && code[i].imm == 4 * n && !code[i].name[3];
 }
 
+bool frame_dropped;
+
+/* The word of the spill area that is used most, as an offset from FP: R7 can
+ * have it instead. 0 if that is not worth it: one more register to save takes
+ * two cycles in each call, and a load or store one more than a copy. */
+static int busiest_spill(int start)
+{
+	int low_end = -(locals_size + spills_size), best = 0, most = 2, at, i;
+
+	for (i = start; i < ncode; i++) {
+		const struct insn *c = &code[i];
+		int offset = c->kind == ADDSP ? c->sp + c->imm : c->imm;
+
+		/* the address of a spill: anything can use it */
+		if ((c->kind == ADDSP || (c->kind == ADDI && c->rn == FP))
+		    && offset < -locals_size + 4 && offset > low_end - 4)
+			return 0;
+	}
+	for (at = low_end; at < -locals_size; at += 4) {
+		int n = 0;
+
+		for (i = start; i < ncode; i++) {
+			const struct insn *c = &code[i];
+
+			if ((c->kind == LOAD || c->kind == STORE)
+			    && ((c->rn == FP && c->imm == at)
+				|| (c->rn == SP && c->imm + c->sp == at)))
+				n++;
+		}
+		if (n > most) {
+			most = n;
+			best = at;
+		}
+	}
+	return best;
+}
+
 bool drop_frame_pointer(void)
 {
-	int saved = 0, restored = 0, start, pushed, i, n, frame;
+	int saved = 0, restored = 0, start, pushed, spill, i, n, frame;
 	int order[2];			/* the registers that it saves */
 	unsigned regs = 0;
 	bool leaf = true;
@@ -417,7 +454,8 @@ bool drop_frame_pointer(void)
 		else
 			continue;
 		n = moved(offset, c->sp, frame, 4 * saved, pushed);
-		if (n < 0 || n > 1020 || n % 4)
+		/* one register more can come between */
+		if (n < 0 || n > 1016 || n % 4)
 			return false;
 	}
 
@@ -425,6 +463,12 @@ bool drop_frame_pointer(void)
 		return false;
 
 	/* now for good */
+	frame_dropped = true;
+	spill = pushed ? busiest_spill(start) : 0;
+	if (spill) {
+		regs |= BIT(FP);
+		pushed += 4;
+	}
 	for (i = start; i < ncode; i++) {
 		struct insn *c = &code[i];
 
@@ -474,6 +518,11 @@ bool drop_frame_pointer(void)
 		    || c->kind == ADDSP) {
 			int offset = c->rn == FP ? c->imm : c->imm + c->sp;
 
+			if (spill && offset == spill && c->kind != ADDSP) {
+				*c = c->kind == LOAD ? new_insn(MOV, c->rd, -1, FP, 0)
+					: new_insn(MOV, FP, -1, c->rd, 0);
+				continue;
+			}
 			c->imm = moved(offset, c->sp, frame, 4 * saved, pushed);
 			if (c->kind != ADDSP)
 				c->rn = SP;

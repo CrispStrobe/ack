@@ -721,6 +721,8 @@ each pattern as if nothing else existed; the optimizer
   the same, and a negative constant takes two instructions;
 - drops the frame pointer, and `lr` in a function without calls, if everything
   on the stack can be reached from `sp`;
+- then keeps the most used word of the spill area in `r7`, if nothing has the
+  address of a spill. Every helper has to keep `r7`, as it always had to;
 - collects the constants in pools after a jump, each once per pool. The
   assembler has `ldr rd, label` for that.
 
