@@ -430,6 +430,36 @@ the output so far and `exitCode` 152 in the error. The interpreter itself
 reports that condition to the runner, so a guest cannot fake or mask it by
 its exit status, and the runner stays usable afterwards.
 
+### Exact 64-bit integers in guest files
+
+The `./em` module provides `encodeEm64Records` and `decodeEm64Records`.
+Use JSON strings for decimal values. `I` selects signed two’s complement
+and `U` selects unsigned. Each record occupies exactly eight little-endian
+bytes. Keep the sequence of kinds with the file schema because the file
+contains only the values.
+
+```js
+import { encodeEm64Records, decodeEm64Records } from './em.mjs';
+
+const records = JSON.parse('[{"kind":"I","decimal":"-1"},{"kind":"U","decimal":"9007199254740993"}]');
+const bytes = encodeEm64Records(records);
+const kinds = records.map(record => record.kind);
+const json = JSON.stringify(decodeEm64Records(bytes, kinds));
+```
+
+Pass `bytes` as `files['records.bin']` to a guest that reads this layout.
+Decode `result.files['result.bin']` with the output kinds the guest
+promises. The decoder rejects extra or missing bytes, including an
+entire additional record. Each file is bounded by `EM_LIMITS.fileBytes`
+and the runner also checks the total size of all inputs.
+
+The encoder accepts only canonical decimal strings in the selected
+range. It rejects JSON numbers, leading zeroes, plus signs, whitespace,
+fractions and negative zero. Keep values as strings from the producer
+onward. Once a producer rounds a number and stringifies it, the resulting
+string can represent a different valid integer. The qualification test
+compares encoded inputs to an independent byte fixture to detect that loss.
+
 ### Delivered scope and qualification
 
 The initial EM44 API was merged through [#133](https://github.com/CrispStrobe/ack/pull/133).

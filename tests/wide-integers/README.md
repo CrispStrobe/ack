@@ -130,6 +130,13 @@ descriptor splitting, repeats and Python-oracle comparisons in plain,
 operations must produce the exact specified status and diagnostics. Inputs,
 commands, reports and runnable images remain in the output directory.
 
+Run `node tests/wasm/em64-records.mjs` to check the JSON record format
+without building the SDK. The public gate encodes the native oracle’s
+decimal strings into `records.bin`, compares the bytes before execution
+and decodes the returned `result.bin` against Python integer expectations.
+The same runner handles a short input and a clean run between successful
+file operations to detect stale results.
+
 The public Wasm gate consumes that current-source native report and a built,
 extracted package:
 

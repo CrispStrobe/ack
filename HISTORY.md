@@ -10,6 +10,29 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-26 — Exact EM file records (W64-1-transport)
+
+`9baa3530d` adds [typed decimal records](doc/WASM.md#exact-64-bit-integers-in-guest-files)
+to the Wasm EM adapter. The file layout stays at eight little-endian bytes
+per value. The caller supplies signedness and the expected record count.
+The file checks cover numeric JSON, malformed strings, range errors,
+rounded values, short and extra data, and stale output on runner reuse.
+
+On macOS arm64, staged native ACK tools passed 27 file cases across
+EM22, EM24 and EM44 with plain, `em_opt` and `em_opt2` images, plus
+a clean exit and a deliberate trap. Node 26.4.0 and shared Chromium
+151.0.7922.34 each passed 20 executions, nine explicit EM24 refusals
+and seven controls. Each host checked 84 output records against Python
+integers. Both rejected a deliberately rounded 2^53+1 result.
+
+This local integration used the new adapter with the rc.3 interpreter
+from `792d96093bec11f3f653daad558c48d932a9a160`, Wasm SHA-256
+`42ab1e04720bd1d054866600b9099fd173530a550d257c234392a8253cb2b8c0`.
+Release qualification remains separate. All 14 Wasm contract steps and
+the TypeScript 5.9.3 declaration check passed. The standalone packager
+preserved the previous adapter from both rc.3 SDK ZIPs and passed nine
+refusal controls per archive.
+
 ## 2026-12-26 — Archive compatibility (ARCH-185)
 
 The [reader inventory and decision](doc/ARCHIVE-COMPATIBILITY.md)

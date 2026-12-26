@@ -123,11 +123,6 @@ controls and receipts. Claim one target or profile at a time.
   Check signed minimum, unsigned maximum and values around 2^53 with an
   integer oracle, exact scan/print round trips, malformed input, and
   enabled/disabled float and long-long controls.
-- [ ] **W64-1-transport — Extend exact serialization beyond the binary
-  fixture.** Select one typed JSON or consumer route. Round-trip signed
-  and unsigned values as decimal strings and exact eight-byte records.
-  Reject rounded or malformed values, extra/truncated data and stale
-  files on runner reuse. Keep EM24 public refusal explicit where relevant.
 - [ ] **W64-1-capacity — Specify and test small-target limits.** Pick the
   first uncovered EM22/24 or compact target operation. Verify a bounded
   helper or an explicit refusal, with plain and optimized images, exact
