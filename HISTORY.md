@@ -10,6 +10,19 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-26 — Archive compatibility (ARCH-185)
+
+The [reader inventory and decision](doc/ARCHIVE-COMPATIBILITY.md)
+retains the 26-byte header. The manuals now explain the 14-byte
+basename limit, update comparisons and automatic symbol indexing.
+
+On macOS arm64, the installed `aal` passed 30 archive controls, including
+a pre-1970 date, post-2038 clamping, owner bytes 128 and 255 and two
+objects sharing a 14-byte prefix. `anm` listed both exported symbols.
+A single name lookup selected the first member. Deliberately changing
+an index offset, dropping a listing and printing signed IDs failed
+exactly the three new controls. No archive encoding changed.
+
 ## 2026-12-26 — Differential replay, indirect stores and Fortran I/O (Q-2–Q-4)
 
 The random C runner records a one-case replay command per failure. The

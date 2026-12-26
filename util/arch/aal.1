@@ -1,4 +1,4 @@
-.TH AAL 1 2017-01-18
+.TH AAL 1 2026-12-26
 .ad
 .SH NAME
 aal \- archive and library maintainer
@@ -12,18 +12,25 @@ keyF afile member-list
 .I Aal
 maintains groups of ACK-object files
 combined into a single archive file.
-An index-table is automatically maintained.
+When members define external symbols,
+.I aal
+writes a symbol index as the first member, named
+.BR __.SYMDEF .
 The link editor
 .IR led (6)
-only understands archives made with
-.IR aal .
+requires this index to search a library.
+.PP
+Member names use the first 14 bytes of the basename.
+Two longer names with the same prefix can appear in the same archive.
+A single name operand matches the first such member, even if a different
+suffix was supplied. Use distinct prefixes for independent updates.
 .PP
 .I Key
 is one character from the set
-.BR qdrtx ,
+.BR qdrtxp ,
 optionally concatenated with
 one or more of
-.BR vlcF .
+.BR vucFs .
 .I Afile
 is the archive file.
 The
@@ -71,11 +78,17 @@ it gives a long listing of all information about the files.
 Used with
 .BR r :
 replace a member only when its file is newer than the archived copy.
-Without newer files the member is copied unchanged.
+The comparison clamps both dates to the signed 32-bit range of seconds
+since the Unix epoch. Two dates beyond the upper limit compare equal.
+Use
+.B r
+without
+.B u
+to replace a member unconditionally.
 .TP
 .B p
 Print the named members to standard output.
-If no names are given, all members are printed.
+At least one member name is required.
 .TP
 .B c
 Create. Normally
@@ -83,14 +96,13 @@ Create. Normally
 will create
 .I afile
 when it needs to.
-The create option supresses the normal message that is produced when
+The create option suppresses the normal message that is produced when
 .I afile
 is created.
 .TP
 .B s
 Accepted for compatibility with other archive tools and ignored.
-.I Aal
-writes no symbol table.
+Index generation is automatic.
 .TP
 .B F
 Read the member names from exactly one

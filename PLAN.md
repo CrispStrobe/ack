@@ -97,12 +97,6 @@ controls and receipts. Claim one target or profile at a time.
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
   - Antigravity (`improve/post-519-hardening`) to audit `util/ass`,
     `mach/proto/as`, `util/ego` and `lang/{cem,m2,pc}` next.
-- [ ] **ARCH-185 — Decide archive format extensions.** Inventory the
-  readers of the signed 32-bit mtime, uid/gid and 14-byte name fields.
-  Compare preserving current limits with a versioned encoding. Write the
-  compatibility decision before implementation. Gate any format change
-  on old/new readers, legacy negative dates, dates beyond 2038 and a
-  long-name collision check.
 
 ## P0 — Runtime and consumer gates
 

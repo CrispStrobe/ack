@@ -1,5 +1,5 @@
 .\" $Id$
-.TH ARCH 5 "$Revision$"
+.TH ARCH 5 2026-12-26
 .ad
 .SH NAME
 arch \- archive (library) file format
@@ -18,31 +18,43 @@ A file produced by
 .I arch
 has a magic number at the start,
 followed by the constituent files, each preceded by a file header.
-The magic number and header layout as described in the
-include file are:
-.RS
+The two-byte magic is stored low byte first.
+Its octal value is 0177545 for
+.I arch
+and 0177454 for
+.IR aal .
 .PP
+Member header fields have the following byte offsets and widths.
+.RS
 .nf
-.ta \w'#define 'u +\w'ARMAG 'u
-.so TARGETHOME/h/arch.h
+Offset   Width   Field
+     0      14   Name
+    14       4   Date
+    18       1   User ID
+    19       1   Group ID
+    20       2   Mode
+    22       4   Size
 .fi
 .RE
-.LP
-The name is a null-terminated string;
-The sizes of the other entries are determined as follows:
-long's are 4 bytes in PDP-11 order, int are 2 bytes, low order
-byte first, char's are 1 byte.
+.PP
+Each member header occupies 26 bytes on disk.
+The first 14 bytes hold the basename, padded with null bytes if shorter.
+A name that fills the field has no terminator.
+Longer names are truncated to the first 14 bytes.
+The date and size each occupy four bytes, with the high 16-bit word
+first and the low byte first within each word.
+The mode occupies two bytes, low byte first.
 The date is a signed 32-bit count of seconds since the Unix epoch.
 When writing an archive, dates outside this range are clamped to its
 nearest endpoint. The update option compares timestamps within this range,
 so files whose dates clamp to the same endpoint have equal timestamps.
-The user ID and group ID are numbers; the mode is a bit pattern
-per
-.IR chmod (2);
-the size is counted in bytes.
+The user and group IDs occupy one byte each.
+The mode uses the permission bits described in
+.IR chmod (2).
+The size counts the member bytes.
 .PP
-Each file begins on a even offset;
-a null byte is inserted between files if necessary.
+Each file begins on an even offset.
+A null byte is inserted between files if necessary.
 Nevertheless the size given reflects the
 actual size of the file exclusive of padding.
 .PP
@@ -51,6 +63,6 @@ file.
 .SH FILES
 ~em/h/arch.h
 .SH "SEE ALSO"
-arch(1), em_ass(6), uni_ass(6)
+aal(1), arch(1), em_ass(6), uni_ass(6)
 .SH BUGS
-Coding user and group IDs as characters is a botch.
+User and group IDs above 255 cannot be represented exactly.

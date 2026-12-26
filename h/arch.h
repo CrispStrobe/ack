@@ -12,7 +12,7 @@
 #define AR_NAME_MAX 14
 
 struct	ar_hdr {
-	/** null terminated filename. */
+	/** Basename, NUL-padded only when shorter than AR_NAME_MAX. */
 	char	ar_name[AR_NAME_MAX];
 	/** last modification time, defined as seconds since epoch. */
 	long	ar_date;
