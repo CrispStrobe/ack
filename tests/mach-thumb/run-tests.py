@@ -517,6 +517,9 @@ TOP_CASES = (
     ("loop", frame(0, 0, 0)
      + "movs r1, #7\n1:\nmovs r0, #7\nadds r1, r1, r0\ncmp r1, r2\nblt 1b\nmov r0, r1\n" + LEAVE,
      "movs r1, #7\n.top_1:\nadds r1, r1, #7\ncmp r1, r2\nblt .top_1\nmov r0, r1\nbx lr\n"),
+    # longjmp(): a label in a function has no Thumb bit
+    ("jump", frame(0, 0, 0) + "ldr r1, [r0, #8]\nldr r2, [r0, #4]\nmov sp, r2\nmov pc, r1\n",
+     "push {r7, lr}\nadd r7, sp, #0\nldr r1, [r0, #8]\nldr r2, [r0, #4]\nmov sp, r2\nmov pc, r1\n"),
     # a function with an instruction that is not known, and one of a person
     ("unknown", frame(0, 0, 0) + "dmb sy\nmov r0, r0\n" + LEAVE, None),
     ("by-hand", "movs r3, #1\nmov r0, r0\nbl .end\n.end:\nbx lr\n", None),

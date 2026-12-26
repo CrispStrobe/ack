@@ -329,6 +329,11 @@ static bool parse(struct words *w, struct insn *i)
 		i->rm = r0;
 		return n == 1 && r0 >= 0 && r0 != SP;
 	}
+	if (strcmp(op, "mov") == 0 && n == 2 && strcmp(a[0], "pc") == 0) {
+		i->kind = JUMPR;
+		i->rm = r1;
+		return r1 >= 0 && r1 != SP;
+	}
 	if ((name = known(op, loads)) != NULL || (name = known(op, stores)) != NULL) {
 		bool load = op[0] == 'l';
 
@@ -371,11 +376,6 @@ static bool parse(struct words *w, struct insn *i)
 		i->rm = r1;
 		i->setflags = true;
 		return low(r0) && low(r1);
-	}
-	if (strcmp(op, "mov") == 0 && n == 2 && strcmp(a[0], "pc") == 0) {
-		i->kind = JUMPR;
-		i->rm = r1;
-		return r1 >= 0 && r1 != SP;
 	}
 	if (strcmp(op, "mov") == 0 && n == 2) {
 		i->kind = MOV;
