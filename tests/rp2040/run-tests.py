@@ -43,8 +43,13 @@ skipped = []
 
 
 def run(cmd, cwd=None, env=None):
-    return subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                          stderr=subprocess.STDOUT)
+    try:
+        return subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=300)
+    except subprocess.TimeoutExpired as e:
+        # node has been seen to hang in its own threads
+        return subprocess.CompletedProcess(
+            cmd, 124, (e.stdout or b"") + b"\nno end after 300 seconds\n")
 
 
 def ok(name, msg=""):

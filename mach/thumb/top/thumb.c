@@ -329,6 +329,11 @@ static bool parse(struct words *w, struct insn *i)
 		i->rm = r0;
 		return n == 1 && r0 >= 0 && r0 != SP;
 	}
+	if (strcmp(op, "mov") == 0 && n == 2 && strcmp(a[0], "pc") == 0) {
+		i->kind = JUMPR;
+		i->rm = r1;
+		return r1 >= 0 && r1 != SP;
+	}
 	if ((name = known(op, loads)) != NULL || (name = known(op, stores)) != NULL) {
 		bool load = op[0] == 'l';
 
@@ -732,7 +737,8 @@ static void write_insn(const struct insn *i)
 		printf("blx %s\n", m);
 		return;
 	case JUMPR:
-		printf("bx %s\n", m);
+		/* a label in a function has no Thumb bit */
+		printf(i->rm == LR ? "bx %s\n" : "mov pc, %s\n", m);
 		return;
 	case JUMP:
 		printf("%s %s\n", i->size == 4 ? "bl" : "b", label_name(i->label));

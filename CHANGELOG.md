@@ -8,11 +8,28 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 
 ## Unreleased
 
-- Do not load a global or a value behind a pointer again on ARM if it is still
-  in a register.
-- Make ARM loops such as `while (n--)` shorter and faster.
-- Keep values of long expressions in free registers on ARM instead of on the
-  stack.
+## v0.1.0-rc.8
+
+- Fix wrong code at `-O2` and higher on all targets: a call could get wrong
+  arguments if one of them uses a `short` but is always 0. This error is in
+  rc.7.
+- Fix the conversion of `double` and `float` to `long long` on x86, and add the
+  other conversions between them on x86, ARM and the 68020.
+- Fix `*p++` and the upper half of a `long long` on the 68020 at all levels.
+- Fix `signal()` and `raise()` on the Linux targets, and comparisons with a NaN
+  on ARM, MIPS and PowerPC.
+- Fix the start of programs and the serial port on a Raspberry Pi Pico, and
+  `longjmp()` on all Cortex-M targets.
+- Fix multiplication on the 8080 if both numbers need more than 8 bits.
+- Add floating point for ARM and Cortex-M, and `long long` for Cortex-M.
+- Make Cortex-M code much shorter with an optimizer for whole functions.
+- Make ARM code shorter and faster: values stay in registers for longer, loops
+  such as `while (n--)` need fewer instructions, and `-fregister-arguments`
+  passes arguments in registers.
+- Divide by powers of two and by the size of an element without a division.
+
+See the [release notes](doc/RELEASE-NOTES-0.1.0-rc.8.md) for package verification
+and scope.
 
 ## v0.1.0-rc.7
 

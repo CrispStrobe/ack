@@ -719,8 +719,11 @@ PATTERNS
         emit ".ltorg"
         cost 4;
 
+/* A label in a function has no Thumb bit, and BX needs one. MOV to PC does not
+ * look at it. */
+
     JUMP(dest:(int)reg)
-        emit "bx %dest"
+        emit "mov pc, %dest"
         cost 4;
 
     FARJUMP(addr:LABEL.I)
@@ -729,7 +732,7 @@ PATTERNS
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "bx r6"
+        emit "mov pc, r6"
         emit ".ltorg"
         cost 6;
 

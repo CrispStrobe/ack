@@ -83,6 +83,11 @@ static bool same(const struct value *a, const struct value *b)
 		return strcmp(a->sym, b->sym) == 0;
 	case SUM:
 		return a->base == b->base && a->version == b->version;
+	case TWO:
+		return (a->base == b->base && a->version == b->version
+				&& a->index == b->index && a->version2 == b->version2)
+			|| (a->base == b->index && a->version == b->version2
+				&& a->index == b->base && a->version2 == b->version);
 	default:
 		return false;
 	}
@@ -328,6 +333,83 @@ static int skip_test(const struct insn *old, int count, int l, int *after)
 	return new_label();
 }
 
+/* What is known at a label if all jumps to it come before it. */
+struct known
+{
+	int jumps;			/* that have not come yet */
+	bool any, used;
+	struct value value[16];		/* the versions are 0 */
+	int tested;
+	struct insn compared;
+};
+
+static struct known *known;
+static int nknown;
+
+static bool same_test(const struct insn *a, const struct insn *b)
+{
+	return a->kind == b->kind && a->rn == b->rn && a->rm == b->rm
+		&& a->imm == b->imm && strcmp(a->name, b->name) == 0;
+}
+
+/* From here it can go to label l, too. */
+static void remember(int l, int tested, const struct insn *compared)
+{
+	struct known *k = &known[l];
+	int r;
+
+	if (l >= nknown)
+		return;
+	for (r = 0; r < 16; r++) {
+		struct value v = value[r];
+
+		if (!current(&v))
+			v.kind = NOTHING;
+		v.version = v.version2 = 0;
+		if (k->any) {
+			if (!same(&k->value[r], &v))
+				k->value[r].kind = NOTHING;
+			if (k->value[r].range != v.range)
+				k->value[r].range = ANY;
+			k->value[r].easy &= v.easy;
+		} else
+			k->value[r] = v;
+	}
+	if (!k->any) {
+		k->tested = tested;
+		k->compared = *compared;
+	}
+	if (k->tested != tested)
+		k->tested = -1;
+	if (k->compared.kind != LABEL
+	    && (compared->kind == LABEL || !same_test(&k->compared, compared)))
+		k->compared.kind = LABEL;
+	k->any = true;
+}
+
+/* At label l; gives false if nothing is known. */
+static bool recall(int l, int *tested, struct insn *compared)
+{
+	struct known *k = &known[l];
+	int r;
+
+	if (l >= nknown || k->jumps || !k->any || labels[l].entry)
+		return false;
+	k->used = true;
+	for (r = 0; r < 16; r++)
+		version[r]++;
+	for (r = 0; r < 16; r++) {
+		value[r] = k->value[r];
+		if (value[r].kind == SUM || value[r].kind == TWO)
+			value[r].version = version[value[r].base];
+		if (value[r].kind == TWO)
+			value[r].version2 = version[value[r].index];
+	}
+	*tested = k->tested;
+	*compared = k->compared;
+	return true;
+}
+
 /* Labels for skip_test(). */
 static struct { int at, label; } *extra;
 static int nextra;
@@ -337,8 +419,12 @@ static int skip_from(const struct insn *old, int count, int here, int l)
 	int after, to, i;
 
 	to = skip_test(old, count, l, &after);
-	if (after < 0)
+	if (after < 0) {
+		/* this jump was not expected there */
+		if (to < nknown && known[to].used)
+			return l;
 		return to;
+	}
 	/* the new label is not needed after all */
 	nlabels--;
 	if (after <= here)
@@ -372,6 +458,13 @@ bool improve_values(void)
 	memset(value, 0, sizeof value);
 	compared = new_insn(LABEL, -1, -1, -1, 0);
 	nextra = 0;
+	nknown = nlabels;
+	known = calloc(nknown + 1, sizeof *known);
+	if (!known)
+		abort();
+	for (i = 0; i < oldcount; i++)
+		if (old[i].kind == JUMP || old[i].kind == BRANCH)
+			known[old[i].label].jumps++;
 
 	for (i = 0; i < oldcount; i++) {
 		struct insn c = old[i], before;
@@ -395,15 +488,33 @@ bool improve_values(void)
 		switch (c.kind) {
 		case JUMP:
 			r = skip_from(old, oldcount, i, c.label);
+			known[c.label].jumps--;
 			if (r != c.label) {
 				c.label = r;
 				changed = true;
 			}
+			remember(c.label, tested, &compared);
+			break;
+
+		case BRANCH:
+			known[c.label].jumps--;
+			/* equal to a constant: there, or from here on */
+			r = compared.rn;
+			if (c.cond < 2 && compared.kind == CMPI && low(r)
+			    && strcmp(compared.name, "cmp") == 0 && !current(&value[r])) {
+				struct value was = value[r], is = constant(compared.imm);
+
+				value[r] = c.cond == 0 ? is : was;
+				remember(c.label, tested, &compared);
+				value[r] = c.cond == 0 ? was : is;
+			} else
+				remember(c.label, tested, &compared);
 			break;
 
 		case LABEL:
 			if (i > 0 && !ends_block(&old[i - 1])) {
 				r = skip_from(old, oldcount, i, c.label);
+				remember(r, tested, &compared);
 				if (r != c.label) {
 					struct insn j = new_insn(JUMP, -1, -1, -1, 0);
 
@@ -412,6 +523,8 @@ bool improve_values(void)
 					changed = true;
 				}
 			}
+			if (recall(c.label, &tested, &compared))
+				break;
 			memset(value, 0, sizeof value);
 			tested = -1;
 			compared.kind = LABEL;
@@ -694,6 +807,7 @@ bool improve_values(void)
 		insert(ncode, c);
 	}
 	free(old);
+	free(known);
 	index_labels();
 	return changed;
 }
