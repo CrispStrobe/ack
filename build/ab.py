@@ -654,6 +654,9 @@ def emit_rule(self, ins, outs, cmds=[], label=None):
             emit(G.BWRAP, f"--args 3 3<", bwrap, "sh", rulef, into=rule)
             for f in fouts:
                 emit(f"cp {self.dir}/sandbox/{f} {f}", into=rule)
+            # Every file that the rule reads has left an empty file there: for
+            # all platforms together these are millions.
+            emit(f"rm -rf ", f"{self.dir}/sandbox", into=rule)
         else:
             emit(f"sh", rulef, into=rule)
 
