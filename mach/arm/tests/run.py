@@ -521,6 +521,9 @@ def main():
                     help="emulator prefix for the executables (empty = run natively)")
     ap.add_argument("--output", type=Path, default=ROOT / ".obj/arm-tests")
     ap.add_argument("--only", help="comma separated program names")
+    ap.add_argument("--skip", help="comma separated programs to leave out")
+    ap.add_argument("--no-long-long", action="store_true",
+                    help="leave out the programs that need long long")
     ap.add_argument("--flag", action="append", default=[],
                     help="one more option for the compiler, as --flag=-fsomething")
     args = ap.parse_args()
@@ -531,11 +534,19 @@ def main():
     env = dict(os.environ, ACKDIR=str(ack.parent.parent))
     runner = shlex.split(args.runner)
     only = set(args.only.split(",")) if args.only else None
+    skip = set(args.skip.split(",")) if args.skip else set()
+    unknown = (skip | (only or set())) - {name for name, _, _ in PROGRAMS}
+    if unknown:
+        ap.error("no such program: " + ", ".join(sorted(unknown)))
+    if args.no_long_long:
+        skip |= {name for name, source, _ in PROGRAMS
+                 if "long long" in (HERE / source).read_text()}
 
     failures = 0
     # -O4 adds the global optimizer.
     programs = [(name + level, level, source, expected)
-                for name, source, expected in PROGRAMS if not only or name in only
+                for name, source, expected in PROGRAMS
+                if name not in skip and (not only or name in only)
                 for level in ("-O", "-O4")]
     for name, level, source, expected in programs:
         src = HERE / source
