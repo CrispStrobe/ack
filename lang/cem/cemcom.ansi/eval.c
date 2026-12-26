@@ -287,7 +287,8 @@ void EVAL(struct expr* expr, int val, int code, label true_label, label false_la
 							case LONG:
 							case LNGLNG:
 							case POINTER:
-								if (tp->tp_unsigned)
+								/* or pntminuspnt() asks for it */
+								if (tp->tp_unsigned || right->ex_type->tp_unsigned)
 									C_mlu(tp->tp_size);
 								else
 									C_mli(tp->tp_size);

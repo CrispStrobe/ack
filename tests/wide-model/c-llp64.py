@@ -43,7 +43,8 @@ def check_em(text):
                  + r"mli 8\n" + operation + r"\n")
     sequence("add_positive", "^" + load_i8(4294967300) + r"ads 8\n")
     sequence("add_negative", "^" + load_i8(-4294967300) + r"ads 8\n")
-    sequence("distance", r"^ldl 0\nldl 8\nsbs 8\n" + load_i8(4) + r"dvi 8\n")
+    # Always exact: a shift divides it by the size of an element.
+    sequence("distance", r"^ldl 0\nldl 8\nsbs 8\nloc 2\nsri 8\n")
     for name in ("pointer_bits", "from_bits"):
         sequence(name, r"^ldl 0\nbra \*\d+\n")
     sequence("member_offset", "^" + load_i8(8) + r"bra \*\d+\n")
