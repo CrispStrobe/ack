@@ -156,7 +156,8 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 	unsigned long val;
 	char* start;
 
-#if _EM_LLSIZE == 8
+/* The wide-pointer ABI also needs the 64-bit digit helper for %p and %zu. */
+#if _EM_LLSIZE == 8 && (ACKCONF_WANT_STDIO_LONG_LONG || (_EM_PSIZE == 8 && _EM_LSIZE != 8))
 	if (flags & FL_LONGLONG
 #if _EM_PSIZE == 8 && _EM_LSIZE != 8
 	    || c == 'p' || (flags & FL_SIZE)
@@ -362,7 +363,7 @@ int _vfprintf(const char* fmt, va_list ap)
 				fmt++;
 				break;
 			case 'l':
-#if _EM_LLSIZE == 8
+#if _EM_LLSIZE == 8 && ACKCONF_WANT_STDIO_LONG_LONG
 				if (fmt[1] == 'l')
 				{
 					flags |= FL_LONGLONG;
@@ -404,7 +405,7 @@ int _vfprintf(const char* fmt, va_list ap)
 					*va_arg(ap, short*) = (short)nrchars;
 				else
 #endif
-#if _EM_LLSIZE == 8
+#if _EM_LLSIZE == 8 && ACKCONF_WANT_STDIO_LONG_LONG
 				if (flags & FL_LONGLONG)
 					*va_arg(ap, long long*) = (long long)nrchars;
 				else

@@ -85,6 +85,16 @@ def main():
                 if result.stdout != expected or result.stderr:
                     raise RuntimeError(f"unexpected formatter output: {result!r}")
         if args.suite == "all" and formatter == parser.get_default("formatter_source").resolve():
+            # A compiler with long long can still opt out of ll in stdio.
+            for floating in (0, 1):
+                binary = directory / f"no-ll-float{floating}"
+                run(cc + ["-std=c99", "-g", "-O1", "-fno-builtin", "-DNATIVE_PRINTF",
+                          "-DACKCONF_WANT_STDIO=1", "-D_EM_LLSIZE=8", "-DACKCONF_WANT_STDIO_LONG_LONG=0",
+                          f"-DACKCONF_WANT_STDIO_FLOAT={floating}"]
+                    + sanitizers + sizes + [
+                        ROOT / "tests/inttypes/stdio64.c", ROOT / "tests/inttypes/native-printf.c",
+                        ROOT / "lang/cem/libcc.ansi/core/printf/icompute.c", "-o", binary])
+                run([binary], cwd=directory)
             binary = directory / "printf-lean-bounds"
             run(cc + ["-std=c99", "-g", "-O1", "-fno-builtin", "-DNATIVE_PRINTF",
                       "-DACKCONF_WANT_STDIO=1", "-D_EM_LLSIZE=0",
