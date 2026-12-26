@@ -10,6 +10,20 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-26 — MINIX68K on Firefox and WebKit (MINIX-host)
+
+Firefox 153.0 and WebKit 26.5 each compiled 28 cases with the published
+`v0.1.0-rc.3` Wasm compiler from `792d96093`. All 56 images matched the
+retained Linux binaries, including Fortran and software-float Algol 68 at
+`-O0` and `-O1`. The [replay and receipt](doc/audit/2026-12-26/minix68k/README.md)
+include the initial Firefox module loading failure and its path fix.
+
+A Linux x86-64 runner built from the tagged source executed each browser's
+28 images and repeated the four Algol 68 runs at a second load address.
+All 64 executions produced exact stdout, empty stderr and zero guest exit.
+This covers the bounded native application runner. The browser hosts
+compiled the programs.
+
 ## 2026-12-26 — Full EM signed range checks (W64-1-capacity)
 
 `4fbedb6ec` adds [eight-byte signed range checks](tests/wide-integers/README.md#full-em-signed-range-checks)

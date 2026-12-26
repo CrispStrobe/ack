@@ -116,13 +116,8 @@ controls and receipts. Claim one target or profile at a time.
   Reuse source/image binding and the existing step/frame API. Require
   line/step/value parity, stale-map refusal and clean restart after cancel.
 
-### P0-6. Expand DOS and MINIX execution coverage (SC07)
+### P0-6. Expand DOS execution coverage (SC07)
 
-- [ ] **MINIX-host — Replay the published MINIX68K profile in remaining
-  supported browser engines.** Use the tagged compiler, runner and 28-cell
-  soft-float fixture set. Check image hashes, stdout and status, including
-  Fortran and Algol at both optimization levels. Retain engine-specific
-  failures. Use the [execution plan](doc/WASM-REMAINING-EXECUTION-PLAN.md).
 - [ ] **DOS-x87 — Close the remaining DOS floating run gap.** Diagnose
   CWSDPMI/x87 behavior for guarded Algol and BASIC floating fixtures.
   Run both normal and nonzero child exits, compare exact output and keep

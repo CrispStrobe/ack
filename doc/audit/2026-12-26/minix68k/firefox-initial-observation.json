@@ -1,0 +1,23 @@
+{
+  "requests": [
+    {
+      "url": "/",
+      "method": "GET"
+    },
+    {
+      "url": "/package/ack.mjs",
+      "method": "GET"
+    }
+  ],
+  "externalRequests": [],
+  "pageErrors": [
+    "error loading dynamically imported module: http://127.0.0.1:63561/package/ack.mjs"
+  ],
+  "console": [
+    {
+      "type": "warning",
+      "text": "[JavaScript Warning: \"Loading failed for the module with source \u201chttp://127.0.0.1:63561/package/ack.mjs\u201d.\" {file: \"http://127.0.0.1:63561/\" line: 0}]"
+    }
+  ],
+  "workers": []
+}

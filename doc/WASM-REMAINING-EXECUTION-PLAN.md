@@ -1,6 +1,18 @@
 # Remaining hosted-matrix target execution
 
-Current shared reconciliation: **3 December 2026**, main
+## MINIX68K browser replay — 26 December 2026
+
+Firefox and WebKit each compiled all 28 cases with the published rc.3
+Wasm package. The 56 images matched the Linux native binaries byte for
+byte. The tag-built native runner passed 64 executions including a
+second load address for each Algol 68 image. The [replay and observations](audit/2026-12-26/minix68k/README.md)
+document the browser versions, reference data and runner identity.
+This completes the remaining compiler hosts for that profile. The earlier
+planning sections below retain their original scope and dates.
+
+## Historical reconciliation
+
+The **3 December 2026** baseline was main
 `bb0d1663938393261f4fec6c9434c8d1d2c0e217`. Original scope at `ea20570b`
 and later DOS386 #128 merge at `13eee468` retain their historical boundaries.
 The [qualifying source `51c3e61b`](WASM-DOS386-MATRIX-2026-12-03.md)
@@ -102,7 +114,7 @@ The cell counts come from the unchanged advertised language profiles: two
 fixtures at `-O0` and `-O1`, with seven languages for the first three targets
 and six for the last two. They are scope counts, not new execution results.
 
-## Proposed next increment: a MINIX68K pilot
+## Original MINIX68K pilot proposal
 
 MINIX68K is the most bounded candidate identified in this repository because
 the CPU implementation already exists. This is a scope-selection judgment,
