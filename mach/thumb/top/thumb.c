@@ -807,6 +807,7 @@ static bool optimize(void)
 	}
 	if (drop_frame_pointer())
 		clean_jumps();
+	use_negatives();
 	join_words();
 	choose_constants();
 	index_labels();

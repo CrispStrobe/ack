@@ -717,6 +717,8 @@ each pattern as if nothing else existed; the optimizer
   interrupt can make the processor start these again, so this is only done for
   an address with a name: a device register must be used through a pointer or a
   number. ACK writes no `!` after the base register, where a comment would start;
+- uses `x - 8` and `x + 1` instead of `x + -8` and `cmp x, -1`: the flags are
+  the same, and a negative constant takes two instructions;
 - drops the frame pointer, and `lr` in a function without calls, if everything
   on the stack can be reached from `sp`;
 - collects the constants in pools after a jump, each once per pool. The

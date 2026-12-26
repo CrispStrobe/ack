@@ -1297,6 +1297,59 @@ void join_words(void)
 
 /* ---------- constants ---------- */
 
+/* A constant from -255 to -1 takes two instructions. If only one addition or
+ * comparison needs it, that one can use the positive value: x + -n and x - n
+ * set the same flags, and so do cmp x, -n and x + n. */
+void use_negatives(void)
+{
+	int i;
+
+	liveness();
+	for (i = 0; i < ncode; i++) {
+		int k = code[i].rd, n, x, j;
+		struct insn u;
+
+		if (code[i].kind != LDRC || code[i].sym
+		    || code[i].imm < -255 || code[i].imm > -1)
+			continue;
+		n = -code[i].imm;
+		for (j = i + 1; j < ncode; j++)
+			if (code[j].kind == LABEL || code[j].kind == BRANCH
+			    || ends_block(&code[j]) || (code[j].use | code[j].def) & BIT(k))
+				break;
+		if (j >= ncode || code[j].kind == LABEL || code[j].kind == BRANCH)
+			continue;
+		u = code[j];
+		if (u.live & BIT(k) && !(u.def & BIT(k)))
+			continue;
+		if (u.kind == ADD3) {
+			x = u.rn == k ? u.rm : u.rn;
+			if (x == k)
+				continue;
+			if (u.rd != x && n > 7) {
+				code[j] = new_insn(ADDI, u.rd, u.rd, -1, -n);
+				insert(j, new_insn(MOV, u.rd, -1, x, 0));
+			} else
+				code[j] = new_insn(ADDI, u.rd, x, -1, -n);
+			delete(i);
+		} else if (u.kind == CMPR && !strcmp(u.name, "cmp") && u.rm == k
+			   && u.rn != k && low(u.rn)) {
+			x = u.rn;
+			if (n <= 7)
+				code[j] = new_insn(ADDI, k, x, -1, n);
+			else if (!(u.live & BIT(x)))
+				code[j] = new_insn(ADDI, x, x, -1, n);
+			else {
+				code[i].imm = n;
+				code[j].name = "cmn";
+				continue;
+			}
+			delete(i);
+		}
+	}
+	compact();
+}
+
 /* From two instructions if the flags are free, instead of six bytes. */
 void choose_constants(void)
 {

@@ -473,6 +473,18 @@ TOP_CASES = (
     ("save-order", frame(0, 0, 8)
      + "str r5, [sp, #0]\nstr r4, [sp, #4]\nmovs r4, #1\nmovs r5, #2\nbl _g\nadds r0, r4, r5\nldr r5, [sp, #0]\nldr r4, [sp, #4]\n" + LEAVE,
      "push {r4, r5, lr}\nbl _g\nmovs r0, #3\npop {r4, r5, pc}\n"),
+    # a comparison with -1, with a value that is needed later and one that is not
+    ("minus-one", frame(0, 0, 0)
+     + "ldr r2, =-1\ncmp r0, r2\nbne 1f\nbl _g\n1:\n" + LEAVE,
+     "push {lr}\nadds r2, r0, #1\nbne .top_1\nbl _g\n.top_1:\npop {pc}\n"),
+    # x + -8
+    ("minus-eight", frame(0, 0, 0)
+     + "ldr r6, =-8\nadds r1, r0, r6\npush {r0, r1}\nbl _g\nadd sp, #8\n" + LEAVE,
+     "push {lr}\nmov r1, r0\nsubs r1, #8\npush {r0, r1}\nbl _g\nadd sp, #8\npop {pc}\n"),
+    # cmn if both registers are needed
+    ("cmn", frame(0, 0, 0)
+     + "ldr r2, =-100\ncmp r0, r2\nblt 1f\npush {r0}\nbl _g\nadd sp, #4\n1:\n" + LEAVE,
+     "push {lr}\nmovs r2, #100\ncmn r0, r2\nblt .top_1\npush {r0}\nbl _g\nadd sp, #4\n.top_1:\npop {pc}\n"),
     # a function with an instruction that is not known, and one of a person
     ("unknown", frame(0, 0, 0) + "dmb sy\nmov r0, r0\n" + LEAVE, None),
     ("by-hand", "movs r3, #1\nmov r0, r0\nbl .end\n.end:\nbx lr\n", None),

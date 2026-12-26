@@ -112,6 +112,7 @@ bool improve_slots(void);
 bool drop_saves(void);
 bool drop_frame_pointer(void);
 extern int locals_size, spills_size, saved_size;
+void use_negatives(void);
 void join_words(void);
 void choose_constants(void);
 void place_constants(void);
