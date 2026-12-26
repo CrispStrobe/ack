@@ -490,12 +490,33 @@ TOP_CASES = (
      + "str r0, [r7, #-4]\nstr r1, [r7, #-8]\nbl _g\nldr r1, [r7, #-4]\n"
        "cmp r1, #0\nbeq 1f\nldr r0, [r7, #-4]\nbl .dvi4\nstr r0, [r7, #-8]\n"
        "1:\nldr r0, [r7, #-4]\nldr r1, [r7, #-8]\n" + LEAVE,
-     "push {r7, lr}\nsub sp, #8\nmov r7, r0\nstr r1, [sp]\nbl _g\nmov r1, r7\ncmp r7, #0\nbeq .top_1\nmov r0, r7\nbl .dvi4\nstr r0, [sp]\n.top_1:\nmov r0, r7\nldr r1, [sp]\nadd sp, #8\npop {r7, pc}\n"),
+     "push {r7, lr}\nsub sp, #4\nmov r7, r0\nstr r1, [sp]\nbl _g\nmov r1, r7\ncmp r7, #0\nbeq .top_1\nmov r0, r7\nbl .dvi4\nstr r0, [sp]\n.top_1:\nmov r0, r7\nldr r1, [sp]\nadd sp, #4\npop {r7, pc}\n"),
     # not if something has the address of a spill
     ("spill-address", frame(0, 4, 0)
      + "str r0, [r7, #-4]\nadd r2, sp, #0\npush {r2}\nbl _g\nadd sp, #4\n"
        "ldr r1, [r7, #-4]\npush {r1}\nbl _g\nadd sp, #4\nldr r0, [r7, #-4]\n" + LEAVE,
      "push {lr}\nsub sp, #4\nstr r0, [sp]\nadd r2, sp, #0\npush {r2}\nbl _g\nldr r1, [sp, #4]\nstr r1, [sp]\nbl _g\nldr r0, [sp, #4]\nadd sp, #8\npop {pc}\n"),
+    # words that nothing uses: of the variables too, if none has its address taken
+    ("unused-words", frame(12, 8, 0)
+     + "ldr r0, [r7, #8]\nstr r0, [r7, #-8]\nbl _g\nldr r0, [r7, #-8]\n" + LEAVE,
+     "push {lr}\nsub sp, #4\nldr r0, [sp, #8]\nstr r0, [sp]\nbl _g\nldr r0, [sp]\nadd sp, #4\npop {pc}\n"),
+    ("unused-spills", frame(12, 8, 0)
+     + "add r0, sp, #8\npush {r0}\nbl _g\nadd sp, #4\nldr r0, [r7, #8]\n" + LEAVE,
+     "push {lr}\nsub sp, #12\nadd r0, sp, #0\npush {r0}\nbl _g\nldr r0, [sp, #20]\nadd sp, #16\npop {pc}\n"),
+    # a sum and a constant that are known at a label
+    ("known-at-label", frame(0, 0, 0)
+     + "adds r0, r1, r3\nbmi 1f\nadds r0, r1, r3\ncmp r0, #20\nbge 1f\npush {r0}\nbl _g\nadd sp, #4\n1:\n" + LEAVE,
+     "push {lr}\nadds r0, r1, r3\nbmi .top_1\ncmp r0, #20\nbge .top_1\npush {r0}\nbl _g\nadd sp, #4\n.top_1:\npop {pc}\n"),
+    ("sum-at-label", frame(0, 0, 0)
+     + "adds r0, r1, r3\nbpl 1f\nmovs r0, #1\nb 2f\n1:\nadds r0, r1, r3\nadds r0, r0, r2\n2:\n" + LEAVE,
+     "adds r0, r1, r3\nbpl .top_1\nmovs r0, #1\nbx lr\n.top_1:\nadds r0, r0, r2\nbx lr\n"),
+    ("equal-at-label", frame(0, 0, 0)
+     + "cmp r1, #7\nbeq 1f\npush {r1}\nbl _g\nadd sp, #4\nb 2f\n1:\nmovs r1, #7\nmov r0, r1\n2:\n" + LEAVE,
+     "push {lr}\ncmp r1, #7\nbeq .top_1\npush {r1}\nbl _g\nadd sp, #4\npop {pc}\n.top_1:\nmovs r0, #7\npop {pc}\n"),
+    # not at the start of a loop
+    ("loop", frame(0, 0, 0)
+     + "movs r1, #7\n1:\nmovs r0, #7\nadds r1, r1, r0\ncmp r1, r2\nblt 1b\nmov r0, r1\n" + LEAVE,
+     "movs r1, #7\n.top_1:\nadds r1, r1, #7\ncmp r1, r2\nblt .top_1\nmov r0, r1\nbx lr\n"),
     # a function with an instruction that is not known, and one of a person
     ("unknown", frame(0, 0, 0) + "dmb sy\nmov r0, r0\n" + LEAVE, None),
     ("by-hand", "movs r3, #1\nmov r0, r0\nbl .end\n.end:\nbx lr\n", None),

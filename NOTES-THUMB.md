@@ -710,6 +710,8 @@ each pattern as if nothing else existed; the optimizer
 - puts addresses into the loads and stores, relative to `r7`, `sp` or another
   register that is already there;
 - removes copies, comparisons, spills and constants that are not needed;
+- remembers what is in the registers at a label too, if every jump to it comes
+  before it, and that a register is `n` where `cmp r, #n` found it equal;
 - tests bits with one shift or with `tst`, without a copy of the value;
 - delays a push to the next one and joins them, with the first value in a free
   register that has a higher number;
@@ -723,6 +725,8 @@ each pattern as if nothing else existed; the optimizer
   on the stack can be reached from `sp`;
 - then keeps the most used word of the spill area in `r7`, if nothing has the
   address of a spill. Every helper has to keep `r7`, as it always had to;
+- leaves out the words of the frame that nothing uses: spills, and variables if
+  no variable of the function has its address taken;
 - collects the constants in pools after a jump, each once per pool. The
   assembler has `ldr rd, label` for that.
 
