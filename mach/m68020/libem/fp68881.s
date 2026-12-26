@@ -1,6 +1,6 @@
 .define .adf4, .adf8, .sbf4, .sbf8, .mlf4, .mlf8, .dvf4, .dvf8
 .define .ngf4, .ngf8, .fif4, .fif8, .fef4, .fef8
-.define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cfu64, .cfi, .cfu, .cff4, .cff8
+.define .cif4, .cif8, .cuf4, .cuf8, .cif64, .cif64f, .cfi64, .cuf64, .cuf64f, .cfu64, .cfi, .cfu, .cff4, .cff8
 .define .cmf4, .cmf8
 .define .cmf4u, .cmf8u
 .define ___ack_cmf4u, ___ack_cmf8u
@@ -188,6 +188,18 @@
 	jmp	(a0)
 
 
+! Convert a signed 64-bit integer to a double or a single: like an unsigned
+! one, but the high word has a sign.
+.cif64:
+	move.l	(sp)+,a0
+	fmove.l	(4,sp),fp0
+	bra	.Lhigh8
+
+.cif64f:
+	move.l	(sp)+,a0
+	fmove.l	(4,sp),fp0
+	bra	.Lhigh4
+
 ! Convert an unsigned 64-bit integer (big-endian: high at 4(sp),
 ! low at 8(sp)) to a double. The result overwrites the source.
 .cuf64:
@@ -198,6 +210,7 @@
 	fsub.l	#-2147483648,fp0
 	fsub.l	#-2147483648,fp0
 1:
+.Lhigh8:
 	fadd	fp0,fp0
 	fadd	fp0,fp0
 	fadd	fp0,fp0
@@ -249,6 +262,7 @@
 	fsub.l	#-2147483648,fp0
 	fsub.l	#-2147483648,fp0
 1:
+.Lhigh4:
 	fadd	fp0,fp0
 	fadd	fp0,fp0
 	fadd	fp0,fp0
@@ -313,6 +327,18 @@
 	fmove.d	fp0,(sp)
 	jmp	(a0)
 
+
+! Convert a double to a signed 64-bit integer: its absolute value, and then
+! the sign.
+.cfi64:
+	tst.l	(8,sp)
+	bge	.cfu64
+	and.l	#0x7fffffff,(8,sp)
+	move.l	(sp)+,a1
+	jsr	(.cfu64)
+	neg.l	(8,sp)
+	negx.l	(4,sp)
+	jmp	(a1)
 
 ! Convert a non-negative finite double at 4(sp) to an unsigned 64-bit
 ! integer at 4(sp). Uses integer extraction from the IEEE-754 bits, so it

@@ -1,6 +1,6 @@
 .define .adf4, .adf8, .sbf4, .sbf8, .mlf4, .mlf8, .dvf4, .dvf8
 .define .ngf4, .ngf8, .fif4, .fif8, .fef4, .fef8
-.define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cfu64, .cfi, .cfu, .cff4, .cff8
+.define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cif64, .cif64f, .cfi64, .cfu64, .cfi, .cfu, .cff4, .cff8
 .define .cmf4, .cmf8
 .define .cmf4u, .cmf8u
 .define ___ack_cmf4u, ___ack_cmf8u
@@ -305,6 +305,38 @@ big2p64:
 	wait
 	ret
 
+
+! Convert a signed 64-bit integer at 8(bx) to a double at 8(bx), or to a
+! single at 12(bx).
+.cif64:
+	mov	bx,sp
+	fildq	8(bx)
+	fstpd	8(bx)
+	wait
+	ret
+
+.cif64f:
+	mov	bx,sp
+	fildq	8(bx)
+	fstps	12(bx)
+	wait
+	ret
+
+! Convert a double at 8(bx) to a signed 64-bit integer there.
+.cfi64:
+	mov	bx,sp
+	fstcw	4(bx)
+	wait
+	mov	dx,4(bx)
+	or	4(bx),0xc00	! truncating mode
+	wait
+	fldcw	4(bx)
+	fldd	8(bx)
+	fistpq	8(bx)
+	mov	4(bx),dx
+	wait
+	fldcw	4(bx)
+	ret
 
 ! Convert an unsigned 64-bit integer (two words) to floating point.
 ! The source is at 8(bx) and the result overwrites it; the caller's
