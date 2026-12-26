@@ -118,11 +118,6 @@ controls and receipts. Claim one target or profile at a time.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 
-- [ ] **W64-1-stdio — Qualify remaining formatted I/O cells.** Inventory
-  the existing C results, then select an uncovered language/target ABI.
-  Check signed minimum, unsigned maximum and values around 2^53 with an
-  integer oracle, exact scan/print round trips, malformed input, and
-  enabled/disabled float and long-long controls.
 - [ ] **W64-1-capacity — Specify and test small-target limits.** Pick the
   first uncovered EM22/24 or compact target operation. Verify a bounded
   helper or an explicit refusal, with plain and optimized images, exact

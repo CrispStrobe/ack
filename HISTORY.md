@@ -10,6 +10,33 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-26 — Linux ARM integer stdio (W64-1-stdio)
+
+`e5103e8d3` makes the floating-point formatter respect
+`ACKCONF_WANT_STDIO_LONG_LONG=0`. With that setting, `x%lln` now
+prints `xln` and leaves the destination untouched. The formatter from
+`f1e8218c4` failed this check with exit 11 on Linux ARM at both default
+optimization and `-O6`, and on the Linux x86-64 host.
+
+The [C coverage inventory and reproduction steps](tests/inttypes/README.md)
+cover the installed library and all four combinations of floating-point
+and long-long stdio. Under QEMU ARM 7.2.22, all ten builds passed.
+Six ran 28 inputs each, including signed minimum, unsigned maximum and
+neighbors of 2^53. Python verified all 168 decimal and hexadecimal
+round trips. The guest also checked malformed input and character counts.
+Four builds checked disabled long-long conversions.
+
+At each optimization level the existing ARM runs passed 1,324 scanner
+and 291 formatter field checks, plus `printf-ll` and `inttypes/scanf`.
+The native LP64 scanner and formatter suites passed with GCC 13.3,
+ASan and UBSan on the private Kaggle CPU runner.
+
+The staged Linux ARM `libc.a` SHA-256 was
+`9183b755830d8efaf8e1d9e05f12eff7fc4f2bad546b0e2533b9be9b59fd9603`.
+The SHA-256 of the ten lowercase image hashes in driver order, each
+followed by LF, was
+`f3acf2fa5db5c9b5ae2223f6644f5e16869ed3c892a9cab7cedb894846868bf4`.
+
 ## 2026-12-26 — Exact EM file records (W64-1-transport)
 
 `9baa3530d` adds [typed decimal records](doc/WASM.md#exact-64-bit-integers-in-guest-files)
