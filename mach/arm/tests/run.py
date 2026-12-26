@@ -459,6 +459,15 @@ PROGRAMS = [
     ("args", "args.c", "ok\n"),
     ("signals", "signals.c", "signals ok\n"),
     ("longjmp", "longjmp.c", "10 13 16 19 250 1\n"),
+    ("wrapped", "wrapped.c",
+     "0000 f011 f011 f011 ff10 0f00 0f00 f011 01\n"
+     "0001 0001 f011 ff10 ff10 ff10 0000 f011 f0\n"
+     "0001 0001 0001 ff10 ff10 ff10 0001 f011 f0\n"
+     "0001 0f00 0f00 0f00 ff10 f010 f011 0f00 f0\n"
+     "ff10 0f00 0f00 0f00 0000 f011 f011 0f00 f0\n"
+     "ff10 ff10 0f00 0000 0001 0001 ff10 0f00 01\n"
+     "ff10 f010 f011 f011 0001 0f00 0f00 f011 01\n"
+     "0001 0001 0001 ff10 ff10 ff10 0001 0f00 f0\n"),
     ("dropped", "dropped.c",
      "1 2 0 10\n-3 70 0 10\n5 7 0 6\n"),
     ("pushes", "pushes.c",
