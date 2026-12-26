@@ -24,6 +24,7 @@ cprogram(
         "./top/thumb.c",
         "./top/flow.c",
         "./top/values.c",
+        "./top/args.c",
         "./top/frame.c",
         "./top/thumb.h",
     ],

@@ -721,6 +721,13 @@ each pattern as if nothing else existed; the optimizer
   number. ACK writes no `!` after the base register, where a comment would start;
 - uses `x - 8` and `x + 1` instead of `x + -8` and `cmp x, -1`: the flags are
   the same, and a negative constant takes two instructions;
+- passes up to four words of arguments in registers when a function calls
+  another one in the same file (`args.c`). The callee gets a second entry,
+  `.r__f` for `_f`, and has each argument in the register that it would load it
+  into. `_f` still takes them from the stack, for other files, pointers and
+  assembly; a private function without such calls has no `_f`. A function that
+  needs its arguments in memory (`&a`, `va_start`) or uses more than four words
+  has only `_f`. There is no option, as nothing outside the file can see this;
 - drops the frame pointer, and `lr` in a function without calls, if everything
   on the stack can be reached from `sp`;
 - then keeps the most used word of the spill area in `r7`, if nothing has the

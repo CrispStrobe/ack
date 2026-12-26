@@ -785,13 +785,80 @@ static void write_insn(const struct insn *i)
 
 /* ---------- a function ---------- */
 
-static bool optimize(void)
+/* What this file has, and what calls it: args.c. */
+struct function
+{
+	const char *name, *entry;
+	int words;			/* arguments in registers */
+	int place[4];			/* and these are the registers */
+	bool stack;			/* something can need the other entry */
+	bool used;			/* a call uses the entry for registers */
+};
+
+static struct function *functions;
+static int nfunctions;
+
+static struct function *find_function(const char *name)
+{
+	int i;
+
+	for (i = 0; i < nfunctions; i++)
+		if (strcmp(functions[i].name, name) == 0)
+			return &functions[i];
+	return NULL;
+}
+
+int register_entry(const char *name, const char **entry, const int **place)
+{
+	struct function *f = find_function(name);
+
+	if (!f || !f->used)
+		return 0;
+	*entry = f->entry;
+	*place = f->place;
+	return f->words;
+}
+
+/* The start of the work: what is in the registers, without the stack. */
+static void settle(void)
+{
+	int round;
+
+	for (round = 0; round < 20; round++) {
+		bool changed = clean_jumps();
+
+		changed |= improve_values();
+		changed |= remove_dead();
+		if (!changed)
+			break;
+	}
+}
+
+static bool has_register_calls(void)
+{
+	const char *entry;
+	const int *place;
+	int i;
+
+	for (i = 0; i < ncode; i++)
+		if (code[i].kind == CALL && register_entry(code[i].sym, &entry, &place))
+			return true;
+	return false;
+}
+
+static bool optimize(const struct function *f)
 {
 	int round;
 	bool shared = false;
 
 	if (!ends_block(&code[ncode - 1]))
 		return false;
+	if ((f && f->used) || has_register_calls()) {
+		settle();
+		if (f && f->used)
+			take_arguments(f->words, f->place);
+		pass_arguments();
+	}
 	for (round = 0; round < 20; round++) {
 		bool changed = false;
 
@@ -833,19 +900,21 @@ static void write_lines(int from, int to)
 		printf("%s\n", lines[from]);
 }
 
-/* The function that starts with .thumb_func in this line; gives the line
- * after it. */
-static int function(int start)
+/* The lines of the function that starts with .thumb_func in this line: from
+ * *body to *end - 1. The label before the body goes to name. False if it is not
+ * from mcg. */
+static bool find_function_lines(int start, int *first, int *last, char name[256])
 {
-	char name[256];
-	int body = start + 1, end, n;
+	int body = start + 1, end;
 	bool mine = false;
 
-	while (body < nlines && is_label(lines[body], name, sizeof name)
+	*name = 0;
+
+	while (body < nlines && is_label(lines[body], name, 256)
 	       && !isdigit((unsigned char)name[0]) && name[0] != '.')
 		body++;
 	/* a private function has a name with a dot, but one comes in any case */
-	if (body == start + 1 && body < nlines && is_label(lines[body], name, sizeof name))
+	if (body == start + 1 && body < nlines && is_label(lines[body], name, 256))
 		body++;
 	locals_size = spills_size = saved_size = 0;
 	for (end = body; end < nlines; end++) {
@@ -860,11 +929,116 @@ static int function(int start)
 			|| strcmp(w.word[0], ".thumb_func") == 0))
 			break;
 	}
-	if (!mine || !read_function(body, end) || !optimize()) {
+	/* the last label can be one of the body */
+	if (body != start + 2 || !is_label(lines[start + 1], name, 256))
+		*name = 0;
+	*first = body;
+	*last = end;
+	return mine;
+}
+
+/* Calls in lines that stay as they are. */
+static void calls_as_text(int from, int to)
+{
+	for (; from < to; from++) {
+		struct words w;
+		struct function *f;
+
+		if (split(lines[from], &w) && w.n == 2 && w.word[0][0] == 'b'
+		    && (f = find_function(w.word[1])) != NULL)
+			f->stack = true;
+	}
+}
+
+/* Which functions can have their arguments in registers, and which calls can
+ * use that? */
+static void find_arguments(void)
+{
+	int n, i, end, body;
+	char name[256];
+
+	for (n = 0; n < nlines; n = end) {
+		struct words w;
+		struct function f = { 0 };
+
+		end = n + 1;
+		if (!split(lines[n], &w) || w.n != 1 || strcmp(w.word[0], ".thumb_func") != 0)
+			continue;
+		if (!find_function_lines(n, &body, &end, name) || name[0] != '_'
+		    || !read_function(body, end) || !ends_block(&code[ncode - 1]))
+			continue;
+		settle();
+		f.words = argument_words(f.place);
+		if (!f.words || find_function(name))
+			continue;
+		f.name = copy(name, strlen(name));
+		f.entry = more(NULL, strlen(name) + 3);
+		sprintf((char *)f.entry, ".r%s", name);
+		f.stack = is_mentioned(name);
+		functions = more(functions, (nfunctions + 1) * sizeof *functions);
+		functions[nfunctions++] = f;
+	}
+	if (!nfunctions)
+		return;
+	for (n = 0; n < nlines; n = end) {
+		struct words w;
+
+		end = n + 1;
+		if (!split(lines[n], &w) || w.n != 1 || strcmp(w.word[0], ".thumb_func") != 0) {
+			calls_as_text(n, end);
+			continue;
+		}
+		if (!find_function_lines(n, &body, &end, name)
+		    || !read_function(body, end) || !ends_block(&code[ncode - 1])) {
+			calls_as_text(n, end);
+			continue;
+		}
+		settle();
+		stack_depth();
+		for (i = 0; i < ncode; i++) {
+			struct function *f;
+
+			if (code[i].kind != CALL || !(f = find_function(code[i].sym)))
+				continue;
+			if (call_drops(i, f->words) && code[i].sp != UNKNOWN_SP)
+				f->used = true;
+			else
+				f->stack = true;
+		}
+	}
+}
+
+/* Both entries of a function, or one. */
+static void write_entries(const struct function *f)
+{
+	int i;
+
+	if (f->stack) {
+		printf("%s:\n", f->name);
+		for (i = 0; i < f->words; i++)
+			printf(i ? "ldr %s, [sp, #%d]\n" : "ldr %s, [sp]\n", regnames[f->place[i]], 4 * i);
+	}
+	printf("%s:\n", f->entry);
+}
+
+/* The function that starts with .thumb_func in this line; gives the line
+ * after it. */
+static int function(int start)
+{
+	char name[256];
+	int body, end, n;
+	struct function *f;
+
+	if (!find_function_lines(start, &body, &end, name) || !read_function(body, end)
+	    || (f = find_function(name), !optimize(f))) {
 		write_lines(start, end);
 		return end;
 	}
-	write_lines(start, body);
+	if (f && f->used) {
+		write_lines(start, start + 1);
+		write_entries(f);
+	} else
+		write_lines(start, body);
 	for (n = 0; n < ncode; n++)
 		write_insn(&code[n]);
 	return end;
@@ -929,6 +1103,7 @@ int main(int argc, char **argv)
 	}
 	read_input(stdin);
 	find_mentioned();
+	find_arguments();
 	for (n = 0; n < nlines; ) {
 		struct words w;
 

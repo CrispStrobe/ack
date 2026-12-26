@@ -10,6 +10,12 @@ static unsigned bit(int r)
 	return r < 0 ? 0 : BIT(r);
 }
 
+/* A function in this file, with arguments in registers: args.c */
+static bool takes_registers(const struct insn *i)
+{
+	return i->sym && strncmp(i->sym, ".r_", 3) == 0;
+}
+
 /* def: what may change; kill: what certainly gets a new value. */
 void masks(struct insn *i)
 {
@@ -112,7 +118,7 @@ void masks(struct insn *i)
 	case CALLR:
 		i->use = m | BIT(SP);
 		if (i->kind == CALL && (!i->sym || i->sym[0] != '_'))
-			i->use |= 15;
+			i->use |= takes_registers(i) ? (unsigned)i->imm : 15;
 		i->def = 15 | BIT(6) | BIT(12) | BIT(LR) | FLAGS;
 		break;
 	case JUMP:
@@ -206,7 +212,7 @@ static int popped(const struct insn *c)
 	};
 	int i;
 
-	if (c->kind == CALLR || c->sym[0] == '_')
+	if (c->kind == CALLR || c->sym[0] == '_' || takes_registers(c))
 		return 0;
 	if (strcmp(c->sym, ".bls4") == 0)
 		return 12;
