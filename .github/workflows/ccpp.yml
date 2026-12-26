@@ -111,6 +111,8 @@ jobs:
     - name: Cortex-M bare-metal platforms
       run: |
         make plat/stm32f4/+all plat/microbit1/+all plat/stm32f1/+all plat/stm32f2/+all
+        make mach/thumb/+as mach/thumb/+top mach/thumb/+mcg
+        python3 tests/mach-thumb/run-tests.py . || test $? -eq 77
         python3 tests/cortex-m/test-vectors.py
         python3 tests/stm32f4/run-tests.py .
         python3 tests/microbit1/run-tests.py .

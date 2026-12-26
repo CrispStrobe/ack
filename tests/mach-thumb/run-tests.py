@@ -413,6 +413,26 @@ TOP_CASES = (
     ("carry", frame(0, 0, 0)
      + "adds r0, r0, r2\nmovs r6, #0\nadcs r1, r3\nadcs r1, r6\n" + LEAVE,
      "adds r0, r0, r2\nmovs r6, #0\nadcs r1, r3\nadcs r1, r6\nbx lr\n"),
+    # a test of one bit: it becomes the sign, and the mask is not needed
+    ("bit", frame(0, 0, 0)
+     + "movs r6, #8\nmovs r2, r0\nands r2, r6\nbeq 1f\nbl .yes\n1:\nbl .no\n"
+     ".ltorg\n.yes:\nmovs r0, #1\nbl .end\n.no:\nmovs r0, #0\n.end:\n" + LEAVE,
+     "lsls r2, r0, #28\nbpl .no\nmovs r0, #1\nbx lr\n.no:\nmovs r0, #0\nbx lr\n"),
+    # of the low bits
+    ("low-bits", frame(0, 0, 0)
+     + "movs r6, #7\nmovs r2, r0\nands r2, r6\nbeq 1f\nbl .yes\n1:\nbl .no\n"
+     ".ltorg\n.yes:\nmovs r0, #1\nbl .end\n.no:\nmovs r0, #0\n.end:\n" + LEAVE,
+     "lsls r2, r0, #29\nbeq .no\nmovs r0, #1\nbx lr\n.no:\nmovs r0, #0\nbx lr\n"),
+    # of other bits: without the copy
+    ("some-bits", frame(0, 0, 0)
+     + "movs r6, #5\nmovs r2, r0\nands r2, r6\nbeq 1f\nbl .yes\n1:\nbl .no\n"
+     ".ltorg\n.yes:\nmovs r0, #1\nbl .end\n.no:\nmovs r0, #0\n.end:\n" + LEAVE,
+     "movs r6, #5\ntst r0, r6\nbeq .no\nmovs r0, #1\nbx lr\n.no:\nmovs r0, #0\nbx lr\n"),
+    # the result is needed: nothing changes
+    ("bit-value", frame(0, 0, 0)
+     + "movs r6, #8\nands r0, r6\nbeq 1f\nbl .yes\n1:\nbl .end\n"
+     ".ltorg\n.yes:\nadds r0, r0, #1\n.end:\n" + LEAVE,
+     "movs r6, #8\nands r0, r6\nbeq .end\nadds r0, r0, #1\n.end:\nbx lr\n"),
     # a function with an instruction that is not known, and one of a person
     ("unknown", frame(0, 0, 0) + "dmb sy\nmov r0, r0\n" + LEAVE, None),
     ("by-hand", "movs r3, #1\nmov r0, r0\nbl .end\n.end:\nbx lr\n", None),
