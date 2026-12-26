@@ -106,6 +106,7 @@ def main():
         exe = temp / "printf-integer"
         command = cc + flags + [
             "-fno-builtin", "-DACKCONF_WANT_STDIO=1", "-DACKCONF_WANT_STDIO_FLOAT=0",
+            "-DACKCONF_WANT_STDIO_LONG_LONG=1",
             "-D_EM_LLSIZE=8", "-D_EM_WSIZE=4", "-D_EM_PSIZE=4", "-I" + str(include),
             str(harness), str(printf / "doprnt.c"), str(printf / "icompute.c"),
             "-o", str(exe),
