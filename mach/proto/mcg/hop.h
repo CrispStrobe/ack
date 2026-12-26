@@ -31,6 +31,7 @@ struct insel
 struct constraint
 {
     uint32_t attrs;
+    uint32_t second_attrs; /* the value is also needed in such a register */
 	bool preserved;
     struct vreg* equals_to;
 };
