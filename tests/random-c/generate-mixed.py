@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Write a random C program with conversions between all types of numbers,
-setjmp() and longjmp(), switches, nested loops and structs: generate-mixed.py SEED
+setjmp() and longjmp(), switches, nested loops and structs:
+generate-mixed.py SEED [32]. With 32 there is no long long in it.
 
 Nothing in it depends on what C leaves open. A number that becomes an integer
 fits in it. Sums and products of floating point numbers are exact, so that it
@@ -17,6 +18,9 @@ INTS = {
     "signed char": 8, "unsigned char": 8, "short": 16, "unsigned short": 16,
     "int": 32, "unsigned": 32, "long long": 64, "unsigned long long": 64,
 }
+SHORT = sys.argv[2:] == ["32"]
+if SHORT:
+    del INTS["long long"], INTS["unsigned long long"]
 TYPES = [*INTS, "float", "double"]
 EDGES = {
     8: ["0", "1", "127", "(-128)", "200"],
@@ -26,6 +30,8 @@ EDGES = {
          "(-9223372036854775807LL-1)", "0x8000000000000001ULL", "9007199254740993LL",
          "1152921573326323713LL"],
 }
+if SHORT:
+    EDGES[64] = EDGES[32]
 COMPARE = ["<", ">", "<=", ">=", "==", "!="]
 
 
@@ -83,6 +89,8 @@ def whole(s, depth):
     k = R.randrange(5)
     a = integer(s, depth)
     f = pick(["float", "double"])
+    if SHORT and k < 2:
+        k = 3
     if k == 0:
         return f"((long long)({f})((long long){a} >> 1))"
     if k == 1:
@@ -91,7 +99,7 @@ def whole(s, depth):
         return f"((unsigned)(double)(unsigned){a})"
     if k == 3:
         return f"((int)({f})((int){a} >> {pick([1, 8])}))"
-    return f"(({pick(['int', 'long long'])}){real(s, depth)})"
+    return f"(({pick(['int', 'int' if SHORT else 'long long'])}){real(s, depth)})"
 
 
 def value(s, t, depth=2):
@@ -144,7 +152,7 @@ class Function:
             return f"{p}{head} {{\n{body}{p}}}\n"
         if k == 9:
             cases = R.sample(range(-3, 9) if R.random() < .7 else range(0, 5000, 7), R.randrange(2, 6))
-            text = (f"{p}switch ({pick(['(int)', '(int)', '(long long)'])}{integer(s, 1)} & "
+            text = (f"{p}switch ({pick(['(int)', '(int)', '(unsigned)' if SHORT else '(long long)'])}{integer(s, 1)} & "
                     f"{pick([7, 7, 4095])}) {{\n")
             for c in cases:
                 text += f"{p}case {c}:\n{self.block(s, depth - 1, indent + 1, jump, 1)}"
@@ -187,7 +195,7 @@ class Function:
                 f"\treturn {value(s, result, 2)};\n}}\n\n")
 
 
-print("""#include <stdio.h>
+text = """#include <stdio.h>
 #include <setjmp.h>
 
 struct s { signed char a; short b; unsigned char c; int d; long long e; };
@@ -198,7 +206,10 @@ static void mix(long long x)
 	h = (h ^ (unsigned)(x >> 32)) * 16777619u + (h >> 13);
 }
 #define MIX(x) mix((long long)(x))
-""")
+"""
+if SHORT:
+    text = text.replace("	h = (h ^ (unsigned)(x >> 32)) * 16777619u + (h >> 13);\n", "").replace("long long", "int")
+print(text)
 functions = []
 for n in range(R.randrange(2, 5)):
     functions.append(Function(n, list(functions)))

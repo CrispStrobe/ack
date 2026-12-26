@@ -11,7 +11,7 @@ tests/random-c/generate64.py writes programs with long long for the targets that
 have it, and tests/random-c/generate-calls.py programs that call functions with
 many kinds of arguments; they are compared with the host's gcc, and so are those
 of tests/random-c/generate-mixed.py: conversions between all types of numbers,
-setjmp() and longjmp(), switches and structs, for the targets with long long.
+setjmp() and longjmp(), switches and structs, without long long for the targets that do not have it.
 Each is built at every level in --levels. The reference is built twice, at -O0 and
 -O2; a program on which the two differ is not used. Programs that fail are kept
 in --output, with the command to repeat them. A seed always gives the same
@@ -54,6 +54,7 @@ KINDS = [
     ("c64", "generate64.py", GCC64, LONG_LONG),
     ("calls", "generate-calls.py", GCC64, tuple(p for p in RUNNERS if p not in AVR)),
     ("mixed", "generate-mixed.py", GCC64, (*LONG_LONG, *BOARDS)),
+    ("mixed32", "generate-mixed.py", GCC64, ("linuxmips", "linuxppc")),
     ("avr", "generate.py", AVR_GCC, AVR),
 ]
 
@@ -147,7 +148,7 @@ class Tester:
             directory = self.output / f"{seed}-{name}"
             shutil.rmtree(directory, ignore_errors=True)
             directory.mkdir(parents=True)
-            status, text = run([sys.executable, SOURCE / generator, seed], 30)
+            status, text = run([sys.executable, SOURCE / generator, seed, *(["32"] if name == "mixed32" else [])], 30)
             if status != 0:
                 raise RuntimeError(f"{generator} {seed} failed: {text.decode()[-600:]}")
             (directory / "program.c").write_bytes(text)
