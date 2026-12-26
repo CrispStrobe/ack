@@ -6,7 +6,7 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
-## Unreleased
+## v0.1.0-rc.9
 
 Wrong code in v0.1.0-rc.8 that is fixed:
 
@@ -22,6 +22,11 @@ Wrong code in v0.1.0-rc.8 that is fixed:
 - PowerPC at `-O3` and higher: a function could get a `float` in place of a
   `double`.
 - The constant `-(-2147483647 - 1)` had the wrong sign as a `long long`.
+
+Also new: Cortex-M code passes arguments in registers for calls within a file.
+
+See the [release notes](doc/RELEASE-NOTES-0.1.0-rc.9.md) for package verification
+and scope.
 
 ## v0.1.0-rc.8
 
