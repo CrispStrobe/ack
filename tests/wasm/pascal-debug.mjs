@@ -173,14 +173,21 @@ async function qualifyFrameLocals(native, interpreter, nativeOptions, instructio
     assert.deepEqual(again.lineStop, initialStop);
     assert.deepEqual(await replay.readLocal(again.lineStop, 'first'), named.initial[0]);
 
-    const finished = await replay.run({after: stops.assigned.events, step: 'into'});
+    replay.cancel();
+    await assert.rejects(replay.readLocal(again.lineStop, 'first'), {name: 'AbortError', code: 'ABORTED'});
+    await assert.rejects(replay.run(initialRequest), {name: 'AbortError', code: 'ABORTED'});
+    const fresh = await openPascalDebugReplay(session);
+    await assert.rejects(fresh.readLocal(again.lineStop, 'first'), {code: 'INVALID_DEBUG_STOP'});
+    const restarted = await fresh.run(initialRequest);
+    assert.deepEqual(restarted.lineStop, initialStop);
+    const finished = await fresh.run({after: stops.assigned.events, step: 'into'});
     assert.equal(finished.lineStop, null);
     assert.equal(finished.exitCode, 0);
     const stdout = Buffer.from(finished.stdout).toString();
     assert.equal(stdout, small ? '251\n' : '16909053\n');
     assert.equal(execFileSync(interpreter, [output], nativeOptions).toString(), stdout);
     return {request, map, nativeArgs, stops, named, compactEmSha256: sha(debugSymbols.compactEm),
-        stdout, exitCode: 0, interruptedReplay: 'ABORTED'};
+        stdout, exitCode: 0, interruptedReplay: 'ABORTED', cancelledSession: 'ABORTED'};
 }
 
 const cwd = await mkdtemp(join(tmpdir(), 'ack-pascal-debug-'));

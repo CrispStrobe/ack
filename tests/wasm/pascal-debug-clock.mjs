@@ -14,6 +14,16 @@ const source = [
     'end.'
 ].join('\n') + '\n';
 
+async function expectFailure(pending, code) {
+    try {
+        await pending;
+    } catch (error) {
+        if (error.code !== code || (code === 'ABORTED' && error.name !== 'AbortError')) throw error;
+        return;
+    }
+    throw new Error('Expected Pascal replay to reject with ' + code);
+}
+
 export async function qualifyPascalClock(baseURL, verifyNative = () => {}) {
     const {createCompiler} = await import(new URL('ack.mjs', baseURL));
     const {createEmRunner} = await import(new URL('em.mjs', baseURL));
@@ -28,10 +38,31 @@ export async function qualifyPascalClock(baseURL, verifyNative = () => {}) {
         const map = await makePascalDebugMap(request, artifact, {inspect});
         const cases = [];
         for (const [clockMs, expected] of [[0, 0], [2147484000, -2147483296]]) {
-            const replay = await openPascalDebugReplay({
-                runner, request, artifact, map, debugSymbols, instructionLimit: 100000, clockMs
-            });
+            const session = {runner, request, artifact, map, debugSymbols, instructionLimit: 100000, clockMs};
+            const previous = await openPascalDebugReplay(session);
+            const {lineStop: paused} = await previous.run({breakpoints: [inspect]});
+            const operation = new AbortController();
+            if (clockMs === 0) {
+                previous.cancel();
+            } else {
+                // Both signals must reach the same in-flight symbol read.
+                await expectFailure(previous.readLocal(paused, 'observed', {
+                    signal: operation.signal, onProgress: () => previous.cancel()
+                }), 'ABORTED');
+                if (operation.signal.aborted) throw new Error('Session aborted the caller’s signal');
+            }
+            previous.cancel();
+            await expectFailure(previous.run({after: paused.events}), 'ABORTED');
+            await expectFailure(previous.readLocal(paused, 'observed'), 'ABORTED');
+            await expectFailure(previous.readParameter(paused, 'sample'), 'ABORTED');
+
+            const replay = await openPascalDebugReplay(session);
+            await expectFailure(replay.readLocal(paused, 'observed'), 'INVALID_DEBUG_STOP');
             const {lineStop} = await replay.run({breakpoints: [inspect]});
+            if (lineStop?.events !== paused.events || lineStop.nextPC !== paused.nextPC ||
+                lineStop.instructionsExecuted !== paused.instructionsExecuted || lineStop.frame !== paused.frame) {
+                throw new Error('Fresh session did not reach the same Pascal stop');
+            }
             if (lineStop?.file !== file || lineStop.line !== inspect.line) {
                 throw new Error('Pascal clock fixture did not stop at the inspected line');
             }
@@ -45,7 +76,8 @@ export async function qualifyPascalClock(baseURL, verifyNative = () => {}) {
                     JSON.stringify({local, parameter, stdout, exitCode: result.exitCode}));
             }
             await verifyNative(artifact, clockMs, stdout);
-            cases.push({clockMs, lineStop, local, parameter, stdout});
+            cases.push({clockMs, lineStop, local, parameter, stdout,
+                cancelledDuring: clockMs === 0 ? 'pause' : 'readLocal'});
         }
         return {imageSha256: debugSymbols.imageSha256, cases};
     } finally {

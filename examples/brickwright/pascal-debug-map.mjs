@@ -167,7 +167,30 @@ export async function openPascalDebugReplay({runner, request, artifact, map, ins
     const word = wordBytes(actual.options.target);
     const runInputs = {artifact: image, instructionLimit, ...(clockMs === undefined ? {} : {clockMs})};
     const stops = new WeakMap();
+    // A stop ends its worker. Keep cancellation on the replay so it also
+    // applies between workers and never disposes the caller's shared runner.
+    const session = new AbortController();
+    const checkActive = () => {
+        if (session.signal.aborted) {
+            throw Object.assign(failure('ABORTED', 'Pascal replay cancelled'), {name: 'AbortError'});
+        }
+    };
+    const execute = async (lineStop, options) => {
+        checkActive();
+        let signal = session.signal;
+        if (options?.signal != null) {
+            try {
+                signal = AbortSignal.any([signal, options.signal]);
+            } catch {
+                throw failure('INVALID_REQUEST', 'signal must be an AbortSignal');
+            }
+        }
+        const result = await runner.run({...runInputs, lineStop}, {...options, signal});
+        checkActive();
+        return result;
+    };
     const readSymbol = async (stop, name, options, parameter) => {
+        checkActive();
         const original = stops.get(stop);
         if (!original) throw failure('INVALID_DEBUG_STOP', 'Use a line stop from this Pascal replay');
         const scope = procedures.find(({startPC, endPC}) => startPC <= original.nextPC && original.nextPC < endPC);
@@ -177,10 +200,10 @@ export async function openPascalDebugReplay({runner, request, artifact, map, ins
             failure('UNKNOWN_DEBUG_LOCAL', 'The current procedure has no supported local by that name');
         const {file, line, events, frame, nextPC, instructionsExecuted} = original;
         const window = {offset: symbol.offset, length: word};
-        const match = await runner.run({...runInputs, lineStop: {
+        const match = await execute({
             after: events - 1, breakpoints: [file ? {file, line} : line],
             ...(parameter ? {arguments: {...window, extent: scope.parameterBytes}} : {locals: window})
-        }}, options);
+        }, options);
         const reached = match.lineStop;
         const bytes = parameter ? reached?.arguments : reached?.locals;
         if (!reached || reached.events !== events || reached.frame !== frame || reached.nextPC !== nextPC ||
@@ -195,8 +218,11 @@ export async function openPascalDebugReplay({runner, request, artifact, map, ins
     };
     return {
         spans,
+        cancel() {
+            session.abort();
+        },
         async run(lineStop, options) {
-            const result = await runner.run({...runInputs, lineStop}, options);
+            const result = await execute(lineStop, options);
             if (procedures && result.lineStop) stops.set(result.lineStop, {...result.lineStop});
             return result;
         },
