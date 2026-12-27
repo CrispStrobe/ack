@@ -135,6 +135,12 @@ the cw-board serial stream through EOT, final RAM digest and cycle
 count. The test exercises the unbundled modules and machine handoff.
 It does not drive the editor UI or test a physical board.
 
+The [published compiler](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-dca0891d101e7bb0589fc38d6d3f12b7b28d75c5)
+at `dca0891d1` includes the startup correction. See the [release and
+installation results](../../../doc/audit/2026-12-27/eater-release.json)
+for the native builds, the browser replay and the installed package in
+[CrispWright #3053](https://github.com/CrispStrobe/crispwright/pull/3053).
+
 ### Replay the rc.9 experiment
 
 The [December report](../../../doc/audit/2026-12-27/eater-code.json)

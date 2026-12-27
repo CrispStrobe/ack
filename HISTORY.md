@@ -10,6 +10,25 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Eater compiler released and installed in CrispWright (T-6502-Code)
+
+[Run 52077247510](https://github.com/CrispStrobe/ack/actions/runs/52077247510)
+published the [Wasm compiler at dca0891d1](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-dca0891d101e7bb0589fc38d6d3f12b7b28d75c5).
+All 15 release assets matched the tested artifact. The release job
+matched the native SDK on C cleanup and Pascal 48 at both optimization
+levels and booted each ROM twice on Py65. A separate Linux build from
+the same Git tree produced 16 ROMs matching the local reference.
+
+[CrispWright #3053](https://github.com/CrispStrobe/crispwright/pull/3053)
+merged as `6ee2777928` after eight selected checks passed. The importer
+verified 168 files and both circuit manifests now reference the release.
+The [replay report](doc/audit/2026-12-27/eater-release.json) records
+the extracted and installed compiler comparison on cw-board `50cba17b`.
+All five Node and Chromium builds matched native ROMs. Browser serial
+output, RAM and cycles matched cw-board. The debugger paused after the
+C exit handler printed. The release importer rejects a test-only runtime
+even if its checksums match.
+
 ## 2026-12-27 — Eater ROM execution in the Wasm release job (T-6502-Code)
 
 `4a3344c30` added [Eater execution](tests/wasm/eater65c02.mjs) to the
