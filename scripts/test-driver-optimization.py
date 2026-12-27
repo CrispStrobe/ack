@@ -64,10 +64,17 @@ def check_model(staging, model, work):
         ("named", ["-Oopt"], True),
         ("last-one", ["-O0", "-O1"], True),
     ]
+    # Exercise SDK paths in equivalent builds so that the byte comparison
+    # covers include flags, conditional startup files and ordinary libraries.
+    aliases = {"zero": "SDK copy", "one": "SDK (copy)"}
     for name, flags, optimized in cases:
+        root = staging
+        if os.name == "posix" and name in aliases:
+            root = work / aliases[name]
+            root.symlink_to(staging, target_is_directory=True)
         image = work / (name + ".out")
-        result = subprocess.run([ack, "-v", "-m" + model, *flags, "-.c", *sources, "-o", image],
-                                cwd=work, env=env, capture_output=True, check=True, timeout=30)
+        result = subprocess.run([root / "bin/ack", "-v", "-m" + model, *flags, "-.c", *sources, "-o", image],
+                                cwd=work, env=dict(env, ACKDIR=str(root)), capture_output=True, check=True, timeout=30)
         stages = [line.split()[0] for line in (result.stdout + result.stderr).splitlines() if line.split()]
         if stages.count(b"opt") != (2 if optimized else 0) or b"asld" not in stages or b"ego" in stages:
             raise ValueError(f"{model} {name}: unexpected driver stages {stages}")

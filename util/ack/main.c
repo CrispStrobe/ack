@@ -12,6 +12,7 @@
 #include <unistd.h>
 #include "ack.h"
 #include "list.h"
+#include "grows.h"
 #include "trans.h"
 #include <local.h>
 #include "data.h"
@@ -187,6 +188,24 @@ static char* getsuffix(void)
 	return orig_suffix;
 }
 
+/* The descriptor reader opens files with the literal em_dir. Its {EM}
+ * variable also passes through mapflag, conditional and argument scans.
+ * Quote only the path, leaving separators in the descriptor effective. */
+static char* descriptor_path(const char* path)
+{
+	growstring result;
+
+	gr_init(&result);
+	for (; *path; path++)
+	{
+		if (strchr(" \t\\()*<>", *path))
+			gr_add(&result, BSLASH);
+		gr_add(&result, *path);
+	}
+	gr_add(&result, 0);
+	return gr_final(&result);
+}
+
 static void varinit(void)
 {
 	/* initialize the string variables */
@@ -203,7 +222,7 @@ static void varinit(void)
 				*separator = '/';
 #endif
 	}
-	setsvar(keeps(HOME), em_dir);
+	setsvar(keeps(HOME), descriptor_path(em_dir));
 	setpvar(keeps(SRC), srcvar);
 	setpvar(keeps(SUFFIX), getsuffix);
 }

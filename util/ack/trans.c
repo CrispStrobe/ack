@@ -416,11 +416,12 @@ static growstring scanexpr(const char* line)
 		/* A backslash escapes the next character. */
 		if (token_r == BSLASH)
 		{
-			if (state == TEXT || state == FTAIL)
-			{
-				/* Keep BSLASH for later scans. */
+			/* Keep the escape with its character, even when the
+			 * conditional tail is subsequently discarded. */
+			if (state == TEXT)
 				gr_add(&result, token);
-			}
+			else if (state == FTAIL)
+				gr_add(&tailval, token);
 			escaped = YES;
 			continue;
 		}
