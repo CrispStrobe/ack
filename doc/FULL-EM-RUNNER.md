@@ -81,6 +81,59 @@ can cancel a paused session while keeping the runner available for a new
 one. The standalone runner exposes per-run cancellation through the
 `signal` option. Use `dispose()` only when finished with the runner.
 
+### Replay Pascal with a native interpreter
+
+For trusted, single-process EM22 or EM44 images on a POSIX host, Node
+can run the [native adapter](../examples/brickwright/native-em-runner.mjs)
+from this checkout. Use a current `em_int` with line stops, argument
+inspection and fixed clock support. The adapter starts a new process in
+a private temporary directory for each operation. **The guest still has
+host filesystem access.** The adapter rejects nonempty input file maps
+and discards guest-created files when the operation ends.
+
+From the checkout root, use the compile request, artifact and map from
+the [Pascal example](WASM.md#replay-pascal-source-stops-with-a-build-bound-map).
+Include `debugSymbols` from that same build when inspecting named values.
+
+```js
+import {createNativeEmRunner} from './examples/brickwright/native-em-runner.mjs';
+import {openPascalDebugReplay} from './examples/brickwright/pascal-debug-map.mjs';
+
+const runner = createNativeEmRunner(process.env.ACKDIR + '/lib/ack/em_int');
+try {
+  const replay = await openPascalDebugReplay({
+    runner, request, artifact, map, instructionLimit: 100000, clockMs: 0
+  });
+  const result = await replay.run({breakpoints: [replay.spans.entry]});
+  console.log(result.lineStop);
+  replay.cancel();
+} finally {
+  runner.dispose();
+}
+```
+
+Cancelling a pause invalidates that replay. To restart, open a fresh
+replay on the same runner before disposing it. When cancelling an active
+operation, await its rejection before starting another run. The adapter
+waits for the child process and pipes to close and removes the temporary
+directory before accepting new work.
+
+Both adapters use `normalizeEmRequest` from `wasm/em.mjs` to validate and
+copy the image, input, arguments and stop options. The native adapter
+uses finite stdin followed by EOF and counts stdout and stderr together.
+It reserves up to 2 KiB for native stop diagnostics and removes those
+diagnostics from the guest streams only on `SIGXCPU`. It supports a wall
+deadline through `timeoutMs` and an independent EM instruction budget.
+
+To compare the [native and Wasm sessions](audit/2026-12-27/native-replay.json),
+point `ACK_WASM_DIR` at an extracted SDK containing the cancellable replay
+helper. The test compiles Pascal with that SDK and runs the linked images
+through both interpreters.
+
+```sh
+node tests/external-em/native-replay.mjs "$ACK_WASM_DIR" "$ACKDIR/lib/ack/em_int"
+```
+
 ### Fixed guest wall clock
 
 Pass `-T<milliseconds>` to the native interpreter or `clockMs` in a Wasm

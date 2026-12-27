@@ -56,6 +56,7 @@ For a browser or Node application, start with the
 provides separate runners for selected output formats. To step through
 unoptimized Pascal, inspect values and cancel a paused session, see the
 [EM22 and EM44 replay guide](doc/WASM.md#replay-pascal-source-stops-with-a-build-bound-map).
+Node can also [debug trusted programs with native `em_int`](doc/FULL-EM-RUNNER.md#replay-pascal-with-a-native-interpreter).
 
 ## What can I target?
 

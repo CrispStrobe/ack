@@ -1,0 +1,171 @@
+{
+  "host": "darwin-arm64",
+  "node": "v26.4.0",
+  "manifestSha256": "5ff624eb6a58681d1eb3777cda665e3d064580220901b2302522e29642ad5002",
+  "nativeRunnerSha256": "459bb8441c0c2865f2173f536892307f460add017ec4a08759c50062f92e0d89",
+  "models": {
+    "em22": {
+      "imageSha256": "fd4c69eea4cf8fd89a2dd05fe16fdc362dd89949bec618f57d33b6f16c19e94a",
+      "lineStop": {
+        "events": 3,
+        "instructionsExecuted": 110,
+        "line": 10,
+        "frame": 65492,
+        "nextPC": 52,
+        "file": "parameters.p"
+      },
+      "number": {
+        "name": "number",
+        "type": "int16",
+        "value": -7
+      },
+      "inner": {
+        "name": "number",
+        "type": "int16",
+        "value": -9
+      },
+      "stepOut": {
+        "events": 9,
+        "instructionsExecuted": 629,
+        "line": 16,
+        "frame": 65514,
+        "nextPC": 139,
+        "file": "parameters.p"
+      },
+      "shortBudgetPC": 50,
+      "stdout": "323\n323\n"
+    },
+    "em44": {
+      "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+      "lineStop": {
+        "events": 3,
+        "instructionsExecuted": 110,
+        "line": 10,
+        "frame": 2147483568,
+        "nextPC": 52,
+        "file": "parameters.p"
+      },
+      "number": {
+        "name": "number",
+        "type": "int32",
+        "value": -7
+      },
+      "inner": {
+        "name": "number",
+        "type": "int32",
+        "value": -9
+      },
+      "stepOut": {
+        "events": 9,
+        "instructionsExecuted": 629,
+        "line": 16,
+        "frame": 2147483608,
+        "nextPC": 139,
+        "file": "parameters.p"
+      },
+      "shortBudgetPC": 50,
+      "stdout": "323\n323\n"
+    }
+  },
+  "clock": {
+    "imageSha256": "292b3b52f5fa02665bb8d8558fcbb1bb99d55525a7073393f88837f84637a4a7",
+    "cases": [
+      {
+        "clockMs": 0,
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 145,
+          "line": 7,
+          "frame": 2147483580,
+          "nextPC": 15,
+          "file": "tick.p"
+        },
+        "local": {
+          "name": "observed",
+          "type": "int32",
+          "value": 0
+        },
+        "parameter": {
+          "name": "sample",
+          "type": "int32",
+          "value": 0
+        },
+        "stdout": "0\n",
+        "cancelledDuring": "pause"
+      },
+      {
+        "clockMs": 2147484000,
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 150,
+          "line": 7,
+          "frame": 2147483580,
+          "nextPC": 15,
+          "file": "tick.p"
+        },
+        "local": {
+          "name": "observed",
+          "type": "int32",
+          "value": -2147483296
+        },
+        "parameter": {
+          "name": "sample",
+          "type": "int32",
+          "value": -2147483296
+        },
+        "stdout": "-2147483296\n",
+        "cancelledDuring": "readLocal"
+      }
+    ]
+  },
+  "console": {
+    "imageSha256": "a81532fcea5ca9958c21412bbdb2fba33083af916e54d64a40a63c6b6a6fd364",
+    "inputExit": 0,
+    "eofExit": 4,
+    "cancellation": "ABORTED",
+    "deadline": "TIMEOUT"
+  },
+  "revision": "122d75dfc6e64a7f00640b108f2d2dedbc411eab",
+  "scope": "Local SDK with existing Wasm compiler stages and rebuilt interpreters. Node drove both workers and the native POSIX child process on macOS 26.2.",
+  "command": "node tests/external-em/native-replay.mjs \"$ACK_WASM_DIR\" \"$ACKDIR/lib/ack/em_int\"",
+  "packageSource": {
+    "baseManifestSha256": "42a4ba3ef12b632c840bc08c2f99b9ac31d9339059883d356071fe07a6a59c28",
+    "changedPaths": [
+      "ack.mjs",
+      "em-runtime.mjs",
+      "em.mjs",
+      "pascal-debug-map.mjs",
+      "runtime.mjs",
+      "stage-em-int.mjs",
+      "stage-em-int.wasm"
+    ],
+    "dirty": true,
+    "localAssets": {
+      "ack.mjs": "87497daed4cd6d23003a0931978d146ec8ef03e482c2e8edae3ffc5205f03cd5",
+      "em-runtime.mjs": "c0648e180e7cc2cd96bf2a959920c1439dd2da45ab557d21d12bb295da544ba9",
+      "em.mjs": "9545ff9815e7bf15743679dfe83624ee3f5d795fe4b8ef578650080610711161",
+      "pascal-debug-map.mjs": "ba940c1adf76955f635e48907fc14b310864fad12f720498821aa84e21edfd9b",
+      "runtime.mjs": "d8513ba8d23d28a183d5d68e3ed90433ae69c9c746293325cdec719489984293",
+      "stage-em-int.mjs": "3a0d3dac6618fc58f6568f065ff1fbb83dea0de5a4772e70562b3f969b00e7d1",
+      "stage-em-int.wasm": "b05a612232d9f89019cf6e6a4baacca63ddc761c04ea22e38d2f092855a5ce4d"
+    },
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "dca0891d101e7bb0589fc38d6d3f12b7b28d75c5",
+    "sourceFileCount": 11787,
+    "sourceTreeSha256": "95234edefdb41f66fc25378a10be0499d6a42e8178463c29b454d808f42d26bf"
+  },
+  "interpreterBuildRevision": "45a37ec03a71b53a276dccbc128673e62829cc1e",
+  "nativeAdapterSha256": "8a10e140f9df5694155ccdf67bedf685b5c1ec609898d579e607c3d51e3a6b97",
+  "controls": {
+    "pausedSession": "ABORTED",
+    "oldStopInFreshReplay": "INVALID_DEBUG_STOP",
+    "quietStopOutputLimitBytes": 1,
+    "missingExecutable": "ENOENT",
+    "version4": "UNSUPPORTED_IMAGE_VERSION",
+    "files": "UNSUPPORTED_OPTION",
+    "concurrentRun": "BUSY",
+    "outputOverflow": "OUTPUT_LIMIT",
+    "afterDispose": "DISPOSED"
+  },
+  "previousRunnerZipSha256": "905982f7f27c2ac2b353f66243b72bc6b323f15580491d4be092c9893a934834"
+}

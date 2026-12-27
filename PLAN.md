@@ -114,10 +114,11 @@ controls and receipts. Claim one target or profile at a time.
   Inventory existing deadline, quota, clock and file adapters. Bind
   profile/image/runtime/session negotiation to the same fixtures, then
   verify blocked I/O termination and bounded file, terminal and clock
-  operations across native and packaged Node/Chromium. Test paused
-  cancellation and recovery in a native session adapter and repeat the
-  Pascal checks on a published package, including EM22 in Chromium.
-  Keep compact EMVM separately bounded.
+  operations across native and packaged Node/Chromium. Repeat the
+  [native replay checks](tests/external-em/native-replay.mjs) on Linux,
+  define the guest file contract and qualify Pascal cancellation on a
+  published SDK, including EM22 in Chromium. Keep compact EMVM
+  separately bounded.
 - [ ] **SC02-Windows — Port the remaining native Windows services.**
   Implement the selected full-runner file/process/deadline adapter and run
   the same quota, EOF and termination fixtures on Windows.

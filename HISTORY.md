@@ -10,6 +10,25 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Native Pascal replay sessions (SC02/SC06)
+
+At `122d75dfc`, the [Node adapter](doc/FULL-EM-RUNNER.md#replay-pascal-with-a-native-interpreter)
+runs trusted EM22 and EM44 images in a fresh native process for each
+replay. On Apple Silicon, [both interpreters](doc/audit/2026-12-27/native-replay.json)
+reached the first breakpoint after 110 instructions, read parameters
+−7 and −9, stepped out and printed 323 twice. They rejected a cancelled
+session and its stale stop, then recovered in a fresh session. The EM44
+clock fixture matched at both fixed instants, including cancellation
+during a local read.
+
+A one-byte output limit initially rejected a silent native breakpoint.
+The adapter now separates stop diagnostics from guest stderr. Binary
+input, EOF, a spinning guest, cancellation, timeout, disposal and
+temporary-directory cleanup passed locally. The Wasm request suite passed
+59 checks. Deriving the standalone runner from the published `dca0891d1`
+SDK reproduced its previous ZIP byte for byte. The session comparison
+used the local SDK and previously rebuilt interpreters.
+
 ## 2026-12-27 — Pascal replay cancellation (SC02/SC06)
 
 At `def65ee13`, the [Pascal helper](doc/WASM.md#replay-pascal-source-stops-with-a-build-bound-map)

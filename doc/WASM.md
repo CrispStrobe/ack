@@ -407,6 +407,10 @@ caller, nested procedure, included body, C provider, cancellation, and native
 image bytes. The map refuses stale files, provider selections, build options,
 and images before starting the runner.
 
+For trusted local images, the [native POSIX adapter](FULL-EM-RUNNER.md#replay-pascal-with-a-native-interpreter)
+can supply `runner` in Node. It uses the same breakpoint and inspection
+requests as the worker.
+
 Call `replay.cancel()` when the user ends a debug session, including
 while paused. A source stop has already ended its worker. Cancellation
 prevents a later step or inspection from starting another one. It also
