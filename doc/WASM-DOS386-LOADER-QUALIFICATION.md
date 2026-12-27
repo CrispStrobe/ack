@@ -76,6 +76,27 @@ Full floating-point qualification has a separate x87 gate. Brickwright's
 [later execution record](https://github.com/CrispStrobe/brickwright/blob/91a2907b31357247246d9c0e410893147fdd7e9b/docs/ACK-EXECUTION-QUALIFICATION.md)
 records integer and text Fortran success, incorrect floating-point output
 on the earlier 386 path, and the x87 guard. The original loader regression
-covers protected-mode stack relocation and guest return. A new
-source-bound acceptance run must verify the intended profile and actual
-guest results.
+covers protected-mode stack relocation and guest return.
+
+## Floating-point execution
+
+To run a DOS386 executable, the loader needs a 32-bit DPMI host. A
+program using x87 instructions also needs a working floating-point unit.
+Even the [integer rectangle](../tests/wasm/dos-x87/rectangle.8) reaches
+x87 instructions in the Algol runtime.
+
+The [replay guide](../tests/wasm/dos-x87/README.md) runs freshly built
+native ACK programs on FreeDOS with CWSDPMI. QEMU's Pentium model
+executes the rectangle, the 18-check Algol runtime program and BASIC's
+fractional `FOR` loops. The guarded cw-board 386 reports a missing x87
+for each of the same programs. The probe already found a 32-bit DPMI
+host, and the launcher has no child status when the guard fires.
+Keep the guard enabled. A return to the prompt alone cannot verify the
+arithmetic.
+
+Two assembly controls check both machines with identical console output
+and different child statuses. Separate QEMU boots without CWSDPMI check
+the loader's own error and the earlier probe refusal. See the
+[raw DOS files and image hashes](audit/2026-12-27/dos-x87.json) for the
+exact observations. The historical #128 package above retains its own
+test scope.

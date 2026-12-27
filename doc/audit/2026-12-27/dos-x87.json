@@ -1,0 +1,223 @@
+{
+  "date": "2026-12-27",
+  "compilerSource": "2df706b8a8bbdc1f8f548d7b5bd88d622214424b",
+  "harness": "ae6c498d1e8cda3f8796fefcc3c6d5382c7743c0",
+  "buildHost": "Linux x86_64, GCC 13.3.0",
+  "driverSha256": "f2de42a99344446f0971e0126c0b2cbfdfdfb3a0dc85e9a9d4ef34a238953dc7",
+  "stubSha256": "0c865f5c65aff4e683c0bba1c410f9c679fd2a8081e60b88ea01a8fb929a5724",
+  "guestHost": "macOS arm64, Node 26.4.0",
+  "brickwright": "0f350d79e6bc0f9756b8520a980404a75f9f3ece",
+  "cwBoard": "5d479028886f67c7c046ef72abac71b9966be921",
+  "qemu": "QEMU emulator version 11.0.2",
+  "inputs": {
+    "floppy": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+    "extender": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+    "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+    "vga": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1",
+    "runner": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+    "probe": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+    "fat": "c0336dcb31accc10e3fdab39e499d8021aacc54d7ed4b5856d6c851d4aba2f18",
+    "cpu": "b42637cb9689906f0fba9518edbab543c3f0c96242cbd1dc3bf4c9e58fe92544"
+  },
+  "cases": [
+    {
+      "name": "zero",
+      "image": "b3a2cae9b094b2767d5f03b27af09c9c65a3cb1871fffa6d3768ddb23a4f7ee4",
+      "disk": "dc10717d9c08f03f7809abf3ed649153e7d00b25cfef36c4d30840e816bf08a6",
+      "qemu": {
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "STDOUT.TXT": "4f4b200d0a",
+        "STDERR.TXT": "",
+        "RESULT.BIN": "0000"
+      },
+      "board": {
+        "guard": null,
+        "files": {
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "STDOUT.TXT": "4f4b200d0a",
+          "STDERR.TXT": "",
+          "RESULT.BIN": "0000"
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "one",
+      "image": "728e4b850f6f6f66a5a06fb2b80cd056172ac24ec8ad7f029d1b829b590fe025",
+      "disk": "a835d9204ea39dfaa8eb35f88973c7c30aec4b2c15f6a9c5d3fa4bfe2a2d3b19",
+      "qemu": {
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "STDOUT.TXT": "4f4b200d0a",
+        "STDERR.TXT": "",
+        "RESULT.BIN": "0100"
+      },
+      "board": {
+        "guard": null,
+        "files": {
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "STDOUT.TXT": "4f4b200d0a",
+          "STDERR.TXT": "",
+          "RESULT.BIN": "0100"
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "area0",
+      "image": "f144e9059f2b50c4432ebaccb7686418b12f7287f7b5841a0416c93e77112a34",
+      "disk": "091daab370553322b3127158d71ee573c04cecc3da8f05256fb1c7ae24331964",
+      "qemu": {
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "STDOUT.TXT": "5354415254494e47202e2e2e0d0a34320d0a0d0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0d0a",
+        "STDERR.TXT": "",
+        "RESULT.BIN": "0000"
+      },
+      "board": {
+        "guard": "This 386 machine has no x87 floating-point coprocessor",
+        "files": {
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "STDOUT.TXT": "",
+          "STDERR.TXT": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "algol0",
+      "image": "7a7b3ce2f2a5ea42fae3fc70dfc76037c6e7786f8f75ceb9f1a9ecb7221ae7b7",
+      "disk": "d70f17c96d6decbb192fb607d11f665fdc3e6165139953b945ab35dd43bcb488",
+      "qemu": {
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "STDOUT.TXT": "5354415254494e47202e2e2e0d0a416c676f6c2036382072756e74696d653a20313820636865636b732c2030206661696c757265730d0a0d0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0d0a",
+        "STDERR.TXT": "",
+        "RESULT.BIN": "0000"
+      },
+      "board": {
+        "guard": "This 386 machine has no x87 floating-point coprocessor",
+        "files": {
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "STDOUT.TXT": "",
+          "STDERR.TXT": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "basic0",
+      "image": "4d781b62fd6b6cacf01d86d04e8d5967917774c8c236e16bc95b4fae90cf84a3",
+      "disk": "8303dba15426973a9ba7850c5c71424f07047401a644cf5a0bc5160b974e57ad",
+      "qemu": {
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "STDOUT.TXT": "41434b20666c6f6174696e6720464f52206f6b0d0a",
+        "STDERR.TXT": "",
+        "RESULT.BIN": "0000"
+      },
+      "board": {
+        "guard": "This 386 machine has no x87 floating-point coprocessor",
+        "files": {
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "STDOUT.TXT": "",
+          "STDERR.TXT": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "area1",
+      "image": "f144e9059f2b50c4432ebaccb7686418b12f7287f7b5841a0416c93e77112a34",
+      "disk": "05122bc9cd48a59641146e900f9db482c90e84ba03a342f1d4dcf8343540d699",
+      "qemu": {
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "STDOUT.TXT": "5354415254494e47202e2e2e0d0a34320d0a0d0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0d0a",
+        "STDERR.TXT": "",
+        "RESULT.BIN": "0000"
+      },
+      "board": {
+        "guard": "This 386 machine has no x87 floating-point coprocessor",
+        "files": {
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "STDOUT.TXT": "",
+          "STDERR.TXT": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "algol1",
+      "image": "7a7b3ce2f2a5ea42fae3fc70dfc76037c6e7786f8f75ceb9f1a9ecb7221ae7b7",
+      "disk": "c48aeadcf92da38606fddcd469669ff0c9f4e876a4548921d7d6228a296f7f6d",
+      "qemu": {
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "STDOUT.TXT": "5354415254494e47202e2e2e0d0a416c676f6c2036382072756e74696d653a20313820636865636b732c2030206661696c757265730d0a0d0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0d0a",
+        "STDERR.TXT": "",
+        "RESULT.BIN": "0000"
+      },
+      "board": {
+        "guard": "This 386 machine has no x87 floating-point coprocessor",
+        "files": {
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "STDOUT.TXT": "",
+          "STDERR.TXT": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "basic1",
+      "image": "4d781b62fd6b6cacf01d86d04e8d5967917774c8c236e16bc95b4fae90cf84a3",
+      "disk": "8c327b3aca0db2947a6d678823d926dabf0d97c736a3748c2ce2848ca4e3e175",
+      "qemu": {
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "STDOUT.TXT": "41434b20666c6f6174696e6720464f52206f6b0d0a",
+        "STDERR.TXT": "",
+        "RESULT.BIN": "0000"
+      },
+      "board": {
+        "guard": "This 386 machine has no x87 floating-point coprocessor",
+        "files": {
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "STDOUT.TXT": "",
+          "STDERR.TXT": ""
+        }
+      },
+      "passed": true
+    },
+    {
+      "name": "loader",
+      "image": "b3a2cae9b094b2767d5f03b27af09c9c65a3cb1871fffa6d3768ddb23a4f7ee4",
+      "disk": "9efd8a2c52106d02e8376ed0247540544585be8f2c96c89e56f32c98d9e91378",
+      "qemu": {
+        "STDOUT.TXT": "4e6f2044504d4920686f737420696e7374616c6c6564",
+        "STDERR.TXT": "",
+        "RESULT.BIN": "ff00"
+      },
+      "passed": true
+    },
+    {
+      "name": "probe",
+      "image": "b3a2cae9b094b2767d5f03b27af09c9c65a3cb1871fffa6d3768ddb23a4f7ee4",
+      "disk": "f5d440934a8caf4fa556d69f9584ce61a83f032994ee3ebf470ff260e45db798",
+      "qemu": {
+        "DPMI.BIN": "87160000",
+        "FAIL.TXT": "4641494c45440d0a"
+      },
+      "passed": true
+    }
+  ]
+}

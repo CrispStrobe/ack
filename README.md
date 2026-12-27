@@ -1,78 +1,89 @@
 # Amsterdam Compiler Kit (ACK)
 
-ACK is a retargetable compiler and assembler toolchain for classic computers,
-embedded targets and modern hosts. Its C, Pascal, Modula-2, BASIC, Fortran,
-Occam and Algol 68 frontends use EM, a common intermediate language.
-ACK can link an EM image for an interpreter or generate machine code.
-Language runtimes vary by target.
+ACK compiles C, Pascal, Modula-2, BASIC, Fortran, Occam and Algol 68S
+for classic computers, embedded boards and operating systems. The frontends
+share an intermediate language called EM. You can run linked EM programs
+with an interpreter or generate machine code for a particular target.
+
+[Download an SDK](https://github.com/CrispStrobe/ack/releases) ·
+[Build from source](doc/WORKFLOWS.md) ·
+[Browse targets](doc/TARGET-SUPPORT.md) ·
+[Read the documentation](doc/README.md)
 
 ## Run your first program
 
-[Install a native SDK](https://github.com/CrispStrobe/ack/releases) or
-[build from source](doc/WORKFLOWS.md#build-on-linux). From a source
-checkout, run this example with a POSIX SDK that includes the full EM
-interpreter. For an extracted SDK, point `ACKDIR` at the directory
-containing `bin/ack`. In extracted native archives,
-`share/doc/ack/SOURCE.txt` points to matching source documentation.
+**With an SDK**, [check the installation](doc/WORKFLOWS.md#use-an-extracted-sdk)
+and set `ACKDIR` to the absolute path of the directory containing `bin/ack`.
+For this example, choose a Linux or macOS SDK with the EM44 libraries
+and full interpreter. Skip ahead to the C program.
+
+**From source**, install the [Linux](doc/WORKFLOWS.md#build-on-linux)
+or [macOS](doc/WORKFLOWS.md#build-on-macos) dependencies. In the checkout
+root, build and test the EM22 and EM44 tools. Use `gmake` on macOS.
 
 ```sh
+make NINJA="ninja -j2" check-quick
 export ACKDIR="$PWD/.obj/staging"
-mkdir -p .obj/demo
-(
-    cd .obj/demo
-    "$ACKDIR/bin/ack" -mem44 -O1 ../../examples/brickwright/smoke.c -o smoke.out
-    "$ACKDIR/lib/ack/em_int" smoke.out
-)
 ```
 
-Expect `ACK smoke ok`. EM44 uses four-byte words and pointers.
-The browser and Node SDK provides an alternative compile-and-run path
-for EM22 and EM44. [Native workflows](doc/WORKFLOWS.md) ·
-[WebAssembly SDK](doc/WASM.md)
+With either installation, run the following in a fresh directory.
+
+```sh
+cat > hello.c <<'C'
+#include <stdio.h>
+int main(void)
+{
+    puts("Hello from ACK");
+    return 0;
+}
+C
+"$ACKDIR/bin/ack" -mem44 -ansi -O1 -o hello.out hello.c
+"$ACKDIR/lib/ack/em_int" hello.out
+```
+
+The program prints `Hello from ACK`. The `-mem44` option selects EM with
+four-byte words and four-byte pointers. To see the instructions before
+linking, run `"$ACKDIR/bin/ack" -mem44 -c.e -o hello.e hello.c` and open
+`hello.e` in a text editor.
+
+For a browser or Node application, start with the
+[WebAssembly SDK](doc/WASM.md). Its compiler runs in a worker. The package
+provides separate runners for selected output formats.
 
 ## What can I target?
 
-Select a driver target with `ack -mTARGET`. These rows describe the
-current source tree. An SDK can contain a smaller set, and runtime,
-emulator and hardware coverage vary by target.
+Use `ack -mTARGET` to select the platform, startup code, libraries and
+output format. The same source can produce very different artifacts.
 
-| Architecture | Driver targets and execution |
-| --- | --- |
-| EM virtual machine | `em22`, `em24`, `em44` for the full interpreter. `emvm` and `emvm-mul` for the compact VM. |
-| Intel 8080 and Z80 | `cpm` produces CP/M-80 COM files. `z80bench` exercises the 8080-compatible path and `z80native` generates Z80 code. |
-| x86 | `pc86` PC/XT boot images, `msdos86` 16-bit DOS COM, `msdos386` protected-mode DOS, `linux386` Linux ELF, and `win32` x86 PE32 console executables. |
-| 6502 and 65C02 | `eater65c02` produces ROMs for the Ben Eater-style W65C02 with a VIA console. |
-| Motorola 6800 and 68k | `e6800` is an experimental integer and console target for emu6800. `linux68000` and `linux68k` produce Linux ELF. `minix68k` targets the MINIX 68k ABI. |
-| ARM and Cortex-M | `linuxarm` produces 32-bit Linux ELF. `mps2an385`, `microbit1`, `stm32f1`, `stm32f2` and `stm32f4` produce QEMU-tested bare-metal images. `rp2040` produces Raspberry Pi Pico UF2. |
-| 8051 and STC | `mcs51`, `stc12`, `stc15`, `stc15w` and `stc89` produce Intel HEX. The CPU and circuit tests exercise specific parts and runtime profiles. |
-| AVR | `atmega328p` is an experimental integer C target for the Arduino Uno R3 and classic Nano. It produces Intel HEX and has been tested in avr8js and simavr, not on a board. [ATmega328P guide](plat/atmega328p/README.md) |
-| Other classic ports | `linuxmips`, `linuxppc`, `qemuppc`, `osx386`, `osxppc`, `pdpv7` and `rpi` (original Raspberry Pi VideoCore IV GPU). Execution coverage differs by port. |
-| Apple Silicon preview | `osxarm64` is an opt-in Mach-O64 console target built with Apple tools and a scoped C runtime. |
+| Goal | Example target | What to do with the output |
+| --- | --- | --- |
+| Run a program without a target OS | `em22`, `em24`, `em44` | Load the linked image with the native `em_int` interpreter. |
+| Run a CP/M program | `cpm` | Load the COM file in a CP/M-80 environment. |
+| Run a DOS program | `msdos86`, `msdos386` | Use DOS for 16-bit COM files. The 386 EXE needs a 32-bit DPMI host and floating-point code needs x87 support. |
+| Cross-compile for Linux | `linux386`, `linuxarm`, `linux68k` | Run the ELF image on the target or in the matching QEMU user-mode emulator. |
+| Build a Windows console application | `win32` | Run the x86 PE32 executable on a compatible Windows system. |
+| Build firmware | `rp2040`, `stm32f4`, `stc12`, `atmega328p` | Choose the board and its image format before flashing or simulating. |
 
-The [target and emulator guide](doc/TARGET-SUPPORT.md) describes the
-artifact formats, tested behavior and gaps. See the [Wasm catalog](wasm/targets.json)
-for packaged compiler and runner availability.
+The [target guide](doc/TARGET-SUPPORT.md) also covers Z80, 6502, 6800,
+MINIX 68k, other ARM boards and experimental ports. It lists runtime
+limits and where a guest has actually run. An installed SDK can contain
+a subset of the source targets. For Wasm, query the installed package
+with [`getCompilerCapabilities()`](doc/WASM.md).
 
 ## Simulate and debug firmware
 
-| Tool | What ACK exercises |
-| --- | --- |
-| QEMU | Linux guest execution and Cortex-M startup. The board suites check reset vectors, initialized data, BSS, semihosting output, exit status and fault handling. |
-| LabWired | ACK compares the same `microbit1`, `stm32f1` and `stm32f4` images with QEMU. The Node runner checks console bytes, guest exit status and debugger halt and reset behavior with JIT disabled and enabled. A separate Pico runner compares UART and exit status with rp2040js. |
-| cw-board (formerly bw-board) | ACK checks Eater 65C02 ROMs and 8051/STC LED circuits with the board engine. Freestanding AVR fixtures exercise selected UART, timer and circuit behavior. Pico uses the engine's rp2040js adapter. |
-| Renode | An opt-in STM32F4 check runs the same ACK image as QEMU and compares data/BSS startup, console output and guest exit status. Peripheral coverage depends on the selected model. |
-
-[Runner setup and fidelity limits](doc/TARGET-SUPPORT.md#emulators-and-circuits)
+Start with the [runner setup guide](doc/WORKFLOWS.md#choose-a-target-and-runner).
+The Cortex-M tests compare startup, console output and exit status under
+QEMU, LabWired and Renode on selected machines. Pico tests use rp2040js
+and LabWired. The [board and circuit guide](doc/TARGET-SUPPORT.md#emulators-and-circuits)
+describes the cw-board, 8051/STC, AVR and 65C02 checks and their limits.
 
 ## Documentation
 
-- [Builds, first programs and runner commands](doc/WORKFLOWS.md)
-- [Targets, runtime limits and emulator coverage](doc/TARGET-SUPPORT.md)
-- [WebAssembly embedding](doc/WASM.md) and [external EM producers](doc/EXTERNAL-EM.md)
-- [Target data models](doc/TARGET-DATA-MODELS.md) and [language guides](doc/README.md)
-- [Packages and release verification](doc/RELEASING.md)
-- [CI workflows](doc/CI-ON-DEMAND.md) and [contributing guide](CONTRIBUTING.md)
-- [Development plan](PLAN.md), [delivery history](HISTORY.md) and [changelog](CHANGELOG.md)
+- [Compiler pipeline](doc/ARCHITECTURE.md) and [language references](doc/README.md#language-references)
+- [Data models](doc/TARGET-DATA-MODELS.md) and [external EM producers](doc/EXTERNAL-EM.md)
+- [Release verification](doc/RELEASING.md) and [change log](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md), [local and hosted checks](doc/CI-ON-DEMAND.md), [open tasks](PLAN.md) and [completed work](HISTORY.md)
 
 ## History and license
 

@@ -1,21 +1,17 @@
 # ACK documentation index
 
-Everything documentation-shaped in this tree, in one place: the historical
-white papers and man pages that came from the Vrije Universiteit work, and the
-fork's own engineering notes. Read the status column before trusting a
-document.
+Use the [documentation guide](README.md) for a first build, language
+examples and runner selection. This index covers the original Vrije
+Universiteit manuals, their Markdown conversions and engineering notes
+from this fork. Many `.doc`, `.nr` and manual-page files contain roff source.
 
-Status values:
+**Current** entries describe the maintained interface. **Partly outdated**
+entries may refer to older options, sizes or file names. **Historical**
+entries describe a particular revision or retired component. Check the
+[target guide](TARGET-SUPPORT.md) and [delivery history](../HISTORY.md)
+when choosing a compiler or runtime for a new project.
 
-- **current** — describes this fork as it is now; kept up to date.
-- **partly outdated** — the tool, format or subsystem it describes still exists
-  and is built here, but details (options, sizes, target lists, file names) have
-  changed since it was written.
-- **historical** — a dated record of past work, or a description of a component
-  that is present for reference but is no longer built. Useful as evidence and
-  background, not as a statement about the current tree.
-
-Sections: [Man pages](#man-pages) · [White papers](#white-papers) ·
+[Man pages](#man-pages) · [White papers](#white-papers) ·
 [Engineering notes](#engineering-notes) · [Plans, workflows and release
 documents](#plans-workflows-and-release-documents) · [Other material](#other-material)
 
@@ -190,7 +186,7 @@ named in the description.
 | [WASM-DOS-MATRIX-2026-12-03.md](WASM-DOS-MATRIX-2026-12-03.md) | DOS86 execution matrix qualification. | current |
 | [WASM-DOS-MATRIX-PLAN.md](WASM-DOS-MATRIX-PLAN.md) | The plan that produced the DOS86 matrix; now qualified. | partly outdated |
 | [WASM-DOS386-MATRIX-2026-12-03.md](WASM-DOS386-MATRIX-2026-12-03.md) | DOS386 protected-mode execution matrix qualification. | current |
-| [WASM-DOS386-LOADER-QUALIFICATION.md](WASM-DOS386-LOADER-QUALIFICATION.md) | Post-merge DOS386 loader package and FreeDOS evidence boundary. | current |
+| [WASM-DOS386-LOADER-QUALIFICATION.md](WASM-DOS386-LOADER-QUALIFICATION.md) | DOS386 loader, FreeDOS child status and x87 execution checks. | current |
 | [WASM-DOS386-MATRIX-PLAN.md](WASM-DOS386-MATRIX-PLAN.md) | Protected-mode scope and gates for the DOS386 cells. | partly outdated |
 | [WASM-MINIX68K-PILOT-2026-12-03.md](WASM-MINIX68K-PILOT-2026-12-03.md) | 68000 loader, startup and message ABI pilot with executors. | current |
 | [MINIX68K-ALGOL-BINARY64-PREFLIGHT.md](MINIX68K-ALGOL-BINARY64-PREFLIGHT.md) | Algol runtime allocation and 68000 F-line failure evidence. | current |
@@ -324,7 +320,8 @@ named in the description.
 
 | Document | Description | Status |
 | --- | --- | --- |
-| [README.md](README.md) | Documentation entry point and the qualification/record table. | current |
+| [README.md](README.md) | Task guides, language references and test reports. | current |
+| [TARGET-SUPPORT.md](TARGET-SUPPORT.md) | Target profiles, output formats and emulator coverage. | current |
 | [WORKFLOWS.md](WORKFLOWS.md) | Build on Linux/macOS, choose a target and runner, compile examples. | current |
 | [RELEASING.md](RELEASING.md) | Packages versus releases, host cells, signing and verification. | current |
 | [SHARED-TOOLCHAIN-ROADMAP.md](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical ACK/Cowgol/CrispBASIC scope (SC01–SC08, EM01–EM06, W64). | current |
@@ -336,7 +333,7 @@ named in the description.
 | [INDEX.md](INDEX.md) | This file. | current |
 | [../PLAN.md](../PLAN.md) | Forward plan and scoped open tasks. | current |
 | [../HISTORY.md](../HISTORY.md) | Completed work with source-bound evidence. | current |
-| [../README.md](../README.md) | Build, native CLI, limits, test commands. | current |
+| [../README.md](../README.md) | First program, target examples and project links. | current |
 
 ## Other material
 

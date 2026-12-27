@@ -1,34 +1,113 @@
 # Build, compile and run with ACK
 
-Start here to build the native driver, select an output format, and find a runner for the resulting program.
+Choose one starting point. With an [extracted SDK](#use-an-extracted-sdk)
+you can compile immediately. For a source checkout, install the host tools on
+[Linux](#build-on-linux) or [macOS](#build-on-macos) and run the
+[quick build](#build-and-test-em22-and-em44). For JavaScript applications,
+go directly to [browser use](#browser-use).
+
+## Use an extracted SDK
+
+Choose the archive for the computer running the compiler from the
+[releases page](https://github.com/CrispStrobe/ack/releases). Check its
+digest against the release's `SHA256SUMS` before extracting it. The
+[release guide](RELEASING.md) covers archive contents and verification.
+
+From the extracted directory containing `bin/ack`, run these checks for
+the native EM44 example on Linux or macOS.
+
+```sh
+export ACKDIR="$PWD"
+test -x "$ACKDIR/bin/ack"
+test -f "$ACKDIR/share/ack/descr/em44"
+test -x "$ACKDIR/lib/ack/em_int"
+```
+
+If all three checks succeed, change to a writable working directory and
+follow [Run your first program](../README.md#run-your-first-program).
+Keep `ACKDIR` absolute so the driver finds the same tools after you change
+directories. Check `share/doc/ack/SOURCE.txt` for the matching source.
 
 ## Build on Linux
 
-The current POSIX CI build uses GCC, GNU Make 4+, Ninja, flex, bison, Lua,
-Python 3, libconfig and pkg-config. From a checkout on Debian/Ubuntu:
+On Debian or Ubuntu, install the following host dependencies. Use a
+recent Python 3 and GNU Make 4 or later.
 
 ```sh
 sudo apt-get update
 sudo apt-get install build-essential ninja-build flex bison m4 lua5.3 lua-posix \
-    libconfig-dev pkg-config python3 python3-pip qemu-user
-python3 -m pip install --target .obj/python-deps libconf==2.0.1
-export PYTHONPATH="$PWD/.obj/python-deps${PYTHONPATH:+:$PYTHONPATH}"
-make
+    libconfig-dev pkg-config python3 python3-pip
 ```
 
-Build products stay under `.obj/`. `make` builds the configured platforms and
-runs the inherited test suites. Set `ACKDIR` to use the staged installation,
-then compile and run the supplied Linux/i386 smoke program:
+The Linux cross-target example below also uses `qemu-user`. The two EM
+targets in the quick build run in ACK's own interpreter.
+
+## Build on macOS
+
+Use the Xcode command line tools and Homebrew. Install GNU Make and
+the host tools, then put the Homebrew versions of Bison and Flex on
+the search path for this shell.
 
 ```sh
-export ACKDIR="$PWD/.obj/staging"
-"$ACKDIR/bin/ack" -mlinux386 -ansi -o .obj/hello examples/brickwright/smoke.c
-qemu-i386 .obj/hello
+brew install make ninja bison flex lua coreutils libconfig pkg-config python
+export PATH="$(brew --prefix bison)/bin:$(brew --prefix flex)/bin:$PATH"
 ```
 
-The expected output is `ACK smoke ok`. Using `qemu-i386` explicitly avoids
-depending on the host's native 32-bit execution configuration. The
-`-mlinux68k` route uses `qemu-m68k` and targets a 68020 Linux environment.
+Use `gmake` for the `make` commands below. Building the compiler on Apple
+Silicon and [generating a native Apple Silicon program](../tests/wide-model/w5/README.md)
+are separate workflows.
+
+## Build and test EM22 and EM44
+
+Start in the source root. The optional Python schema checker uses
+`libconf`. The following installs the same version as CI into the local
+build directory.
+
+```sh
+python3 -m pip install --target .obj/python-deps libconf==2.0.1
+export PYTHONPATH="$PWD/.obj/python-deps${PYTHONPATH:+:$PYTHONPATH}"
+make NINJA="ninja -j2" check-quick
+export ACKDIR="$PWD/.obj/staging"
+```
+
+`check-quick` selects EM22 and EM44 by default. It builds the tools for
+C, Pascal and Modula-2 examples and runs the quick suite. The two-job
+limit applies to Ninja. To compile and run the included C smoke test
+separately, use the staged driver and interpreter.
+
+```sh
+mkdir -p .obj/demo
+(
+    cd .obj/demo
+    "$ACKDIR/bin/ack" -mem44 -O1 -ansi -o smoke.out ../../examples/brickwright/smoke.c
+    "$ACKDIR/lib/ack/em_int" smoke.out
+)
+```
+
+Expect `ACK smoke ok`. If you change SDKs or build directories, reset
+`ACKDIR` before your next compile. A stale value can mix the driver from
+one build with libraries from another.
+
+## Build a cross-compiler
+
+Select platforms with `PLATS`. The build includes any EM models needed
+to bootstrap those platforms. For example, on Linux with `qemu-user`
+installed, use a separate build directory for Linux/i386.
+
+```sh
+(
+    unset ACKDIR
+    make OBJ=.obj/i386 PLATS=linux386 NINJA="ninja -j2" +compiler
+    export ACKDIR="$PWD/.obj/i386/staging"
+    "$ACKDIR/bin/ack" -mlinux386 -ansi -o .obj/i386/hello examples/brickwright/smoke.c
+    qemu-i386 .obj/i386/hello
+)
+```
+
+This also prints `ACK smoke ok`. To inspect an SDK's installed targets,
+list `"$ACKDIR/share/ack/descr"`. The shared `fe` file describes the
+frontends. Consult the [target guide](TARGET-SUPPORT.md) before choosing
+an execution environment.
 
 ## Inspect and execute EM
 
@@ -41,8 +120,8 @@ readable intermediate and a linked EM44 program.
 "$ACKDIR/lib/ack/em_int" .obj/smoke.out
 ```
 
-The interpreter executes `smoke.out`; `smoke.e` is an intermediate for
-inspection or further compiler stages. EM44 uses four-byte words and pointers.
+The interpreter executes `smoke.out`. Use `smoke.e` to inspect the EM
+instructions or as input for further compiler stages. EM44 uses four-byte words and pointers.
 See [the interpreter manual](../util/int/int.1) for diagnostics, trace/stop
 options and resource settings.
 
@@ -64,28 +143,30 @@ For a Pascal unit, compile with `-c`, keep its source accessible to the
 program that imports it, and link both objects. The [Pascal unit rules](PASCAL-DIALECT.md#declarations--type-system)
 describe interfaces and the program's shared standard files.
 
-For focused runtime/frontend verification after a build:
+## Troubleshoot a first run
+
+| Symptom | Check |
+| --- | --- |
+| The driver cannot find a tool or platform description | Run `echo "$ACKDIR"` and `ls "$ACKDIR/share/ack/descr"`. Check that the selected target is installed and use the driver in the same SDK. |
+| The EM interpreter is missing | Check for `lib/ack/em_int`. A POSIX source build can add it with `make +em-interpreter` using the same `OBJ` and `PLATS` as the original build. |
+| The operating system rejects a generated executable | Check the selected target. Use `em_int` for linked EM images and the appropriate OS or emulator for machine code. |
+| A build picked unexpected targets | Check exported `PLATS` and `ACK_PLATS`. The latter overrides the platform list. Use a separate `OBJ` directory to isolate a different configuration. |
+
+## Choose a test suite
+
+From the checkout root, list the local checks or run the quick suite
+against an existing staging directory.
 
 ```sh
-bash scripts/check-c-runtime.sh
-python3 tests/frontend/check.py --ack .obj/staging/bin/ack \
-    --platform linux386 --runner qemu-i386
-python3 tests/frontend/check.py --ack .obj/staging/bin/ack \
-    --platform linux68k --runner qemu-m68k
+python3 scripts/ack-test.py --list
+python3 scripts/ack-test.py --staging "$ACKDIR" --suite quick
 ```
 
-To build a subset of platforms without editing `Makefile`, pass `PLATS` directly
-and run tiered local suites with [`scripts/ack-test.py`](../scripts/ack-test.py):
-
-```sh
-make PLATS="em44 linuxarm" +compiler +em-interpreter
-python3 scripts/ack-test.py --suite arm --suite wasm
-make check-sanitize
-```
-
-The [release guide](RELEASING.md) explains package manifests, checksums,
-`ACKDIR`, host prerequisites and relocation evidence. Historical build notes
-are preserved in [README](../README).
+The ARM suite needs a `linuxarm` compiler and the corresponding QEMU
+tools. The [C runtime suite](../scripts/check-c-runtime.sh) uses several
+platforms including Linux i386 and m68k, MS-DOS and CP/M. Check the
+suite's prerequisites before running it on a restricted SDK. See the
+[contributing guide](../CONTRIBUTING.md) for additional test commands.
 
 ## Choose a target and runner
 
@@ -93,7 +174,9 @@ are preserved in [README](../README).
 | --- | --- | --- |
 | Test C on a Linux host | `linux386` or `linux68k` | Linux ELF, with the corresponding QEMU user-mode runner when needed |
 | Develop for CP/M-80 | `cpm` | COM program for a CP/M guest |
-| Develop for DOS | `msdos86` | COM program for a DOS guest |
+| Develop for 16-bit DOS | `msdos86` | COM program for a DOS guest |
+| Develop for protected-mode DOS | `msdos386` | EXE for a 32-bit DPMI host. [Check x87 support](WASM-DOS386-LOADER-QUALIFICATION.md#floating-point-execution) before running floating-point code. |
+| Test a MINIX 68k console program | `minix68k` | [Bounded application runner](audit/2026-12-26/minix68k/README.md) with a software floating-point profile for Algol 68S |
 | Build for an IBM PC-compatible machine | `pc86` | Bootable PC/XT floppy image |
 | Build a Windows x86 console program | `win32` | [Native Windows console suite](../HISTORY.md#2026-12-12--windows-console-programs) with 13 PE32 executables and recorded EM44 results |
 | Develop for a Ben Eater-style 65C02 machine | `eater65c02` | ROM image for the cw-board runner |
@@ -104,7 +187,7 @@ are preserved in [README](../README).
 | Run STM32F1 code in QEMU | `stm32f1` | Cortex-M3 raw flash image (`-M stm32vldiscovery`), semihosting console |
 | Run STM32F2 code in QEMU | `stm32f2` | Cortex-M3 raw flash image (`-M netduino2`), semihosting console |
 | Run micro:bit v1 code in QEMU | `microbit1` | Cortex-M0 raw flash image (`-M microbit`), semihosting console |
-| Develop for an Arduino Uno or Nano | `atmega328p` | Intel HEX for the ATmega328P; experimental, integer C only |
+| Develop for an Arduino Uno or Nano | `atmega328p` | Intel HEX for the ATmega328P; experimental, [bounded runtime](../plat/atmega328p/README.md) |
 | Develop for an 8051 board | `mcs51` or part-specific STC platform | Intel HEX firmware for an 8051 machine or emulator |
 | Inspect or run EM | `em22`, `em24`, or `em44` | Readable `.e` with `-c.e`, or a linked image for the EM interpreter |
 

@@ -116,15 +116,6 @@ controls and receipts. Claim one target or profile at a time.
   Reuse source/image binding and the existing step/frame API. Require
   line/step/value parity, stale-map refusal and clean restart after cancel.
 
-### P0-6. Expand DOS execution coverage (SC07)
-
-- [ ] **DOS-x87 — Close the remaining DOS floating run gap.** Diagnose
-  CWSDPMI/x87 behavior for guarded Algol and BASIC floating fixtures.
-  Run both normal and nonzero child exits, compare exact output and keep
-  loader, missing-x87 and unsupported-environment controls distinct.
-  Use the [DOS386 plan](doc/WASM-DOS386-MATRIX-PLAN.md) and
-  [DOS86 plan](doc/WASM-DOS-MATRIX-PLAN.md).
-
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 
 - [ ] **SC02-session — Publish one versioned native/Wasm contract.**

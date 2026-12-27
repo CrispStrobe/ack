@@ -1,16 +1,17 @@
 The msdos386 platform
 =====================
 
-msdos386 is an i386-based BSP that produces DPMI DOS executables. It should
-have the same functionality as msdos86 (as the libc is all the same code), but
-has been much less well tested.
+The msdos386 platform produces DOS EXE files for a flat 32-bit address
+space. Install a 32-bit DPMI host before starting the program. The loader
+expects the host to be running already. For example, the FreeDOS tests
+start CWSDPMI with this command.
 
-The code runs in flat 32-bit mode, so normal 32-bit pointers work with no
-worries about segmentation. It requires a DPMI host to run; it was tested with
-CWSDPMI. It will _not_ automatically load the host --- you need to manually
-install the DPMI hsot first.
+    CWSDPMI -p -s-
 
-IEEE floating point is available, but requires an FPU.
+Code that uses x87 instructions also requires a floating-point unit or
+an emulator that implements those instructions. This includes some
+language runtime routines even when the source uses only integers.
+See tests/wasm/dos-x87/README.md for the loader and arithmetic checks.
 
 
 Example command line

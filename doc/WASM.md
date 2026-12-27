@@ -1,16 +1,48 @@
 # WebAssembly-hosted ACK compiler
 
+ACK can run as a compiler worker in Node or a browser. The worker produces
+a linked program for the selected target. To execute it, choose a runner
+that understands the output format.
+
+## Start with a compiler package
+
+1. Choose a Wasm ZIP from the [release assets](https://github.com/CrispStrobe/ack/releases)
+   and verify its checksum. Extract the whole directory. Keep the manifest,
+   workers, JavaScript modules, Wasm and filesystem assets together.
+2. In Node, run the snippet below as an ES module next to `ack.mjs`.
+   In a browser, serve the files over HTTP or HTTPS and use a module script
+   in that directory. The query reads the package's advertised capabilities
+   without starting a compilation.
+3. Pick one of the returned targets and check its language and runner
+   support before compiling. The [C example](#embedding-interface) uses
+   the default CP/M target. The Occam example below selects Linux/i386.
+
+```js
+import { getCompilerCapabilities } from './ack.mjs';
+
+const caps = await getCompilerCapabilities();
+console.log(caps.targets);
+console.log(caps.targetDetails[caps.defaultTarget]);
+```
+
+| What you have | Next step |
+| --- | --- |
+| A CP/M executable | [Run it with the 8080 worker](#run-a-compiled-cpm-application) |
+| Pascal source for EM44 | [Compile and run the console example](#classical-pascal-on-the-em44-console) |
+| A linked EM program from another frontend | [Check its model and run it](#run-an-external-em-program) |
+| A native OS executable or firmware image | [Choose a compatible machine or emulator](WORKFLOWS.md#choose-a-target-and-runner) |
+| An ACK source checkout | [Build and identify a package](#build-separation-and-provenance) |
+
 ## Multi-target and historical-language continuation
 
-Run the existing ACK compiler inside an application or browser through a
-JavaScript API and dedicated compiler worker. The [source catalog](../wasm/targets.json)
+The [source catalog](../wasm/targets.json)
 lists the available language and target combinations and their built-in runners.
 Linux Motorola 68000 offers C, Pascal and Modula-2 for integer and console
 programs. Eater 65C02 offers C and Pascal for 32 KiB ROMs with a VIA serial
 console. Algol 68S uses distinct 2/4 and 4/4 compiler models. The
 [completion report](WASM-COMPLETION-2026-12-01.md) records the earlier
-restoration qualification. The [current plan](../PLAN.md) separates
-merged implementation from pending work and source-bound releases. Earlier
+restoration qualification. The [plan](../PLAN.md) tracks open work and the
+[history](../HISTORY.md) records completed checks. Earlier
 restoration and CP/M receipts retain their original source/package identities.
 
 The API's `target` selects the native driver's platform description and output
@@ -58,8 +90,11 @@ Algol uses the real compiler images produced by the maintained EM24 and EM44
 bootstraps. The normal driver selects the image and matching initialization data
 for each target ABI. Requests
 use `language: 'algol68'` with `.8` or `.a68` source files. All four Linux targets and full EM24/EM44
-have installed-program execution controls; Darwin, DOS and MINIX routes retain
-compile/link and byte-comparison scope until an OS runner is qualified.
+have installed-program execution controls. The [MINIX browser replay](audit/2026-12-26/minix68k/README.md)
+checks software floating point in a separate application runner. The
+[DOS386 tests](WASM-DOS386-LOADER-QUALIFICATION.md#floating-point-execution)
+exercise native ACK output under FreeDOS. Neither runner is built into
+the browser editor. Darwin remains a compile/link and byte-comparison route.
 
 The editor downloads every advertised target artifact. **Run** dispatches
 CP/M programs to the 8080 worker and linked EM22/EM44 images to the full EM
@@ -681,7 +716,8 @@ native CI and delivery status.
 
 ## Download and embed the compiler package
 
-The current combined compiler, runner and offline editor package is
+For new integrations, [start with a release package](#start-with-a-compiler-package).
+The November 2026 combined compiler, runner and offline editor package is
 [ack-wasm-cpm.zip](audit/2026-11-30/wasm-cpm-runner/ack-wasm-cpm.zip), locally
 qualified at clean source `0317e3c34aca73dfb1186375cc0c42e99ff85c88`. It contains
 45 files: 44 manifest-listed assets and the manifest itself. The ZIP is
@@ -727,11 +763,11 @@ and its neighboring assets under its resource policy. The qualified browser
 routes use HTTP-served local assets. The full API suite runs in Chromium;
 the narrower editor harness has separate Chromium, Firefox and WebKit gates.
 Opening files directly with `file:` URLs, mobile devices and embedded
-webviews remain separate gates. The current package has its own measured
+webviews remain separate gates. The November package has a measured
 cold-offline gate after verified installation. Desktop Playwright WebKit does
 not establish Safari or iOS support.
-Downloading `program.com` saves the artifact. Execute it with the current
-package's **Run** action or `createCpmRunner()`, or use another CP/M environment.
+Downloading `program.com` saves the artifact. Use **Run** or `createCpmRunner()`
+when the package includes a CP/M runner, or use another CP/M environment.
 The 35-file package linked above contains the compiler only.
 
 ## Embedding interface
@@ -883,7 +919,7 @@ budget.
 | Compiler host | Emscripten-generated WebAssembly modules, hosted by JavaScript |
 | Compiler interface | The existing `util/ack` driver, its argument processing, and its descriptors |
 | Source languages | C, Pascal, Modula-2, BASIC-EM, Fortran 77, Occam 1 and Algol 68S within advertised target profiles |
-| Targets | All 25 maintained platforms in `targets.json`; CP/M remains the default |
+| Targets | The installed package advertises its subset of the [source catalog](../wasm/targets.json). CP/M is the default. |
 | Optimization | Default/`-O0` and `-O1`; higher optimization levels require separate qualification |
 | Target libraries | Native-built, ABI-specific startup objects, archives, headers and historical language images from the same source tree |
 | Application output | The selected platform's existing executable, firmware or EM image format |

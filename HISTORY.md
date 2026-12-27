@@ -10,6 +10,33 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — DOS floating-point execution (DOS-x87)
+
+`ae6c498d1` adds a [FreeDOS replay](tests/wasm/dos-x87/README.md)
+for native ACK from `2df706b8a`. Two Linux x86-64 builds produced the
+same ten files for the launcher, DPMI probe and eight child builds.
+Each floating-point fixture generated identical bytes at `-O0` and
+`-O1`, giving three distinct programs plus two assembly controls.
+
+QEMU's Pentium model passed all ten boots. The Algol rectangle printed
+`42`, the runtime reported 18 checks with zero failures and BASIC passed
+the floating-point loop tests at both optimization levels. The guarded
+cw-board 386 passed both child status controls and stopped all six
+floating-point runs at the x87 guard after DPMI startup. Without CWSDPMI,
+the QEMU loader control returned `ff 00` and the separate startup probe
+prevented child launch. The [report](doc/audit/2026-12-27/dos-x87.json)
+records input hashes and DOS output for each case.
+
+## 2026-12-27 — SDK and source guides
+
+The [first program](README.md#run-your-first-program) now works outside
+a checkout. It printed `Hello from ACK` using the extracted macOS arm64
+rc.3 SDK and staged macOS and Linux tools. The [workflow examples](doc/WORKFLOWS.md)
+printed `ACK smoke ok` under EM44 and Linux/i386 QEMU, and `126` for
+both Pascal and Modula-2. The Linux quick suite passed 125 cases with
+13 skips. The [Wasm capability query](doc/WASM.md#start-with-a-compiler-package)
+listed the installed package's targets and CP/M defaults in Node.
+
 ## 2026-12-26 — MINIX68K on Firefox and WebKit (MINIX-host)
 
 Firefox 153.0 and WebKit 26.5 each compiled 28 cases with the published
