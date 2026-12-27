@@ -6,36 +6,39 @@
 The linux386 platform
 =====================
 
-linux386 is an i386-based BSP that produces Linux ELF executables.
-
-This port only implements a very limited number of system calls; basically,
-just enough to make the demo apps run. Adding more is easy, but there are some
-subtleties that require more thought. The port should be considered only in
-proof-of-concept stage right now.
-
-Important note: you *can't* link access ELF shared libraries from these
-executables. In other words, you have to all your work from inside ACK.
-
-IEEE floating point is available, but requires an FPU.
-
-The executables are generated with aelfslod and are extremely simple; there's
-one rwx ELF section which contains all the application's code and data. This
-is not optimal, but it does work.
+The linux386 target produces statically linked 32-bit ELF executables.
+Use ACK objects and libraries. The driver does not link Linux shared
+libraries. The runtime implements a subset of Linux system calls.
+Floating-point programs need x87 support.
 
 
-Bugs
-====
+Build and run
+=============
 
-isatty() is a stub and always returns 0.
+From the checkout with a linux386 SDK on PATH, run
+
+    ack -mlinux386 -O1 -ansi -o hello examples/brickwright/smoke.c
+    qemu-i386 ./hello
+
+Expect "ACK smoke ok". You can also run ./hello directly on Linux with
+32-bit x86 execution support.
 
 
-Example command line
-====================
+Memory layout
+=============
 
-ack -mlinux386 -O -o linux386.exe examples/paranoia.c
+The linker places TEXT at 0x08048094, leaving 148 bytes for the ELF header
+and three program headers. DATA starts on the next 4096-byte boundary
+at or after the end of ROM. The additional padding can increase file size.
 
-The file linux386.exe can then be run on a i386 Linux machine (or on an
-emulation thereof).
+The driver runs aelflod -s to create two load segments. TEXT and ROM are
+readable and executable. DATA and BSS are readable and writable. Place
+mutable objects in DATA or BSS. PT_GNU_STACK requests a writable stack
+without execute permission. Enforcement depends on the kernel and CPU.
+
+Update the descriptor and aelflod together. Relink existing ACK objects
+to get the new permissions. See tests/linux386/README.md for the kernel
+checks and tests/pascal-c/README.md for a cross-language example.
 
 
 David Given

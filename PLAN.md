@@ -214,13 +214,6 @@ controls and receipts. Claim one target or profile at a time.
 
 ### Target infrastructure
 
-- [ ] **T-ELF — Tighten Linux/i386 ELF permissions.** Check startup and
-  trampoline requirements in the ACK runtimes. Teach [aelflod](util/amisc/aelflod.c)
-  to request a non-executable stack where supported and separate writable
-  data from executable code. Add [program header checks](scripts/test-aelflod.py)
-  and replay the [Pascal/C program](tests/pascal-c/README.md) under a Linux
-  kernel. Verify stack and segment permissions, startup, output and exit
-  status before extending the layout to other architectures.
 - [ ] **T-S1 — Add a missing common fixture cell.** Choose one target and
   language in the [runner inventory](tests/targets/runners.json). Compare
   reproducible image bytes, 42-to-48 edit, exact I/O, ROM/RAM, cycles and

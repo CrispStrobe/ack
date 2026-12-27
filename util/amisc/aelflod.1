@@ -1,9 +1,10 @@
-.TH AELFLOD 1 2017-01-18
+.TH AELFLOD 1 2026-12-27
 .SH NAME
 aelflod \- ACK ELF loader
 .SH SYNOPSIS
 .B aelflod
-[\-a\fInumber\fP] [\-b] [\-h] [\-l] [\-m\fInumber\fP] [\-v]
+[\-a\fInumber\fP] [\-b] [\-h] [\-l]
+[\-m\fInumber\fP] [\-f\fInumber\fP] [\-s] [\-v]
 inputfile outputfile
 .SH DESCRIPTION
 .I aelflod
@@ -39,21 +40,32 @@ and \fI20\fP for PowerPC.
 Set the processor flags in the ELF header to \fInumber\fP.
 The default value is 0.
 .TP
+.B \-s
+Use split load segments for little-endian Linux i386 (ABI 3, machine 3).
+Map TEXT and ROM read/execute, DATA and BSS read/write, and request a
+read/write stack with PT_GNU_STACK.
+The linux386 driver passes this option automatically.
+.TP
 .B \-v
 Be verbose.
 .PP
-The input file must contain exactly four segments: TEXT, ROM,
-DATA and BSS, in that order, all occupying contiguous memory.
-The file must have all references resolved and be linked to a
-fixed address.
-The fixed address must be at least 0x54 bytes greater than a
-page boundary, in order to make room for the ELF header itself.
+The input file must contain TEXT, ROM, DATA and BSS in that order.
+An optional fifth end section must be empty.
+The file must have all references resolved and be linked to fixed addresses.
+Gaps between initialized sections are padded with zeros.
+BSS occupies memory only.
 .PP
-.I aelflod
-will write out an ELF header followed by each segment, in order,
-ensuring that enough padding is inserted between each segment
-to keep the offsets correct.
-The created executable will contain just one ELF segment mapped rwx.
+By default the output uses one read/write/execute load segment.
+TEXT must begin at least 0x54 bytes into an 8192-byte page
+to leave room for the ELF header and one program header.
+.PP
+With
+.BR \-s ,
+TEXT must begin at least 0x94 bytes into a 4096-byte page
+to accommodate three program headers.
+DATA must start on a 4096-byte boundary.
+The linker must supply this alignment because moving DATA after linking
+would invalidate absolute references.
 .PP
 If the input file has symbols, then
 .I aelflod

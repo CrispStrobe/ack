@@ -10,6 +10,30 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Linux/i386 ELF permissions (T-ELF)
+
+`21bf320af` makes the [linux386 driver](plat/linux386/README) link TEXT
+and ROM read/execute and DATA and BSS read/write. It requests a
+non-executable stack. The new layout requires relinking. Other drivers
+retain the previous converter default.
+
+The converter passed 154 cases on macOS arm64 both normally and with
+UndefinedBehaviorSanitizer. All 144 previous cases gave identical
+results. For the [kernel checks](tests/linux386/README.md), a copy of
+the rc.3 SDK from `792d96093` used the new converter and descriptor
+with the original compiler and runtime libraries. This was a targeted
+relink test without a full SDK rebuild.
+
+On both Debian kernels under QEMU, the mapping check failed on the old
+layout and passed after relinking. The signal handler returned on both
+builds. Execute-disable was active on amd64
+and unavailable on the non-PAE i386 kernel. All 24 Pascal/C runs matched
+the [earlier transcripts](doc/audit/2026-12-27/pascal-c.json). On amd64
+the 28 console runs covered all seven frontends. Each `-O0` and `-O1`
+pair produced identical bytes, giving 14 distinct console images.
+The [report](doc/audit/2026-12-27/linux386-elf.json) records mappings
+and SHA-256 digests for the sources, converter, kernels and images.
+
 ## 2026-12-27 — Pascal and C calls on EM44 and Linux/i386 (EM06)
 
 The [separate compilation example](tests/pascal-c/README.md) at

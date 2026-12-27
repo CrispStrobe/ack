@@ -1,0 +1,175 @@
+{
+  "revision": "21bf320affdee95842a6a58067e2f87db3dbbe1e",
+  "host": "macOS-26.2-arm64-arm-64bit-Mach-O",
+  "sdkChanges": [
+    "bin/aelflod",
+    "share/ack/descr/linux386"
+  ],
+  "converterTests": {
+    "passed": 154,
+    "ubsanPassed": 154,
+    "ubsanSha256": "06f6c23e927d3b1888c1ca8ff6bef4dfd6913198c7409ea5b01a9c58bb2ebc1b",
+    "unchangedCases": 144,
+    "priorConverterSha256": "f4cc934da8bae279abb4d787dc70566b68c9e44c1b5de5bfdd35305216af82e0"
+  },
+  "mappingFields": [
+    "address range",
+    "permissions",
+    "file offset"
+  ],
+  "mapOrder": {
+    "before": [
+      "image",
+      "anonymous BSS",
+      "stack"
+    ],
+    "probe": [
+      "TEXT and ROM",
+      "DATA",
+      "anonymous BSS",
+      "stack"
+    ]
+  },
+  "i386": {
+    "kernel": "c77cd9c37609b8b1b1cdfbb91b644a44d606d3d75da8656a0c79635be0b89c21",
+    "nx": false,
+    "maps": {
+      "before": [
+        [
+          "08048000-08049000",
+          "rwxp",
+          "00000000"
+        ],
+        [
+          "08049000-0804b000",
+          "rwxp",
+          "00000000"
+        ],
+        [
+          "bfc19000-bfc3a000",
+          "rwxp",
+          "00000000"
+        ]
+      ],
+      "probe": [
+        [
+          "08048000-08049000",
+          "r-xp",
+          "00000000"
+        ],
+        [
+          "08049000-0804a000",
+          "rw-p",
+          "00001000"
+        ],
+        [
+          "0804a000-0804c000",
+          "rw-p",
+          "00000000"
+        ],
+        [
+          "bf7df000-bf800000",
+          "rw-p",
+          "00000000"
+        ]
+      ]
+    },
+    "signalProbesPassed": 2,
+    "pascalCRunsPassed": 12,
+    "release": "6.1.0-50-686"
+  },
+  "amd64": {
+    "kernel": "d8808aa4ca188560da1e6d749dcb930c87a5fd8b11ebff1f3fa6d728af35203d",
+    "nx": true,
+    "maps": {
+      "before": [
+        [
+          "08048000-08049000",
+          "rwxp",
+          "00000000"
+        ],
+        [
+          "08049000-0804b000",
+          "rwxp",
+          "00000000"
+        ],
+        [
+          "ffbe1000-ffc02000",
+          "rwxp",
+          "00000000"
+        ]
+      ],
+      "probe": [
+        [
+          "08048000-08049000",
+          "r-xp",
+          "00000000"
+        ],
+        [
+          "08049000-0804a000",
+          "rw-p",
+          "00001000"
+        ],
+        [
+          "0804a000-0804c000",
+          "rw-p",
+          "00000000"
+        ],
+        [
+          "ffe84000-ffea5000",
+          "rw-p",
+          "00000000"
+        ]
+      ]
+    },
+    "signalProbesPassed": 2,
+    "pascalCRunsPassed": 12,
+    "consoleRunsPassed": 28,
+    "release": "6.1.0-50-amd64"
+  },
+  "images": {
+    "case-algol68-hello-O0": "7fa38b77637bc737a5b92e72749b4c3624e901199d00274c80628ad488a73528",
+    "case-algol68-hello-O1": "7fa38b77637bc737a5b92e72749b4c3624e901199d00274c80628ad488a73528",
+    "case-algol68-runtime-O0": "5c5eec15024584b62387a319662d7a7175981c896a9e52672453b0be066bb17a",
+    "case-algol68-runtime-O1": "5c5eec15024584b62387a319662d7a7175981c896a9e52672453b0be066bb17a",
+    "case-basic-hello-O0": "a73b581b020ecb39a8c7426bafc153f5632965df520dfb4cfd6a503c25c5b510",
+    "case-basic-hello-O1": "a73b581b020ecb39a8c7426bafc153f5632965df520dfb4cfd6a503c25c5b510",
+    "case-basic-integers-O0": "f049f5846c98bd2360d9198bae76a37ceab9b686e1505701cd294b469cdc9eed",
+    "case-basic-integers-O1": "f049f5846c98bd2360d9198bae76a37ceab9b686e1505701cd294b469cdc9eed",
+    "case-fortran-hello-O0": "8ac5b734d76fd258e9e9327deef1802b4284cdbb177f714dfc3285904bfe2530",
+    "case-fortran-hello-O1": "8ac5b734d76fd258e9e9327deef1802b4284cdbb177f714dfc3285904bfe2530",
+    "case-fortran-integers-O0": "189755195ccd81ee48cf81eaa5113a8ef9133cc16d5358bb98760374a2d3ec30",
+    "case-fortran-integers-O1": "189755195ccd81ee48cf81eaa5113a8ef9133cc16d5358bb98760374a2d3ec30",
+    "case-hello-O0": "f5b71fcc6e85e621f3794ec33332b83c42f48990faeaa1c5a1fec7122beaa4bc",
+    "case-hello-O1": "f5b71fcc6e85e621f3794ec33332b83c42f48990faeaa1c5a1fec7122beaa4bc",
+    "case-integers-O0": "dc02592be99a4e4676553c4150dcbdd38d569c5ab64a7008cdf81a4cfd85653a",
+    "case-integers-O1": "dc02592be99a4e4676553c4150dcbdd38d569c5ab64a7008cdf81a4cfd85653a",
+    "case-modula2-hello-O0": "6c57cfc772cd51b226c5739af0e10afbb5302661cef1cdca84a510566daa7512",
+    "case-modula2-hello-O1": "6c57cfc772cd51b226c5739af0e10afbb5302661cef1cdca84a510566daa7512",
+    "case-modula2-integers-O0": "dafd711d06813263ae726b809009b8e697aa03a5ec6352bbfd38f5a00ea9d74f",
+    "case-modula2-integers-O1": "dafd711d06813263ae726b809009b8e697aa03a5ec6352bbfd38f5a00ea9d74f",
+    "case-occam-channels-O0": "a6ab77aa3dafaeb1802042cc1d2f9aa7897b5ba39c05460b303f274aa542b32c",
+    "case-occam-channels-O1": "a6ab77aa3dafaeb1802042cc1d2f9aa7897b5ba39c05460b303f274aa542b32c",
+    "case-occam-hello-O0": "2d365b0433b99971a0fdf79db5345a7b2918d48f6daf3c649a02f70022925191",
+    "case-occam-hello-O1": "2d365b0433b99971a0fdf79db5345a7b2918d48f6daf3c649a02f70022925191",
+    "case-pascal-hello-O0": "818a6892c83a4713a98dcc95bf85d569510beb866c73f54f372b2bd15142297a",
+    "case-pascal-hello-O1": "818a6892c83a4713a98dcc95bf85d569510beb866c73f54f372b2bd15142297a",
+    "case-pascal-integers-O0": "5f5cefb0709dbb223219771ff291482f9f52e763941b765baa8bdf9360c2b677",
+    "case-pascal-integers-O1": "5f5cefb0709dbb223219771ff291482f9f52e763941b765baa8bdf9360c2b677",
+    "o0": "6b8c15cdfc83901c9e24057ece3efbff70a4004238092a7e763ec02e352d65b8",
+    "o1": "6b8c15cdfc83901c9e24057ece3efbff70a4004238092a7e763ec02e352d65b8",
+    "probe": "d45d67a148cee3ecefe627416c307aafb19a1ee2fd55a72926ec283649c63943"
+  },
+  "baseline": "159b13fc5443470e34e9c64efda628aa96c014281d55f3a96f2a4b8c0610c1cc",
+  "sdk": "792d96093bec11f3f653daad558c48d932a9a160",
+  "qemu": "11.0.2 TCG, pc, max, single CPU, 128 MiB i386 and 192 MiB x86_64",
+  "converter": "1615952aabc53601cff4fab9361424ab84d6a2172e2be743529eab257bc236a1",
+  "sourceSha256": {
+    "plat/linux386/descr": "7b1bf1b926572e00a37a3a7e906c6983212f330d33a0788eabdedcec0cafbd26",
+    "util/amisc/aelflod.c": "c12f98ec0d87418135fa7b660efacb93e88684be5508908bc69debf276cb1eb0",
+    "scripts/test-aelflod.py": "5f903ffeb7ee85ae017b746ff1878bf41b35f102be8f15be0a796fff46fb1c61",
+    "tests/linux386/permissions.c": "f2c943b2bf2b6f722ebaac9434a22c85f5a80de441f641b3d6afb564288b8104",
+    "tests/linux386/check-maps.awk": "e96f22ec93b8dbd528351781289b7bbcd42c10a6ee58dd204e476aa1c3b6c345",
+    "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+  }
+}

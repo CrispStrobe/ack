@@ -60,7 +60,7 @@ output format. The same source can produce very different artifacts.
 | Run a program without a target OS | `em22`, `em24`, `em44` | Load the linked image with the native `em_int` interpreter. |
 | Run a CP/M program | `cpm` | Load the COM file in a CP/M-80 environment. |
 | Run a DOS program | `msdos86`, `msdos386` | Use DOS for 16-bit COM files. The 386 EXE needs a 32-bit DPMI host and floating-point code needs x87 support. |
-| Cross-compile for Linux | `linux386`, `linuxarm`, `linux68k` | Run the ELF image on the target or in the matching QEMU user-mode emulator. |
+| Cross-compile for Linux | `linux386`, `linuxarm`, `linux68k` | Run the ELF image on the target or in the matching QEMU user-mode emulator. Check [i386 memory permissions](tests/linux386/README.md) under a Linux kernel. |
 | Build a Windows console application | `win32` | Run the x86 PE32 executable on a compatible Windows system. |
 | Build firmware | `rp2040`, `stm32f4`, `stc12`, `atmega328p` | Choose the board and its image format before flashing or simulating. |
 
