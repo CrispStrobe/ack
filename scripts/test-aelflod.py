@@ -56,32 +56,43 @@ def named_object(sections):
             + struct.pack("<IHHI", name, 0x82, 0, sections[0][0]) + b"entry\0")
 
 
-def elf_bytes(sections, *, big=False, abi=3, machine=3, flags=0, symbols=False):
+def elf_bytes(sections, *, big=False, abi=3, machine=3, flags=0, symbols=False, split=False):
     """Describe the ELF32 file from addresses, not converter implementation types.
 
-    The load segment starts at the entry point's 8 KiB page boundary and
+    The first segment starts at the page containing the entry point and
     includes the ELF and program headers. Initialized section gaps are zero;
     BSS occupies memory only, rounded to its declared alignment. The optional
     symbol fixture is a null symbol followed by the global TEXT symbol entry.
     """
     entry = sections[0][0]
-    page = entry // 8192 * 8192
+    alignment = 4096 if split else 8192
+    page = entry // alignment * alignment
     code = entry - page
     file_size = sections[3][0] - page
     bss_size, bss_alignment = sections[3][1], sections[3][3]
     rounded_bss = ((bss_size + bss_alignment - 1) // bss_alignment) * bss_alignment
     memory_size = file_size + rounded_bss
-    if not 84 <= code <= file_size <= MAX_OUTPUT:
+    header_size = 148 if split else 84
+    if not header_size <= code <= file_size <= MAX_OUTPUT:
         raise ValueError("oracle output exceeds its bounded ELF layout")
     if not 0 <= memory_size <= 0xffffffff or page + memory_size > 1 << 32:
         raise ValueError("oracle memory span exceeds ELF32")
     order = ">" if big else "<"
     ident = b"\x7fELF" + bytes((1, 2 if big else 1, 1, abi)) + bytes(8)
     header = ident + struct.pack(order + "HHIIIIIHHHHHH", 2, machine, 1, entry,
-                                 52, 0, flags, 52, 32, 1, 40, 0, 0)
-    program = struct.pack(order + "8I", 1, 0, page, 0, file_size, memory_size, 7, 0)
+                                 52, 0, flags, 52, 32, 3 if split else 1, 40, 0, 0)
+    if split:
+        data = sections[2][0]
+        if data % 4096:
+            raise ValueError("the RX and RW mappings must not share a page")
+        program = (struct.pack("<8I", 1, 0, page, 0, data - page, data - page, 5, 4096)
+                   + struct.pack("<8I", 1, data - page, data, 0, sections[3][0] - data,
+                                 sections[3][0] + rounded_bss - data, 6, 4096)
+                   + struct.pack("<8I", 0x6474e551, 0, 0, 0, 0, 0, 6, 4))
+    else:
+        program = struct.pack(order + "8I", 1, 0, page, 0, file_size, memory_size, 7, 0)
     output = bytearray(file_size)
-    output[:84] = header + program
+    output[:header_size] = header + program
     for base, _, data, _ in sections[:3]:
         start = base - page
         if not code <= start <= start + len(data) <= file_size:
@@ -174,6 +185,26 @@ def exercise(work, command, *, selected=()):
                (0x110, 2, b"D\0", 8), (0x118, 5, b"", 8)]
     run("aligned-sections", sections=aligned)
     run("aligned-five-sections", sections=aligned + [(0x120, 0, b"", 8)])
+
+    # The linux386 driver reserves three headers and starts DATA on a fresh page.
+    split = [(0x8048094, 4, b"CODE", 4), (0x8048098, 3, b"ROM", 4),
+             (0x8049000, 8, b"data", 4096), (0x8049008, 9, b"", 4)]
+    run("i386-split", ("-s",), sections=split, expected=elf_bytes(split, split=True))
+    run("i386-split-symbols", ("-s",), data=named_object(split),
+        expected=elf_bytes(split, split=True, symbols=True))
+    bss_only = split[:2] + [(0x8049000, 0, b"", 4096), (0x8049000, 8193, b"", 4)]
+    run("i386-split-bss", ("-s",), sections=bss_only, expected=elf_bytes(bss_only, split=True))
+    next_page = [(addr + 4096, size, data, align) for addr, size, data, align in split]
+    run("i386-odd-page", ("-s",), sections=next_page, expected=elf_bytes(next_page, split=True))
+    run("i386-bad-switch", ("-sx",), sections=split, error="syntax error --- try -h for help")
+    run("i386-shared-page", ("-s",), sections=aligned,
+        error="linux386 DATA must start on a 4096-byte boundary.")
+    run("i386-short-header", ("-s",), sections=[(0x8048093, 4, b"CODE", 1)] + split[1:],
+        error="base address too small --- overlaps ELF header")
+    for option in ("-b", "-m4", "-a0"):
+        run("i386-incompatible" + option, ("-s", option), sections=split,
+            error="-s requires little-endian Linux i386.")
+
     for base in (0x7ffffff0, 0x7fffffff, 0x80000100, 0xfffffff0):
         run(f"high-base-{base:x}", sections=flat(base=base, tail=4, bss=1))
     run("last-address", sections=flat(base=0xfffffffc, bss=1))

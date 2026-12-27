@@ -3,8 +3,7 @@
  * from an absolute ack.out file. Suitable for operating
  * systems like Linux.
  *
- * This tool produces an executable with a program header
- * only and no section header.
+ * Section headers are emitted only for files with symbols.
  *
  * Mostly pinched from the ARM cv (and then rewritten in
  * ANSI C). Which, according to the comment, was pinched
@@ -80,7 +79,12 @@ static void writef(const void* data, size_t size, size_t count)
 
 #define ELF_HEADER_SIZE 0x34
 #define PROGRAM_HEADER_SIZE 0x20
-#define PROGRAM_HEADER_COUNT 1
+#define I386_PAGE_SIZE 4096
+#define PT_LOAD 1
+#define PT_GNU_STACK 0x6474e551
+#define PF_R 4
+#define PF_W 2
+#define PF_X 1
 #define SECTION_HEADER_SIZE 0x28
 #define STAB_SYMBOL_SIZE 12
 #define ELF_SYMBOL_SIZE 16
@@ -368,25 +372,17 @@ void emits(struct outsect* section)
 
 /* Writes out an ELF program header. */
 
-void emitphdr(
-    unsigned long address,
-    unsigned long filesize,
-    unsigned int memsize,
-    unsigned int alignment,
-    int flags)
+static void emitphdr(uint32_t type, uint32_t offset, uint32_t address,
+    uint32_t filesize, uint32_t memsize, uint32_t flags, uint32_t alignment)
 {
-	static unsigned long fileoffset = 0;
-
-	emit32(1); /* type = PT_LOAD */
-	emit32(fileoffset); /* file offset */
-	emit32(address); /* virtual address */
+	emit32(type);
+	emit32(offset);
+	emit32(address);
 	emit32(0); /* physical address */
-	emit32(filesize); /* file size */
-	emit32(memsize); /* memory size */
-	emit32(flags); /* executable, readable, writable */
-	emit32(alignment); /* alignment */
-
-	fileoffset += filesize;
+	emit32(filesize);
+	emit32(memsize);
+	emit32(flags);
+	emit32(alignment);
 }
 
 /* The next few functions write parts of the symbol table. */
@@ -739,7 +735,9 @@ int rnames(FILE* f)
 
 int main(int argc, char* argv[])
 {
-	/* General housecleaning and setup. */
+	bool split = false;
+	uint32_t load_base;
+	unsigned int phnum;
 
 	input = stdin;
 	output = stdout;
@@ -762,7 +760,7 @@ int main(int argc, char* argv[])
 			case 'h':
 				fprintf(
 				    stderr,
-				    "%s: Syntax: aelflod [-a<number>] [-b] [-h] [-l]\n\t[-m<number>] [-f<number>] [-v] "
+				    "%s: Syntax: aelflod [-a<number>] [-b] [-h] [-l]\n\t[-m<number>] [-f<number>] [-s] [-v] "
 				    "<inputfile> <outputfile>\n",
 				    program);
 				exit(0);
@@ -779,6 +777,12 @@ int main(int argc, char* argv[])
 				elfflags = option_value(&argv[1][2], 'f', 32);
 				break;
 
+			case 's':
+				if (argv[1][2])
+					goto syntaxerror;
+				split = true;
+				break;
+
 			case 'v':
 				verbose = true;
 				break;
@@ -791,6 +795,9 @@ int main(int argc, char* argv[])
 		argv++;
 		argc--;
 	}
+
+	if (split && (bigendian || elfabi != 3 || elfmachine != 3))
+		fatal("-s requires little-endian Linux i386.");
 
 	/* Process the rest of the arguments. */
 
@@ -870,9 +877,16 @@ int main(int argc, char* argv[])
 
 	/* Ensure the base address doesn't overlap the file header. */
 
-	code_offset = outsect[TEXT].os_base & 0x1FFF;
-	if (code_offset < (ELF_HEADER_SIZE + PROGRAM_HEADER_SIZE * PROGRAM_HEADER_COUNT))
+	phnum = split ? 3 : 1;
+	code_offset = outsect[TEXT].os_base & (split ? I386_PAGE_SIZE - 1 : 0x1FFF);
+	load_base = outsect[TEXT].os_base - code_offset;
+	if (code_offset < (ELF_HEADER_SIZE + PROGRAM_HEADER_SIZE * phnum))
 		fatal("base address too small --- overlaps ELF header");
+
+	/* Absolute addresses are fixed by the linker. The converter cannot
+	 * round DATA up without invalidating references to it. */
+	if (split && outsect[DATA].os_base % I386_PAGE_SIZE)
+		fatal("linux386 DATA must start on a 4096-byte boundary.");
 
 	/* Rationalise the memory sizes. */
 
@@ -949,24 +963,31 @@ int main(int argc, char* argv[])
 	emit32(elfflags); /* flags */
 	emit16(ELF_HEADER_SIZE); /* elf header size */
 	emit16(PROGRAM_HEADER_SIZE); /* program header entry size */
-	emit16(1); /* number of program header entries */
+	emit16(phnum); /* number of program header entries */
 	emit16(SECTION_HEADER_SIZE); /* section header entry size */
 	emit16(sh_count); /* number of section header entries */
 	emit16(shstrtab_nr); /* section header string table index  */
 
-	/* Write out a single rwx section for the entire program. */
-
+	if (split)
 	{
-		uint32_t filelength = stab_offset;
-		emitphdr(outsect[TEXT].os_base & ~0x1FFF, filelength, memory_size, 0, 4 | 2 | 1);
+		/* TEXT and ROM occupy complete pages before DATA. BSS adds
+		 * memory to the writable mapping but no bytes to the file. */
+		uint32_t data = outsect[DATA].os_base;
+		uint32_t offset = data - load_base;
+		emitphdr(PT_LOAD, 0, load_base, offset, offset, PF_R | PF_X, I386_PAGE_SIZE);
+		emitphdr(PT_LOAD, offset, data, stab_offset - offset, memory_size - offset,
+		    PF_R | PF_W, I386_PAGE_SIZE);
+		emitphdr(PT_GNU_STACK, 0, 0, 0, 0, PF_R | PF_W, 4);
 	}
+	else
+		emitphdr(PT_LOAD, 0, load_base, stab_offset, memory_size, PF_R | PF_W | PF_X, 0);
 
 	/* Write padding until the code start. */
 
 	{
 		static const unsigned char padding[0x2000] = { 0 };
 		writef(padding, 1, code_offset - ELF_HEADER_SIZE
-		    - PROGRAM_HEADER_SIZE * PROGRAM_HEADER_COUNT);
+		    - PROGRAM_HEADER_SIZE * phnum);
 	}
 
 	/* Write out the actual data. */
@@ -1008,7 +1029,7 @@ int main(int argc, char* argv[])
 		uint32_t ss = 0;
 		printf("        address  length\n");
 		printf(
-		    " ehdr : %08" PRIx32 " %08" PRIx32 "\n", outsect[TEXT].os_base & ~0x1FFF, code_offset);
+		    " ehdr : %08" PRIx32 " %08" PRIx32 "\n", load_base, code_offset);
 		printf(
 		    " text : %08" PRIx32 " %08" PRIx32 "\n", outsect[TEXT].os_base, outsect[TEXT].os_size);
 		printf(" rom  : %08" PRIx32 " %08" PRIx32 "\n", outsect[ROM].os_base, outsect[ROM].os_size);

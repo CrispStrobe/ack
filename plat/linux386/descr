@@ -22,7 +22,8 @@ var ARCH=i386
 var PLATFORM=linux386
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D_EM_LLSIZE={q}
-var ALIGN=-a0:4 -a1:4 -a2:4 -a3:4 -b0:0x08048054
+# Reserve 52 + 3*32 bytes for ELF headers and start DATA on a new page.
+var ALIGN=-a0:4 -a1:4 -a2:4096 -a3:4 -b0:0x08048094
 var C_LIB={PLATFORMDIR}/libc-ansi.a
 # bitfields reversed for compatibility with (g)cc.
 # long long enabled.
@@ -86,6 +87,6 @@ name cv
 	from .out
 	to .exe
 	program {EM}/bin/aelflod
-	args < >
+	args -s < >
 	outfile linux386.exe
 end
