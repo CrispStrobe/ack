@@ -470,21 +470,10 @@ function waitStatus(exitCode) {
   return exitCode === 0 ? 0 : ((exitCode & 255) || 1) << 8;
 }
 
-async function pascalProcedureRanges(artifact, listing, object) {
-  const {EM_LOAD_IMAGE_VERSION, emLoadImageModel} = await import('./em.mjs');
-  const sizes = emLoadImageModel(artifact);
-  const view = new DataView(artifact.buffer, artifact.byteOffset, artifact.byteLength);
-  const invalid = () => Object.assign(new Error('Pascal procedure listing does not match the linked EM44 image'),
+function pascalProcedureRanges({entries, textBytes}, listing, object) {
+  const invalid = () => Object.assign(new Error('Pascal procedure listing does not match the linked image'),
     {code: 'INVALID_DEBUG_SYMBOLS'});
-  if (artifact.length < 48 || sizes?.word !== 4 || sizes.pointer !== 4 ||
-      view.getUint16(4, true) !== 0 || view.getUint16(6, true) !== EM_LOAD_IMAGE_VERSION) throw invalid();
-  // The EM44 header gives the text length and procedure count. The image
-  // ends with one (local bytes, entry PC) pair per procedure index.
-  const textBytes = view.getUint32(16, true);
-  const count = view.getUint32(24, true);
-  const table = artifact.length - count * 8;
-  if (table < 48 + textBytes) throw invalid();
-
+  const count = entries.length;
   const rows = new TextDecoder().decode(Uint8Array.from(listing)).trimEnd().split('\n');
   if (rows.length !== count) throw invalid();
   const seen = new Set();
@@ -498,17 +487,17 @@ async function pascalProcedureRanges(artifact, listing, object) {
     const startPC = Number(start);
     const procedureIndex = Number(index);
     if (procedureIndex >= count || seen.has(procedureIndex) || startPC > endPC ||
-        view.getUint32(table + 8 * procedureIndex + 4, true) !== startPC) throw invalid();
+        entries[procedureIndex].startPC !== startPC) throw invalid();
     seen.add(procedureIndex);
     if (input === object) procedures.push({emName: name.trim(), procedureIndex, startPC, endPC,
-      frameBytes: view.getUint32(table + 8 * procedureIndex, true)});
+      frameBytes: entries[procedureIndex].frameBytes});
     endPC = startPC;
   }
   if (!procedures.length) throw invalid();
   return procedures.reverse();
 }
 
-function pascalScalarSymbols(executable, compact, procedures) {
+function pascalScalarSymbols(executable, compact, procedures, word) {
   const invalid = message => Object.assign(new Error(message), {code: 'INVALID_DEBUG_SYMBOLS'});
   const decoder = instantiate(executable, {
     thisProgram: 'em_decode',
@@ -540,29 +529,30 @@ function pascalScalarSymbols(executable, compact, procedures) {
       if (end && scopes.pop()?.id !== end[1]) throw invalid('Unmatched Pascal debug scope');
     } else if (kind === '128') { // N_LSYM
       const declaration = /^t(\d+)(?:=(.*))?;$/.exec(description);
-      if (declaration && size === '4' && value === '0') {
+      if (declaration && Number(size) === word && value === '0') {
         const [, id, definition] = declaration;
         if (definition) typeDefinitions.set(id, definition);
         if (predeclared && (name === 'boolean' || name === 'char')) builtinTypes.set(name, id);
       }
       const reference = /^(\d+);$/.exec(description);
       const offset = Number(value);
-      if (reference && size === '0' && offset <= -4 && offset % 4 === 0) {
+      if (reference && size === '0' && offset <= -word && offset % word === 0) {
         scopes.at(-1)?.symbols?.locals.push({name, offset, typeId: reference[1]});
       }
-    } else if (kind === '160') { // N_PSYM
+    } else if (kind === '160' && word === 4) { // N_PSYM, argument inspection requires EM44
       // p marks a by-value parameter. v and i describe references and arrays.
       const reference = /^p(\d+);$/.exec(description);
       const offset = Number(value);
-      if (reference && size === '0' && offset >= 0 && offset % 4 === 0) {
+      if (reference && size === '0' && offset >= 0 && offset % word === 0) {
         scopes.at(-1)?.symbols?.parameters.push({name, offset, typeId: reference[1]});
       }
     }
   }
   if (scopes.length) throw invalid('Unclosed Pascal debug scope');
   const scalarTypes = new Map();
+  const integer = word === 2 ? /^r\d+;-32768;32767$/ : /^r\d+;-2147483648;2147483647$/;
   for (const [id, definition] of typeDefinitions) {
-    if (/^r\d+;-2147483648;2147483647$/.test(definition)) scalarTypes.set(id, 'int32');
+    if (integer.test(definition)) scalarTypes.set(id, word === 2 ? 'int16' : 'int32');
   }
   // Subranges can use the same ordinal limits as char. Use the compiler's
   // predefined type identities to distinguish them from char and Boolean.
@@ -581,10 +571,10 @@ function pascalScalarSymbols(executable, compact, procedures) {
       .filter(({offset, typeId}) => offset >= -procedure.frameBytes && scalarTypes.has(typeId))
       .map(typed);
     const size = argumentSizes.get(procedure.emName);
-    if (Number.isSafeInteger(size) && size <= 0xffffffff && size % 4 === 0) {
+    if (word === 4 && Number.isSafeInteger(size) && size <= 0xffffffff && size % word === 0) {
       procedure.parameterBytes = size;
       procedure.parameters = parameters
-        .filter(({offset, typeId}) => offset + 4 <= size && scalarTypes.has(typeId))
+        .filter(({offset, typeId}) => offset + word <= size && scalarTypes.has(typeId))
         .map(typed);
     }
   }
@@ -699,7 +689,7 @@ export async function runCompilation(base, request, onProgress = () => {}) {
       if (pascalDebug && record.exitCode === 0) {
         if (debugObject || argv.at(-1) !== request.entrypoints[0] ||
             !/^[A-Za-z0-9_.-]*\.k$/.test(argv.at(-2))) {
-          throw new Error('Unexpected EM44 Pascal debug stage output');
+          throw new Error('Unexpected Pascal debug stage output');
         }
         debugObject = argv.at(-2);
       }
@@ -782,8 +772,10 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   }
   if (request.debugSymbols) {
     if (!debugCompact) throw Object.assign(new Error('Missing Pascal debug object'), {code: 'INVALID_DEBUG_SYMBOLS'});
-    const procedures = await pascalProcedureRanges(artifact, procedureListing, debugObject);
-    if (debugDecoder) pascalScalarSymbols(debugDecoder, debugCompact, procedures);
+    const {pascalProcedureTable} = await import('./pascal-debug-map.mjs');
+    const table = pascalProcedureTable(artifact, target);
+    const procedures = pascalProcedureRanges(table, procedureListing, debugObject);
+    if (debugDecoder) pascalScalarSymbols(debugDecoder, debugCompact, procedures, table.word);
     const debugSymbols = {schemaVersion: 1, imageSha256: sha256Fallback(artifact),
       source: request.entrypoints[0], compactEm: debugCompact, compactEmSha256: sha256Fallback(debugCompact), procedures};
     return {...result, artifact, debugSymbols};

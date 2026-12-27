@@ -326,10 +326,10 @@ function normalizeRequest(request) {
   }
   const debugSymbols = request.debugSymbols ?? false;
   if (typeof debugSymbols !== 'boolean' || (debugSymbols &&
-      (language !== 'pascal' || target !== 'em44' || !lineNumbers || optimize !== 0 ||
+      (language !== 'pascal' || !['em22', 'em44'].includes(target) || !lineNumbers || optimize !== 0 ||
         entrypoints.filter(path => sourceLanguage(path) === 'pascal').length !== 1))) {
     throw failure('TypeError', 'UNSUPPORTED_OPTION',
-      'debugSymbols requires one EM44 Pascal entrypoint with lineNumbers: true and optimize: 0');
+      'debugSymbols requires one EM22 or EM44 Pascal entrypoint with lineNumbers: true and optimize: 0');
   }
   if (debugSymbols && entrypoints.some(path =>
     collidesWithInput(path.split('/').at(-1).replace(/\.[^.]+$/, '.k')))) {

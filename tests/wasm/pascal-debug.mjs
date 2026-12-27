@@ -6,9 +6,11 @@ import {tmpdir} from 'node:os';
 import {dirname, join, resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const [packageDir, sdkDir, receipt] = process.argv.slice(2);
-assert.ok(packageDir && sdkDir && receipt,
-    'Usage: node tests/wasm/pascal-debug.mjs PACKAGE NATIVE_ACKDIR RECEIPT.json');
+const [packageDir, sdkDir, receipt, target = 'em44'] = process.argv.slice(2);
+assert.ok(packageDir && sdkDir && receipt && ['em22', 'em44'].includes(target),
+    'Usage: node tests/wasm/pascal-debug.mjs PACKAGE NATIVE_ACKDIR RECEIPT.json [em22|em44]');
+const small = target === 'em22';
+const word = small ? 2 : 4;
 const baseURL = pathToFileURL(resolve(packageDir) + sep);
 const sha = data => createHash('sha256').update(data).digest('hex');
 const manifest = await readFile(new URL('manifest.json', baseURL));
@@ -48,9 +50,9 @@ const files = {
     'lib/body.p.inc': '    result := base;\n',
     'provider/math.c': 'void addtwo(int *value) { *value += 2; }\n'
 };
-const options = {language: 'pascal', target: 'em44', optimize: 0, lineNumbers: true,
+const options = {language: 'pascal', target, optimize: 0, lineNumbers: true,
     entrypoints: ['main.p'], output: 'program.out', pascalProvider: {
-        schemaVersion: 1, id: 'pascal-debug-fixture', model: 'em44', sources: ['provider/math.c']
+        schemaVersion: 1, id: 'pascal-debug-fixture', model: target, sources: ['provider/math.c']
     }};
 const spans = {
     caller: {file: 'main.p', line: 14},
@@ -66,7 +68,7 @@ const frameSource = [
     'procedure inspect;',
     'var first, second: integer;',
     'begin',
-    '  first := 16909060;',
+    small ? '  first := 258;' : '  first := 16909060;',
     '  second := -7;',
     '  writeln(first + second:1)',
     'end;',
@@ -89,27 +91,55 @@ function assertNativeLineStop(interpreter, args, image, nativeOptions, stop) {
 async function qualifyFrameLocals(native, interpreter, nativeOptions, instructionLimit) {
     const file = 'frame.p';
     const output = 'frame.out';
+    const size = word * 2;
+    const first = small ? '0201' : '04030201';
+    const second = small ? 'f9ff' : 'f9ffffff';
+    const unknown = '??'.repeat(word);
     const rows = [
         ['caller', 10, null],
-        ['initial', 5, '????????????????'],
-        ['betweenAssignments', 6, '????????04030201'],
-        ['assigned', 7, 'f9ffffff04030201']
+        ['initial', 5, unknown + unknown],
+        ['betweenAssignments', 6, unknown + first],
+        ['assigned', 7, second + first]
     ];
     const spans = Object.fromEntries(rows.map(([name, line]) => [name, {file, line}]));
-    const request = {language: 'pascal', target: 'em44', optimize: 0, lineNumbers: true,
+    const request = {language: 'pascal', target, optimize: 0, lineNumbers: true, debugSymbols: true,
         entrypoints: [file], output, files: {[file]: frameSource}};
-    const {artifact} = await compiler.compile(request);
+    const {artifact, debugSymbols} = await compiler.compile(request);
     const map = await makePascalDebugMap(request, artifact, spans);
-    const replay = await openPascalDebugReplay({runner, request, artifact, map, instructionLimit});
+    const session = {runner, request, artifact, map, instructionLimit, debugSymbols};
+    const other = small ? 'em44' : 'em22';
+    await assert.rejects(makePascalDebugMap({...request, target: other}, artifact, spans),
+        {code: 'STALE_DEBUG_MAP'});
+    const replay = await openPascalDebugReplay(session);
     const {cwd} = nativeOptions;
     await writeFile(join(cwd, file), frameSource);
-    const nativeArgs = ['-mem44', '-O0', '-NL', file, '-o', output];
+    const flags = ['-m' + target, '-O0', '-NL', '-g'];
+    const nativeArgs = [...flags, file, '-o', output];
     execFileSync(native, nativeArgs, nativeOptions);
     assert.deepEqual(await readFile(join(cwd, output)), Buffer.from(artifact));
+    execFileSync(native, [...flags, '-c.k', '-o', 'frame.k', file], nativeOptions);
+    assert.deepEqual(await readFile(join(cwd, 'frame.k')), Buffer.from(debugSymbols.compactEm));
+
+    const type = small ? 'int16' : 'int32';
+    const named = {};
+    for (const change of [{type: small ? 'int32' : 'int16'}, {offset: -1}, {offset: -size - word}]) {
+        const bad = structuredClone(debugSymbols);
+        Object.assign(bad.procedures.find(p => p.locals.length).locals[0], change);
+        await assert.rejects(openPascalDebugReplay({...session, debugSymbols: bad}), {code: 'INVALID_DEBUG_SYMBOLS'});
+    }
+    if (small) {
+        assert.equal(replay.readParameter, undefined);
+        assert.ok(debugSymbols.procedures.every(p => p.parameters === undefined && p.parameterBytes === undefined));
+        const bad = structuredClone(debugSymbols);
+        Object.assign(bad.procedures[0], {parameterBytes: 2, parameters: []});
+        await assert.rejects(openPascalDebugReplay({...session, debugSymbols: bad}), {code: 'INVALID_DEBUG_SYMBOLS'});
+        await assert.rejects(replay.run({breakpoints: [spans.assigned], arguments: {offset: 0, length: 2, extent: 2}}),
+            {code: 'UNSUPPORTED_OPTION'});
+    }
 
     const stops = {};
     for (const [name, line, hex] of rows) {
-        const lineStop = {breakpoints: [replay.spans[name]], locals: {offset: -8, length: 8}};
+        const lineStop = {breakpoints: [replay.spans[name]], locals: {offset: -size, length: size}};
         const result = await replay.run(lineStop);
         const stop = result.lineStop;
         assert.equal(result.exitCode, null);
@@ -117,10 +147,18 @@ async function qualifyFrameLocals(native, interpreter, nativeOptions, instructio
         assert.equal(stop.file, file);
         assert.equal(result.stdout.length, 0);
         assert.equal(result.stderr.length, 0);
-        assert.deepEqual(stop.locals, {offset: -8, length: 8, hex});
+        assert.deepEqual(stop.locals, {offset: -size, length: size, hex});
 
-        const stderr = assertNativeLineStop(interpreter, [`-B${line}:${file}`, '-V8:8'], output, nativeOptions, stop);
-        assert.ok(stderr.endsWith(`frame locals: offset -8, length 8, hex ${hex ?? 'unavailable'}\n`), stderr);
+        const stderr = assertNativeLineStop(interpreter, [`-B${line}:${file}`, `-V${size}:${size}`], output, nativeOptions, stop);
+        assert.ok(stderr.endsWith(`frame locals: offset -${size}, length ${size}, hex ${hex ?? 'unavailable'}\n`), stderr);
+        if (name !== 'caller') {
+            const values = [await replay.readLocal(stop, 'First'), await replay.readLocal(stop, 'second')];
+            assert.deepEqual(values, [
+                {name: 'first', type, value: name === 'initial' ? null : small ? 258 : 16909060},
+                {name: 'second', type, value: name === 'assigned' ? -7 : null}
+            ]);
+            named[name] = values;
+        }
         stops[name] = {...stop, request: lineStop};
     }
     assert.ok(stops.initial.frame < stops.caller.frame);
@@ -137,14 +175,16 @@ async function qualifyFrameLocals(native, interpreter, nativeOptions, instructio
     const {request: initialRequest, ...initialStop} = stops.initial;
     const again = await replay.run(initialRequest);
     assert.deepEqual(again.lineStop, initialStop);
+    assert.deepEqual(await replay.readLocal(again.lineStop, 'first'), named.initial[0]);
 
     const finished = await replay.run({after: stops.assigned.events, step: 'into'});
     assert.equal(finished.lineStop, null);
     assert.equal(finished.exitCode, 0);
     const stdout = Buffer.from(finished.stdout).toString();
-    assert.equal(stdout, '16909053\n');
+    assert.equal(stdout, small ? '251\n' : '16909053\n');
     assert.equal(execFileSync(interpreter, [output], nativeOptions).toString(), stdout);
-    return {request, map, nativeArgs, stops, stdout, exitCode: 0, interruptedReplay: 'ABORTED'};
+    return {request, map, nativeArgs, stops, named, compactEmSha256: sha(debugSymbols.compactEm),
+        stdout, exitCode: 0, interruptedReplay: 'ABORTED'};
 }
 
 const cwd = await mkdtemp(join(tmpdir(), 'ack-pascal-debug-'));
@@ -189,6 +229,7 @@ try {
     staleImage[staleImage.length - 1] ^= 1;
     for (const change of [
         {artifact: staleImage},
+        {request: {...request, target: small ? 'em44' : 'em22'}},
         {request: {...request, files: {...files, 'lib/body.p.inc': files['lib/body.p.inc'] + '\n'}}},
         {request: {...request, files: {...files, 'provider/math.c': files['provider/math.c'].replace('2', '3')}}},
         {request: {...request, pascalProvider: {...options.pascalProvider, id: 'different-provider'}}},
@@ -210,7 +251,7 @@ try {
     }
     const native = resolve(sdkDir, 'bin/ack');
     const interpreter = resolve(sdkDir, 'lib/ack/em_int');
-    const nativeArgs = ['-mem44', '-O0', '-NL', '-.p', '-Iprovider/include',
+    const nativeArgs = ['-m' + target, '-O0', '-NL', '-.p', '-Iprovider/include',
         'main.p', 'provider/math.c', '-o', 'program.out'];
     const nativeOptions = {cwd, env: {...process.env, ACKDIR: resolve(sdkDir)}, timeout: 30000};
     execFileSync(native, nativeArgs, nativeOptions);
@@ -265,7 +306,7 @@ try {
         map, stops: {main, outer, body, inner, over, out}, stdout: '42\n', exitCode: 0,
         nativeStepping, budgetBoundary: {exactLimit: bodyLimit, ...budgetStop}, frameInspection
     }, null, 2) + '\n');
-    console.log('EM44 Pascal native/Wasm step and budget parity, frame locals, map freshness and recovery passed');
+    console.log(target.toUpperCase() + ' Pascal native/Wasm step and budget parity, frame locals, map freshness and recovery passed');
 } finally {
     compiler.dispose();
     runner.dispose();

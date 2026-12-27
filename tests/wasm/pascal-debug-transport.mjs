@@ -106,32 +106,34 @@ try {
     const signedStop = await signedReplay.run({breakpoints: [negative]});
     assert.deepEqual(await signedReplay.readLocal(signedStop.lineStop, 'number'), {name: 'number', type: 'int32', value: -7});
 
-    const scalarFile = 'scalars.p';
-    const scalarRequest = {...enabled, pascalProvider: undefined, entrypoints: [scalarFile], files: {
-        [scalarFile]: await readFile(new URL('pascal/scalars.p', import.meta.url), 'utf8')
-    }};
-    const scalars = await compiler.compile(scalarRequest);
-    const scalarSpans = {
-        initial: {file: scalarFile, line: 11}, assigned: {file: scalarFile, line: 15},
-        reset: {file: scalarFile, line: 18}, invalid: {file: scalarFile, line: 21}
-    };
-    const scalarMap = await makePascalDebugMap(scalarRequest, scalars.artifact, scalarSpans);
-    const scalarReplay = await openPascalDebugReplay({...session, request: scalarRequest, artifact: scalars.artifact,
-        map: scalarMap, debugSymbols: scalars.debugSymbols});
-    const scalarEntry = await scalarReplay.run({breakpoints: [scalarSpans.initial]});
-    assert.deepEqual(await scalarReplay.readLocal(scalarEntry.lineStop, 'ready'), {name: 'ready', type: 'boolean', value: null});
-    assert.deepEqual(await scalarReplay.readLocal(scalarEntry.lineStop, 'letter'), {name: 'letter', type: 'char', value: null});
-    const assigned = await scalarReplay.run({breakpoints: [scalarSpans.assigned]});
-    assert.deepEqual(await scalarReplay.readLocal(assigned.lineStop, 'ready'), {name: 'ready', type: 'boolean', value: true});
-    assert.deepEqual(await scalarReplay.readLocal(assigned.lineStop, 'letter'), {name: 'letter', type: 'char', value: 'é'});
-    assert.deepEqual(await scalarReplay.readLocal(assigned.lineStop, 'number'), {name: 'number', type: 'int32', value: -17});
-    await assert.rejects(scalarReplay.readLocal(assigned.lineStop, 'count'), {code: 'UNKNOWN_DEBUG_LOCAL'});
-    const reset = await scalarReplay.run({breakpoints: [scalarSpans.reset]});
-    assert.deepEqual(await scalarReplay.readLocal(reset.lineStop, 'ready'), {name: 'ready', type: 'boolean', value: false});
-    assert.deepEqual(await scalarReplay.readLocal(reset.lineStop, 'letter'), {name: 'letter', type: 'char', value: '\0'});
-    const invalid = await scalarReplay.run({breakpoints: [scalarSpans.invalid]});
-    await assert.rejects(scalarReplay.readLocal(invalid.lineStop, 'ready'), {code: 'INVALID_DEBUG_LOCAL_VALUE'});
-    await assert.rejects(scalarReplay.readLocal(invalid.lineStop, 'letter'), {code: 'INVALID_DEBUG_LOCAL_VALUE'});
+    for (const target of ['em44', 'em22']) {
+        const scalarFile = 'scalars.p';
+        const scalarRequest = {...enabled, target, pascalProvider: undefined, entrypoints: [scalarFile], files: {
+            [scalarFile]: await readFile(new URL('pascal/scalars.p', import.meta.url), 'utf8')
+        }};
+        const scalars = await compiler.compile(scalarRequest);
+        const scalarSpans = {
+            initial: {file: scalarFile, line: 11}, assigned: {file: scalarFile, line: 15},
+            reset: {file: scalarFile, line: 18}, invalid: {file: scalarFile, line: 21}
+        };
+        const scalarMap = await makePascalDebugMap(scalarRequest, scalars.artifact, scalarSpans);
+        const scalarReplay = await openPascalDebugReplay({...session, request: scalarRequest, artifact: scalars.artifact,
+            map: scalarMap, debugSymbols: scalars.debugSymbols});
+        const scalarEntry = await scalarReplay.run({breakpoints: [scalarSpans.initial]});
+        assert.deepEqual(await scalarReplay.readLocal(scalarEntry.lineStop, 'ready'), {name: 'ready', type: 'boolean', value: null});
+        assert.deepEqual(await scalarReplay.readLocal(scalarEntry.lineStop, 'letter'), {name: 'letter', type: 'char', value: null});
+        const assigned = await scalarReplay.run({breakpoints: [scalarSpans.assigned]});
+        assert.deepEqual(await scalarReplay.readLocal(assigned.lineStop, 'ready'), {name: 'ready', type: 'boolean', value: true});
+        assert.deepEqual(await scalarReplay.readLocal(assigned.lineStop, 'letter'), {name: 'letter', type: 'char', value: 'é'});
+        assert.deepEqual(await scalarReplay.readLocal(assigned.lineStop, 'number'), {name: 'number', type: target === 'em22' ? 'int16' : 'int32', value: -17});
+        await assert.rejects(scalarReplay.readLocal(assigned.lineStop, 'count'), {code: 'UNKNOWN_DEBUG_LOCAL'});
+        const reset = await scalarReplay.run({breakpoints: [scalarSpans.reset]});
+        assert.deepEqual(await scalarReplay.readLocal(reset.lineStop, 'ready'), {name: 'ready', type: 'boolean', value: false});
+        assert.deepEqual(await scalarReplay.readLocal(reset.lineStop, 'letter'), {name: 'letter', type: 'char', value: '\0'});
+        const invalid = await scalarReplay.run({breakpoints: [scalarSpans.invalid]});
+        await assert.rejects(scalarReplay.readLocal(invalid.lineStop, 'ready'), {code: 'INVALID_DEBUG_LOCAL_VALUE'});
+        await assert.rejects(scalarReplay.readLocal(invalid.lineStop, 'letter'), {code: 'INVALID_DEBUG_LOCAL_VALUE'});
+    }
 
     const parameterFile = 'parameters.p';
     const parameterRequest = {...enabled, pascalProvider: undefined, entrypoints: [parameterFile], files: {
@@ -205,7 +207,7 @@ try {
     assert.deepEqual(indirect.lineStop.arguments, {offset: 0, length: 4, hex: null});
 
     for (const options of [{optimize: 1}, {lineNumbers: false},
-        {target: 'em22', pascalProvider: undefined}, {debugSymbols: 'yes'}]) {
+        {target: 'cpm', pascalProvider: undefined}, {debugSymbols: 'yes'}]) {
         await assert.rejects(compiler.compile({...enabled, ...options}, {timeoutMs: 1}), {code: 'UNSUPPORTED_OPTION'});
     }
     await assert.rejects(compiler.compile({...enabled, files: {...files, 'ownership.k': 'auxiliary file'}},
@@ -234,7 +236,7 @@ try {
             stdout: Buffer.from(parameterRun.stdout).toString(), exitCode: parameterRun.exitCode
         }, null, 2) + '\n');
     }
-    console.log('EM44 Pascal replayed scalar locals and direct-call value parameters within verified frame bounds');
+    console.log('Checked EM22 and EM44 Pascal scalar locals and EM44 direct-call value parameters');
 } finally {
     compiler.dispose();
     runner.dispose();
