@@ -1,0 +1,170 @@
+{
+  "revision": "934c09df4c8e67415b1fa0642cf2dac33faa26d6",
+  "tree": "66c27071ad149b16dd6bf0fc7a44668a2bcd2f6c",
+  "testSha256": "585477c730f8642024fa73671a85914057e14af14fc67588df94fb743a46d814",
+  "scope": "The Wasm SDK compiled the same Pascal source for all runs. Native em_int and the Node and Chromium workers matched within each configuration. Chromium requests were fulfilled by Playwright from memory.",
+  "playwright": "1.62.1",
+  "interpreterBuildRevision": "45a37ec03a71b53a276dccbc128673e62829cc1e",
+  "release": {
+    "url": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-dca0891d101e7bb0589fc38d6d3f12b7b28d75c5",
+    "archiveSha256": "72310ca3616390ed39de275847e6692d3445324aa9744ff39a09220ee4133719",
+    "bundledHelperSha256": "31b3d75f07588ed78cec1f13d73a93a4d00c3f8ffbe1af04dc7ee6fe7592a534",
+    "bundledHelperControlsNode": {
+      "em22": {
+        "imageSha256": "fd4c69eea4cf8fd89a2dd05fe16fdc362dd89949bec618f57d33b6f16c19e94a",
+        "debugSymbols": "UNSUPPORTED_OPTION",
+        "map": "UNSUPPORTED_DEBUG_BUILD"
+      },
+      "em44": {
+        "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 110,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 2147483568,
+          "nextPC": 52
+        },
+        "cancelAvailable": false
+      }
+    },
+    "withCheckoutHelper": {
+      "node": "v26.4.0",
+      "chromium": "151.0.7922.34",
+      "host": "darwin-arm64",
+      "nativeRunnerSha256": "459bb8441c0c2865f2173f536892307f460add017ec4a08759c50062f92e0d89",
+      "manifestSha256": "42a4ba3ef12b632c840bc08c2f99b9ac31d9339059883d356071fe07a6a59c28",
+      "verifiedFiles": 168,
+      "helper": "checkout",
+      "helperSha256": "ba940c1adf76955f635e48907fc14b310864fad12f720498821aa84e21edfd9b",
+      "sourceSha256": "1e108ee97facbbe1275a246dae3e3efaada7b734025967bbc8f9889eb2167136",
+      "browserAssets": 41,
+      "blocked": [],
+      "models": {
+        "em22": {
+          "imageSha256": "fd4c69eea4cf8fd89a2dd05fe16fdc362dd89949bec618f57d33b6f16c19e94a",
+          "lineStop": {
+            "events": 3,
+            "instructionsExecuted": 110,
+            "line": 10,
+            "file": "parameters.p",
+            "frame": 65492,
+            "nextPC": 52
+          },
+          "parameter": null,
+          "next": {
+            "events": 4,
+            "instructionsExecuted": 114,
+            "line": 10,
+            "file": "parameters.p",
+            "frame": 65492,
+            "nextPC": 60
+          },
+          "stdout": "323\n323\n",
+          "cancelledDuring": [
+            "pause",
+            "step"
+          ]
+        },
+        "em44": {
+          "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+          "lineStop": {
+            "events": 3,
+            "instructionsExecuted": 110,
+            "line": 10,
+            "file": "parameters.p",
+            "frame": 2147483568,
+            "nextPC": 52
+          },
+          "parameter": null,
+          "next": {
+            "events": 4,
+            "instructionsExecuted": 114,
+            "line": 10,
+            "file": "parameters.p",
+            "frame": 2147483568,
+            "nextPC": 60
+          },
+          "stdout": "323\n323\n",
+          "cancelledDuring": [
+            "pause",
+            "step"
+          ]
+        }
+      }
+    }
+  },
+  "localPackage": {
+    "node": "v26.4.0",
+    "chromium": "151.0.7922.34",
+    "host": "darwin-arm64",
+    "nativeRunnerSha256": "459bb8441c0c2865f2173f536892307f460add017ec4a08759c50062f92e0d89",
+    "manifestSha256": "5ff624eb6a58681d1eb3777cda665e3d064580220901b2302522e29642ad5002",
+    "verifiedFiles": 168,
+    "helper": "package",
+    "helperSha256": "ba940c1adf76955f635e48907fc14b310864fad12f720498821aa84e21edfd9b",
+    "sourceSha256": "1e108ee97facbbe1275a246dae3e3efaada7b734025967bbc8f9889eb2167136",
+    "browserAssets": 43,
+    "blocked": [],
+    "models": {
+      "em22": {
+        "imageSha256": "fd4c69eea4cf8fd89a2dd05fe16fdc362dd89949bec618f57d33b6f16c19e94a",
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 110,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 65492,
+          "nextPC": 52
+        },
+        "parameter": {
+          "name": "number",
+          "type": "int16",
+          "value": -7
+        },
+        "next": {
+          "events": 4,
+          "instructionsExecuted": 114,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 65492,
+          "nextPC": 60
+        },
+        "stdout": "323\n323\n",
+        "cancelledDuring": [
+          "pause",
+          "readParameter"
+        ]
+      },
+      "em44": {
+        "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 110,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 2147483568,
+          "nextPC": 52
+        },
+        "parameter": {
+          "name": "number",
+          "type": "int32",
+          "value": -7
+        },
+        "next": {
+          "events": 4,
+          "instructionsExecuted": 114,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 2147483568,
+          "nextPC": 60
+        },
+        "stdout": "323\n323\n",
+        "cancelledDuring": [
+          "pause",
+          "readParameter"
+        ]
+      }
+    }
+  }
+}

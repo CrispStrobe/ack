@@ -375,8 +375,10 @@ python3 tests/wasm/pascal-provider-browser.py "$ACK_DOWNLOADS/wasm" \
 
 The general Wasm SDK archive includes `pascal-debug-map.mjs`, the
 [versioned Pascal replay example](../examples/brickwright/pascal-debug-map.mjs).
-Use the helper, compiler and runner from the same package and verify the
-helper against its `manifest.json` entry. The source-addressed release
+For current builds, use the helper, compiler and runner from the same
+package and verify the helper against its `manifest.json` entry. For the
+older `dca0891d1` release, follow the [compatibility instructions](#check-pascal-replay-in-chromium).
+The source-addressed release
 workflow replays the shipped copy and retains the manifest, helper and
 image digests in its `brickwright-pascal-debug` artifact. The example uses
 the compiler's `lineNumbers: true` option and the full EM runner's
@@ -402,7 +404,9 @@ const first = await replay.run({breakpoints: [replay.spans.entry]});
 The consumer supplies and trusts the named spans. Each span uses a one-based
 line in an input file. Continue with `after: first.lineStop.events`. Supply the
 reported frame for step-over or step-out. Omit `after` to restart from clean
-guest state. The [headless fixture](../tests/wasm/pascal-debug.mjs) checks the
+guest state. A step advances to the next matching execution event. A
+conditional can produce two stops on one source line at different
+program counters. Use the event count to resume. The [headless fixture](../tests/wasm/pascal-debug.mjs) checks the
 caller, nested procedure, included body, C provider, cancellation, and native
 image bytes. The map refuses stale files, provider selections, build options,
 and images before starting the runner.
@@ -523,6 +527,35 @@ leaves the next run with uninitialized locals. The [parameter test](../tests/was
 checks both models, including direct and indirect calls and restart after
 a cancelled read. The [native and Wasm results](audit/2026-12-27/pascal-arguments.json)
 keep EM44 at the top level and record EM22 under `em22`.
+
+### Check Pascal replay in Chromium
+
+The [`dca0891d1` prerelease](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-dca0891d101e7bb0589fc38d6d3f12b7b28d75c5)
+ships an EM44-only replay helper without `cancel()`. For EM22 and EM44
+line stepping and cancellation with that SDK, import
+[`pascal-debug-map.mjs` from this checkout](../examples/brickwright/pascal-debug-map.mjs)
+in your application. Keep the release intact and load `ack.mjs` and
+`em.mjs` from it. Omit `debugSymbols` for this compatibility path.
+The released compiler rejects EM22 debug symbols.
+
+To [compare the three runners](../tests/wasm/pascal-replay-browser.mjs),
+use Node with the Playwright module on its search path and set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed Chromium binary.
+Point `ACK_WASM_DIR` at the extracted SDK and `ACKDIR` at a native SDK
+with a current `em_int`. Run from the checkout root.
+
+```sh
+node tests/wasm/pascal-replay-browser.mjs "$ACK_WASM_DIR" "$ACKDIR/lib/ack/em_int" --checkout-helper
+```
+
+With a current SDK that bundles cancellation and EM22 parameter support,
+omit `--checkout-helper`. That mode also tests stale stops and cancellation
+during a parameter read. Both modes verify the SDK file inventory,
+compile the same Pascal program for each model and compare the linked
+image digest, stops and output across Node and Chromium workers and
+native `em_int`. Playwright serves the verified assets from memory and
+blocks other requests. The [recorded runs](audit/2026-12-27/pascal-replay-browser.json)
+identify the published and locally assembled SDKs separately.
 
 ## Run an external EM program
 

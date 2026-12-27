@@ -10,6 +10,21 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Pascal replay in Chromium (SC02/SC06)
+
+At `934c09df4`, the [browser comparison](doc/WASM.md#check-pascal-replay-in-chromium)
+matched EM22 and EM44 image digests, stops and output across Chromium 151,
+Node 26 and native Apple Silicon `em_int`. With the verified `dca0891d1`
+SDK and the checkout helper, both models cancelled while paused and during
+a step. Restart reached event 3 again and stepping reached event 4 on the
+same line, advancing the program counter from 52 to 60.
+
+The [two runs](doc/audit/2026-12-27/pascal-replay-browser.json) distinguish
+the release from the local SDK. The release's own helper rejected an EM22
+map and lacked EM44 session cancellation. The local package rejected stale
+stops, cancelled an active parameter read and recovered the value −7 in
+both models. Playwright served the assets from memory.
+
 ## 2026-12-27 — Linux replay and guest file limits (SC02)
 
 At `d0e279524`, the [native Node runner](doc/FULL-EM-RUNNER.md#use-guest-files-on-linux)

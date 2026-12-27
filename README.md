@@ -56,6 +56,8 @@ For a browser or Node application, start with the
 provides separate runners for selected output formats. To step through
 unoptimized Pascal, inspect values and cancel a paused session, see the
 [EM22 and EM44 replay guide](doc/WASM.md#replay-pascal-source-stops-with-a-build-bound-map).
+If you use the `dca0891d1` prerelease, [check which helper to load](doc/WASM.md#check-pascal-replay-in-chromium)
+for cancellation and EM22 stepping.
 Node can also [debug trusted programs with native `em_int`](doc/FULL-EM-RUNNER.md#replay-pascal-with-a-native-interpreter).
 On Linux, the Node adapter can [pass files to a guest and collect its output](doc/FULL-EM-RUNNER.md#use-guest-files-on-linux)
 under the same storage limits as the Wasm worker.

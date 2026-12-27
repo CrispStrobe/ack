@@ -116,9 +116,11 @@ controls and receipts. Claim one target or profile at a time.
   verify blocked I/O termination and bounded file, terminal and clock
   operations across native and packaged Node/Chromium. Negotiate the
   [Linux file option](doc/FULL-EM-RUNNER.md#use-guest-files-on-linux)
-  before launch and test an older Linux interpreter. Qualify Pascal
-  cancellation with a published SDK, including EM22 in Chromium. Keep
-  compact EMVM separately bounded.
+  before launch and test an older Linux interpreter. Run the
+  [Chromium comparison](doc/WASM.md#check-pascal-replay-in-chromium)
+  without `--checkout-helper` on a published SDK that bundles EM22
+  parameter inspection and cancellation. Keep compact EMVM separately
+  bounded.
 - [ ] **SC02-Windows — Port the remaining native Windows services.**
   Implement the selected full-runner file/process/deadline adapter and run
   the same quota, EOF and termination fixtures on Windows.
