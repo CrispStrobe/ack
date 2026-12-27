@@ -10,6 +10,22 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Pascal replay cancellation (SC02/SC06)
+
+At `def65ee13`, the [Pascal helper](doc/WASM.md#replay-pascal-source-stops-with-a-build-bound-map)
+can end a session at a source stop or during a live inspection. Cancelling
+one operation leaves the session usable. Cancelling the session rejects
+subsequent reads and steps with `ABORTED`. A new replay on the same runner
+rejects stale stops and recovers the original frame.
+
+The [local SDK checks](doc/audit/2026-12-27/pascal-cancel.json) used the
+new helper with the previously built EM interpreters. EM22 and EM44 in
+Node matched native images, steps and instruction boundaries. Chromium
+loaded the EM44 clock fixture from loopback and matched Node's stops,
+locals, parameters and output after cancellation. Both clock cases
+matched native output. Native execution supplied the comparison for the
+guest program. Session cancellation was exercised in JavaScript.
+
 ## 2026-12-27 — SDK paths in driver arguments (R-paths)
 
 At `f22ae8560`, the driver protects the SDK root when expanding `{EM}`

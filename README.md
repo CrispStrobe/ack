@@ -54,7 +54,7 @@ on Linux x86-64 or Apple Silicon using the matching SDK.
 For a browser or Node application, start with the
 [WebAssembly SDK](doc/WASM.md). Its compiler runs in a worker. The package
 provides separate runners for selected output formats. To step through
-unoptimized Pascal and inspect locals and value parameters, see the
+unoptimized Pascal, inspect values and cancel a paused session, see the
 [EM22 and EM44 replay guide](doc/WASM.md#replay-pascal-source-stops-with-a-build-bound-map).
 
 ## What can I target?

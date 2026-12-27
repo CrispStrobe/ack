@@ -407,6 +407,23 @@ caller, nested procedure, included body, C provider, cancellation, and native
 image bytes. The map refuses stale files, provider selections, build options,
 and images before starting the runner.
 
+Call `replay.cancel()` when the user ends a debug session, including
+while paused. A source stop has already ended its worker. Cancellation
+prevents a later step or inspection from starting another one. It also
+aborts an active replay. Repeated calls are safe. Pending and future
+`run`, `readLocal` and `readParameter` calls reject with an `AbortError`
+whose code is `ABORTED`.
+
+To restart, call `openPascalDebugReplay` again with the same runner and
+build inputs. Obtain a fresh stop before inspecting variables. The new
+session rejects a previous session's stop with `INVALID_DEBUG_STOP`.
+
+To interrupt only one operation, pass `{signal: controller.signal}` as
+the last argument to that operation. The replay stays usable after
+`controller.abort()`. Combining the two cancellation scopes uses
+`AbortSignal.any`. When integrating older packages, check for
+`typeof replay.cancel === 'function'` before enabling session cancellation.
+
 For a guest that reads wall time, pass `clockMs` when opening the replay.
 Every breakpoint, step, and named-value read uses that fixed UTC instant
 through the full EM runner. Omit it to use the host wall clock.
@@ -483,7 +500,14 @@ argument selects the model and defaults to `em44`.
 ```sh
 node tests/wasm/pascal-debug.mjs "$ACK_WASM_DIR" "$ACKDIR" em22-debug.json em22
 node tests/wasm/pascal-debug-transport.mjs "$ACK_WASM_DIR" "$ACKDIR" parameters.json
+node tests/wasm/pascal-debug-clock.mjs "$ACK_WASM_DIR" "$ACKDIR"
 ```
+
+The [clock test](../tests/wasm/pascal-debug-clock.mjs) exercises EM44
+cancellation at a breakpoint and during a local read. It reopens the
+session and compares the frame, event count, next PC, instruction count
+and values. The [local package results](audit/2026-12-27/pascal-cancel.json)
+include Node and Chromium observations and the native output comparison.
 
 The [EM22 replay](audit/2026-12-27/pascal-debug-em22.json) compares
 linked images, compact EM, source locations, stack frames, signed local

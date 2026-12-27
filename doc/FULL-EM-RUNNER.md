@@ -76,6 +76,11 @@ before that line event. The [Pascal replay gate](../tests/wasm/pascal-debug.mjs)
 checks both boundaries and compares native and Wasm breakpoint, step-in,
 step-over and step-out locations, frame addresses and instruction counts.
 
+The full SDK's [Pascal replay helper](WASM.md#replay-pascal-source-stops-with-a-build-bound-map)
+can cancel a paused session while keeping the runner available for a new
+one. The standalone runner exposes per-run cancellation through the
+`signal` option. Use `dispose()` only when finished with the runner.
+
 ### Fixed guest wall clock
 
 Pass `-T<milliseconds>` to the native interpreter or `clockMs` in a Wasm

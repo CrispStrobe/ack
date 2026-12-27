@@ -1,0 +1,186 @@
+{
+  "revision": "def65ee13519f21a9c74eb4ed57781eed28fa7ce",
+  "scope": "Local full SDK with the Pascal replay helper replaced. Native execution compared guest results, steps and budgets. Cancellation ran in JavaScript.",
+  "packageSource": {
+    "baseManifestSha256": "42a4ba3ef12b632c840bc08c2f99b9ac31d9339059883d356071fe07a6a59c28",
+    "changedPaths": [
+      "ack.mjs",
+      "em-runtime.mjs",
+      "em.mjs",
+      "pascal-debug-map.mjs",
+      "runtime.mjs",
+      "stage-em-int.mjs",
+      "stage-em-int.wasm"
+    ],
+    "dirty": true,
+    "localAssets": {
+      "ack.mjs": "87497daed4cd6d23003a0931978d146ec8ef03e482c2e8edae3ffc5205f03cd5",
+      "em-runtime.mjs": "c0648e180e7cc2cd96bf2a959920c1439dd2da45ab557d21d12bb295da544ba9",
+      "em.mjs": "694d5adb904f546c2f9667b061f9ef63619f5ce2e3111197a65a7e507c1debe7",
+      "pascal-debug-map.mjs": "ba940c1adf76955f635e48907fc14b310864fad12f720498821aa84e21edfd9b",
+      "runtime.mjs": "d8513ba8d23d28a183d5d68e3ed90433ae69c9c746293325cdec719489984293",
+      "stage-em-int.mjs": "3a0d3dac6618fc58f6568f065ff1fbb83dea0de5a4772e70562b3f969b00e7d1",
+      "stage-em-int.wasm": "b05a612232d9f89019cf6e6a4baacca63ddc761c04ea22e38d2f092855a5ce4d"
+    },
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "dca0891d101e7bb0589fc38d6d3f12b7b28d75c5",
+    "sourceFileCount": 11787,
+    "sourceTreeSha256": "95234edefdb41f66fc25378a10be0499d6a42e8178463c29b454d808f42d26bf"
+  },
+  "manifestSha256": "542d0f15fe051c6b881f230d674607dd39568d7eb69b1be0dd51aae11da6ad81",
+  "nativeRunnerSha256": "459bb8441c0c2865f2173f536892307f460add017ec4a08759c50062f92e0d89",
+  "nativeCompilerSha256": "957ed2fe084cda0e43798d81a233766c26e950763aa62b6ececfe70f724cad3c",
+  "nativeSDKRevision": "16aa505c991035bd2c8b93430f09334e480988ba",
+  "interpreterBuildRevision": "45a37ec03a71b53a276dccbc128673e62829cc1e",
+  "node": "v26.4.0",
+  "chromium": "151.0.7922.34",
+  "clockFixture": {
+    "imageSha256": "292b3b52f5fa02665bb8d8558fcbb1bb99d55525a7073393f88837f84637a4a7",
+    "cases": [
+      {
+        "clockMs": 0,
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 145,
+          "line": 7,
+          "file": "tick.p",
+          "frame": 2147483580,
+          "nextPC": 15
+        },
+        "local": {
+          "name": "observed",
+          "type": "int32",
+          "value": 0
+        },
+        "parameter": {
+          "name": "sample",
+          "type": "int32",
+          "value": 0
+        },
+        "stdout": "0\n",
+        "cancelledDuring": "pause"
+      },
+      {
+        "clockMs": 2147484000,
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 150,
+          "line": 7,
+          "file": "tick.p",
+          "frame": 2147483580,
+          "nextPC": 15
+        },
+        "local": {
+          "name": "observed",
+          "type": "int32",
+          "value": -2147483296
+        },
+        "parameter": {
+          "name": "sample",
+          "type": "int32",
+          "value": -2147483296
+        },
+        "stdout": "-2147483296\n",
+        "cancelledDuring": "readLocal"
+      }
+    ],
+    "model": "em44",
+    "hosts": [
+      "Node",
+      "Chromium"
+    ],
+    "nativeOutputMatched": true,
+    "localAssetsRequested": 44,
+    "externalRequests": 0
+  },
+  "nodeAndNative": {
+    "em22": {
+      "stepImageSha256": "69f9528871e20f24881c3e33c6e161177c44aa16ba74bbe8dd8b8588f015a314",
+      "budgetBoundary": {
+        "exactLimit": 108,
+        "instructionLimit": 107,
+        "instructionsExecuted": 107,
+        "nextPC": 6
+      },
+      "frameImageSha256": "365bf03f17803c06027c2a6fa26c19ae159302e0f8795d15c6540d7aac1f38d6",
+      "stopAfterRestart": {
+        "events": 2,
+        "instructionsExecuted": 102,
+        "line": 5,
+        "file": "frame.p",
+        "frame": 65500,
+        "nextPC": 8,
+        "locals": {
+          "offset": -4,
+          "length": 4,
+          "hex": "????????"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "offset": -4,
+            "length": 4
+          }
+        }
+      },
+      "operationAbort": "ABORTED",
+      "sessionCancel": "ABORTED",
+      "previousStopRefusal": "INVALID_DEBUG_STOP",
+      "frameStdout": "251\n",
+      "frameExit": 0,
+      "parameterImageSha256": "fd4c69eea4cf8fd89a2dd05fe16fdc362dd89949bec618f57d33b6f16c19e94a",
+      "parameterReadAbort": "ABORTED",
+      "parameterStdout": "323\n323\n",
+      "parameterExit": 0
+    },
+    "em44": {
+      "stepImageSha256": "bee1ab6eae473ec14f5f5b7417ac462c92693a4f6b672ead4a06b8be3abfb10a",
+      "budgetBoundary": {
+        "exactLimit": 108,
+        "instructionLimit": 107,
+        "instructionsExecuted": 107,
+        "nextPC": 6
+      },
+      "frameImageSha256": "264b147566da3c971944c0fa846dd672771d9564e10277e7637d23f101cc50b2",
+      "stopAfterRestart": {
+        "events": 2,
+        "instructionsExecuted": 102,
+        "line": 5,
+        "file": "frame.p",
+        "frame": 2147483584,
+        "nextPC": 8,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": "????????????????"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      },
+      "operationAbort": "ABORTED",
+      "sessionCancel": "ABORTED",
+      "previousStopRefusal": "INVALID_DEBUG_STOP",
+      "frameStdout": "16909053\n",
+      "frameExit": 0,
+      "parameterImageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+      "parameterReadAbort": "ABORTED",
+      "parameterStdout": "323\n323\n",
+      "parameterExit": 0
+    }
+  }
+}
