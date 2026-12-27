@@ -3,7 +3,7 @@
 Use these packages to execute a **linked EM load image** when the compiler lives
 elsewhere. Both contain the full checked interpreter built from `util/int`.
 The common package profile covers EM22 (two-byte words and pointers) and EM44
-(four-byte words and pointers). The first native package targets Linux x86-64.
+(four-byte words and pointers). Native packages target Linux x86-64 and macOS arm64.
 The portable package exposes the existing worker API to Node and browsers.
 
 | Contract | Native | Wasm |
@@ -89,13 +89,23 @@ starting the guest.
 
 ## Run an image
 
-For a local Linux archive, run the checksum check from the directory containing
-the archive, manifest and checksum file. The resulting binary uses the system
-C runtime. It can run from a relocated directory without an ACK installation.
+For a native archive, check the files from the directory containing one
+archive, manifest and checksum file. The binary uses the system C runtime
+and can run from a relocated directory without an ACK installation.
+
+On Linux x86-64 use
 
 ```sh
 sha256sum -c ack-em-runner-*-linux-x86_64.sha256
 tar -xzf ack-em-runner-*-linux-x86_64.tar.gz
+./ack-em-runner/bin/em_int -n1000000 program.out
+```
+
+On Apple Silicon use
+
+```sh
+shasum -a 256 -c ack-em-runner-*-darwin-arm64.sha256
+tar -xzf ack-em-runner-*-darwin-arm64.tar.gz
 ./ack-em-runner/bin/em_int -n1000000 program.out
 ```
 
@@ -147,14 +157,18 @@ An exception from the callback rejects the run and terminates its worker. Each n
 
 ## Produce packages from an SDK
 
-Use the Linux SDK tarball alongside its original `.manifest.json`. Native
-packaging runs short EM22 and EM44 capability probes on Linux x86-64. The
-Wasm packager accepts a full or compatible external-EM SDK ZIP and checks its
+Set `SDK_TAR` to a trusted native SDK tarball and keep its original
+`.manifest.json` beside it. Verify the [SDK download](WORKFLOWS.md#use-an-extracted-sdk)
+first. Packaging executes the supplied interpreter to check EM22, EM44 and
+instruction limits. Use Linux x86-64 for `linux-x86_64` or native arm64
+Python on Apple Silicon for `darwin-arm64` with a thin arm64 executable.
+
+The Wasm packager accepts a full or compatible external-EM SDK ZIP and checks its
 inventory. Pass the expected SDK digest with `--package-sha256` when pinning
 an upstream build.
 
 ```sh
-python3 scripts/package-native-em-runner.py --sdk "$SDK_TAR" --output dist/linux
+NATIVE_RUNNER_TAR=$(python3 scripts/package-native-em-runner.py --sdk "$SDK_TAR" --output dist/native)
 python3 scripts/package-wasm-em-runner.py --package "$SDK_ZIP" --output dist/ack-em-runner-wasm.zip
 ```
 
@@ -166,10 +180,20 @@ The standalone ZIP has one executable stage, `em_int`.
 
 ## Qualification
 
-The Linux gate links two original programs, removes its extracted SDK, and
-executes the standalone interpreter under a path containing spaces. It checks
-exact output and status, version refusal, the instruction budget and a fresh
-execution after each stop. The Wasm gate deploys only the runner at a different
+The native test relocates the SDK, links EM22 and EM44 programs and compiles
+an EM44 console fixture. It runs the installed interpreter, removes the
+temporary SDK, then repeats the checks with just the standalone runner in
+a path containing spaces. It compares exact output and status, version
+refusal, instruction stops, console deadlines and fresh runs.
+
+On Apple Silicon the [rc.3 SDK](audit/2026-12-27/em-arm64-installed.json)
+and its [locally derived runner](audit/2026-12-27/em-arm64-standalone.json)
+passed these checks. Use a space-free SDK path for compilation with rc.3.
+This interpreter rejects `--file-limits`. The combined native/Wasm command
+below requires a Linux x86-64 runner with file quotas from the same
+source revision as the Wasm package.
+
+The Wasm gate deploys only the runner at a different
 path and exercises Node, Chromium, Firefox and WebKit. With the native archive
 from the same source revision it also runs common linked images, including
 the file and argument fixture, across the five hosts.
@@ -187,6 +211,7 @@ rejects with `TIMEOUT`. The gate compares the marker and checks fresh input
 and EOF runs after termination.
 
 ```sh
+python3 tests/external-em/native-package-controls.py --sdk "$SDK_TAR"
 python3 tests/external-em/standalone-native.py \
     --sdk "$SDK_TAR" --archive "$NATIVE_RUNNER_TAR" --receipt native.json
 python3 tests/wasm/standalone_em_runner.py \
@@ -194,7 +219,7 @@ python3 tests/wasm/standalone_em_runner.py \
     --native-archive "$NATIVE_RUNNER_TAR" --output results
 ```
 
-The second command uses Node, Python Playwright and its installed Chromium,
+The last command uses Node, Python Playwright and its installed Chromium,
 Firefox and WebKit engines. The standalone artifact checks and their results
 are scoped to the source revisions, package digests and host versions in the
 receipts. Tagged releases, signatures, other native desktop hosts, source-level

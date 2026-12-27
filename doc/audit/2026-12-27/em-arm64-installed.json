@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "host": "darwin-arm64",
+  "version": "v0.1.0-rc.3",
+  "sourceRevision": "792d96093bec11f3f653daad558c48d932a9a160",
+  "sourceTree": "53a0b8b9f2532aadcfa8b57e903bee28631ac4b3",
+  "compilerOptimizationArgument": "-O0",
+  "sdkSha256": "e7efb6994debf68d722662b2c332e8f8d4cf3cd993589232a7d6ad89d1ba9dd3",
+  "sdkManifestSha256": "013a7489b27ec2aabe1d2bc14cf6ebccf6a5636ac0d544a76e4a4cc242465ef3",
+  "interpreterSha256": "14399d2940ddf3fb7cb6d592914a40debef514ad737c6d043e1e2129fb322c7c",
+  "images": {
+    "em22": "7bdd7e258f43675dcc8754adfd025a9155614512cc743c68fe3286b05fa08e1d",
+    "em44": "ca7d437a3537dbdf96bdbf0797d0f43dac1c81b147b9bfd28b288f4a6ebf0552"
+  },
+  "console": {
+    "sourceSha256": "855b4d68efeefca3cd6f3d710c503f6937a59ab3dc8ff0336625e9b7b0a95aaa",
+    "imageSha256": "a81532fcea5ca9958c21412bbdb2fba33083af916e54d64a40a63c6b6a6fd364"
+  },
+  "cases": [
+    {
+      "name": "em22-before",
+      "status": 42,
+      "stdoutSha256": "9dd79bb0e6af0d9fada7da61be69f0e14524ae540d43010afcf82b73d1e86b59"
+    },
+    {
+      "name": "em22-budget",
+      "status": -24,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instructionsExecuted": 10,
+      "nextPC": 167
+    },
+    {
+      "name": "em22-version",
+      "status": 1,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "em22-after",
+      "status": 42,
+      "stdoutSha256": "9dd79bb0e6af0d9fada7da61be69f0e14524ae540d43010afcf82b73d1e86b59"
+    },
+    {
+      "name": "em44-before",
+      "status": 42,
+      "stdoutSha256": "0f290327b94b5e404d46d14000c946e70d9055b5621ca4627db4eb19f0286da7"
+    },
+    {
+      "name": "em44-budget",
+      "status": -24,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "instructionsExecuted": 10,
+      "nextPC": 140
+    },
+    {
+      "name": "em44-version",
+      "status": 1,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "em44-after",
+      "status": 42,
+      "stdoutSha256": "0f290327b94b5e404d46d14000c946e70d9055b5621ca4627db4eb19f0286da7"
+    }
+  ],
+  "spinDeadline": {
+    "readyHex": "72656164790a",
+    "termination": "SIGKILL"
+  },
+  "blockedInput": {
+    "readyHex": "72656164790a",
+    "termination": "SIGKILL",
+    "instructionLimit": 100000,
+    "bufferedInputExit": 0,
+    "eofExit": 4
+  },
+  "testRevision": "cce240dcbad6894dadb127651c10fac0cb0e82e9",
+  "os": "macOS 26.2 (25C56)",
+  "test": "tests/external-em/standalone-native.py",
+  "profile": "installed",
+  "origin": "Published SDK relocated before compilation with a space-free ACKDIR"
+}

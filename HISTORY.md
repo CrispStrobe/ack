@@ -10,6 +10,29 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Apple Silicon full EM runner (SC02, AUD-SDK)
+
+At `cce240dcb`, the [native packager](doc/FULL-EM-RUNNER.md#produce-packages-from-an-sdk)
+accepts a matching arm64 Mach-O interpreter on macOS. The original
+[v0.1.0-rc.3 release](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.3)
+from `792d96093` passed the published checksum and source checks.
+All 15 packaging controls passed on macOS 26.2, including refusal of a
+foreign CPU and of the SDK driver substituted for the interpreter.
+
+The [relocated SDK](doc/audit/2026-12-27/em-arm64-installed.json) and
+[local standalone package](doc/audit/2026-12-27/em-arm64-standalone.json)
+each passed eight EM22 and EM44 cases. Both printed the expected bytes,
+exited 42, stopped after ten instructions, rejected image version 4 and
+ran again. The EM44 console checks terminated spinning and blocked guests,
+then verified binary input and EOF in fresh processes.
+
+The standalone runner worked in a path containing spaces after removal
+of the temporary SDK. With a space in the rc.3 SDK root, the driver split
+the EM22 library arguments and linking failed. Moving the SDK to a
+space-free path restored linking. This interpreter rejected
+`--file-limits`. The standalone archive was derived locally and the
+release assets are unchanged.
+
 ## 2026-12-27 — EM22 Pascal value parameters (PAS-04-args)
 
 At `45a37ec03`, [Pascal replay](doc/WASM.md#replay-pascal-source-stops-with-a-build-bound-map)
