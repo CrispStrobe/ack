@@ -24,12 +24,12 @@ async function expectFailure(pending, code) {
     throw new Error('Expected Pascal replay to reject with ' + code);
 }
 
-export async function qualifyPascalClock(baseURL, verifyNative = () => {}) {
+export async function qualifyPascalClock(baseURL, verifyNative = () => {}, runnerFactory) {
     const {createCompiler} = await import(new URL('ack.mjs', baseURL));
     const {createEmRunner} = await import(new URL('em.mjs', baseURL));
     const {makePascalDebugMap, openPascalDebugReplay} = await import(new URL('pascal-debug-map.mjs', baseURL));
     const compiler = createCompiler({baseURL});
-    const runner = createEmRunner({baseURL});
+    const runner = (runnerFactory ?? createEmRunner)({baseURL});
     try {
         const request = {language: 'pascal', target: 'em44', lineNumbers: true, optimize: 0,
             debugSymbols: true, files: {[file]: source}};

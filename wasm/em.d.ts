@@ -56,7 +56,12 @@ export interface EmLineStopOptions {
   arguments?: EmFrameArguments;
 }
 
-export declare function lineStopArguments(lineStop: EmLineStopOptions | null | undefined): string[];
+export interface NormalizedEmLineStop extends Omit<Required<EmLineStopOptions>, 'locals' | 'arguments'> {
+  locals: EmFrameLocals | null;
+  arguments?: EmFrameArguments;
+}
+
+export declare function lineStopArguments(lineStop: EmLineStopOptions | NormalizedEmLineStop | null | undefined): string[];
 
 export interface EmRunRequest {
   artifact: Uint8Array;
@@ -68,6 +73,18 @@ export interface EmRunRequest {
   lineStop?: EmLineStopOptions | null;
   clockMs?: number;
 }
+
+export declare function normalizeEmRequest(request: EmRunRequest): {
+  artifact: Uint8Array;
+  model: 'em22' | 'em44';
+  stdin: Uint8Array;
+  args: string[];
+  files: Record<string, Uint8Array>;
+  clockMs: number | undefined;
+  maxOutputBytes: number;
+  instructionLimit: number | null;
+  lineStop: NormalizedEmLineStop | null;
+};
 
 export interface EmRunOptions {
   timeoutMs?: number;

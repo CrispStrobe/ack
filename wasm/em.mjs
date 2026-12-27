@@ -203,7 +203,8 @@ function deadline(value) {
   return value;
 }
 
-function normalize(request) {
+/** Validate and snapshot the same full EM request for worker and native adapters. */
+export function normalizeEmRequest(request) {
   if (!request || typeof request !== 'object' || Array.isArray(request)) {
     throw failure('TypeError', 'INVALID_REQUEST', 'Supply an EM run request');
   }
@@ -312,7 +313,7 @@ export function createEmRunner({
     async run(request, options = {}) {
       if (disposed) throw failure('Error', 'DISPOSED', 'EM runner has been disposed');
       if (active) throw failure('Error', 'BUSY', 'This runner already has an active job');
-      const normalized = normalize(request);
+      const normalized = normalizeEmRequest(request);
       const timeout = deadline(options.timeoutMs ?? timeoutMs);
       const onStdout = options.onStdout;
       if (onStdout != null && typeof onStdout !== 'function') {
