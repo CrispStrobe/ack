@@ -87,9 +87,10 @@ For trusted, single-process EM22 or EM44 images on a POSIX host, Node
 can run the [native adapter](../examples/brickwright/native-em-runner.mjs)
 from this checkout. Use a current `em_int` with line stops, argument
 inspection and fixed clock support. The adapter starts a new process in
-a private temporary directory for each operation. **The guest still has
-host filesystem access.** The adapter rejects nonempty input file maps
-and discards guest-created files when the operation ends.
+a private temporary directory for each operation. **Use only trusted
+programs.** By default the guest retains host filesystem access, the
+adapter rejects nonempty input file maps and it discards files left in
+the temporary directory. Linux callers can [enable bounded file access](#use-guest-files-on-linux).
 
 From the checkout root, use the compile request, artifact and map from
 the [Pascal example](WASM.md#replay-pascal-source-stops-with-a-build-bound-map).
@@ -128,11 +129,45 @@ deadline through `timeoutMs` and an independent EM instruction budget.
 To compare the [native and Wasm sessions](audit/2026-12-27/native-replay.json),
 point `ACK_WASM_DIR` at an extracted SDK containing the cancellable replay
 helper. The test compiles Pascal with that SDK and runs the linked images
-through both interpreters.
+through both interpreters. On Linux it also checks [file limits and recovery](audit/2026-12-27/linux-replay.json)
+with an EM44 C program in both runners.
 
 ```sh
 node tests/external-em/native-replay.mjs "$ACK_WASM_DIR" "$ACKDIR/lib/ack/em_int"
 ```
+
+### Use guest files on Linux
+
+With a Linux `em_int` that supports `--file-limits`, enable file transport
+when creating the Node runner. Pass a linked EM22 or EM44 image as `artifact`.
+
+```js
+import {createNativeEmRunner} from './examples/brickwright/native-em-runner.mjs';
+
+const runner = createNativeEmRunner(process.env.ACKDIR + '/lib/ack/em_int', {fileLimits: true});
+try {
+  const files = {'input.bin': Uint8Array.of(0, 255, 65)};
+  const result = await runner.run({artifact, files});
+  for (const [name, data] of Object.entries(result.files)) {
+    console.log(name, data.byteLength);
+  }
+} finally {
+  runner.dispose();
+}
+```
+
+Each call copies up to 128 files totaling at most 1 MiB. Use flat names
+matching `[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}`. The native runner reserves
+`program.out`, `int.mess` and `int.core`. The interpreter enforces the
+128-file and 5 MiB limits during execution. A successful call returns
+the regular files still present, including unchanged inputs, as byte
+arrays in `result.files`. The next call starts with only its own inputs.
+
+Oversized inputs fail with `INPUT_LIMIT`. During execution, excess storage
+or file count raises `FILE_LIMIT` and a prohibited path raises `FILE_PATH`.
+Requesting file limits on another host raises `UNSUPPORTED_OPTION` at
+construction. A Linux interpreter that rejects the flag also fails the
+run. These limits do not sandbox untrusted programs.
 
 ### Fixed guest wall clock
 

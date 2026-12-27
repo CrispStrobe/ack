@@ -10,6 +10,22 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Linux replay and guest file limits (SC02)
+
+At `d0e279524`, the [native Node runner](doc/FULL-EM-RUNNER.md#use-guest-files-on-linux)
+can opt into Linux file limits. The [Linux x86-64 run](doc/audit/2026-12-27/linux-replay.json)
+built `em_int` on a private offline Kaggle CPU worker. Native and Wasm
+matched on EM22 and EM44 Pascal stops, parameters, stepping and cancellation.
+The linked images, stops and EM44 fixed-clock results also matched the
+[Apple Silicon replay](doc/audit/2026-12-27/native-replay.json). The macOS
+rerun rejected the Linux option and reproduced the earlier session output.
+
+In both Linux runners, an EM44 C program stopped on a 129th file, excess
+growth, growth with an unlinked file still open and an attempt to
+truncate the load image. All four fresh runs succeeded. Overwrites, truncation and closing
+an unlinked file passed. These checks used Node and the local Wasm SDK.
+They cover neither a published SDK nor browser execution.
+
 ## 2026-12-27 — Native Pascal replay sessions (SC02/SC06)
 
 At `122d75dfc`, the [Node adapter](doc/FULL-EM-RUNNER.md#replay-pascal-with-a-native-interpreter)

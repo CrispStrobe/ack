@@ -1,0 +1,173 @@
+{
+  "host": "linux-x64",
+  "node": "v22.16.0",
+  "manifestSha256": "5ff624eb6a58681d1eb3777cda665e3d064580220901b2302522e29642ad5002",
+  "nativeRunnerSha256": "b24b520c7ba0d185a3487f01e835fb4e2780e4c637643435470c3c3228dd0e9c",
+  "models": {
+    "em22": {
+      "imageSha256": "fd4c69eea4cf8fd89a2dd05fe16fdc362dd89949bec618f57d33b6f16c19e94a",
+      "lineStop": {
+        "events": 3,
+        "instructionsExecuted": 110,
+        "line": 10,
+        "frame": 65492,
+        "nextPC": 52,
+        "file": "parameters.p"
+      },
+      "number": {
+        "name": "number",
+        "type": "int16",
+        "value": -7
+      },
+      "inner": {
+        "name": "number",
+        "type": "int16",
+        "value": -9
+      },
+      "stepOut": {
+        "events": 9,
+        "instructionsExecuted": 629,
+        "line": 16,
+        "frame": 65514,
+        "nextPC": 139,
+        "file": "parameters.p"
+      },
+      "shortBudgetPC": 50,
+      "stdout": "323\n323\n"
+    },
+    "em44": {
+      "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+      "lineStop": {
+        "events": 3,
+        "instructionsExecuted": 110,
+        "line": 10,
+        "frame": 2147483568,
+        "nextPC": 52,
+        "file": "parameters.p"
+      },
+      "number": {
+        "name": "number",
+        "type": "int32",
+        "value": -7
+      },
+      "inner": {
+        "name": "number",
+        "type": "int32",
+        "value": -9
+      },
+      "stepOut": {
+        "events": 9,
+        "instructionsExecuted": 629,
+        "line": 16,
+        "frame": 2147483608,
+        "nextPC": 139,
+        "file": "parameters.p"
+      },
+      "shortBudgetPC": 50,
+      "stdout": "323\n323\n"
+    }
+  },
+  "clock": {
+    "imageSha256": "292b3b52f5fa02665bb8d8558fcbb1bb99d55525a7073393f88837f84637a4a7",
+    "cases": [
+      {
+        "clockMs": 0,
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 145,
+          "line": 7,
+          "frame": 2147483580,
+          "nextPC": 15,
+          "file": "tick.p"
+        },
+        "local": {
+          "name": "observed",
+          "type": "int32",
+          "value": 0
+        },
+        "parameter": {
+          "name": "sample",
+          "type": "int32",
+          "value": 0
+        },
+        "stdout": "0\n",
+        "cancelledDuring": "pause"
+      },
+      {
+        "clockMs": 2147484000,
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 150,
+          "line": 7,
+          "frame": 2147483580,
+          "nextPC": 15,
+          "file": "tick.p"
+        },
+        "local": {
+          "name": "observed",
+          "type": "int32",
+          "value": -2147483296
+        },
+        "parameter": {
+          "name": "sample",
+          "type": "int32",
+          "value": -2147483296
+        },
+        "stdout": "-2147483296\n",
+        "cancelledDuring": "readLocal"
+      }
+    ]
+  },
+  "fileStorage": {
+    "name": "file-storage",
+    "liveRefusals": 4,
+    "overwriteBytes": 5238784,
+    "releasedBytes": 3145728,
+    "freshRuns": 4
+  },
+  "console": {
+    "imageSha256": "a81532fcea5ca9958c21412bbdb2fba33083af916e54d64a40a63c6b6a6fd364",
+    "inputExit": 0,
+    "eofExit": 4,
+    "cancellation": "ABORTED",
+    "deadline": "TIMEOUT"
+  },
+  "revision": "d0e2795247db44a0d95ff474ddb2eb3eda754e5c",
+  "tree": "a8e8cb33bfa5347fe463c032fa376fd8c3a6ce27",
+  "scope": "Private offline Kaggle CPU run with a locally assembled Wasm SDK and an interpreter built from the verified Git tree. Node only.",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "build": "ACK_NCG_VERIFY=1 ACK_A68_STEP_TIMEOUT=120 ACK_WERROR=1 LUA=lua5.3 PLATS=\"em22 em44\" DEFAULT_PLATFORM=em22 AB_SANDBOX=no NINJA=\"ninja -j2\" nice -n 8 make PREFIX=\"$PWD/.obj/staging\" +em-interpreter",
+  "command": "node tests/external-em/native-replay.mjs \"$ACK_WASM_DIR\" \"$ACKDIR/lib/ack/em_int\"",
+  "nativeAdapterSha256": "3f6738df0493af0fb3acd35f8a5444113c55beaa6e4335acda9b193b3f3b0120",
+  "testSha256": "0277d323a005cba0138507fd48fe3b971ca0c19678e1fec7ac5465c5f0b8bbb1",
+  "nodeSha256": "8142d37c6f2f372ef040419e7a111a6baf17df89f8078d02447d6c639ae20c1d",
+  "archiveSha256": {
+    "node.tgz": "116c7f8614cbe122ef609aedf1496b3f29290a124413f738aa8fa7b869d5967d",
+    "replay-sdk.tgz": "1f45bffc4a28c0565b9ea58965f642157eaf3f61abb1b002ba4a0663fc6ad9dd"
+  },
+  "comparedWith": {
+    "receipt": "native-replay.json",
+    "sha256": "db6359baf7d82878604c50d277e35a13f0cf3c6faed80b9ccb80b43198204417",
+    "matched": [
+      "manifestSha256",
+      "models",
+      "clock",
+      "console"
+    ],
+    "macOSRerunMatched": true,
+    "macOSFileLimits": "UNSUPPORTED_OPTION"
+  },
+  "fileControls": {
+    "model": "em44",
+    "imageSha256": "a81532fcea5ca9958c21412bbdb2fba33083af916e54d64a40a63c6b6a6fd364",
+    "nativeInputSnapshotHex": "00ff41",
+    "nativeReservedCore": "FILE_PATH",
+    "defaultFileTransport": "UNSUPPORTED_OPTION",
+    "fileCount": "FILE_LIMIT",
+    "growth": "FILE_LIMIT",
+    "openUnlinked": "FILE_LIMIT",
+    "imageTruncation": "FILE_PATH",
+    "truncateReleasesStorage": true,
+    "temporaryDirectoryEmpty": true
+  }
+}

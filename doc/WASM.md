@@ -409,7 +409,9 @@ and images before starting the runner.
 
 For trusted local images, the [native POSIX adapter](FULL-EM-RUNNER.md#replay-pascal-with-a-native-interpreter)
 can supply `runner` in Node. It uses the same breakpoint and inspection
-requests as the worker.
+requests as the worker. For direct calls to `runner.run` on Linux, enable
+[guest files](FULL-EM-RUNNER.md#use-guest-files-on-linux) with `{fileLimits: true}`
+when creating the native runner. The Wasm worker always enforces file limits.
 
 Call `replay.cancel()` when the user ends a debug session, including
 while paused. A source stop has already ended its worker. Cancellation
