@@ -1,0 +1,215 @@
+{
+  "revision": "ea10445d3d640e9761d96e96f687184c6b9eeaf2",
+  "host": "macOS arm64",
+  "sdk": "v0.1.0-rc.3, rebuilt c-ansi.o and added signal.o to libsys.a",
+  "sdkRevision": "792d96093bec11f3f653daad558c48d932a9a160",
+  "cwBoardRevision": "5d479028886f67c7c046ef72abac71b9966be921",
+  "flags": [
+    "-meater65c02",
+    "-O1"
+  ],
+  "sourceSha256": {
+    "lang/cem/libcc.ansi/head_65.s": "1071649da1d4889c90e029024b763332fbd86b1fc7f4f00c4fa178d98da49da2",
+    "plat/eater65c02/libsys/build.py": "6b7742472f4048d6c87166f5d0bb5ae91f6edfd6ae976d31bed93bca92f6f1b7",
+    "plat/eater65c02/libsys/signal.c": "9614dbd12b09802abea32394e562d69ecd5b0b195fc373a894cf927246454307",
+    "plat/eater65c02/tests/cleanup.c": "13fa47cf1751d9411c0c54230e86c1efc0566de9184f1d446e2fea8cc6865f70",
+    "plat/eater65c02/tests/code-supplier.mjs": "e0e8280f62b734d148380ddcd2fcc5e6a7c479a3f50a2b62834661f474e0d833",
+    "plat/eater65c02/tests/compare-cores.py": "0a60412cc2549b42a3c1bd9c1920879e5af32fc97e57f5542da913bef65ecb83",
+    "plat/eater65c02/tests/run-tests.sh": "4649e463ddf1bcf3572b5e5e160736b823134efba52ca831bc727c4d07bad0e7",
+    "plat/eater65c02/tests/signal.c": "990a37f18437a18221292ed3af0e3d19edb0aa7da0e87bc92a2d3da6de9c7ea4",
+    "plat/eater65c02/tools/run-rom.mjs": "04d0587d4d726ab1f2a0b1477d5fba87c2f31ee77a5f622350b83af53818c5ea"
+  },
+  "baseline": {
+    "startupSha256": "3c5cca33995b0a7459ee00703fd16bbf9edef3d02486c3427c2ba7e88b749650",
+    "cleanupRomSha256": "020a079224016eabee629683d3d1c620d42fb9458f59dd84941a4560c25ea622",
+    "cleanupEotAt300ms": false,
+    "firstUnmappedWrite": "0x45e8",
+    "basicLinkMissing": "_signal"
+  },
+  "platformChecks": 11,
+  "commonCProgramsRepeated": 10,
+  "py65": "1.2.0",
+  "node": "v26.4.0",
+  "sdkSha256": {
+    "bin/ack": "a73566c8b7696dd02d3d347043b163264d906e88fa438c40af26b7fff8e7b9f0",
+    "bin/a65lod": "19ff041609d6902f8b0a972ddf37b0cf4ff92f6662d3288f6922a3c28af06f62",
+    "share/ack/eater65c02/c-ansi.o": "5e5df2b25d50b62de9c49b38ca1937e9fb6b7feaee447a595a618ddc99ba2534",
+    "share/ack/eater65c02/libsys.a": "efb62e804cadff209ed2a5a759863cbd5a992f6e9f19a872ace25cbafa90ebda",
+    "share/ack/eater65c02/libem.a": "a28dcd4e2f90c7a90801feaceca8e047d401652f8ad79a2c3d28691173536ef5",
+    "share/ack/eater65c02/libpascal.a": "28a43fa53c7d85f8e83fd6601349e1c0d96d6555912ce7b68ab390f065f34024",
+    "share/ack/eater65c02/libbasic.a": "5dd07e9a91b9103d2e9c9b84348dd0fadc4f1487afef32d9ca3e4834d09eb231",
+    "share/ack/eater65c02/libc.a": "39f521d1931c4f8a3767f4314d71cfc460967f1f8ec363771ecdb59f4d045db4"
+  },
+  "boardSha256": {
+    "m6502-machine.js": "f8a19da7110eeff14b8198343ddf2b18c5f3b2a9976e20f77f1a149c1589bd1d",
+    "w65c02.js": "6a4582af2bcc7feb7a3807a1061d387d2216f113b726c5020788232a076b5340",
+    "w65c22.js": "e614b07af834062fe1a18e4053b47773db22bcf095becae5e7111e11ededf1fd"
+  },
+  "ramFill": 165,
+  "bootsPerCore": 2,
+  "programs": {
+    "c42": {
+      "sourceSha256": "9d19b7e0d10f3a5b2a19e313b591f0c039442f416799fac997ff9bf232bac3a9",
+      "romSha256": "3f1edbe99de7ca7ea7b2569749be002070602cbb27630dd14ff4f9de571dd652",
+      "romBytes": 32768,
+      "cycles": {
+        "cwBoard": 60955,
+        "py65": 60882
+      },
+      "eot": true,
+      "ramBytes": 1130,
+      "heapEnd": 1536,
+      "hardwareStackBytes": 21,
+      "softwareStackBytes": 72,
+      "serialHex": "34320a04",
+      "ramSha256": "5fbf713580a45b90b6a7e724d6536a1e12043a94e96e206b5e6112048f937421"
+    },
+    "c48": {
+      "sourceSha256": "aa41d5bc51b4ffe720b43536023d7bebafe55ea94cd2c9a0b330fe5e811159d1",
+      "romSha256": "22a640946717d6c07e5fb90a44edba9cef5aecc7cd3ca1007bfd404e36775d54",
+      "romBytes": 32768,
+      "cycles": {
+        "cwBoard": 60955,
+        "py65": 60882
+      },
+      "eot": true,
+      "ramBytes": 1130,
+      "heapEnd": 1536,
+      "hardwareStackBytes": 21,
+      "softwareStackBytes": 72,
+      "serialHex": "34380a04",
+      "ramSha256": "5fbf713580a45b90b6a7e724d6536a1e12043a94e96e206b5e6112048f937421"
+    },
+    "pascal42": {
+      "sourceSha256": "53c1739ad4466df35c22036a3a053f21554b393d0e3a419558d8305231b2ff8b",
+      "romSha256": "e5e70cb480b654ee9eed6f6222105cb5ef20a483dda8f0727356b0bc4f2c5ad5",
+      "romBytes": 32768,
+      "cycles": {
+        "cwBoard": 177401,
+        "py65": 177328
+      },
+      "eot": true,
+      "ramBytes": 3966,
+      "heapEnd": 4352,
+      "hardwareStackBytes": 19,
+      "softwareStackBytes": 64,
+      "serialHex": "34320a04",
+      "ramSha256": "32c41369848ac7eeb3f33943074e56b38f6995b173609c93e2a816b7ff28b135"
+    },
+    "pascal48": {
+      "sourceSha256": "063f5bbdc1bdc23339439e8aec4dde9028fbceb2fb8277b1344ce2f8981aebf3",
+      "romSha256": "344b3ad7923e657e4dcdfd2e911b5e26d8dcb31fc0a1bc1d7bf9dbe035e7febe",
+      "romBytes": 32768,
+      "cycles": {
+        "cwBoard": 177401,
+        "py65": 177328
+      },
+      "eot": true,
+      "ramBytes": 3966,
+      "heapEnd": 4352,
+      "hardwareStackBytes": 19,
+      "softwareStackBytes": 64,
+      "serialHex": "34380a04",
+      "ramSha256": "32c41369848ac7eeb3f33943074e56b38f6995b173609c93e2a816b7ff28b135"
+    },
+    "basic42": {
+      "sourceSha256": "159a529633c9e70cbdcfccf3650678da73a2a181d08184c5c0b81f44cf2a3ee1",
+      "romSha256": "0652686bd316e596c6504670c095a37d4577b05b32b611a87eac4cab42dbfcc7",
+      "romBytes": 32768,
+      "cycles": {
+        "cwBoard": 163499,
+        "py65": 163378
+      },
+      "eot": true,
+      "ramBytes": 2936,
+      "heapEnd": 3328,
+      "hardwareStackBytes": 21,
+      "softwareStackBytes": 62,
+      "serialHex": "203432200a04",
+      "ramSha256": "5de816a30b04d9b3767e04135f8ce8e04c4bee160356f6e59ebb7ac83382ab25"
+    },
+    "basic48": {
+      "sourceSha256": "26e03287463c653e37c2a887d7d2408f5e79fdb31ec862e1d99f1f2cf2e95d16",
+      "romSha256": "bc4ab7179d43642978865feedb213becd3371772b832ce78cb604460b94ebaf9",
+      "romBytes": 32768,
+      "cycles": {
+        "cwBoard": 163499,
+        "py65": 163378
+      },
+      "eot": true,
+      "ramBytes": 2936,
+      "heapEnd": 3328,
+      "hardwareStackBytes": 21,
+      "softwareStackBytes": 62,
+      "serialHex": "203438200a04",
+      "ramSha256": "5de816a30b04d9b3767e04135f8ce8e04c4bee160356f6e59ebb7ac83382ab25"
+    },
+    "cleanup": {
+      "sourceSha256": "13fa47cf1751d9411c0c54230e86c1efc0566de9184f1d446e2fea8cc6865f70",
+      "romSha256": "ca5f1c4a1c3544fb0f0428059d5e3fed48dee4ab7135aa59068a1ecafe4fad69",
+      "romBytes": 32768,
+      "cycles": {
+        "cwBoard": 115093,
+        "py65": 114828
+      },
+      "eot": true,
+      "ramBytes": 1120,
+      "heapEnd": 1536,
+      "hardwareStackBytes": 21,
+      "softwareStackBytes": 44,
+      "serialHex": "636c65616e7570206f6b0a04",
+      "ramSha256": "3a266e93f37a650fd968d44421eadb890e799f7569f6b0874a3b818a840bd2e2"
+    },
+    "signal": {
+      "sourceSha256": "990a37f18437a18221292ed3af0e3d19edb0aa7da0e87bc92a2d3da6de9c7ea4",
+      "romSha256": "95650dd60c91aaf005c8e26b6e0f052d29d56bf18bb2796749c46168ed888d5f",
+      "romBytes": 32768,
+      "cycles": {
+        "cwBoard": 170328,
+        "py65": 169847
+      },
+      "eot": true,
+      "ramBytes": 858,
+      "heapEnd": 1280,
+      "hardwareStackBytes": 17,
+      "softwareStackBytes": 42,
+      "serialHex": "7369676e616c7320756e617661696c61626c650a04",
+      "ramSha256": "46f7a8b0293186e57ef0d62a5e611f2d60e34dbb6107218934dd19b4fc4e1f3f"
+    },
+    "crc": {
+      "sourceSha256": "398c878989a04d4eb26bb0f4eb15c47e3f5f2835bd63bb958b1fea2c8b55bfaa",
+      "romSha256": "ca91b2534c1856055c16a32d830d39a6fa8a5ca4d34a8defff4aa4e06755345a",
+      "romBytes": 32768,
+      "cycles": {
+        "cwBoard": 51793589,
+        "py65": 51793372
+      },
+      "eot": true,
+      "ramBytes": 3956,
+      "heapEnd": 4352,
+      "hardwareStackBytes": 19,
+      "softwareStackBytes": 54,
+      "serialHex": "4352433136204f4b0a04",
+      "ramSha256": "75380184bea3bcbc865978614689a74e35bc064424596340f998167347cb6e59"
+    }
+  },
+  "stopBeforeEotMs": 1,
+  "code": {
+    "ackRevision": "16aa505c991035bd2c8b93430f09334e480988ba",
+    "manifestSha256": "e1078de206525b067de8e9243859bfd4537ac0d92ca84b0c6850defcbc589fa5",
+    "images": {
+      "c42": "7956cdc5256234949c24fed3ae006a2def91c8d7028004032cd8ca28be95c6da",
+      "c48": "3367624033f6d80c7e9d9cd7a903c7e68293bb93ea4f145899e188865456c946",
+      "pascal42": "e5e70cb480b654ee9eed6f6222105cb5ef20a483dda8f0727356b0bc4f2c5ad5",
+      "pascal48": "344b3ad7923e657e4dcdfd2e911b5e26d8dcb31fc0a1bc1d7bf9dbe035e7febe"
+    },
+    "brickwrightRevision": "c2aee9c399b04c04c96dee4a9865667325ba1426",
+    "oldCStartupRejected": true
+  },
+  "crispLibRevision": "c01a533da25b42ab70c35d2cbcabfff32e487dd2",
+  "crcSources": {
+    "tests/ack/check.p": "398c878989a04d4eb26bb0f4eb15c47e3f5f2835bd63bb958b1fea2c8b55bfaa",
+    "pascal/core/crc16-type.p.inc": "2390c686a8af580a026a09f94532bfd31d6879926684f8eaeec4ad3430f355f0",
+    "pascal/core/crc16.p.inc": "939e461d87533444dadb571c58afc56e987d7b0b214fe1a9073f4ce4814d5184"
+  }
+}

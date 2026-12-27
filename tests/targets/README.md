@@ -161,7 +161,10 @@ pass, and `NOTES-KIT.md` at the repository root carries the evidence.
 Use an SDK containing `eater65c02` and `bin/a65lod`, Node on PATH and
 a [cw-board checkout](https://github.com/CrispStrobe/cw-board/tree/5d479028886f67c7c046ef72abac71b9966be921)
 containing `src/m6502-machine.js`. The linked revision is the one used
-for the [recorded runs](../../doc/audit/2026-12-27/eater65c02.json).
+for the [original runs](../../doc/audit/2026-12-27/eater65c02.json).
+Those runs predate the [C startup correction](../../plat/eater65c02/tests/README.md#test-the-runtime).
+Use a rebuilt SDK. The current measurement mode rejects writes outside
+RAM and the VIA, including those from older C startup objects.
 
 ```sh
 export BW_BOARD=/path/to/cw-board
@@ -203,7 +206,7 @@ They measure the range of writes during one run. Unused space inside
 a measured span still counts toward its size.
 The two stack spans can peak at different times. Cycle counts describe
 the emulator only. The [platform suite](../../plat/eater65c02/tests/run-tests.sh)
-also has a separate Pascal example.
+also covers Pascal, BASIC and cleanup after `main` returns.
 
 ## Local commands
 

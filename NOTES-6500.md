@@ -1,6 +1,8 @@
 # NOTES-6500 — MOS 6502/65C02 (mach/6500) bring-up
 
-Worktree: /Users/christianstrobele/code/local/ack-6500, branch feat/mos6500-platform.
+For current build and replay commands, see the [Eater ROM checks](plat/eater65c02/tests/README.md).
+The original bring-up notes below predate the C startup correction and
+the BASIC integer console tests.
 
 ## Build recipe (macOS arm64)
 

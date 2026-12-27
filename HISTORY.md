@@ -10,6 +10,31 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Eater stack cleanup, BASIC and CPU resets (T-6502)
+
+`ea10445d3` corrects the reversed bytes of the six-byte argument size
+in the [6502 C entry code](lang/cem/libcc.ansi/head_65.s). The previous
+entry added 1,536 bytes to the software stack pointer, then wrote to
+unmapped address `$45E8`. A serial check could pass before the damage
+was visible. The new [exit handler](plat/eater65c02/tests/cleanup.c)
+timed out on the original runtime and printed `cleanup ok` after the fix.
+BASIC's startup signal probes now link and receive `SIG_ERR` and `EINVAL`.
+
+The [two-core replay](plat/eater65c02/tests/README.md) used the macOS
+arm64 rc.3 SDK with a rebuilt `c-ansi.o` and `signal.o` added to
+`libsys.a`. It covered the 42 and 48 programs in C, Pascal and BASIC,
+the cleanup and signal controls, and the full CrispLib Pascal CRC-16
+test. All 36 boots on cw-board and Py65 agreed on serial bytes, final
+RAM, heap end and stack spans. The [report](doc/audit/2026-12-27/eater-cores.json)
+keeps each core's cycle counts. Both stopped before EOT on the short
+budget. The 11 platform checks and two builds of all ten common C
+programs at `-O1` also passed.
+
+The offline Node handoff in Brickwright `c2aee9c399` produced matching
+Pascal ROMs. Its packaged rc.9 C ROMs differed only in the two startup
+operands. Both test adapters rejected the write to `$45E8`. This check
+covered the package and media handoff without a browser or physical board.
+
 ## 2026-12-27 — Eater 65C02 C matrix (T-S1)
 
 `e9e34a2ca` adds [repeatable ROM checks](tests/targets/README.md#eater-65c02)

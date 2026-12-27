@@ -262,11 +262,13 @@ controls and receipts. Claim one target or profile at a time.
   IRQ and UART. Run a matching emulator image with dirty RAM and exit
   checks. Track a Pico BOOTSEL cold boot separately from RP2040 emulator
   receipts. Survey PyBadge only with a specific chip and loader.
-- [ ] **T-6502 / P2-5 — Extend Eater profiles.** Run the common edit,
-  Pascal and CrispLib CRC probes on two CPU cores with stop/reset and
-  ROM/RAM/cycle/stack records. Verify the current Brickwright ACK Code
-  supplier, then pilot Modula-2 or BASIC separately. Qualify any KIM-1,
-  CP/M-65, Apple II or C64 route with its own image and memory map.
+- [ ] **T-6502-Code — Refresh the Eater compiler in Brickwright.** Package
+  ACK with the corrected C startup. Run the [supplier comparison](plat/eater65c02/tests/README.md#compare-two-cpu-cores)
+  without `--expect-old-startup` and verify the C and Pascal edits in
+  the browser before updating the supplier pin.
+- [ ] **P2-5 — Qualify additional 6502 machines individually.** Select
+  KIM-1, CP/M-65, Apple II or C64 and specify its own image, memory map,
+  startup, console and execution checks.
 - [ ] **T-Z80 — Select a Spectrum or MSX pilot.** Inventory the existing
   Z80 backend and loader assumptions. Specify the new machine's image,
   entry, memory, console and exit contract. Require a reproducible output
