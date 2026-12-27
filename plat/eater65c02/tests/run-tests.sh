@@ -32,6 +32,10 @@ check hello42 c 42
 check fib c 55
 check arrays c 285
 check structs c 25
+check cleanup c "cleanup ok"
+check signal c "signals unavailable"
+check basic42 bas " 42 " "$root/tests/targets/programs/basic/hello42.bas"
+check basic48 bas " 48 " "$root/tests/targets/programs/basic/hello48.bas"
 # Pascal writes integers in a six-wide field
 check hello p "    42"
 

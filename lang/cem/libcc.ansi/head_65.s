@@ -19,8 +19,8 @@
 
 __m_a_i_n:
 	jsr _main		! argc, argv, envp are on the EM stack
-	lda #6			! remove the three argument words
-	ldx #0
+	lda #0			! Asp takes the high byte in A, low byte in X
+	ldx #6			! remove argc, argv and envp
 	jsr Asp
 
 	lda RETURN+1		! main's result is in the return area
