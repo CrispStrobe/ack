@@ -115,15 +115,29 @@ def compare(path, root, expected):
 def check_supplier(args, work, programs):
     revision = subprocess.check_output(["git", "-C", args.brickwright, "rev-parse", "HEAD"],
                                        text=True).strip()
-    raw = subprocess.check_output(["node", HERE / "code-supplier.mjs", args.brickwright, work],
-                                  timeout=120)
+    command = ["node", HERE / "code-supplier.mjs", args.brickwright, work]
+    if args.package:
+        command.extend(["--package", args.package, "--revision", args.revision])
+    if args.chromium:
+        command.extend(["--chromium", args.bw_board])
+    raw = subprocess.check_output(command, timeout=600 if args.chromium else 120)
     report = json.loads(raw)
     report["brickwrightRevision"] = revision
+    names = {"c42", "c48", "pascal42", "pascal48"}
+    if args.chromium:
+        names.add("cleanup")
+        require(set(report["chromium"]["images"]) == names, "incomplete browser matrix")
+        for name, boot in report["chromium"]["images"].items():
+            for field in ("romSha256", "serialHex", "ramSha256"):
+                require(boot[field] == programs[name][field], f"{name}: Chromium {field} differs")
+            require(boot["cycles"] == programs[name]["cycles"]["cwBoard"],
+                    f"{name}: browser cycles differ")
+    require(set(report["images"]) == names, "incomplete Code matrix")
     for name, digest in report["images"].items():
         path = work / f"code-{name}.rom"
         image = path.read_bytes()
         require(sha(image) == digest, f"{name}: supplier ROM changed")
-        if args.expect_old_startup and name.startswith("c"):
+        if args.expect_old_startup and name in ("c42", "c48"):
             # Only the two immediate operands of LDA / LDX may differ.
             native = (work / f"{name}.rom").read_bytes()
             require(image[3:7] == bytes.fromhex("a906a200") and
@@ -209,12 +223,19 @@ def main():
     parser.add_argument("--bw-board", required=True, type=Path)
     parser.add_argument("--crisplib", type=Path, help="include the full Pascal CRC16 workload")
     parser.add_argument("--brickwright", type=Path, help="compare packaged Code C and Pascal ROMs")
+    parser.add_argument("--package", type=Path, help="test an extracted compiler package before staging")
+    parser.add_argument("--revision", help="expected full compiler revision for --package")
+    parser.add_argument("--chromium", action="store_true", help="run Code edits on cw-board in Chromium")
     parser.add_argument("--expect-old-startup", action="store_true",
                         help="require both adapters to reject the historical Code C startup")
     parser.add_argument("--output", type=Path, default=Path(".obj/eater-cores.json"))
     args = parser.parse_args()
-    if args.expect_old_startup and not args.brickwright:
-        parser.error("--expect-old-startup requires --brickwright")
+    if bool(args.package) != bool(args.revision):
+        parser.error("supply --package and --revision together")
+    if (args.expect_old_startup or args.package or args.chromium) and not args.brickwright:
+        parser.error("Code checks require --brickwright")
+    if args.expect_old_startup and args.chromium:
+        parser.error("the browser check requires corrected C startup")
     with tempfile.TemporaryDirectory() as directory:
         report = replay(args, Path(directory))
     args.output.parent.mkdir(exist_ok=True, parents=True)
