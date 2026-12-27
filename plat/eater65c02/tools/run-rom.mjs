@@ -7,14 +7,14 @@
 // decoder (GPASCAL preset: PA1, 4800 8N1); the program signals the end by
 // sending EOT (0x04), which our libsys __exit does.
 //
-// Usage: node run-rom.mjs <rom> [--bw-board <dir>] [--max-ms <n>] [--quiet]
+// Usage: node run-rom.mjs <rom> [--bw-board <dir>] [--max-ms <n>] [--quiet] [--metrics]
 //
 // bw-board defaults to $BW_BOARD or ../../bw-board-master relative to the
 // repository root.
 
 import { readFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../../..');
@@ -24,11 +24,13 @@ function parseArgs(argv) {
     for (let i = 0; i < argv.length; i++) {
         if (argv[i] === '--bw-board') out.bwBoard = resolve(argv[++i]);
         else if (argv[i] === '--max-ms') out.maxMs = Number(argv[++i]);
+        else if (argv[i] === '--metrics') out.metrics = true;
         else if (argv[i] === '--quiet') out.quiet = true;
         else if (argv[i].startsWith('-')) throw new Error(`unknown option ${argv[i]}`);
         else out.rom = argv[i];
     }
-    if (!out.rom) throw new Error('usage: run-rom.mjs <rom> [--bw-board <dir>] [--max-ms <n>] [--quiet]');
+    if (!out.rom) throw new Error('usage: run-rom.mjs <rom> [--bw-board <dir>] [--max-ms <n>] [--quiet] [--metrics]');
+    if (!Number.isFinite(out.maxMs) || out.maxMs <= 0) throw new Error('invalid --max-ms');
     return out;
 }
 
@@ -36,8 +38,10 @@ const opts = parseArgs(process.argv.slice(2));
 const rom = readFileSync(opts.rom);
 if (rom.length > 0x8000) throw new Error(`ROM is ${rom.length} bytes; the window is 32 KiB`);
 
+if (opts.metrics && rom.length !== 0x8000) throw new Error('expected a full 32 KiB ROM');
+
 const { M6502Machine, GPASCAL } = await import(
-    new URL(`file://${join(opts.bwBoard, 'src/m6502-machine.js')}`)
+    pathToFileURL(join(opts.bwBoard, 'src/m6502-machine.js'))
 );
 
 const bytes = [];
@@ -52,17 +56,42 @@ const m = new M6502Machine(GPASCAL, {
 m.loadRom(rom, 0x8000);
 m.cpu.pc = m.mem[0xfffc] | (m.mem[0xfffd] << 8);
 
-let t = 0;
-const step = 5; // ms of machine time per poll
-while (!done && t < opts.maxMs) {
-    t += step;
-    m.advanceToMs(t);
+if (opts.metrics) {
+    // Count distinct RAM addresses even when startup writes zeros to BSS.
+    const writes = new Set();
+    const write = m.cpu.write;
+    m.cpu.write = (address, value) => {
+        if (address < 0x4000) writes.add(address);
+        write(address, value);
+    };
+    const limit = opts.maxMs * GPASCAL.clockHz / 1000;
+    while (!done && m.cycles < limit) {
+        if (!m.step()) break;
+    }
+
+    // libsys/head.s places HP at $69 and grows the heap monotonically.
+    // The hardware stack grows down from $01ff. The EM stack starts at
+    // $3ff0 and grows down into the space above the final heap break.
+    const heapEnd = m.mem[0x69] | (m.mem[0x6a] << 8);
+    let hardwareLow = 0x200;
+    let softwareLow = 0x3ff0;
+    for (const address of writes) {
+        if (address >= 0x100 && address < hardwareLow) hardwareLow = address;
+        if (address >= heapEnd && address < softwareLow) softwareLow = address;
+    }
+    process.stderr.write(JSON.stringify({
+        eot: done, cycles: m.cycles, ramBytes: writes.size, heapEnd,
+        hardwareStackBytes: 0x200 - hardwareLow,
+        softwareStackBytes: 0x3ff0 - softwareLow,
+    }) + '\n');
+} else {
+    for (let t = 0; !done && t < opts.maxMs; t += 5) m.advanceToMs(Math.min(t + 5, opts.maxMs));
 }
 
-const text = Buffer.from(bytes.filter((b) => b !== 0x04)).toString('latin1');
-process.stdout.write(text);
+const payload = Buffer.from(bytes.filter(b => b !== 0x04));
+process.stdout.write(opts.metrics ? payload : payload.toString('latin1'));
 
-if (!opts.quiet || !done) {
+if (!opts.metrics && (!opts.quiet || !done)) {
     const cycles = m.cycles;
     process.stderr.write(
         `rom ${rom.length} bytes, reset $${(m.mem[0xfffc] | (m.mem[0xfffd] << 8)).toString(16)}, ` +
@@ -71,4 +100,4 @@ if (!opts.quiet || !done) {
     );
 }
 
-process.exit(done ? 0 : 1);
+process.exitCode = done ? 0 : 1;

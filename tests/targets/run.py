@@ -114,6 +114,8 @@ def artifact_sizes(fmt, path):
             # cleared BSS is the RAM the program needs below the stack.
             sizes["romBytes"] = details["textBytes"]
             sizes["ramBytes"] = details["dataBytes"] + details["bssBytes"]
+    elif fmt == "rom":
+        sizes["romBytes"] = len(data)
     elif fmt == "pc86-floppy":
         sizes["romBytes"] = len(data)
         sizes["bootSectorBytes"] = 512
@@ -275,8 +277,31 @@ def compile_program(ack, platform_conf, program, work, opt_flags, staging, obj):
     return record, None
 
 
+def eater_metrics(actual):
+    """Only accept measurements from a complete ACK ROM run."""
+    if actual["exitCode"] != 0:
+        return None
+    try:
+        data = json.loads(actual["stderr"])
+    except ValueError:
+        return None
+    if not isinstance(data, dict) or data.get("eot") is not True:
+        return None
+    # The GPASCAL preset runs at 1 MHz. Allow the last instruction to finish.
+    bounds = {"cycles": (1, 20_000_010), "ramBytes": (1, 0x4000),
+              "heapEnd": (0x200, 0x3f00), "hardwareStackBytes": (1, 256),
+              "softwareStackBytes": (1, 0x3ff0)}
+    for field, (low, high) in bounds.items():
+        value = data.get(field)
+        if type(value) is not int or not low <= value <= high:
+            return None
+    if data["heapEnd"] + data["softwareStackBytes"] > 0x3ff0:
+        return None
+    return {field: data[field] for field in bounds}
+
+
 def run_program(platform_conf, artifact, work, stdin_data, timeout, emulator,
-                dosbox, staging, obj, expected):
+                dosbox, staging, obj, expected, runner_paths):
     console = platform_conf.get("console", {})
     if platform_conf.get("run_runner") == "dosbox":
         return run_dos(artifact, work, stdin_data, timeout, dosbox, staging,
@@ -285,9 +310,12 @@ def run_program(platform_conf, artifact, work, stdin_data, timeout, emulator,
               "emulator": emulator or "", "staging": str(staging),
               "obj": str(obj), "ack": str(staging / "bin/ack"),
               "model": platform_conf["model"], "opt": "", "source": ""}
-    argv = expand(platform_conf["run"], values)
-    return run_command(argv, work, stdin_data, timeout,
-                       read_until=console.get("read_until"))
+    argv = expand(platform_conf["run"], {**values, **runner_paths})
+    actual = run_command(argv, work, stdin_data, timeout,
+                         read_until=console.get("read_until"))
+    if platform_conf.get("run_runner") == "eater65c02":
+        actual["boardMetrics"] = eater_metrics(actual)
+    return actual
 
 
 def run_dos(artifact, work, stdin_data, timeout, dosbox, staging, obj, expected):
@@ -341,7 +369,7 @@ def compare(program, actual, platform_conf, stack_probe):
             else:
                 kept.append(line)
         text = "\n".join(kept)
-    if not text.endswith("\n"):
+    if not platform_conf.get("console", {}).get("exact_newline") and not text.endswith("\n"):
         text += "\n"
     result = {"expected": expected, "actual": text}
     if program.get("comparison") == "tokens":
@@ -353,6 +381,8 @@ def compare(program, actual, platform_conf, stack_probe):
         same = expected == text
     if actual["timedOut"]:
         result["status"] = "timeout"
+    elif platform_conf.get("run_runner") == "eater65c02" and not actual.get("boardMetrics"):
+        result.update(status="failed", reason="missing or invalid EOT or board measurements")
     elif platform_conf.get("exit_status") and actual["exitCode"] != 0:
         result.update(status="failed", reason="unexpected exit status")
     elif actual.get("dosStatus", "passed") != "passed":
@@ -377,6 +407,8 @@ def main(argv=None):
                         help="receipt directory")
     parser.add_argument("--emulator", help="host runner prefix for linux386, e.g. qemu-i386")
     parser.add_argument("--dosbox", help="DOSBox-X executable for msdos86")
+    parser.add_argument("--bw-board", type=Path, default=os.environ.get("BW_BOARD"),
+                        help="cw-board checkout for eater65c02 (or set BW_BOARD)")
     parser.add_argument("--timeout", type=float, default=60.0)
     parser.add_argument("--list", action="store_true", help="list platforms and programs")
     args = parser.parse_args(argv)
@@ -408,6 +440,8 @@ def main(argv=None):
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     dosbox = args.dosbox or os.environ.get("ACK_DOSBOX")
+    board = (args.bw_board or ROOT.parent / "bw-board-master").resolve()
+    runner_paths = {"root": str(ROOT), "board": str(board), "node": shutil.which("node") or "node"}
     refusals = config.get("refusals", {})
     capabilities = config.get("capabilities", {})
 
@@ -457,8 +491,8 @@ def main(argv=None):
             print("%s: skipped (%s)" % (name, receipt["reason"]))
             continue
         missing = [path for path in expand(
-            spec.get("requires", []),
-            {"staging": str(staging), "obj": str(obj), "ack": str(ack),
+            spec.get("requires", []) + spec.get("runner_sources", []),
+            {**runner_paths, "staging": str(staging), "obj": str(obj), "ack": str(ack),
              "artifact": "", "model": spec["model"], "opt": "",
              "source": "", "work": "", "emulator": ""})
             if not Path(path).is_file()]
@@ -472,15 +506,16 @@ def main(argv=None):
             print("%s: skipped (%s)" % (name, receipt["reason"]))
             continue
         expanded_run = expand(spec.get("run", []),
-                              {"staging": str(staging), "obj": str(obj),
+                              {**runner_paths, "staging": str(staging), "obj": str(obj),
                                "artifact": "", "model": spec["model"],
                                "opt": "", "source": "", "work": "",
                                "emulator": args.emulator or ""})
         executable = []
-        for argument in expanded_run[:2 if args.emulator else 1]:
+        for argument in expanded_run[:2 if args.emulator and "{emulator}" in spec.get("run", []) else 1]:
             resolved = shutil.which(argument) or argument
             if Path(resolved).is_file():
                 executable.append(tool(resolved))
+        executable.extend(tool(path) for path in expand(spec.get("runner_sources", []), runner_paths))
         receipt["runner"]["executable"] = executable
         work_root = output / name / "work"
         counts = {"passed": 0, "failed": 0, "skipped": 0, "refused": 0, "timeout": 0}
@@ -554,7 +589,7 @@ def main(argv=None):
             stack_probe = program["source"].name == STACK_PROBE
             actual = run_program(spec, artifact, work, stdin_data, args.timeout,
                                  args.emulator, dosbox, staging, obj,
-                                 program["expect"].read_text())
+                                 program["expect"].read_text(), runner_paths)
             row["run"] = {"argv": actual["argv"], "exitCode": actual["exitCode"],
                           "timedOut": actual["timedOut"],
                           "cpuSeconds": actual["cpuSeconds"],
@@ -574,6 +609,10 @@ def main(argv=None):
                                    "ramBytes": sizes.get("ramBytes"),
                                    "loadBytes": sizes.get("loadBytes")}
             result, measurement = compare(program, actual, spec, stack_probe)
+            if "boardMetrics" in actual:
+                row["run"]["eot"] = actual["boardMetrics"] is not None
+                if actual["boardMetrics"]:
+                    row["measurements"].update(actual["boardMetrics"])
             row["match"] = result
             row["status"] = result["status"]
             if stack_probe:

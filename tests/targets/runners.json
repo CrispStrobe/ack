@@ -235,12 +235,8 @@
     },
     "eater65c02": {
       "model": "eater65c02",
-      "unavailable": "PR #193 (plat/eater65c02 and mach/6500 wiring) is not on origin/main; this entry is the hook: once the platform lands, the paths below exist and the platform runs like any other",
       "languages": [
-        "c",
-        "pascal",
-        "modula2",
-        "basic"
+        "c"
       ],
       "compile": [
         "{ack}",
@@ -251,29 +247,37 @@
         "{source}"
       ],
       "run": [
-        "node",
-        "{staging}/../plat/eater65c02/tools/run-rom.mjs",
-        "{artifact}"
+        "{node}",
+        "{root}/plat/eater65c02/tools/run-rom.mjs",
+        "{artifact}",
+        "--bw-board",
+        "{board}",
+        "--metrics"
       ],
       "requires": [
         "{staging}/bin/ack",
-        "{obj}/plat/eater65c02/tools/run-rom.mjs"
+        "{staging}/bin/a65lod",
+        "{staging}/share/ack/descr/eater65c02",
+        "{node}"
+      ],
+      "runner_sources": [
+        "{root}/plat/eater65c02/tools/run-rom.mjs",
+        "{board}/src/m6502-machine.js",
+        "{board}/src/w65c02.js",
+        "{board}/src/w65c22.js"
       ],
       "artifacts": {
         "suffix": ".rom",
         "format": "rom"
       },
       "console": {
-        "line_endings": [
-          "\r\n"
-        ],
-        "strip_trailing_blank": true
+        "line_endings": [],
+        "strip_trailing_blank": false,
+        "exact_newline": true
       },
       "exit_status": false,
-      "environment": {
-        "BW_BOARD_DIR": "/Users/christianstrobele/code/local/bw-board-master"
-      },
-      "notes": "32 KiB ROM for bw-board's Eater-style 65C02; run-rom.mjs needs node and BW_BOARD_DIR pointing at a bw-board checkout."
+      "notes": "32 KiB ROM on cw-board's GPASCAL machine. The runner must see VIA serial EOT. There is no guest exit status.",
+      "run_runner": "eater65c02"
     }
   }
 }

@@ -34,6 +34,38 @@ class Qualification(unittest.TestCase):
             self.assertEqual(result["status"], status)
             self.assertIsNotNone(actual["exitCode"])
 
+    def test_eater_completion(self):
+        spec = json.loads(kit.CONFIG.read_text())["platforms"]["eater65c02"]
+        data = dict(eot=True, cycles=60955, ramBytes=1130, heapEnd=1536,
+                    hardwareStackBytes=21, softwareStackBytes=72)
+
+        def check(payload, code=0, stdout=b"42\n"):
+            actual = dict(stdout=stdout, stderr=payload, exitCode=code, timedOut=False)
+            actual["boardMetrics"] = kit.eater_metrics(actual)
+            return kit.compare(self.program, actual, spec, False)[0]["status"]
+
+        valid = json.dumps(data).encode()
+        self.assertEqual(check(valid), "passed")
+        self.assertEqual(check(valid, code=1), "failed")
+        for text in (b"42", b"42\r\n", b"42\n "):
+            self.assertEqual(check(valid, stdout=text), "failed")
+        for payload in (b"", b"{}", b"[]", b"timed out"):
+            self.assertEqual(check(payload), "failed")
+        for key, value in (("eot", False), ("cycles", True), ("ramBytes", 16385),
+                           ("hardwareStackBytes", 257), ("softwareStackBytes", 16384)):
+            self.assertEqual(check(json.dumps({**data, key: value}).encode()), "failed")
+
+    def test_eater_missing_board(self):
+        for path in ["bin/ack", "bin/a65lod", "share/ack/descr/eater65c02"]:
+            file = self.root / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.touch()
+        result = kit.main(["--staging", str(self.root), "--platform", "eater65c02",
+                           "--bw-board", str(self.root), "--output", str(self.root)])
+        self.assertNotEqual(result, 0)
+        receipt = json.loads((self.root / "eater65c02.json").read_text())
+        self.assertIn("m6502-machine.js", receipt["reason"])
+
     def test_dos_failure(self):
         actual = dict(stdout=b"42\n", timedOut=False, dosStatus="failed", exitCode=0)
         self.assertEqual(kit.compare(self.program, actual, {}, False)[0]["status"], "failed")
