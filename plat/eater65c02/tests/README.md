@@ -81,6 +81,25 @@ This requires exactly the two changed operand bytes and a rejected
 write to `$45E8` on both cores. Omit the option when qualifying an
 updated package.
 
+## Check the Wasm release archive
+
+The [release test](../../../tests/wasm/eater65c02.mjs) shares the
+[Py65 adapter](py65_eater.py) with the two-core replay. It compiles
+the C exit handler and Pascal 48 at `-O0` and `-O1` from the extracted
+package. Each boot has a one-second simulated budget. The adapter
+rejects malformed images, unsupported writes, missing EOT and reset
+differences. The test checks the exact serial bytes. To include native
+ROM comparisons, pass the matching SDK as the fourth argument, as
+the release job does.
+
+```sh
+node tests/wasm/brickwright-package.mjs "$PACKAGE" "$ACK_REVISION" "$EMU8051_RUN" "$ACKDIR"
+```
+
+This command also runs the other package checks and needs the
+[workflow's 8051 runner](../../../.github/workflows/brickwright-wasm-release.yml).
+It rejects packages marked with a test-only runtime override.
+
 ## Test a Code package in Chromium
 
 Use a native SDK from the same compiler revision as the Wasm package.

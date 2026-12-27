@@ -29,6 +29,17 @@ same files as a version tag and leave the release unchanged. The reusable
 Wasm job checks the exact commit selected by the caller. Only a standalone
 Wasm tag has the form `brickwright-wasm-<full commit>`.
 
+For a standalone Brickwright Wasm prerelease, dispatch the
+[package workflow](../.github/workflows/brickwright-wasm-release.yml)
+on `main` with `qualification_revision` empty. Supplying the commit
+instead builds an artifact for review and skips publication. The
+[archive check](../tests/wasm/brickwright-package.mjs) rejects test-only
+runtime overrides. It compiles Eater C and Pascal at both optimization
+levels, checks the ROMs against the same build's native SDK and runs
+each through a cold boot and reset with Py65 1.2.0. Before changing
+the consumer pin, verify the release checksums and build receipt and
+[compare the browser output](../plat/eater65c02/tests/README.md#test-a-code-package-in-chromium).
+
 The opt-in macOS job runs the [same archive and relocation checks](../scripts/qualify-macos-package.sh)
 as the release builds. Download `ack-macos-<sha>` and
 `ack-package-check-macos-<sha>` together. Check the host in the manifest

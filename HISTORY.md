@@ -10,6 +10,16 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Eater ROM execution in the Wasm release job (T-6502-Code)
+
+`4a3344c30` added [Eater execution](tests/wasm/eater65c02.mjs) to the
+existing package job. The rc.9 archive passed the earlier checks and
+failed the new one on the write to `$45E8`. The release check rejected
+the marked test fixture. Running just the Eater tests on that fixture
+matched the corrected native rc.9 SDK for C cleanup and Pascal 48 at
+`-O0` and `-O1`. All eight Py65 boots passed. Sharing the adapter left
+the previous eight-program, two-core replay unchanged.
+
 ## 2026-12-27 — Eater compiler comparison in Chromium (T-6502-Code)
 
 `7922e7aed` added a [browser check](plat/eater65c02/tests/README.md#test-a-code-package-in-chromium)
