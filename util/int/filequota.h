@@ -2,6 +2,7 @@
 #define EM_FILEQUOTA_H
 
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)
+void em_file_quota_report(void);
 int em_file_quota_active(void);
 void em_file_quota_start(const char *image);
 int em_file_quota_path(const char *path);

@@ -240,6 +240,14 @@ int em_int_main(int argc, char* argv[])
 
 	check_requirements(prog_name);
 
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+	if (argc == 2 && strcmp(argv[1], "--file-limits") == 0)
+	{
+		em_file_quota_report();
+		return 0;
+	}
+#endif
+
 	/* Initialize the EM machine */
 	PreIgnMask = 0;
 	FRALimit = FRALIMIT;

@@ -14,6 +14,12 @@
 
 enum { FILE_COUNT = 128, FILE_BYTES = 5 * 1024 * 1024 };
 
+/* No image or directory access for the standalone capability query. */
+void em_file_quota_report(void)
+{
+	printf("ack-em-file-limits 1 %d %d\n", FILE_COUNT, FILE_BYTES);
+}
+
 static int enabled;
 static struct stat load_image;
 static struct stat console[3];

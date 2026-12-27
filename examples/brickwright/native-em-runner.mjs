@@ -61,6 +61,30 @@ async function snapshot(cwd) {
     return files;
 }
 
+// Only trust a reply from an image-free process. A guest may itself exit
+// with status 1 and print exactly the interpreter's bad-option diagnostic.
+async function supportsFileLimits(child, stopChild) {
+    let stdout = '', stderr = '';
+    const capture = stream => bytes => {
+        if (stdout.length + stderr.length + bytes.length > 256) {
+            stopChild(failure('UNSUPPORTED_OPTION', 'Oversized native file-limit reply'));
+            return;
+        }
+        if (stream === 'stdout') stdout += bytes.toString('latin1');
+        else stderr += bytes.toString('latin1');
+    };
+    child.stdout.on('data', capture('stdout'));
+    child.stderr.on('data', capture('stderr'));
+    child.once('error', stopChild);
+    const code = await new Promise(resolve => child.once('close', resolve));
+    const bytes = EM_LIMITS.fileBytes + EM_LIMITS.maximumOutputBytes;
+    if (code === 0 && !stderr && stdout === `ack-em-file-limits 1 ${EM_LIMITS.files} ${bytes}\n`) return true;
+    // The original Linux quota implementation required an image even for
+    // this invocation. Its usage error is distinct from an unknown flag.
+    return code === 1 && !stdout &&
+        stderr === 'em_int: bad option: --file-limits requires an image and the default diagnostics\n';
+}
+
 function decode(request, exitCode, signal, stdout, stderr, fileLimits) {
     let lineStop = null;
     let limit;
@@ -86,9 +110,6 @@ function decode(request, exitCode, signal, stdout, stderr, fileLimits) {
         }
     } else if (signal) {
         throw failure('HOST_ERROR', 'EM interpreter terminated with ' + signal, {stdout, stderr});
-    }
-    if (fileLimits && exitCode === 1 && stderr.toString().startsWith('em_int: bad option: --file-limits')) {
-        throw failure('UNSUPPORTED_OPTION', 'Native interpreter does not support --file-limits');
     }
     if (stdout.length + stderr.length > request.maxOutputBytes) throw outputLimit();
     if (limit) {
@@ -144,13 +165,22 @@ export function createNativeEmRunner(interpreter, {fileLimits = false} = {}) {
                 else signal?.addEventListener('abort', abort, {once: true});
                 if (error) throw error;
                 cwd = await mkdtemp(join(tmpdir(), 'ack-replay-'));
+                if (error) throw error;
+                const spawnOptions = {cwd, argv0: 'em_int', env: {LANG: 'C'}};
+                if (fileLimits) {
+                    child = spawn(executable, ['--file-limits'], {...spawnOptions, stdio: ['ignore', 'pipe', 'pipe']});
+                    const supported = await supportsFileLimits(child, stopChild);
+                    child = null;
+                    if (error) throw error;
+                    if (!supported) throw failure('UNSUPPORTED_OPTION', 'Incompatible native EM file limits');
+                }
                 await writeFile(join(cwd, 'program.out'), request.artifact);
                 for (const [name, data] of Object.entries(request.files)) {
                     if (error) throw error;
                     await writeFile(join(cwd, name), data, {flag: 'wx'});
                 }
                 if (error) throw error;
-                child = spawn(executable, args, {cwd, argv0: 'em_int', env: {LANG: 'C'}});
+                child = spawn(executable, args, spawnOptions);
                 const stdout = [], stderr = [];
                 // Allow bounded space for the stop and two hex dumps on stderr.
                 // Charge guest bytes after stripping that suffix on SIGXCPU.
