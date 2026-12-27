@@ -214,10 +214,6 @@ controls and receipts. Claim one target or profile at a time.
 
 ### Target infrastructure
 
-- [ ] **T-S1 — Add a missing common fixture cell.** Choose one target and
-  language in the [runner inventory](tests/targets/runners.json). Compare
-  reproducible image bytes, 42-to-48 edit, exact I/O, ROM/RAM, cycles and
-  high-water stack. Add one bounded matrix smoke test.
 - [ ] **T-S2 / T-S3 — Add one needed writer or relocation.** Tie it to a
   concrete platform ABI. For a writer, verify metadata and refusal cases
   with an independent reader. For a relocation, link two modules at two

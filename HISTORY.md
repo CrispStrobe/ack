@@ -10,6 +10,26 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Eater 65C02 C matrix (T-S1)
+
+`e9e34a2ca` adds [repeatable ROM checks](tests/targets/README.md#eater-65c02)
+to the target kit. The previous runner table skipped this target even with
+the required tools installed. The macOS arm64 rc.3 SDK from `792d96093`
+compiled and linked ten C fixtures for the 16-bit word and pointer model.
+Each ran twice at default optimization and twice at `-O1` on cw-board
+`5d4790288`. A separate local installation had a different machine source.
+Its 40 runs agreed with the 40 pinned runs on all ten ROM hashes, serial
+bytes, cycles, RAM writes and stack spans. The [report](doc/audit/2026-12-27/eater65c02.json)
+records each distinct result once.
+
+Changing `42` to `48` changed the ROM and serial bytes. Both programs
+reached EOT after 60,955 cycles. Stopping `hello42` at 59 ms produced
+the expected output without EOT and correctly failed. The recursion
+fixture reached 131 bytes on the hardware stack and 378 bytes on the
+software stack. These are observed write spans in the emulator. The
+board protocol supplies no guest exit status. Physical hardware was
+outside this run.
+
 ## 2026-12-27 — Linux/i386 ELF permissions (T-ELF)
 
 `21bf320af` makes the [linux386 driver](plat/linux386/README) link TEXT

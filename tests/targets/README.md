@@ -1,15 +1,10 @@
-# Target qualification kit (PLAN P3 T-S1)
+# Target qualification kit
 
-A small deterministic program set that every ACK target runs, with expected
-output, a runner table, and a JSON receipt per platform. A target counts as
-qualified for this kit when its receipt says every applicable program compiled,
-produced the exact expected output, and recorded artifact sizes, CPU time and
-the stack-depth probe.
-
-The kit is deliberately boring and identical everywhere: no timers, no
-randomness, no file I/O, no locale. Anything platform specific is expressed
-either in the expected output (line endings are normalised, see below) or in
-`runners.json`.
+Build and run the [common fixtures](programs/) with an installed ACK SDK.
+The [runner table](runners.json) selects the compiler target, supported
+languages, execution command and console rules. Each JSON report identifies
+the programs that ran, the programs that failed and any skipped cases.
+A filtered run covers only the selected programs.
 
 ## Layout
 
@@ -17,30 +12,38 @@ either in the expected output (line endings are normalised, see below) or in
       README.md                this file
       runners.json             one compile template and one run template per platform
       run.py                   driver: compile, run, compare, write receipts
+      check-eater65c02.py     compare repeated C builds and VIA execution
       programs/
         c/                     arrays, divmod, fib, hello42, hello48, recurse,
                                stackprobe, structs, switch, widths
-        pascal/                the same nine programs, plus probes/
+        pascal/                nine programs, plus probes/
         pascal/probes/         the 35 Pascal feature probes from
                                pascal-basic-corpus (original fixtures)
-        modula2/               the same nine programs
+        modula2/               nine programs
         basic/                 hello42, hello48, fib, arrays, switch, widths
     each program is NAME.ext with NAME.expect beside it, and NAME.stdin when
     it reads input.
 
-`run.py --list` prints the platforms and programs the table discovers.
+`python3 tests/targets/run.py --staging "$ACKDIR" --list` prints the
+platforms and programs the table discovers.
 
 ## Running
 
-    python3 tests/targets/run.py --staging .obj/nat/staging --platform em44 --platform cpm
+From the checkout root, set `ACKDIR` to the [SDK directory](../../doc/WORKFLOWS.md)
+and choose an installed platform.
+
+    python3 tests/targets/run.py --staging "$ACKDIR" --platform em44 --program c/hello42
 
 Receipts land in `.obj/targets/<platform>.json` (one file per platform) and the
-work directory `.obj/targets/<platform>/work/` keeps every source copy,
-artifact and compiler diagnostic. Useful options:
+work directory `.obj/targets/<platform>/work/` keeps compiler artifacts.
+The report includes diagnostics and hashes of the original source files.
+
+### Common options
 
     --program hello42      one program (by stem) instead of all of them
     --opt 1                compile with -O1 instead of unoptimized
     --emulator qemu-i386   host emulator for linux386 (needs qemu-user)
+    --bw-board DIR         cw-board source for eater65c02 (or set BW_BOARD)
     --dosbox /path/dosbox-x DOS execution for msdos86
     --output DIR           another receipt directory
 
@@ -100,7 +103,9 @@ blank padding. `runners.json` declares how each platform's console differs:
 * `strip` removes framing the guest cannot avoid (the pc86 banner and halt
   marker).
 
-Everything else is compared byte exactly, including the spaces ACK BASIC puts
+The Eater console requires the final LF and preserves trailing bytes.
+Other consoles accept a missing final LF. Pascal feature probes compare
+whitespace-separated tokens. The common fixtures check the spaces ACK BASIC puts
 around numbers and the field widths the Pascal and Modula-2 sources pass
 explicitly.
 
@@ -124,9 +129,11 @@ the parent of the staging directory) and `{emulator}` (the `--emulator`
 prefix). An argument that expands to the empty string is dropped, which is how
 `{emulator}` disappears when a target runs natively.
 
-Adding a platform is one entry: pick the driver flag as `model`, list the
-languages its libraries and front ends support, give the artifact suffix and
-format, and put the execute command in `run`. Nothing in `run.py` changes.
+For a command-based runner, set `model` to the driver target, list the
+languages covered by the kit, give the artifact suffix and format, and
+put the execute command in `run`. The Eater command also uses `{root}`
+for the ACK checkout, `{board}` for cw-board and `{node}` for the Node
+executable. Files in `runner_sources` are required and hashed.
 `requires` makes a platform skip cleanly (with a reason in the receipt) when
 its runner has not been built.
 
@@ -142,60 +149,74 @@ pass, and `NOTES-KIT.md` at the repository root carries the evidence.
 
 | platform | compile | execute | sizes | CI |
 | --- | --- | --- | --- | --- |
-| em22, em44 | `ack -mem22/44` | `lib/ack/em_int` (built by `make`) | EM header | yes |
+| em22, em44 | `ack -mem22/44` | `lib/ack/em_int` (built by `make`) | EM header | em44 smoke only |
 | cpm | `ack -mcpm` | `plat/cpm/emu/+emu/emu` (`make plat/cpm/emu/+emu`) | load image | yes |
 | pc86 | `ack -mpc86` | `plat/pc86/emu/+emu/emu` (`make plat/pc86/emu/+emu`) | boot floppy | yes |
 | linux386 | `ack -mlinux386` | the ELF runs natively on an x86_64 Linux host, or under `qemu-i386` | ELF `PT_LOAD` | yes, one program |
 | msdos86 | `ack -mmsdos86` | DOSBox-X through `scripts/dos_execution.py` (INT 21h launcher, `--dosbox`) | load image | no (local/VPS) |
-| eater65c02 | not merged yet | see below | | |
+| eater65c02 | `ack -meater65c02` | Node and the cw-board GPASCAL machine | ROM and observed RAM writes | local |
 
-eater65c02 (PR #193) is not on `origin/main` at the time of writing, so the
-hook is documented here instead of wired: the platform will build a 32 KiB ROM
-(`ack -meater65c02`), and its runner is `plat/eater65c02/tools/run-rom.mjs`
-under `node`, needing `BW_BOARD_DIR` to point at a bw-board checkout. As a
-runner table entry that is:
+## Eater 65C02
 
-    "eater65c02": {
-      "model": "eater65c02",
-      "languages": ["c", "pascal", "modula2", "basic"],
-      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
-      "run": ["node", "{staging}/../plat/eater65c02/tools/run-rom.mjs", "{artifact}"],
-      "requires": ["{staging}/bin/ack", "{obj}/plat/eater65c02/tools/run-rom.mjs"],
-      "artifacts": {"suffix": ".rom", "format": "rom"},
-      "console": {"line_endings": ["\r\n"], "strip_trailing_blank": true}
-    }
+Use an SDK containing `eater65c02` and `bin/a65lod`, Node on PATH and
+a [cw-board checkout](https://github.com/CrispStrobe/cw-board/tree/5d479028886f67c7c046ef72abac71b9966be921)
+containing `src/m6502-machine.js`. The linked revision is the one used
+for the [recorded runs](../../doc/audit/2026-12-27/eater65c02.json).
 
-`artifacts.format: "rom"` will need a size rule (image bytes are ROM; RAM comes
-from the platform's memory map), and `run-rom.mjs` must be given the board
-directory in its environment. Neither can be done from this branch because the
-platform itself does not exist here.
+```sh
+export BW_BOARD=/path/to/cw-board
+python3 tests/targets/check-eater65c02.py --staging "$ACKDIR"
+```
+
+This [smoke test](check-eater65c02.py) builds `c/hello42` and
+`c/hello48` twice in separate directories. Repeated builds must agree
+on the ROM hash, raw serial output, cycle count, heap end, stack spans
+and RAM usage. The edit must change the ROM and print `48` in
+place of `42`. Use `--bw-board DIR` to override the environment.
+For all ten C fixtures, including recursion and the stack probe, run
+
+```sh
+for opt in 0 1; do
+    python3 tests/targets/check-eater65c02.py --staging "$ACKDIR" \
+        --full --opt "$opt" --output ".obj/eater-$opt" || exit 1
+done
+```
+
+The [ROM runner](../../plat/eater65c02/tools/run-rom.mjs) starts at
+the reset vector and decodes the VIA serial line at 4800 baud. In
+`--metrics` mode it steps one instruction at a time until EOT (0x04)
+or 20 seconds of simulated time at 1 MHz. The smoke test also sets a
+15-second host timeout per execution. A successful runner exit means
+EOT arrived. The ROM exposes no process exit code.
+
+| Measurement | Meaning |
+| --- | --- |
+| `romBytes` | Complete 32 KiB ROM including padding and vectors |
+| `ramBytes` | Distinct RAM addresses written, including startup, zero page and both stacks |
+| `cycles` | Machine cycles through the instruction that completes EOT reception |
+| `heapEnd` | Final heap break from the little-endian pointer at `$0069` |
+| `hardwareStackBytes` | Span from `$0200` down to the lowest address written in page one |
+| `softwareStackBytes` | Span from `$3FF0` down to the lowest write at or above the heap break |
+
+The stack measurements depend on the [ACK startup and heap layout](../../plat/eater65c02/libsys/head.s).
+They measure the range of writes during one run. Unused space inside
+a measured span still counts toward its size.
+The two stack spans can peak at different times. Cycle counts describe
+the emulator only. The [platform suite](../../plat/eater65c02/tests/run-tests.sh)
+also has a separate Pascal example.
 
 ## Local commands
 
-macOS arm64 (this worktree):
+See the [build instructions](../../doc/WORKFLOWS.md) for host dependencies.
+For a source build with the EM interpreter and the CP/M and pc86 emulators,
+use GNU Make (`gmake` on macOS) and keep the same platform list across builds.
 
-    mkdir -p .obj/nat/tmp
-    sed 's/^PLATS = all$/PLATS = em22 em44 cpm linux386 pc86 msdos86/' Makefile > .obj/nat/Makefile
-    TMPDIR=$PWD/.obj/nat/tmp PYTHONPATH=<pip --target libconf dir> \
-      gmake -f .obj/nat/Makefile OBJ=.obj/nat PREFIX=$PWD/.obj/nat/staging LUA=lua \
-      NINJA='ninja -j3' AB_SANDBOX=no +compiler +em-interpreter
-    TMPDIR=$PWD/.obj/nat/tmp PYTHONPATH=<same> \
-      gmake -f .obj/nat/Makefile OBJ=.obj/nat PREFIX=$PWD/.obj/nat/staging LUA=lua \
-      NINJA='ninja -j3' AB_SANDBOX=no plat/cpm/emu/+emu plat/pc86/emu/+emu
-    python3 tests/targets/run.py --staging .obj/nat/staging \
-      --platform em22 --platform em44 --platform cpm --platform pc86
+    make PLATS="em22 em44 cpm pc86" +compiler +em-interpreter plat/cpm/emu/+emu plat/pc86/emu/+emu
+    python3 tests/targets/run.py --staging .obj/staging --platform em22 --platform em44 --platform cpm --platform pc86
 
-x86_64 Linux host or VPS (build once, then run everything except DOS):
+For a DOS SDK, pass a DOSBox-X executable explicitly.
 
-    gmake -j2      # same PLATS line, LUA=lua5.3
-    gmake plat/cpm/emu/+emu plat/pc86/emu/+emu
-    python3 tests/targets/run.py --staging .obj/lin/staging \
-      --platform linux386 --platform em44 --platform cpm --platform pc86
-
-DOS (needs a DOSBox-X binary; no emulator is packaged with ACK):
-
-    python3 tests/targets/run.py --staging .obj/lin/staging --platform msdos86 \
-      --dosbox /path/to/dosbox-x
+    python3 tests/targets/run.py --staging "$ACKDIR" --platform msdos86 --dosbox /path/to/dosbox-x
 
 ## Language notes the kit records
 

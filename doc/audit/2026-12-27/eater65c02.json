@@ -1,0 +1,201 @@
+{
+  "revision": "e9e34a2ca77e88bbd0b72722bc15f5aade86b43c",
+  "sdk": "macOS arm64 v0.1.0-rc.3",
+  "sdkRevision": "792d96093bec11f3f653daad558c48d932a9a160",
+  "cwBoardRevision": "5d479028886f67c7c046ef72abac71b9966be921",
+  "node": "v26.4.0",
+  "preset": "GPASCAL, 1 MHz, VIA PA1 at 4800 baud",
+  "buildsPerProgramPerBoardSource": {
+    "default": 2,
+    "-O1": 2
+  },
+  "guestExitCodeAvailable": false,
+  "sdkSha256": {
+    "bin/ack": "a73566c8b7696dd02d3d347043b163264d906e88fa438c40af26b7fff8e7b9f0",
+    "bin/a65lod": "19ff041609d6902f8b0a972ddf37b0cf4ff92f6662d3288f6922a3c28af06f62",
+    "lib/ack/cpp.ansi": "a4b14995dec3f478e0b4de2e47c55faceae48828c925cc72222ed37c85fbeb13",
+    "lib/ack/em_cemcom.ansi": "6e7a51bddb3a2cda4132589fd51b3797975c24af02f5a1740f0ec38806cbaf26",
+    "lib/ack/em_opt": "cfb818ddaed2fcf6330a1bfe1aa0fc5cf925500b7f8d804755fa770a13882e12",
+    "lib/ack/em_led": "29fc0a2bcfce92bb52b29ea0655c7f5d419b5fcd1e6f2967ff0a0e3c72a1d9cf",
+    "lib/ack/eater65c02/cg": "9153ff1cc445407ee8c7d5b13b0183ff0a3aa8acb97b0924bb0dbf0e1d43d375",
+    "lib/ack/eater65c02/as": "3c24e8bae81cf377f2b80ef7fa3f2ecfa268db0b37e2d2d6db5d64200b77e114",
+    "share/ack/descr/fe": "bcce4c6a910614abd141029d907d3ee9cd716fdd1a8a80d44de7561742beaefd",
+    "share/ack/descr/eater65c02": "b97fa331204597943215fcb711be910fc895a4183f66ae91d80e6e288eb1e134",
+    "share/ack/eater65c02/boot.o": "d42f5ce7e0dcf3f30beb9792028e37ccb602de359d643b2c7fd08eab2a1fd204",
+    "share/ack/eater65c02/c-ansi.o": "3c5cca33995b0a7459ee00703fd16bbf9edef3d02486c3427c2ba7e88b749650",
+    "share/ack/eater65c02/libc.a": "39f521d1931c4f8a3767f4314d71cfc460967f1f8ec363771ecdb59f4d045db4",
+    "share/ack/eater65c02/libem.a": "a28dcd4e2f90c7a90801feaceca8e047d401652f8ad79a2c3d28691173536ef5",
+    "share/ack/eater65c02/libsys.a": "89f819dde019448f672a7e6c8af49bd0c2de4d423e7ecf6512505abec4ade70c",
+    "share/ack/eater65c02/libend.a": "cf404cc40fcf4d3562c3230d075ce6b157c7b77922b5e0e419860002aede1a9a"
+  },
+  "sourceSha256": {
+    "tests/targets/run.py": "63ae693aa7bd4a066d5dc5d457f9471e60872b7f1dcffcd3f3bdd45b68a62fc2",
+    "tests/targets/runners.json": "8eb84b4d7f7514672ebcab17fab4cf36d1c7810cb67d59eed485a5e2be0e6a1f",
+    "tests/targets/check-eater65c02.py": "0a65ede752f9e28a4d027ea2358a1cce479ae92b22b1888e2858d5c4842d40f6",
+    "plat/eater65c02/tools/run-rom.mjs": "701b14b53090772dd83466be58ac9587550350e7dbaf4eb09e5fecbc8b4ac167"
+  },
+  "programs": {
+    "arrays": {
+      "sourceSha256": "bb32855fbbd1fd27d2289cdb827915176a716431ec668ed038dc7c12b37ad1b1",
+      "expectedSha256": "9f689090109878d380c2ae0c0d5b245129aed5e8c3c3fc754c993415d346306f",
+      "romSha256": "ad0bbc2ffee29a9e76c3f5142bcc86e3e978e5faa02982b02213ace88ab3bcf3",
+      "stdout": "140\n138 23 1\n",
+      "eot": true,
+      "romBytes": 32768,
+      "ramBytes": 1445,
+      "cycles": 359554,
+      "heapEnd": 1792,
+      "hardwareStackBytes": 23,
+      "softwareStackBytes": 90
+    },
+    "divmod": {
+      "sourceSha256": "8c1bdce39a322a8ad93c65ac38b80007c897591c0673e682f7eb8da053d5b1e7",
+      "expectedSha256": "244d7c1d1ff5d8bd2615d5866d34171bcf874a1bc0bea4f047b34bf50cddd5e3",
+      "romSha256": "56b7649f546506c8b87429f06145e27e7a5f40c2078430b1f61f4f57f7795066",
+      "stdout": "-7/3=-2 -7/3=-1\n7/-3=-2 7/-3=1\n-7/-3=2 -7/-3=-1\n7/3=2 7/3=1\n",
+      "eot": true,
+      "romBytes": 32768,
+      "ramBytes": 1197,
+      "cycles": 1108995,
+      "heapEnd": 1536,
+      "hardwareStackBytes": 25,
+      "softwareStackBytes": 96
+    },
+    "fib": {
+      "sourceSha256": "4cd2287510349187d0574a8081eaeeb9945c61420a3be2d5fcfeee60fab773c1",
+      "expectedSha256": "68542b0910168cab97f4a5af0899bb2e568eaad0ed09db969bfc93df25f23d70",
+      "romSha256": "e638eb832e7ab7c955332bcefbe5ce7862ec8435860bd7599d61f670a99b4a23",
+      "stdout": "0\n1\n1\n2\n3\n5\n8\n13\n21\n34\n55\n89\n144\n233\n377\n",
+      "eot": true,
+      "romBytes": 32768,
+      "ramBytes": 1185,
+      "cycles": 862437,
+      "heapEnd": 1536,
+      "hardwareStackBytes": 23,
+      "softwareStackBytes": 88
+    },
+    "hello42": {
+      "sourceSha256": "9d19b7e0d10f3a5b2a19e313b591f0c039442f416799fac997ff9bf232bac3a9",
+      "expectedSha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+      "romSha256": "7956cdc5256234949c24fed3ae006a2def91c8d7028004032cd8ca28be95c6da",
+      "stdout": "42\n",
+      "eot": true,
+      "romBytes": 32768,
+      "ramBytes": 1130,
+      "cycles": 60955,
+      "heapEnd": 1536,
+      "hardwareStackBytes": 21,
+      "softwareStackBytes": 72
+    },
+    "hello48": {
+      "sourceSha256": "aa41d5bc51b4ffe720b43536023d7bebafe55ea94cd2c9a0b330fe5e811159d1",
+      "expectedSha256": "654ee9da442fa353f59f11beb688fc7f76c8de62a6c18b2a181fdde2a27cc3ef",
+      "romSha256": "3367624033f6d80c7e9d9cd7a903c7e68293bb93ea4f145899e188865456c946",
+      "stdout": "48\n",
+      "eot": true,
+      "romBytes": 32768,
+      "ramBytes": 1130,
+      "cycles": 60955,
+      "heapEnd": 1536,
+      "hardwareStackBytes": 21,
+      "softwareStackBytes": 72
+    },
+    "recurse": {
+      "sourceSha256": "6498690714349178aa948be55d547007f9a06ef0e3e802d647819440c0fc6afc",
+      "expectedSha256": "7dbd58f951113bec5c233873daf20b14c1d958ecf7189265b04835614edef25a",
+      "romSha256": "4984222e67e7f37f2ab02657b32a4ad40fa57d2ae891976a27daa3150c678cec",
+      "stdout": "1830 61\n",
+      "eot": true,
+      "romBytes": 32768,
+      "ramBytes": 1841,
+      "cycles": 254042,
+      "heapEnd": 1792,
+      "hardwareStackBytes": 131,
+      "softwareStackBytes": 378
+    },
+    "stackprobe": {
+      "sourceSha256": "9ef5e479330cd3fc0dc26af494aa7df19c8175a6d8ef8d969df14e49d1a98ad4",
+      "expectedSha256": "f354e8c5790a057d3f00737dbb6ddf01a3ec7a84986bab246ba0140cf7251a83",
+      "romSha256": "7a5551cb360c3ce679c8ee2356049d0e98b5421e824ec8fe8f6280fb6426167d",
+      "stdout": "stack ok\ndepth 16 span 98 stride 6\n",
+      "eot": true,
+      "romBytes": 32768,
+      "ramBytes": 1488,
+      "cycles": 452023,
+      "heapEnd": 1792,
+      "hardwareStackBytes": 43,
+      "softwareStackBytes": 114,
+      "stackProbe": {
+        "depth": 16,
+        "spanBytes": 98,
+        "strideBytes": 6
+      }
+    },
+    "structs": {
+      "sourceSha256": "7e98d9c407fc72ad1592cd781c803b473c84c7447ba9ddecc3ce962556c274ef",
+      "expectedSha256": "408807b11bd129b1899931255155a756ef6b6aa658aeb4fb78ef6e1ebcdd7f56",
+      "romSha256": "6be1e7361e98b9a26b87a447648d1852e4de66d455c441558a7e114031491839",
+      "stdout": "23 9\n",
+      "eot": true,
+      "romBytes": 32768,
+      "ramBytes": 1443,
+      "cycles": 157138,
+      "heapEnd": 1792,
+      "hardwareStackBytes": 23,
+      "softwareStackBytes": 90
+    },
+    "switch": {
+      "sourceSha256": "f875d31d7e808a25409d91d16b3b2ff80d0296ca8065d562dee97dcb302d3eee",
+      "expectedSha256": "e3bcaa44f049b7c8e2c98c2d949d07e9b0eb28dd81616830ef65ba4f447c7bed",
+      "romSha256": "54fd7d5de6dce24b6d3e5cfb591b1f9210bc79372fb2e40898718f75565d6629",
+      "stdout": "10\n11\n12\n12\n99\n99\n",
+      "eot": true,
+      "romBytes": 32768,
+      "ramBytes": 1179,
+      "cycles": 399586,
+      "heapEnd": 1536,
+      "hardwareStackBytes": 23,
+      "softwareStackBytes": 82
+    },
+    "widths": {
+      "sourceSha256": "8cdb76eaafb2cf800cf40f30e47895b812634314c89d05a6b7d511b2f8c1c0f2",
+      "expectedSha256": "3fb0c2172fe61f55036da5b2702be3b594ba8900515e9fa3a410b885b5839c8c",
+      "romSha256": "6f9a9707c1c4d9261add3b650dfd9f3d69aef9eaf3c5bdd906dc6742ba32fcef",
+      "stdout": "-42 42 -7\n[   42][-42  ][  -7]\n[-12345][7]\n-32767\n",
+      "eot": true,
+      "romBytes": 32768,
+      "ramBytes": 1183,
+      "cycles": 794209,
+      "heapEnd": 1536,
+      "hardwareStackBytes": 23,
+      "softwareStackBytes": 84
+    }
+  },
+  "runnerSha256": {
+    "node": "59cd4fb59cf5bc239f43d5db8c0cd8c23c22db79419612b92da3b7cf34de8553",
+    "run-rom.mjs": "701b14b53090772dd83466be58ac9587550350e7dbaf4eb09e5fecbc8b4ac167",
+    "m6502-machine.js": "f8a19da7110eeff14b8198343ddf2b18c5f3b2a9976e20f77f1a149c1589bd1d",
+    "w65c02.js": "6a4582af2bcc7feb7a3807a1061d387d2216f113b726c5020788232a076b5340",
+    "w65c22.js": "e614b07af834062fe1a18e4053b47773db22bcf095becae5e7111e11ededf1fd"
+  },
+  "earlyStop": {
+    "case": "hello42",
+    "maxMs": 59,
+    "stdout": "42\n",
+    "runnerExitCode": 1,
+    "eot": false,
+    "cycles": 59005,
+    "ramBytes": 1130,
+    "heapEnd": 1536,
+    "hardwareStackBytes": 21,
+    "softwareStackBytes": 72
+  },
+  "localRunnerSha256": {
+    "node": "59cd4fb59cf5bc239f43d5db8c0cd8c23c22db79419612b92da3b7cf34de8553",
+    "run-rom.mjs": "701b14b53090772dd83466be58ac9587550350e7dbaf4eb09e5fecbc8b4ac167",
+    "m6502-machine.js": "aeb2b6edd9d54bbd449266d1a6dcad21565fd0ecfe7d6499ff6ddebfcde1817a",
+    "w65c02.js": "6a4582af2bcc7feb7a3807a1061d387d2216f113b726c5020788232a076b5340",
+    "w65c22.js": "e614b07af834062fe1a18e4053b47773db22bcf095becae5e7111e11ededf1fd"
+  },
+  "localComparison": "Same ROMs, serial bytes and machine measurements on a separate local installation. Its machine source differs from the pinned revision."
+}

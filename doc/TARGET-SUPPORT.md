@@ -91,7 +91,7 @@ peripheral coverage depend on the selected adapter and component models.
 
 | ACK artifact | How it is exercised |
 | --- | --- |
-| Eater 65C02 ROM | The W65C02/VIA machine runs the ROM and records serial output. [ACK ROM runner](../plat/eater65c02/tests/run-tests.sh) |
+| Eater 65C02 ROM | The W65C02/VIA machine runs the ROM and records serial output. [C matrix and stack measurements](../tests/targets/README.md#eater-65c02) · [Platform examples](../plat/eater65c02/tests/run-tests.sh) |
 | 8051/STC Intel HEX | The emu8051-stc bridge drives a modeled LED circuit. The ACK workflow checks the pin and LED behavior on the five part profiles. [ACK circuit check](../scripts/i51-circuit.mjs) |
 | Pico UF2 | ACK runs the firmware in rp2040js. cw-board also provides an RP2040 adapter based on that core. [ACK Pico tests](../tests/rp2040/run-tests.py) |
 | Uno/Nano fixture Intel HEX | The freestanding AVR examples exercise hardware startup, UART and Timer 1, plus selected motor, SPI and I²C devices with the circuit runtime. [AVR fixture commands](../plat/atmega328p/README.md) |

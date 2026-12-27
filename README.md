@@ -73,7 +73,9 @@ with [`getCompilerCapabilities()`](doc/WASM.md).
 ## Simulate and debug firmware
 
 Start with the [runner setup guide](doc/WORKFLOWS.md#choose-a-target-and-runner).
-The Cortex-M tests compare startup, console output and exit status under
+The [Eater 65C02 smoke test](tests/targets/README.md#eater-65c02) checks ROM
+reproducibility, serial output, cycles and stack use. The Cortex-M tests
+compare startup, console output and exit status under
 QEMU, LabWired and Renode on selected machines. Pico tests use rp2040js
 and LabWired. The [board and circuit guide](doc/TARGET-SUPPORT.md#emulators-and-circuits)
 describes the cw-board, 8051/STC, AVR and 65C02 checks and their limits.

@@ -167,7 +167,10 @@ EM sizes come from the load-file header (`textBytes` = ROM, `dataBytes + bssByte
 * **Windows-style CRLF is not universal.** CP/M and DOS emit `\r\n`, the pc86
   BIOS emits `\n\r`; both are normalised from the runner table.
 
-## Open problems
+## Gaps at the original checkpoint
+
+For the current Eater 65C02 runner, see the [C matrix](tests/targets/README.md#eater-65c02).
+
 
 * **eater65c02 (PR #193) is not merged.** `git merge-base --is-ancestor
   4202e516f origin/main` fails; the PR head is `eee741885` on
