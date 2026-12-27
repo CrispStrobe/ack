@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive the standalone Linux full EM runner from a source-identified ACK SDK."""
+"""Derive the standalone native full EM runner from a source-identified ACK SDK."""
 
 import argparse
 import gzip
@@ -18,7 +18,8 @@ import tarfile
 import tempfile
 
 
-HOST = "linux-x86_64"
+HOST = platform.system().lower() + "-" + platform.machine().lower()
+SUPPORTED_HOSTS = ("linux-x86_64", "darwin-arm64")
 REPOSITORY = "https://github.com/CrispStrobe/ack"
 PRODUCT = "ack-em-runner"
 ENTRY = "bin/em_int"
@@ -53,12 +54,14 @@ def read_sdk(sdk):
     sdk_artifact = manifest.pop("artifact")
     if sdk_artifact != artifact(sdk.name, archive_bytes):
         raise ValueError("SDK filename, length or SHA-256 disagrees with its adjacent manifest")
+    if HOST not in SUPPORTED_HOSTS or manifest["host"] != HOST:
+        raise ValueError(f"expected a matching native SDK for {HOST} (supported: {', '.join(SUPPORTED_HOSTS)})")
     if (manifest["schemaVersion"] != 1 or manifest["repository"] != REPOSITORY
-            or manifest["host"] != HOST or not re.fullmatch(r"[0-9a-f]{40}", manifest["revision"])
+            or not re.fullmatch(r"[0-9a-f]{40}", manifest["revision"])
             or not re.fullmatch(r"[0-9a-f]{40}", manifest["sourceTree"])
             or manifest["sourceUrl"] != REPOSITORY + "/tree/" + manifest["revision"]
             or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", manifest["version"])):
-        raise ValueError("unsupported SDK source, host or version")
+        raise ValueError("unsupported SDK source or version")
 
     payload = {}
     # Read only named regular members. No SDK-controlled paths are extracted.
@@ -100,10 +103,13 @@ def exit_image(width):
 
 
 def check_runner(executable, work):
-    if platform.system() != "Linux" or platform.machine() != "x86_64":
-        raise ValueError("native execution qualification requires a Linux x86_64 host")
-    if (len(executable) < 64 or executable[:7] != b"\x7fELF\x02\x01\x01"
-            or struct.unpack_from("<H", executable, 18)[0] != 62):
+    if HOST == "darwin-arm64":
+        # Thin little-endian mach_header_64: MH_MAGIC_64, CPU_TYPE_ARM64, MH_EXECUTE.
+        if (len(executable) < 32 or struct.unpack_from("<II4xI", executable)
+                != (0xfeedfacf, 0x0100000c, 2)):
+            raise ValueError("SDK interpreter is not a thin arm64 Mach-O executable")
+    elif (len(executable) < 64 or executable[:7] != b"\x7fELF\x02\x01\x01"
+          or struct.unpack_from("<H", executable, 18)[0] != 62):
         raise ValueError("SDK interpreter is not a little-endian x86_64 ELF executable")
     program = work / "em_int"
     program.write_bytes(executable)
@@ -112,7 +118,7 @@ def check_runner(executable, work):
         image = work / ("em%d%d.out" % (width, width))
         image.write_bytes(exit_image(width))
         # A source label alone cannot distinguish older builds lacking the
-        # budget option or its exact next-PC diagnostic. Probe the actual ELF.
+        # budget option or its exact next-PC diagnostic. Probe the actual executable.
         for options in ([], ["-n1"]):
             result = subprocess.run([program, *options, image.name], cwd=work, env={},
                                     stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
@@ -199,7 +205,7 @@ def package(sdk, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sdk", type=Path, required=True, help="Linux SDK archive and adjacent .manifest.json")
+    parser.add_argument("--sdk", type=Path, required=True, help="Matching native SDK archive and adjacent .manifest.json")
     parser.add_argument("--output", type=Path, required=True, help="destination for runner archive, manifest and checksums")
     args = parser.parse_args()
     try:

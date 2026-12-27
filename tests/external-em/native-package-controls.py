@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise native runner packaging refusals against variants of a real Linux SDK."""
+"""Exercise native runner packaging refusals against variants of a real native SDK."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tarfile
@@ -120,8 +121,22 @@ def main():
         no_execute = copy.copy(entry_info)
         no_execute.mode = 0o644
         check("missing execute mode", "execute permission", replace={ENTRY: (no_execute, executable)})
-        check("substituted host ELF", "interpreter failed",
-              replace={ENTRY: (entry_info, Path("/bin/true").read_bytes())})
+        arm = identity["host"] == "darwin-arm64"
+        other_host = "linux-x86_64" if arm else "darwin-arm64"
+        check("foreign SDK", "matching native SDK", sidecar={"host": other_host})
+        wrong_cpu = bytearray(executable)
+        if arm:
+            struct.pack_into("<I", wrong_cpu, 4, 0x01000007)  # CPU_TYPE_X86_64
+        else:
+            struct.pack_into("<H", wrong_cpu, 18, 183)  # EM_AARCH64
+        check("foreign interpreter", "Mach-O" if arm else "ELF",
+              replace={ENTRY: (entry_info, wrong_cpu)})
+        # macOS system utilities may be universal binaries. Use the SDK's own
+        # thin native driver there so the execution probe must reject it.
+        with tarfile.open(sdk, "r:gz") as archive:
+            substitute = archive.extractfile("ack/bin/ack").read() if arm else Path("/bin/true").read_bytes()
+        check("substituted host executable", "interpreter failed",
+              replace={ENTRY: (entry_info, substitute)})
 
 
 if __name__ == "__main__":

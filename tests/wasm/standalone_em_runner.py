@@ -6,18 +6,19 @@ from functools import partial
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
-import os
 from pathlib import Path
 import re
-import selectors
 import shutil
 import signal
 import subprocess
+import sys
 import tarfile
 from tempfile import TemporaryDirectory
 from threading import Thread
-from time import monotonic
 from zipfile import ZipFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "external-em"))
+from native_console import native_deadline, native_input_controls
 
 HARNESS = Path(__file__).resolve().with_name("standalone-em-runner.mjs")
 ASSETS = {
@@ -84,52 +85,6 @@ def verify_archive(archive, parent):
     return {"manifestSha256": digest(raw), "source": origin["source"],
             "parentArchiveSha256": manifest["parentArchiveSha256"], "parentManifestSha256": digest(origin_raw),
             "moduleSha256": digest(archive.read(stage["module"])), "wasmSha256": digest(archive.read(stage["wasm"]))}
-
-
-def native_deadline(argv, cwd, env):
-    ready = b"ready\n"
-    mode = argv[-1]
-    with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
-        try:
-            prefix = bytearray()
-            deadline = monotonic() + 10
-            with selectors.DefaultSelector() as selector:
-                selector.register(process.stdout, selectors.EVENT_READ)
-                while len(prefix) < len(ready):
-                    check(selector.select(max(0, deadline - monotonic())), f"native {mode} guest never became ready")
-                    part = os.read(process.stdout.fileno(), len(ready) - len(prefix))
-                    check(part, f"native {mode} guest closed stdout before the readiness marker")
-                    prefix.extend(part)
-            check(prefix == ready, f"native {mode} guest emitted an unexpected readiness marker")
-            try:
-                process.wait(timeout=0.1)
-            except subprocess.TimeoutExpired:
-                pass
-            else:
-                raise ValueError(f"native {mode} guest exited before the deadline")
-        finally:
-            if process.poll() is None:
-                process.kill()
-            tail, stderr = process.communicate(timeout=10)
-        check(process.returncode == -signal.SIGKILL and not tail and not stderr,
-              f"native {mode} guest failed to stop cleanly at the process deadline")
-    return {"readyHex": ready.hex(), "termination": "SIGKILL"}
-
-
-def native_input_controls(binary, image):
-    ready = b"ready\n"
-    argv = [binary, "-n100000", image.name, "read-byte"]
-    cwd = image.parent
-    env = {"LANG": "C", "PATH": "/"}
-    blocked = native_deadline(argv, cwd, env)
-
-    for stdin, stdout, status in ((b"\xff", ready + b"\xff", 0), (b"", ready, 4)):
-        recovered = subprocess.run(argv, cwd=cwd, env=env, input=stdin, capture_output=True, timeout=10)
-        check((recovered.returncode, recovered.stdout, recovered.stderr) == (status, stdout, b""),
-              "native read after cancellation disagrees with the buffered input or EOF oracle")
-    return {**blocked, "instructionLimit": 100000,
-            "bufferedInputExit": 0, "eofExit": 4}
 
 
 def native_file_controls(binary, image, work):
