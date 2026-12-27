@@ -69,11 +69,6 @@ controls and receipts. Claim one target or profile at a time.
   PE32 exit 42 and silent uninstall, then record CP/M and full EM limits.
   Reuse [release recipes](doc/RELEASING.md) and qualify the actual package
   per cell. Keep compiler-host support and native output targets distinct.
-- [ ] **R-paths — Preserve spaces in SDK library arguments.** Replay
-  `tests/external-em/program22.e` with a space in the macOS SDK root on
-  current main. Trace the arguments passed to `em_ass` and fix any split
-  paths. Compare linked images, stdout and exit 42 against a space-free
-  installation for EM22 and EM44.
 - [ ] **R-2 — Backfill release assets when needed.** Publish passing
   packages with an explicit missing-asset list if a runner is starved.
   Dispatch only missing platforms against the original tag. Verify each

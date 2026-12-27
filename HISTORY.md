@@ -10,6 +10,24 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — SDK paths in driver arguments (R-paths)
+
+At `f22ae8560`, the driver protects the SDK root when expanding `{EM}`
+and keeps each escape inside its conditional argument. On Apple Silicon
+the [assembler trace and execution checks](doc/audit/2026-12-27/ackdir-paths.json)
+showed four split paths before the fix. After rebuilding the two driver
+files, EM22 and EM44 passed the eight expected arguments for each of five
+SDK paths. All ten linked images matched their respective plain-path
+baselines, printed the expected bytes and exited 42. Explicit `-lbasic`
+lookup worked and `-lmissing` reported the full path without leaving an image.
+
+The [driver optimization test](scripts/test-driver-optimization.py) now
+uses SDK aliases with spaces and parentheses in its existing POSIX builds.
+It failed before the fix and passed afterward, as did the language-selection
+suite on the updated driver. The published Intel macOS rc.9 driver reproduced
+the split under Rosetta. The [installation guide](doc/WORKFLOWS.md#use-an-extracted-sdk)
+retains the workaround for it and the Apple Silicon rc.3 SDK.
+
 ## 2026-12-27 — Apple Silicon full EM runner (SC02, AUD-SDK)
 
 At `cce240dcb`, the [native packager](doc/FULL-EM-RUNNER.md#produce-packages-from-an-sdk)

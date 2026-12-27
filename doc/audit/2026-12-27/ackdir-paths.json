@@ -1,0 +1,136 @@
+{
+  "host": "darwin-arm64",
+  "baseline": "bbf48355a867772933e7ed1557f632399ecb740c",
+  "originalDriverSha256": "0dac1f52b3cdf0d6420c9540486ca9aee6a391cbd2c36a7c4d5218451873937f",
+  "driverSha256": "81157cac751aaa6f4ec02aca6c7e7aef8a0ddf2008d6ef681778803681db978e",
+  "assemblerSha256": "fc682487d86f0090f2bf37273a152ff15aebcd7cb30786f22d16cb157ef7ed41",
+  "runnerSha256": "cc45a66140915dfa3c1882178df077b846989503fe2eb6da615e0811dfbd76c4",
+  "flags": [
+    "-.c",
+    "-O0"
+  ],
+  "method": "-Rasld wrapper recorded each argument and executed the staged em_ass",
+  "cases": [
+    {
+      "model": "em22",
+      "source": "program22.e",
+      "sourceSha256": "2901a3386ff4bc3aed3d098b4ec9aec5edc0f30ebac366738e6307161531bfb4",
+      "imageSha256": "7bdd7e258f43675dcc8754adfd025a9155614512cc743c68fe3286b05fa08e1d",
+      "stdoutSha256": "9dd79bb0e6af0d9fada7da61be69f0e14524ae540d43010afcf82b73d1e86b59",
+      "originalArgumentCount": {
+        "plain": 8,
+        "SDK copy": 12
+      },
+      "verified": [
+        {
+          "root": "sdk",
+          "assemblerArguments": 8,
+          "exit": 42
+        },
+        {
+          "root": "SDK copy",
+          "assemblerArguments": 8,
+          "exit": 42
+        },
+        {
+          "root": "ACK SDK (arm64)",
+          "assemblerArguments": 8,
+          "exit": 42
+        },
+        {
+          "root": "ÄCK\t2",
+          "assemblerArguments": 8,
+          "exit": 42
+        },
+        {
+          "root": "a*b<c>",
+          "assemblerArguments": 8,
+          "exit": 42
+        }
+      ],
+      "mappedLibrary": "-lbasic",
+      "missingLibraryRefused": true
+    },
+    {
+      "model": "em44",
+      "source": "program.e",
+      "sourceSha256": "ff1fe9f3774057c44d30a98b3d53de6f6861c5197ab8020bfc3f506577a2fb9b",
+      "imageSha256": "ca7d437a3537dbdf96bdbf0797d0f43dac1c81b147b9bfd28b288f4a6ebf0552",
+      "stdoutSha256": "0f290327b94b5e404d46d14000c946e70d9055b5621ca4627db4eb19f0286da7",
+      "originalArgumentCount": {
+        "plain": 8,
+        "SDK copy": 12
+      },
+      "verified": [
+        {
+          "root": "sdk",
+          "assemblerArguments": 8,
+          "exit": 42
+        },
+        {
+          "root": "SDK copy",
+          "assemblerArguments": 8,
+          "exit": 42
+        },
+        {
+          "root": "ACK SDK (arm64)",
+          "assemblerArguments": 8,
+          "exit": 42
+        },
+        {
+          "root": "ÄCK\t2",
+          "assemblerArguments": 8,
+          "exit": 42
+        },
+        {
+          "root": "a*b<c>",
+          "assemblerArguments": 8,
+          "exit": 42
+        }
+      ],
+      "mappedLibrary": "-lbasic",
+      "missingLibraryRefused": true
+    }
+  ],
+  "libraryControlRoot": "SDK (copy)*",
+  "releasedIntelSdkUnderRosetta": {
+    "host": "darwin-x86_64",
+    "version": "v0.1.0-rc.9",
+    "revision": "16aa505c991035bd2c8b93430f09334e480988ba",
+    "driverSha256": "957ed2fe084cda0e43798d81a233766c26e950763aa62b6ececfe70f724cad3c",
+    "cases": [
+      {
+        "model": "em22",
+        "root": "ack",
+        "assemblerArguments": 8,
+        "driverExit": 0
+      },
+      {
+        "model": "em22",
+        "root": "Intel SDK",
+        "assemblerArguments": 12,
+        "driverExit": 1
+      },
+      {
+        "model": "em44",
+        "root": "ack",
+        "assemblerArguments": 8,
+        "driverExit": 0
+      },
+      {
+        "model": "em44",
+        "root": "Intel SDK",
+        "assemblerArguments": 12,
+        "driverExit": 1
+      }
+    ]
+  },
+  "revision": "f22ae8560cf6c190b03a1c0b4450f7fc2800564b",
+  "scope": "macOS 26.2. Rebuilt util/ack/main.c and trans.c against existing staged driver objects and EM tools. SDK copy is a symlink. The other native roots are physical directories.",
+  "checks": [
+    "Exact argument vector, linked bytes and stdout for tests/external-em/program22.e and program.e",
+    "-lbasic executed with expected stdout and status 42. -lmissing diagnosed the complete path and left no image.",
+    "scripts/test-driver-optimization.py failed before the patch on EM22 with SDK copy, then passed all cases.",
+    "scripts/test-driver-language.py passed."
+  ]
+}

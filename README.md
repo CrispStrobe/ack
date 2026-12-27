@@ -14,8 +14,9 @@ with an interpreter or generate machine code for a particular target.
 
 **With an SDK**, [check the installation](doc/WORKFLOWS.md#use-an-extracted-sdk)
 and set `ACKDIR` to the absolute path of the directory containing `bin/ack`.
-For this example, choose a Linux or macOS SDK with the EM44 libraries
-and full interpreter. Skip ahead to the C program.
+Choose a Linux or macOS SDK with the EM44 libraries and full interpreter.
+For the macOS rc.3 and rc.9 downloads, use a path without spaces. Skip
+ahead to the C program.
 
 **From source**, install the [Linux](doc/WORKFLOWS.md#build-on-linux)
 or [macOS](doc/WORKFLOWS.md#build-on-macos) dependencies. In the checkout

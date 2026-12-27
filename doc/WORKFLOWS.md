@@ -13,9 +13,15 @@ Choose the archive for the computer running the compiler from the
 digest against the release's `SHA256SUMS` before extracting it. The
 [release guide](RELEASING.md) covers archive contents and verification.
 
-For the Apple Silicon `v0.1.0-rc.3` SDK, choose a directory without spaces
-anywhere in its absolute path. The driver can split library names at a
-space in `ACKDIR` and `em_ass` then fails to open the startup file.
+For the Apple Silicon `v0.1.0-rc.3` and Intel macOS `v0.1.0-rc.9`
+downloads, choose a directory without spaces anywhere in its absolute
+path. Those drivers split library arguments at spaces in `ACKDIR`, so
+`em_ass` can fail to open the startup file even when it exists. Move the
+whole SDK and reset `ACKDIR` if you encounter this error.
+
+The [driver fix on main](audit/2026-12-27/ackdir-paths.json) preserves
+spaces in EM22 and EM44 include and library paths. Continue quoting
+`"$ACKDIR/bin/ack"` in the shell.
 
 From the extracted directory containing `bin/ack`, run these checks for
 the native EM44 example on Linux or macOS.
