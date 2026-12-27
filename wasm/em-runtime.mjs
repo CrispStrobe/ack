@@ -213,8 +213,12 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
   if (request.lineStop?.locals && module._em_frame_local_inspection?.() !== 1) {
     throw failure('UNSUPPORTED_OPTION', 'The EM interpreter does not support frame local inspection');
   }
-  if (request.lineStop?.arguments && module._em_frame_argument_inspection?.() !== 1) {
-    throw failure('UNSUPPORTED_OPTION', 'The EM interpreter does not support frame argument inspection');
+  if (request.lineStop?.arguments) {
+    const supported = request.model === 'em22' ? module._em_frame_argument_inspection_em22?.() :
+      module._em_frame_argument_inspection?.();
+    if (supported !== 1) {
+      throw failure('UNSUPPORTED_OPTION', 'The EM interpreter does not support argument inspection for ' + request.model);
+    }
   }
   if (request.clockMs !== undefined && module._em_fixed_clock_supported?.() !== 1) {
     throw failure('UNSUPPORTED_OPTION', 'The EM interpreter does not support a fixed guest clock');

@@ -289,7 +289,8 @@ static const char* frame_arguments_hex(char* result)
 	const size extent = frame_argument_bytes();
 	/* The direct caller's cleanup must agree with the compiler metadata.
 	 * The extent was checked against the caller's live stack at entry. */
-	if (wsize == 4 && psize == 4 && extent > 0 && args->extent == (unsigned long)extent &&
+	if (wsize == psize && (wsize == 2 || wsize == 4) &&
+	    extent > 0 && args->extent == (unsigned long)extent &&
 	    args->length <= args->extent && args->offset <= args->extent - args->length)
 		return frame_bytes_hex(AB + args->offset, args->length, result);
 #else
@@ -315,6 +316,13 @@ EMSCRIPTEN_KEEPALIVE int em_frame_argument_inspection(void)
 #else
 	return 0;
 #endif
+}
+
+/* Older binaries export only the EM44 query. Let a new worker distinguish
+ * an unsupported model from a supported call with no verified window. */
+EMSCRIPTEN_KEEPALIVE int em_frame_argument_inspection_em22(void)
+{
+	return em_frame_argument_inspection();
 }
 #endif
 

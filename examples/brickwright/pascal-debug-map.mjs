@@ -110,8 +110,8 @@ async function bindScalarSymbols(image, identity, debugSymbols) {
             throw failure('UNSUPPORTED_DEBUG_SYMBOLS', 'This compiler package does not decode Pascal locals');
         }
         const hasParameters = parameterBytes !== undefined || parameters !== undefined;
-        if (hasParameters && (word !== 4 || !Array.isArray(parameters) || !Number.isInteger(parameterBytes) ||
-            parameterBytes < 0 || parameterBytes > 0xffffffff || parameterBytes % word)) throw invalid();
+        if (hasParameters && (!Array.isArray(parameters) || !Number.isInteger(parameterBytes) ||
+            parameterBytes < 0 || parameterBytes >= 2 ** (8 * word) || parameterBytes % word)) throw invalid();
         localCount += locals.length + (parameters?.length ?? 0);
         if (!Number.isInteger(procedureIndex) || procedureIndex < 0 || procedureIndex >= entries.length || seen.has(procedureIndex) ||
             entries[procedureIndex].frameBytes !== frameBytes ||
@@ -202,7 +202,7 @@ export async function openPascalDebugReplay({runner, request, artifact, map, ins
         },
         ...(procedures && {
             readLocal: (stop, name, options) => readSymbol(stop, name, options, false),
-            ...(word === 4 && {readParameter: (stop, name, options) => readSymbol(stop, name, options, true)})
+            readParameter: (stop, name, options) => readSymbol(stop, name, options, true)
         })
     };
 }

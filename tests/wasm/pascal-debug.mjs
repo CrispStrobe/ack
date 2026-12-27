@@ -127,15 +127,11 @@ async function qualifyFrameLocals(native, interpreter, nativeOptions, instructio
         Object.assign(bad.procedures.find(p => p.locals.length).locals[0], change);
         await assert.rejects(openPascalDebugReplay({...session, debugSymbols: bad}), {code: 'INVALID_DEBUG_SYMBOLS'});
     }
-    if (small) {
-        assert.equal(replay.readParameter, undefined);
-        assert.ok(debugSymbols.procedures.every(p => p.parameters === undefined && p.parameterBytes === undefined));
-        const bad = structuredClone(debugSymbols);
-        Object.assign(bad.procedures[0], {parameterBytes: 2, parameters: []});
-        await assert.rejects(openPascalDebugReplay({...session, debugSymbols: bad}), {code: 'INVALID_DEBUG_SYMBOLS'});
-        await assert.rejects(replay.run({breakpoints: [spans.assigned], arguments: {offset: 0, length: 2, extent: 2}}),
-            {code: 'UNSUPPORTED_OPTION'});
-    }
+    const oversized = structuredClone(debugSymbols);
+    Object.assign(oversized.procedures[0], {parameterBytes: 2 ** (8 * word), parameters: []});
+    await assert.rejects(openPascalDebugReplay({...session, debugSymbols: oversized}), {code: 'INVALID_DEBUG_SYMBOLS'});
+    const noArgs = await replay.run({breakpoints: [spans.assigned], arguments: {offset: 0, length: word, extent: word}});
+    assert.deepEqual(noArgs.lineStop.arguments, {offset: 0, length: word, hex: null});
 
     const stops = {};
     for (const [name, line, hex] of rows) {

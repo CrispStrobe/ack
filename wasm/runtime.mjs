@@ -539,7 +539,7 @@ function pascalScalarSymbols(executable, compact, procedures, word) {
       if (reference && size === '0' && offset <= -word && offset % word === 0) {
         scopes.at(-1)?.symbols?.locals.push({name, offset, typeId: reference[1]});
       }
-    } else if (kind === '160' && word === 4) { // N_PSYM, argument inspection requires EM44
+    } else if (kind === '160') { // N_PSYM
       // p marks a by-value parameter. v and i describe references and arrays.
       const reference = /^p(\d+);$/.exec(description);
       const offset = Number(value);
@@ -571,7 +571,7 @@ function pascalScalarSymbols(executable, compact, procedures, word) {
       .filter(({offset, typeId}) => offset >= -procedure.frameBytes && scalarTypes.has(typeId))
       .map(typed);
     const size = argumentSizes.get(procedure.emName);
-    if (word === 4 && Number.isSafeInteger(size) && size <= 0xffffffff && size % word === 0) {
+    if (Number.isSafeInteger(size) && size < 2 ** (8 * word) && size % word === 0) {
       procedure.parameterBytes = size;
       procedure.parameters = parameters
         .filter(({offset, typeId}) => offset + word <= size && scalarTypes.has(typeId))

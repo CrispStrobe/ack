@@ -238,9 +238,6 @@ function normalize(request) {
       `EM load image is ${word}/${pointer}; this runner supports EM22 (2/2) and EM44 (4/4)`);
   }
   const lineStop = lineStopOptions(request.lineStop);
-  if (lineStop?.arguments && word !== 4) {
-    throw failure('RangeError', 'UNSUPPORTED_OPTION', 'Argument inspection requires an EM44 image');
-  }
   // rd_header() reads eight 16-bit fields and eight pointer-sized fields.
   if (artifact.length < 16 + 8 * pointer) {
     throw failure('TypeError', 'INVALID_REQUEST', 'EM load image header is truncated');
