@@ -80,3 +80,24 @@ The report records SHA-256 digests of the sources, driver, runners, objects
 and images. This example covers the fixed ACK calling convention above.
 Foreign object formats, nested procedure parameters, language-specific
 strings, exceptions and other memory layouts need separate adapters.
+
+## Release SDK replay
+
+The [December 2026 report](../../doc/audit/2026-12-27/pascal-c.json)
+covers the macOS arm64 rc.3 compiler. For that run, the EM interpreter
+ran locally and a complete Debian i386 guest ran the Linux executables.
+The commands above use QEMU user mode for routine Linux checks.
+
+To repeat the system test, use the Debian 12 i386 netboot kernel and
+initial RAM disk identified by the report. Append a gzip-compressed
+`newc` archive containing the two executables and an executable shell
+script called `replay`. Select it with `rdinit=/replay console=ttyS0`.
+Use the recorded QEMU machine settings with `-kernel`, `-initrd`,
+`-display none -serial stdio -monitor none -no-reboot`. No host disk
+or network is needed.
+
+For each executable, run every input line from the report with a final
+newline. Capture stdout and stderr in separate files, save the exit
+status immediately and send the two files as base64 over the serial
+console. This keeps the terminal's newline conversion out of the byte
+comparison. Power down the guest after all twelve processes finish.

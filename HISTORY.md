@@ -10,6 +10,23 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Pascal and C calls on EM44 and Linux/i386 (EM06)
+
+The [separate compilation example](tests/pascal-c/README.md) at
+`5071bf4eb` uses Pascal startup and passes a fixed array to C. C calls
+a Pascal module to update each element. The macOS arm64 rc.3 SDK from
+`792d96093` built all three modules independently at both `-O0` and
+`-O1` for both targets. Each missing provider failed the link with its
+own symbol. The width check rejected EM22 at both optimization levels.
+
+The full EM interpreter and a Debian i386 guest under QEMU agreed on
+all six cases per build. All 24 runs matched exact output, empty stderr
+and status, including bad version, count and delta. The two Linux builds
+produced identical bytes. The two EM44 images differed. The
+[receipt](doc/audit/2026-12-27/pascal-c.json) records the six shared
+transcripts once. The guest kernel reported an executable stack. The
+Linux ELF had one read/write/execute load segment and no `PT_GNU_STACK`.
+
 ## 2026-12-27 — DOS floating-point execution (DOS-x87)
 
 `ae6c498d1` adds a [FreeDOS replay](tests/wasm/dos-x87/README.md)

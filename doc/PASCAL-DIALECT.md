@@ -304,6 +304,20 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   program heading keeps that binding and consumes no command-line argument.
   In strict mode (`-Rpc-s`), `stderr` is an ordinary file parameter.
 
+### Calling C through an external declaration
+
+In the default dialect, declare a function with `extern` and link the
+object providing it. For the [working example](../tests/pascal-c/README.md),
+Pascal owns the program and passes a fixed array by reference. C calls
+a separately compiled Pascal module to update each element. On EM44
+and Linux/i386, `integer` maps to C `int` and `var value: integer` maps
+to `int *`. Use `-.p` on an object-only link to select Pascal startup.
+
+The linker resolves names without comparing parameter types. Keep both
+declarations in sync. A nested procedure can require an extra static link.
+See the [Pascal reference](pcref.doc) for procedure parameters and
+separate compilation.
+
 ### 32-bit `LongInt` on 16-bit targets
 
 As in Turbo Pascal and Turbo51, `LongInt` is 32 bits on the targets whose

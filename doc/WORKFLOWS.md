@@ -143,6 +143,11 @@ For a Pascal unit, compile with `-c`, keep its source accessible to the
 program that imports it, and link both objects. The [Pascal unit rules](PASCAL-DIALECT.md#declarations--type-system)
 describe interfaces and the program's shared standard files.
 
+To call C from Pascal and return through a Pascal function, try the
+[separate compilation example](../tests/pascal-c/README.md). It shows
+how to pass a fixed array, select startup code and propagate errors
+across the language boundary.
+
 ## Troubleshoot a first run
 
 | Symptom | Check |

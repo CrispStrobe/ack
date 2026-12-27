@@ -1,0 +1,114 @@
+{
+  "sources": {
+    "main.p": "ba0f69780d260cdd217b3f410a5579b7279ce0f41d657b2570b9c048ddfa55fa",
+    "bridge.c": "0bf4e5f88102c33273d08ce864e6ee372d78f7505d6f987a55fe6dff1fe10db3",
+    "adjust.p": "b62ebbe35a2128f82feae14cf77a41557528813c0d9a01eb0d98fb864e9d6d7f"
+  },
+  "driver": "a73566c8b7696dd02d3d347043b163264d906e88fa438c40af26b7fff8e7b9f0",
+  "runners": {
+    "em44": "14399d2940ddf3fb7cb6d592914a40debef514ad737c6d043e1e2129fb322c7c"
+  },
+  "builds": [
+    {
+      "target": "em44",
+      "optimization": "-O0",
+      "objects": {
+        "main.k": "8050516906d1a0e3eb63acd598f73cf4bce27e83e8620880f39f60ba87ddd8a4",
+        "bridge.k": "89556c1c391e4363adc355b77e5879075b1156f26e426fd45ab67d25e06935ab",
+        "adjust.k": "eb5df123de8deb9bd0f7699d938d9101c2ec5f61302799b48109a32f09bced72"
+      },
+      "image": "32622fa60ab6d0c8d20505599dde9b087e2b1b68363c4018a97daef14b3f16ea",
+      "missingSymbols": [
+        "applyvec",
+        "adjust"
+      ]
+    },
+    {
+      "target": "em44",
+      "optimization": "-O1",
+      "objects": {
+        "main.m": "fea41a73b0154aeec3bb4c6e0f91b0de5424f11a1eb04a00d007617602488305",
+        "bridge.m": "49eb635f7a34f13581a7ee329dbd26a9bd4a0559b99ca9a79bf1ee220d17a558",
+        "adjust.m": "75b762cbbfb4d176a06b356176eea8428274ffca23ef169643fa2caf657399c0"
+      },
+      "image": "43afffe32ba76a2931fea893db5d4709daafa75af92336599da4a23f928a3cc5",
+      "missingSymbols": [
+        "applyvec",
+        "adjust"
+      ]
+    },
+    {
+      "target": "linux386",
+      "optimization": "-O0",
+      "objects": {
+        "adjust.o": "a0888f8f08dfbd4cb7e2c7d81feb1f1fab94450b01440ed3c81c0b32ceafc537",
+        "bridge.o": "d55891e1f6309a829dd283dabe61da7301926e329043b0cd0fd873ab3b17883e",
+        "main.o": "b68816d647cc987fd55dcaf8d5d948acc17c7a2bfee4d4761ed6777b9a2cd37c"
+      },
+      "image": "5af9e12ccc827dcd62df20e63006dd9e9ffdce548d1b31d57a4d039f84a86947",
+      "missingSymbols": [
+        "applyvec",
+        "adjust"
+      ]
+    },
+    {
+      "target": "linux386",
+      "optimization": "-O1",
+      "objects": {
+        "adjust.o": "a0888f8f08dfbd4cb7e2c7d81feb1f1fab94450b01440ed3c81c0b32ceafc537",
+        "bridge.o": "d55891e1f6309a829dd283dabe61da7301926e329043b0cd0fd873ab3b17883e",
+        "main.o": "b68816d647cc987fd55dcaf8d5d948acc17c7a2bfee4d4761ed6777b9a2cd37c"
+      },
+      "image": "5af9e12ccc827dcd62df20e63006dd9e9ffdce548d1b31d57a4d039f84a86947",
+      "missingSymbols": [
+        "applyvec",
+        "adjust"
+      ]
+    }
+  ],
+  "rejectedWidth": "em22",
+  "guest": {
+    "machine": "qemu-system-i386 11.0.2 pc,accel=tcg -cpu max -smp 1 -m 256 -nic none",
+    "kernel": "c77cd9c37609b8b1b1cdfbb91b644a44d606d3d75da8656a0c79635be0b89c21",
+    "release": "Debian bookworm 20230607+deb12u15 netboot i386, Linux 6.1.0-50-686",
+    "initrdBase": "c24f8bfb72a45b9231e3e5a4257f108f2ea7f48ce2cf68f614654d0da4463201",
+    "observation": "Kernel reported executable stack. One PT_LOAD with flags 7, no PT_GNU_STACK.",
+    "capture": "One boot. Each of the six inputs ran in a fresh process for each build. The guest encoded stdout and stderr separately with base64 and reported the child exit status."
+  },
+  "fixtureRevision": "5071bf4eb8f3722768a3f75b30eadc4be162ef91",
+  "sdk": "macOS arm64 v0.1.0-rc.3",
+  "sdkRevision": "792d96093bec11f3f653daad558c48d932a9a160",
+  "runs": [
+    {
+      "stdin": "1 3 -10",
+      "status": 0,
+      "stdout": "3 -70010 -10 99990\n"
+    },
+    {
+      "stdin": "1 3 10",
+      "status": 0,
+      "stdout": "3 -69990 10 100010\n"
+    },
+    {
+      "stdin": "65537 3 5",
+      "status": 1,
+      "stdout": "-1 -70000 0 100000\n"
+    },
+    {
+      "stdin": "1 65539 5",
+      "status": 2,
+      "stdout": "-2 -70000 0 100000\n"
+    },
+    {
+      "stdin": "1 3 -11",
+      "status": 3,
+      "stdout": "-3 -70000 0 100000\n"
+    },
+    {
+      "stdin": "1 3 65537",
+      "status": 3,
+      "stdout": "-3 -70000 0 100000\n"
+    }
+  ],
+  "stderr": ""
+}
