@@ -10,6 +10,24 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Linux file limits before guest startup (SC02)
+
+At `575f7c10a`, [`em_int --file-limits`](doc/FULL-EM-RUNNER.md#use-guest-files-on-linux)
+reports its protocol version and quotas when invoked alone. The native
+Node runner checks the reply before writing the image or guest files.
+A [regression](tests/external-em/native-file-limits.mjs) reproduced a
+false `UNSUPPORTED_OPTION` on the previous adapter when a guest printed
+the interpreter's bad-option message and exited 1. The updated adapter
+preserved the message and exit status.
+
+The [Linux x86-64 comparison](doc/audit/2026-12-27/file-limit-probe.json)
+built three interpreters on a private offline Kaggle CPU worker. The
+adapter refused `8a94908ae` before guest startup. Both the original
+quota interface at `747b61045` and the new query matched the earlier
+EM22 and EM44 replay, clock, console and file results. Incompatible
+replies, timeout, cancellation and recovery passed. On macOS, requesting
+Linux quotas still failed at construction.
+
 ## 2026-12-27 — Pascal replay in Chromium (SC02/SC06)
 
 At `934c09df4`, the [browser comparison](doc/WASM.md#check-pascal-replay-in-chromium)

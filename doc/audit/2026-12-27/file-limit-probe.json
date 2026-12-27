@@ -1,0 +1,75 @@
+{
+  "scope": "Native Linux x86-64 on a private offline Kaggle CPU worker. Three Git trees were verified before building. The new adapter ran with each interpreter.",
+  "host": "linux-x64",
+  "node": "v22.16.0",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "build": "ACK_NCG_VERIFY=1 ACK_A68_STEP_TIMEOUT=120 ACK_WERROR=1 LUA=lua5.3 PLATS=\"em22 em44\" DEFAULT_PLATFORM=em22 AB_SANDBOX=no NINJA=\"ninja -j2\" nice -n 8 make PREFIX=\"$PWD/.obj/staging\" +em-interpreter",
+  "oldBuild": "Unset PLATS before make to use the original Makefile default.",
+  "query": "em_int --file-limits",
+  "interpreters": {
+    "before": {
+      "tree": "da2faafb01423823157bec63d1edba6b8a3f930c",
+      "revision": "747b6104572bf7e4ac18011552901f19886c5669",
+      "runnerSha256": "4cd4d44d8accb6b9abc8bbca7f0015ec2b604f03ae8ba6ed34b0cdb591c8abaf",
+      "code": 1,
+      "stdout": "",
+      "stderr": "em_int: bad option: --file-limits requires an image and the default diagnostics\n"
+    },
+    "old": {
+      "tree": "c2497536e13c2e4817e7e841a73cd888a37fea52",
+      "revision": "8a94908ae5ff0a64a765b2a7dda20920f1ffc25e",
+      "runnerSha256": "ad744adcd9d4ce00ac728805d3561e6a5d8c2cc822c61fc4208bafc82915bedc",
+      "code": 1,
+      "stdout": "",
+      "stderr": "em_int: bad option: --file-limits\n"
+    },
+    "current": {
+      "tree": "16975724a80e7552c3120ed515b7293cf3ae5851",
+      "revision": "575f7c10a1c7c55c9885ac7131e674793b84fb89",
+      "runnerSha256": "595cad3cad7fc6a6fffe0d745f8058dba8ebd5544e9e5278c2a82d3892e30757",
+      "code": 0,
+      "stdout": "ack-em-file-limits 1 128 5242880\n",
+      "stderr": ""
+    }
+  },
+  "filesSha256": {
+    "examples/brickwright/native-em-runner.mjs": "1e763b47208948d878de4513ea7ffdbc5d29f3bd6ef400389f2a9994a4246220",
+    "tests/external-em/native-file-limits.mjs": "8d652ce7e6d486d739e649b61ac6627664c1b0b7b4a0637ec606a859d1fff430",
+    "tests/external-em/native-replay.mjs": "0277d323a005cba0138507fd48fe3b971ca0c19678e1fec7ac5465c5f0b8bbb1"
+  },
+  "controls": {
+    "command": "node tests/external-em/native-file-limits.mjs \"$PRE_QUOTA_EM_INT\"",
+    "preQuotaRunner": "UNSUPPORTED_OPTION before guest start",
+    "previousAdapter": "UNSUPPORTED_OPTION for guest stderr and exit 1",
+    "currentAdapter": "Guest exit 1 and stderr preserved",
+    "unsupportedReplies": [
+      "version",
+      "fileCount",
+      "byteLimit",
+      "unknownFlag",
+      "oversized"
+    ],
+    "missingExecutable": "ENOENT",
+    "deadline": "TIMEOUT",
+    "cancel": "ABORTED",
+    "concurrent": "BUSY",
+    "recovered": true
+  },
+  "replay": {
+    "command": "node tests/external-em/native-replay.mjs \"$ACK_WASM_DIR\" \"$ACKDIR/lib/ack/em_int\"",
+    "interpreters": [
+      "before",
+      "current"
+    ],
+    "reference": "linux-replay.json",
+    "receiptSha256": "3473122ecd795ed5d75bcd3c140dff4ed27e8488632612f555b2d4df9657e08f",
+    "matched": [
+      "manifestSha256",
+      "models",
+      "clock",
+      "console",
+      "fileStorage"
+    ],
+    "temporaryDirectoryEmpty": true
+  }
+}

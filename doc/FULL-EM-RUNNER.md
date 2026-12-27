@@ -138,8 +138,13 @@ node tests/external-em/native-replay.mjs "$ACK_WASM_DIR" "$ACKDIR/lib/ack/em_int
 
 ### Use guest files on Linux
 
-With a Linux `em_int` that supports `--file-limits`, enable file transport
-when creating the Node runner. Pass a linked EM22 or EM44 image as `artifact`.
+To check a current Linux build, run `em_int --file-limits` with no other
+arguments. It exits with status 0 and prints `ack-em-file-limits 1 128 5242880`.
+The numbers give the protocol version, maximum file count and total bytes.
+The query opens no image, even if `e.out` exists.
+
+Enable file transport when creating the Node runner. Pass a linked EM22
+or EM44 image as `artifact`.
 
 ```js
 import {createNativeEmRunner} from './examples/brickwright/native-em-runner.mjs';
@@ -156,6 +161,15 @@ try {
 }
 ```
 
+Before writing the image or input files, each call runs the query in an
+empty directory with no guest input. The query shares the call's
+deadline and cancellation signal. The adapter accepts the exact version
+and limits above. For compatibility it also recognizes the original
+Linux quota implementation's specific missing-image diagnostic. An
+unknown flag or incompatible reply raises `UNSUPPORTED_OPTION` before
+the guest starts. The adapter keeps the query's output separate from
+guest stdout and stderr.
+
 Each call copies up to 128 files totaling at most 1 MiB. Use flat names
 matching `[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}`. The native runner reserves
 `program.out`, `int.mess` and `int.core`. The interpreter enforces the
@@ -166,8 +180,13 @@ arrays in `result.files`. The next call starts with only its own inputs.
 Oversized inputs fail with `INPUT_LIMIT`. During execution, excess storage
 or file count raises `FILE_LIMIT` and a prohibited path raises `FILE_PATH`.
 Requesting file limits on another host raises `UNSUPPORTED_OPTION` at
-construction. A Linux interpreter that rejects the flag also fails the
-run. These limits do not sandbox untrusted programs.
+construction. These limits do not sandbox untrusted programs.
+
+On Linux, run the [negotiation checks](../tests/external-em/native-file-limits.mjs)
+with `node tests/external-em/native-file-limits.mjs`. Optionally append
+the path to an interpreter from before quota support to verify refusal.
+Use the [replay comparison](#replay-pascal-with-a-native-interpreter) to
+exercise a quota-capable interpreter against the Wasm worker.
 
 ### Fixed guest wall clock
 

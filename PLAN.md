@@ -114,9 +114,7 @@ controls and receipts. Claim one target or profile at a time.
   Inventory existing deadline, quota, clock and file adapters. Bind
   profile/image/runtime/session negotiation to the same fixtures, then
   verify blocked I/O termination and bounded file, terminal and clock
-  operations across native and packaged Node/Chromium. Negotiate the
-  [Linux file option](doc/FULL-EM-RUNNER.md#use-guest-files-on-linux)
-  before launch and test an older Linux interpreter. Run the
+  operations across native and packaged Node/Chromium. Run the
   [Chromium comparison](doc/WASM.md#check-pascal-replay-in-chromium)
   without `--checkout-helper` on a published SDK that bundles EM22
   parameter inspection and cancellation. Keep compact EMVM separately

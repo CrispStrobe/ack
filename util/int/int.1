@@ -11,6 +11,8 @@ int \- Interpreter for EM Machine Language
 \fBem_int --wide\fP emfile
 .br
 \fBem_int --wide-shared\fP emfile [ emargs ]
+.br
+\fBem_int \-\-file\-limits\fP [ emfile [ emargs ] ]
 .SH DESCRIPTION
 This program interprets the EM machine-language, and replaces
 the pascal written EM interpreter described in [1].
@@ -61,6 +63,17 @@ clash problems.
 The program will not be run; a disassembly listing of the program will
 be written to standard output file instead.
 The original names are lost, but the procedure structure is recovered.
+.IP \fB\-\-file\-limits\fP
+On native Linux, use a private directory with flat regular files and
+provide the three console streams separately.
+The interpreter limits guest storage to 128 files and 5 MiB, including
+open unlinked files. The load image is read-only and outside this budget.
+Supply the image explicitly to run a program.
+With this flag alone, the interpreter prints
+\fBack\-em\-file\-limits 1 128 5242880\fP
+and exits successfully without opening an image.
+The fields after the identifier give the protocol version, file count
+limit and byte limit.
 .IP \fB\-h\fP\fIN\fP
 The maximum size of the heap will be limited to \fIN\fP bytes.  This can be
 used to force a heap overflow trap.
