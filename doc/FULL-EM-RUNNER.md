@@ -51,7 +51,7 @@ discarded in this mode. The monitor permits the bounded file and console
 operations and refuses other host services with ENOSYS. Ordinary native
 invocations retain their existing monitor and diagnostic behavior.
 
-At an EM44 source stop, use `lineStop.arguments: {offset, length, extent}`
+At an EM22 or EM44 source stop, use `lineStop.arguments: {offset, length, extent}`
 in Wasm or `-Aoffset:length:extent` in the native interpreter. The offset
 is relative to the Actual Base and the length is at most 64 bytes. The
 interpreter checks the supplied extent against the direct caller's immediate
@@ -59,6 +59,13 @@ stack cleanup and keeps the read inside its live argument area. An unverified
 window returns `lineStop.arguments.hex: null` in Wasm or `hex unavailable`
 in native diagnostics. Undefined or protected bytes inside a verified window
 appear as `??`.
+
+All three fields count bytes. For the [Pascal fixture](../tests/wasm/pascal/parameters.p),
+`-B10:parameters.p -A0:6:8` reads the three EM22 value parameters of
+`top`. In `inner`, use `-B6:parameters.p -A2:6:10` to skip the hidden
+static link. Double the offsets, sizes and extents for EM44. Older Wasm
+interpreters lack the EM22 argument query. The worker reports
+`UNSUPPORTED_OPTION` for that combination before starting the guest.
 
 A source step replays the linked image in a fresh execution. On POSIX, the
 native interpreter signals `SIGXCPU` for both a line stop and instruction

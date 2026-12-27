@@ -10,6 +10,24 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — EM22 Pascal value parameters (PAS-04-args)
+
+At `45a37ec03`, [Pascal replay](doc/WASM.md#replay-pascal-source-stops-with-a-build-bound-map)
+reads Integer, Boolean and Char value parameters on EM22 and EM44.
+The [recorded comparisons](doc/audit/2026-12-27/pascal-arguments.json)
+used rebuilt native arm64 and Wasm interpreters with the rc.9 macOS
+x86_64 compiler and the published `dca0891d1` compiler stages. Native
+and Node agreed on the stop location and exact bytes. EM22 skipped the
+two-byte static link in the nested call. Both programs printed 323 twice.
+
+Indirect calls and wrong extents exposed no argument bytes. Misaligned
+symbols and reads outside the declared area failed. Cancellation and
+restart, source stepping and fixed-clock regression checks passed.
+The new worker refused EM22 argument reads with the older interpreter
+and retained EM44 support. The standalone packager reproduced the
+previous release's runner from its original adapter and passed all nine
+refusal checks. The public release was unchanged.
+
 ## 2026-12-27 — EM22 Pascal source debugging (PAS-04-next)
 
 [Source replay](doc/WASM.md#replay-pascal-source-stops-with-a-build-bound-map)

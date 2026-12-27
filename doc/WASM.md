@@ -456,37 +456,43 @@ as its code point (0–255). Unavailable bytes yield `value: null`. Use a stop
 returned by that replay instance. Pascal identifiers match case-insensitively.
 Out-of-range Boolean or Char words raise `INVALID_DEBUG_LOCAL_VALUE`.
 
-**Parameter inspection requires EM44.** On EM22 the helper omits
-`readParameter`, the compiler omits parameter metadata, and the runner
-rejects raw `lineStop.arguments` with `UNSUPPORTED_OPTION`.
-On EM44, when a procedure has a compiler parameter-size record, its metadata
-includes `parameterBytes` and a `parameters` array for supported by-value
-scalars. A parameter offset is relative to the EM Actual Base (AB).
-The recorded size includes hidden slots such as a nested procedure's
-static link. Call `await named.readParameter(lineStop, 'count')` with a
-stop returned by the replay session. It returns `{name, type, value}` for
-an EM44 Integer, Boolean, or Char value parameter. The interpreter checks
-that the direct caller's immediate stack cleanup matches the declared size
-and that the requested bytes are within its live argument area. Calls
-without a verified window raise `UNAVAILABLE_DEBUG_PARAMETER`.
+For a procedure with a compiler parameter-size record, the metadata
+includes `parameterBytes` and a `parameters` array. Use
+`await named.readParameter(lineStop, 'count')` to inspect an Integer,
+Boolean or Char passed by value. It returns `{name, type, value}` using
+the same types as `readLocal`. A `var` parameter is a reference and
+raises `UNKNOWN_DEBUG_PARAMETER` when requested by name.
+
+Offsets count bytes from the EM Actual Base (AB). The recorded extent
+includes the static link in a nested procedure. The [full interpreter](FULL-EM-RUNNER.md)
+checks that the direct caller's immediate stack cleanup matches this
+extent and that the read fits in the caller's live argument area.
+Indirect calls and mismatched extents raise `UNAVAILABLE_DEBUG_PARAMETER`.
+An older interpreter without EM22 argument support returns `UNSUPPORTED_OPTION`.
+Use a matching compiler, helper and interpreter from the same package.
+
 The Brickwright package workflow retains the `brickwright-pascal-debug-transport`
 qualification artifact with the package digests, exact parameter fixture,
 observed stops and values, and boundary controls.
 
-To compare EM22 stepping and frame values with an installed native SDK,
-use a package built with the EM22 debug changes. Older packages including
-`dca0891d1` support only EM44 for this helper. The final argument selects
-the model and defaults to `em44`.
+To compare stepping and frame values, use native and Wasm interpreters
+built with EM22 argument inspection. The older `dca0891d1` package
+supports only EM44 for this helper. In the first command the final
+argument selects the model and defaults to `em44`.
 
 ```sh
 node tests/wasm/pascal-debug.mjs "$ACK_WASM_DIR" "$ACKDIR" em22-debug.json em22
+node tests/wasm/pascal-debug-transport.mjs "$ACK_WASM_DIR" "$ACKDIR" parameters.json
 ```
 
 The [EM22 replay](audit/2026-12-27/pascal-debug-em22.json) compares
-linked images, compact EM, source locations, stack
-frames, signed local values and the exact instruction budget at a stop.
+linked images, compact EM, source locations, stack frames, signed local
+values and the exact instruction budget at a stop.
 It checks that changing the target invalidates a map and that cancellation
-leaves the next run with uninitialized locals.
+leaves the next run with uninitialized locals. The [parameter test](../tests/wasm/pascal-debug-transport.mjs)
+checks both models, including direct and indirect calls and restart after
+a cancelled read. The [native and Wasm results](audit/2026-12-27/pascal-arguments.json)
+keep EM44 at the top level and record EM22 under `em22`.
 
 ## Run an external EM program
 
