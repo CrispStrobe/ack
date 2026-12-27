@@ -262,10 +262,10 @@ controls and receipts. Claim one target or profile at a time.
   IRQ and UART. Run a matching emulator image with dirty RAM and exit
   checks. Track a Pico BOOTSEL cold boot separately from RP2040 emulator
   receipts. Survey PyBadge only with a specific chip and loader.
-- [ ] **T-6502-Code — Refresh the Eater compiler in Brickwright.** Package
-  ACK with the corrected C startup. Run the [supplier comparison](plat/eater65c02/tests/README.md#compare-two-cpu-cores)
-  without `--expect-old-startup` and verify the C and Pascal edits in
-  the browser before updating the supplier pin.
+- [ ] **T-6502-Code — Update Brickwright's compiler pin.** Build and release
+  the Wasm compiler with the corrected Eater startup. Verify its build
+  receipt and use a matching native SDK for the [Chromium comparison](plat/eater65c02/tests/README.md#test-a-code-package-in-chromium)
+  before staging the release and again with the installed package.
 - [ ] **P2-5 — Qualify additional 6502 machines individually.** Select
   KIM-1, CP/M-65, Apple II or C64 and specify its own image, memory map,
   startup, console and execution checks.

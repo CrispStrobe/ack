@@ -10,6 +10,25 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Eater compiler comparison in Chromium (T-6502-Code)
+
+`7922e7aed` added a [browser check](plat/eater65c02/tests/README.md#test-a-code-package-in-chromium)
+for an installed or extracted compiler. Brickwright `c2aee9c399` still
+reproduced the rc.9 C write to `$45E8` on both CPU cores. A local
+[fixture](doc/audit/2026-12-27/eater-fixture.py) replaced the Eater
+startup object in a copy of that package. Its two changed bytes matched
+the object assembled from `ea10445d3`. The installed package and release
+artifacts stayed unchanged.
+
+The [report](doc/audit/2026-12-27/eater-code.json) records eight native
+images across 32 cold and warm boots on cw-board and Py65. Node and
+Chromium matched the corrected native rc.9 SDK byte for byte on both
+C and Pascal edits and the C exit handler. Chromium
+matched cw-board on all five cold boots, including serial output, RAM
+and cycles. The cleanup image differed with an older rc.3 compiler.
+The package check rejected an incorrect source revision. This run used
+the unbundled Code modules and a test-only runtime override.
+
 ## 2026-12-27 — Eater stack cleanup, BASIC and CPU resets (T-6502)
 
 `ea10445d3` corrects the reversed bytes of the six-byte argument size

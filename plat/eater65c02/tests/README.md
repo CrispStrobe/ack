@@ -80,3 +80,71 @@ checkout only, add `--expect-old-startup` alongside `--brickwright`.
 This requires exactly the two changed operand bytes and a rejected
 write to `$45E8` on both cores. Omit the option when qualifying an
 updated package.
+
+## Test a Code package in Chromium
+
+Use a native SDK from the same compiler revision as the Wasm package.
+Different optimizers can produce different ROM bytes even when the
+programs print the same text. Set `BW` to a Brickwright checkout with
+its Node dependencies installed. Playwright uses the existing Chromium
+installation. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to select a
+shared executable.
+
+To check an extracted package before installing it, set `PACKAGE` to the
+directory containing `manifest.json` and `ACK_REVISION` to the expected
+full ACK commit from the release. In the Python environment with Py65,
+run
+
+```sh
+python3 plat/eater65c02/tests/compare-cores.py \
+    --staging "$ACKDIR" --bw-board "$BW_BOARD" --brickwright "$BW" \
+    --package "$PACKAGE" --revision "$ACK_REVISION" --chromium \
+    --output .obj/eater-code.json
+```
+
+Omit both `--package` and `--revision` to check the installed compiler.
+Unset `BW_ACK_WASM_PACKAGE` and `BW_ACK_WASM_REVISION` for either run.
+Use Brickwright's release checks to verify the archive and build receipt
+before changing the supplier pin.
+
+The [browser test](code-chromium.mjs) serves Code modules, compiler
+files and cw-board on loopback. It blocks external requests and runs
+the compiler worker on both edits in C and Pascal plus the C exit
+handler. Node and Chromium must deliver the native ROM bytes to the
+`rom` slot of `ack-eater65c02`. Each browser cold boot must also match
+the cw-board serial stream through EOT, final RAM digest and cycle
+count. The test exercises the unbundled modules and machine handoff.
+It does not drive the editor UI or test a physical board.
+
+### Replay the rc.9 experiment
+
+The [December report](../../../doc/audit/2026-12-27/eater-code.json)
+records a test-only package. The compiler stays at rc.9 and only the
+Eater C startup object changes. To recreate it, use Brickwright
+`c2aee9c399` and extract the [rc.9 macOS x86-64 SDK](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.9)
+into a **disposable directory**. Point `ACKDIR` at its absolute `ack`
+path and export it. The following commands modify that copy of the SDK.
+The added signal routine supports the native BASIC checks.
+
+```sh
+set -e
+export ACKDIR
+mkdir -p .obj
+(
+    src=$PWD
+    cd .obj
+    system="$ACKDIR/share/ack/eater65c02"
+    "$ACKDIR/bin/ack" -meater65c02 -c -o "$system/c-ansi.o" "$src/lang/cem/libcc.ansi/head_65.s"
+    "$ACKDIR/bin/ack" -meater65c02 -O1 -c "$src/plat/eater65c02/libsys/signal.c"
+    "$ACKDIR/bin/aal" r "$system/libsys.a" signal.o
+)
+PACKAGE="$PWD/.obj/eater-rc9-test"
+ACK_REVISION=16aa505c991035bd2c8b93430f09334e480988ba
+python3 doc/audit/2026-12-27/eater-fixture.py "$BW" "$ACKDIR" "$PACKAGE"
+```
+
+The [fixture helper](../../../doc/audit/2026-12-27/eater-fixture.py)
+requires a new output directory and checks input and output hashes
+against the report. Run the Chromium command above with these values.
+Keep the fixture local. Its manifest records `testOnlyRuntimeOverride`
+and it has no release build receipt.

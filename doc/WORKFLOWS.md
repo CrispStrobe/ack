@@ -184,7 +184,7 @@ suite's prerequisites before running it on a restricted SDK. See the
 | Test a MINIX 68k console program | `minix68k` | [Bounded application runner](audit/2026-12-26/minix68k/README.md) with a software floating-point profile for Algol 68S |
 | Build for an IBM PC-compatible machine | `pc86` | Bootable PC/XT floppy image |
 | Build a Windows x86 console program | `win32` | [Native Windows console suite](../HISTORY.md#2026-12-12--windows-console-programs) with 13 PE32 executables and recorded EM44 results |
-| Develop for a Ben Eater-style 65C02 machine | `eater65c02` | [Measure a ROM on cw-board](../tests/targets/README.md#eater-65c02) or [compare resets with Py65](../plat/eater65c02/tests/README.md#compare-two-cpu-cores) |
+| Develop for a Ben Eater-style 65C02 machine | `eater65c02` | [Measure a ROM on cw-board](../tests/targets/README.md#eater-65c02), [compare resets with Py65](../plat/eater65c02/tests/README.md#compare-two-cpu-cores) or [test a compiler package in Chromium](../plat/eater65c02/tests/README.md#test-a-code-package-in-chromium) |
 | Try a Z80-specific binary | `z80native` | Z80 bench binary; `z80bench` is the separate 8080-compatible path |
 | Develop for RP2040 | `rp2040` | UF2; use the Pico runner, or copy the image to a board in BOOTSEL mode |
 | Run Thumb code in QEMU | `mps2an385` | Cortex-M evaluation-board binary |
