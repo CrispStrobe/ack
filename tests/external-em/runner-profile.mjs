@@ -1,0 +1,117 @@
+/* Compare the same images and profile changes on two trusted extracted packages.
+ * All mutations happen on disposable copies, including those between runs. */
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {cp, mkdtemp, readFile, rm, symlink, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createNativeEmRunner} from '../../examples/brickwright/native-em-runner.mjs';
+
+const [native, wasm, mode, ...extra] = process.argv.slice(2);
+assert.ok(native && wasm && !extra.length && (!mode || mode === '--file-limits'),
+    'Usage: node tests/external-em/runner-profile.mjs NATIVE_DIR WASM_DIR [--file-limits]');
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+// Linked exit(7) images from exit_image() in scripts/package-native-em-runner.py.
+const images = {
+    em22: Buffer.from('ad0e0100000003000200020000000000040002000100000000000800000000000701fe590301000000030000000000', 'hex'),
+    em44: Buffer.from('ad0e01000000030004000400000000000400000002000000010000000000000000000000080000000000000000000000' +
+        '0701fe5903010000000000010000000000000000000000', 'hex')
+};
+
+async function qualify(directory, isNative) {
+    const path = join(directory, isNative ? 'RUNNER.json' : 'manifest.json');
+    const original = await readFile(path);
+    const manifest = JSON.parse(original);
+    const expected = sha(original);
+    const asset = join(directory, isNative ? 'bin/em_int' : 'stage-em-int.wasm');
+    const binary = await readFile(asset);
+    const create = isNative ? options => createNativeEmRunner(asset, options) :
+        (await import(pathToFileURL(join(directory, 'em.mjs')))).createEmRunner;
+    const open = pin => create({expectedManifestSha256: pin, ...(isNative && mode ? {fileLimits: true} : {})});
+    const refused = [];
+    async function refuse(runner, code, name) {
+        const starts = [];
+        await assert.rejects(runner.run({artifact: images.em44}, {
+            onProgress: event => { if (event.event === 'start') starts.push(event); }
+        }), {code});
+        assert.deepEqual(starts, []);
+        refused.push(name);
+    }
+    const runner = open(expected);
+    const models = {};
+    try {
+        for (const [model, artifact] of Object.entries(images)) {
+            const result = await runner.run({artifact});
+            assert.equal(result.manifestSha256, expected);
+            assert.equal(result.model, model);
+            assert.equal(isNative ? result.runner.executableSha256 : result.runner.wasmSha256, sha(binary));
+            assert.equal(result.exitCode, 7);
+            assert.equal(result.stdout.length + result.stderr.length, 0);
+            await assert.rejects(runner.run({artifact, instructionLimit: 1}),
+                {code: 'INSTRUCTION_LIMIT', instructionsExecuted: 1, nextPC: 1});
+            const bad = Buffer.from(artifact);
+            bad[6] = 4;
+            await assert.rejects(runner.run({artifact: bad}), {code: 'UNSUPPORTED_IMAGE_VERSION'});
+            models[model] = {imageSha256: sha(artifact), exitCode: result.exitCode, budgetPC: 1};
+        }
+        if (mode) {
+            const files = {'input.bin': Uint8Array.of(0, 255, 65)};
+            const result = await runner.run({artifact: images.em22, files});
+            assert.equal(result.exitCode, 7);
+            assert.deepEqual(Object.keys(result.files), ['input.bin']);
+            assert.deepEqual([...result.files['input.bin']], [...files['input.bin']]);
+        }
+        assert.throws(() => open('F'.repeat(64)), {code: 'INVALID_REQUEST'});
+        await writeFile(path, Buffer.concat([original, Buffer.from('\n')]));
+        await refuse(runner, 'PACKAGE_MISMATCH', 'changedManifest');
+        const changes = {
+            runtimeVersion: 2, apiVersion: 2, profileVersion: 2, imageVersion: 4, models: ['em22']
+        };
+        if (isNative) Object.assign(changes, {entrypoint: '../em_int', core: 'emvm', instructionBudgetOption: '-x'});
+        for (const [name, value] of Object.entries(changes)) {
+            const changed = {...manifest, runner: {...manifest.runner, [name]: value}};
+            await rejectProfile(name, changed);
+        }
+        if (isNative) await rejectProfile('host', {...manifest, host: 'unsupported'});
+        async function rejectProfile(name, changed) {
+            const bytes = JSON.stringify(changed);
+            await writeFile(path, bytes);
+            const probe = open(sha(bytes));
+            try { await refuse(probe, 'UNSUPPORTED_RUNNER_PROFILE', name); }
+            finally { probe.dispose(); }
+        }
+        await writeFile(path, original);
+        const changed = Buffer.from(binary);
+        changed[changed.length - 1] ^= 1;
+        await writeFile(asset, changed);
+        await refuse(runner, 'PACKAGE_ERROR', 'changedInterpreter');
+        if (isNative) {
+            await rm(asset);
+            await symlink(resolve(native, 'bin/em_int'), asset);
+            await refuse(runner, 'PACKAGE_ERROR', 'linkedInterpreter');
+            await rm(asset);
+        }
+        await writeFile(asset, binary, {mode: 0o755});
+        assert.equal((await runner.run({artifact: images.em44})).exitCode, 7);
+        return {manifestSha256: expected, interpreterSha256: sha(binary), models, refused, recovered: true};
+    } finally {
+        runner.dispose();
+    }
+}
+
+const root = await mkdtemp(join(tmpdir(), 'ack profile '));
+try {
+    for (const [name, source] of Object.entries({native, wasm})) {
+        await cp(source, join(root, name), {recursive: true, dereference: true});
+    }
+    const results = {
+        host: process.platform + '-' + process.arch, node: process.version, fileLimits: Boolean(mode),
+        native: await qualify(join(root, 'native'), true),
+        wasm: await qualify(join(root, 'wasm'), false)
+    };
+    assert.deepEqual(results.native.models, results.wasm.models);
+    console.log(JSON.stringify(results, null, 2));
+} finally {
+    await rm(root, {recursive: true, force: true});
+}

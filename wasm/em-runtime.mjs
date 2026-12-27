@@ -11,6 +11,14 @@ function failure(code, message, details = {}) {
   return Object.assign(new Error(message), {name: 'EmHostError', code}, details);
 }
 
+// Shared by the standalone Wasm worker and the native package adapter.
+// The two package formats have separate host and entry point requirements.
+export function supportsEmProfile(profile, model) {
+  return profile?.runtimeVersion === 1 && profile.apiVersion === 1 && profile.profileVersion === 1 &&
+    profile.imageVersion === EM_LOAD_IMAGE_VERSION && Array.isArray(profile.models) &&
+    profile.models.includes(model);
+}
+
 export function snapshotFiles(FS) {
   const names = FS.readdir('/work').filter(name => name !== '.' && name !== '..' && name !== IMAGE).sort();
   if (names.length - Number(names.includes('int.mess')) > EM_LIMITS.files) {
@@ -116,11 +124,7 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
   }
   if (manifest.kind !== undefined || Object.hasOwn(manifest, 'parentManifestSha256') ||
       Object.hasOwn(manifest, 'parentArchiveSha256')) {
-    const profile = manifest.runner;
-    if (manifest.kind !== STANDALONE_KIND || profile?.runtimeVersion !== 1 ||
-        profile.apiVersion !== 1 || profile.profileVersion !== 1 ||
-        profile.imageVersion !== EM_LOAD_IMAGE_VERSION || !Array.isArray(profile.models) ||
-        !profile.models.includes(request.model)) {
+    if (manifest.kind !== STANDALONE_KIND || !supportsEmProfile(manifest.runner, request.model)) {
       throw failure('UNSUPPORTED_RUNNER_PROFILE', 'The standalone EM runner does not declare a compatible profile');
     }
   }

@@ -1,10 +1,13 @@
 /* Node/POSIX adapter for trusted, single-process EM22 and EM44 programs.
  * The guest retains host access even with a private working directory. */
 import {spawn} from 'node:child_process';
-import {lstat, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {constants} from 'node:fs';
+import {access, lstat, mkdir, mkdtemp, open, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join, resolve} from 'node:path';
+import {dirname, join, resolve} from 'node:path';
 import {EM_FILE_NAME, EM_LIMITS, lineStopArguments, normalizeEmRequest} from '../../wasm/em.mjs';
+import {supportsEmProfile} from '../../wasm/em-runtime.mjs';
 
 function failure(code, message, details = {}) {
     return Object.assign(new Error(message), {code, ...details});
@@ -120,13 +123,65 @@ function decode(request, exitCode, signal, stdout, stderr, fileLimits) {
     return {model: request.model, exitCode, lineStop, stdout, stderr};
 }
 
-export function createNativeEmRunner(interpreter, {fileLimits = false} = {}) {
+const digest = data => createHash('sha256').update(data).digest('hex');
+const entry = 'bin/em_int';
+
+async function packageFile(path, maxBytes) {
+    // Refuse links and special files before reading (including FIFOs).
+    const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+        const stat = await file.stat();
+        if (!stat.isFile() || stat.size > maxBytes) throw failure('PACKAGE_ERROR', 'Invalid native runner file');
+        return await file.readFile();
+    } finally {
+        await file.close();
+    }
+}
+
+async function verifiedInterpreter(executable, expected, model) {
+    const root = dirname(dirname(executable));
+    const host = process.platform === 'linux' && process.arch === 'x64' ? 'linux-x86_64' :
+        process.platform === 'darwin' && process.arch === 'arm64' ? 'darwin-arm64' : null;
+    try {
+        const raw = await packageFile(join(root, 'RUNNER.json'), 64 * 1024);
+        if (digest(raw) !== expected) throw failure('PACKAGE_MISMATCH', 'Native runner manifest changed');
+        const manifest = JSON.parse(raw);
+        if (manifest?.schemaVersion !== 1 || manifest.product !== 'ack-em-runner') {
+            throw failure('PACKAGE_ERROR', 'Invalid native runner manifest');
+        }
+        const profile = manifest.runner;
+        if (!host || manifest.host !== host || !supportsEmProfile(profile, model) ||
+            profile.core !== 'em_int' || profile.entrypoint !== entry || executable !== join(root, entry) ||
+            profile.instructionBudgetOption !== '-n<decimal>') {
+            throw failure('UNSUPPORTED_RUNNER_PROFILE', 'Incompatible native EM runner profile');
+        }
+        const asset = manifest.files?.[entry];
+        if (!Number.isSafeInteger(asset?.bytes) || asset.bytes <= 0) {
+            throw failure('PACKAGE_ERROR', 'Missing native interpreter metadata');
+        }
+        await access(executable, constants.X_OK);
+        const bytes = await packageFile(executable, asset.bytes);
+        if (bytes.length !== asset.bytes || digest(bytes) !== asset.sha256) {
+            throw failure('PACKAGE_ERROR', 'Native interpreter size or SHA-256 mismatch');
+        }
+        return {bytes, executableSha256: asset.sha256};
+    } catch (error) {
+        if (['PACKAGE_MISMATCH', 'UNSUPPORTED_RUNNER_PROFILE', 'PACKAGE_ERROR'].includes(error.code)) throw error;
+        throw failure('PACKAGE_ERROR', 'Cannot read native EM runner package', {cause: error});
+    }
+}
+
+export function createNativeEmRunner(interpreter, {fileLimits = false, expectedManifestSha256} = {}) {
+    if (expectedManifestSha256 !== undefined && (typeof expectedManifestSha256 !== 'string' ||
+        !/^[0-9a-f]{64}$/.test(expectedManifestSha256))) {
+        throw failure('INVALID_REQUEST', 'expectedManifestSha256 must be a lowercase SHA-256 digest');
+    }
     if (typeof fileLimits !== 'boolean') throw failure('INVALID_REQUEST', 'fileLimits must be a boolean');
     if (fileLimits && process.platform !== 'linux') {
         throw failure('UNSUPPORTED_OPTION', 'Native EM file limits require Linux');
     }
     if (process.platform === 'win32') throw failure('UNSUPPORTED_OPTION', 'Native replay requires POSIX signals');
-    const executable = resolve(interpreter);
+    const path = resolve(interpreter);
     let active = null;
     let disposed = false;
     return {
@@ -151,7 +206,7 @@ export function createNativeEmRunner(interpreter, {fileLimits = false} = {}) {
                 ...(request.clockMs === undefined ? [] : ['-T' + request.clockMs]),
                 'program.out', ...request.args
             ];
-            let child, cwd, error;
+            let child, directory, error;
             const stopChild = reason => {
                 if (error) return;
                 error = reason || failure('HOST_ERROR', 'Native EM callback failed');
@@ -164,7 +219,19 @@ export function createNativeEmRunner(interpreter, {fileLimits = false} = {}) {
                 if (signal?.aborted) abort();
                 else signal?.addEventListener('abort', abort, {once: true});
                 if (error) throw error;
-                cwd = await mkdtemp(join(tmpdir(), 'ack-replay-'));
+                const verified = expectedManifestSha256 === undefined ? null :
+                    await verifiedInterpreter(path, expectedManifestSha256, request.model);
+                if (error) throw error;
+                directory = await mkdtemp(join(tmpdir(), 'ack-replay-'));
+                let cwd = directory, executable = path;
+                if (verified) {
+                    // Run exactly the bytes checked above. Keep the executable
+                    // outside the guest directory and its file quota.
+                    executable = join(directory, 'em_int');
+                    await writeFile(executable, verified.bytes, {mode: 0o500, flag: 'wx'});
+                    cwd = join(directory, 'work');
+                    await mkdir(cwd);
+                }
                 if (error) throw error;
                 const spawnOptions = {cwd, argv0: 'em_int', env: {LANG: 'C'}};
                 if (fileLimits) {
@@ -217,6 +284,10 @@ export function createNativeEmRunner(interpreter, {fileLimits = false} = {}) {
                 });
                 if (error) throw error;
                 const result = decode(request, code, killed, Buffer.concat(stdout), Buffer.concat(stderr), fileLimits);
+                if (verified) {
+                    result.manifestSha256 = expectedManifestSha256;
+                    result.runner = {executableSha256: verified.executableSha256};
+                }
                 if (fileLimits) result.files = await snapshot(cwd);
                 if (error) throw error;
                 return result;
@@ -224,7 +295,7 @@ export function createNativeEmRunner(interpreter, {fileLimits = false} = {}) {
                 clearTimeout(timer);
                 signal?.removeEventListener('abort', abort);
                 try {
-                    if (cwd) await rm(cwd, {recursive: true, force: true});
+                    if (directory) await rm(directory, {recursive: true, force: true});
                 } finally {
                     active = null;
                 }
