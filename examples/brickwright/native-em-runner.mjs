@@ -1,10 +1,10 @@
 /* Node/POSIX adapter for trusted, single-process EM22 and EM44 programs.
  * The guest retains host access even with a private working directory. */
 import {spawn} from 'node:child_process';
-import {mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {lstat, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
-import {EM_LIMITS, lineStopArguments, normalizeEmRequest} from '../../wasm/em.mjs';
+import {EM_FILE_NAME, EM_LIMITS, lineStopArguments, normalizeEmRequest} from '../../wasm/em.mjs';
 
 function failure(code, message, details = {}) {
     return Object.assign(new Error(message), {code, ...details});
@@ -41,12 +41,37 @@ function parseStop(text, request) {
     return result;
 }
 
-function decode(request, exitCode, signal, stdout, stderr) {
+// Linux util/int/filequota.c enforces limits during execution. Recheck
+// the complete directory before allocating any returned file contents.
+async function snapshot(cwd) {
+    const names = (await readdir(cwd)).filter(name => name !== 'program.out').sort();
+    if (names.length > EM_LIMITS.files) throw failure('FILE_LIMIT', 'Too many guest files');
+    let remaining = EM_LIMITS.fileBytes + EM_LIMITS.maximumOutputBytes;
+    for (const name of names) {
+        const file = await lstat(join(cwd, name));
+        if (!EM_FILE_NAME.test(name) || name === 'int.mess' || name === 'int.core' ||
+            !file.isFile() || file.nlink !== 1) {
+            throw failure('FILE_PATH', 'Invalid native EM guest file');
+        }
+        remaining -= file.size;
+        if (remaining < 0) throw failure('FILE_LIMIT', 'Guest files exceed 5 MiB');
+    }
+    const files = Object.create(null);
+    for (const name of names) files[name] = await readFile(join(cwd, name));
+    return files;
+}
+
+function decode(request, exitCode, signal, stdout, stderr, fileLimits) {
     let lineStop = null;
     let limit;
     if (signal === 'SIGXCPU') {
         // Latin-1 keeps diagnostic indices aligned with byte offsets in stderr.
         const text = stderr.toString('latin1');
+        const quota = fileLimits && /em_int: (FILE_LIMIT|FILE_PATH): ([^\n]+)\n$/.exec(text);
+        if (quota) {
+            if (stdout.length + quota.index > request.maxOutputBytes) throw outputLimit();
+            throw failure(quota[1], quota[2], {stdout, stderr: stderr.subarray(0, quota.index)});
+        }
         limit = budget.exec(text);
         if (limit) {
             if (Number(limit[1]) !== request.instructionLimit || limit[1] !== limit[2]) {
@@ -62,6 +87,9 @@ function decode(request, exitCode, signal, stdout, stderr) {
     } else if (signal) {
         throw failure('HOST_ERROR', 'EM interpreter terminated with ' + signal, {stdout, stderr});
     }
+    if (fileLimits && exitCode === 1 && stderr.toString().startsWith('em_int: bad option: --file-limits')) {
+        throw failure('UNSUPPORTED_OPTION', 'Native interpreter does not support --file-limits');
+    }
     if (stdout.length + stderr.length > request.maxOutputBytes) throw outputLimit();
     if (limit) {
         throw failure('INSTRUCTION_LIMIT', 'EM instruction limit exceeded', {
@@ -71,7 +99,11 @@ function decode(request, exitCode, signal, stdout, stderr) {
     return {model: request.model, exitCode, lineStop, stdout, stderr};
 }
 
-export function createNativeEmRunner(interpreter) {
+export function createNativeEmRunner(interpreter, {fileLimits = false} = {}) {
+    if (typeof fileLimits !== 'boolean') throw failure('INVALID_REQUEST', 'fileLimits must be a boolean');
+    if (fileLimits && process.platform !== 'linux') {
+        throw failure('UNSUPPORTED_OPTION', 'Native EM file limits require Linux');
+    }
     if (process.platform === 'win32') throw failure('UNSUPPORTED_OPTION', 'Native replay requires POSIX signals');
     const executable = resolve(interpreter);
     let active = null;
@@ -81,7 +113,10 @@ export function createNativeEmRunner(interpreter) {
             if (disposed) throw failure('DISPOSED', 'Native EM runner disposed');
             if (active) throw failure('BUSY', 'Native EM runner is busy');
             const request = normalizeEmRequest(input);
-            if (Object.keys(request.files).length) throw failure('UNSUPPORTED_OPTION', 'Native replay has no file transport');
+            if (!fileLimits && Object.keys(request.files).length) {
+                throw failure('UNSUPPORTED_OPTION', 'Native file transport requires fileLimits');
+            }
+            if (Object.hasOwn(request.files, 'int.core')) throw failure('FILE_PATH', 'int.core is reserved');
             if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > EM_LIMITS.maximumTimeoutMs ||
                 (onProgress != null && typeof onProgress !== 'function') ||
                 (onStdout != null && typeof onStdout !== 'function') ||
@@ -89,6 +124,7 @@ export function createNativeEmRunner(interpreter) {
                 throw failure('INVALID_REQUEST', 'Invalid native replay options');
             }
             const args = [
+                ...(fileLimits ? ['--file-limits'] : []),
                 ...(request.instructionLimit ? ['-n' + request.instructionLimit] : []),
                 ...lineStopArguments(request.lineStop),
                 ...(request.clockMs === undefined ? [] : ['-T' + request.clockMs]),
@@ -109,12 +145,16 @@ export function createNativeEmRunner(interpreter) {
                 if (error) throw error;
                 cwd = await mkdtemp(join(tmpdir(), 'ack-replay-'));
                 await writeFile(join(cwd, 'program.out'), request.artifact);
+                for (const [name, data] of Object.entries(request.files)) {
+                    if (error) throw error;
+                    await writeFile(join(cwd, name), data, {flag: 'wx'});
+                }
                 if (error) throw error;
                 child = spawn(executable, args, {cwd, argv0: 'em_int', env: {LANG: 'C'}});
                 const stdout = [], stderr = [];
                 // Allow bounded space for the stop and two hex dumps on stderr.
                 // Charge guest bytes after stripping that suffix on SIGXCPU.
-                const reserve = request.lineStop || request.instructionLimit ? 2048 : 0;
+                const reserve = fileLimits || request.lineStop || request.instructionLimit ? 2048 : 0;
                 let outputBytes = 0;
                 let stdoutBytes = 0;
                 const capture = destination => bytes => {
@@ -146,7 +186,10 @@ export function createNativeEmRunner(interpreter) {
                     child.once('close', (code, killed) => resolve([code, killed]));
                 });
                 if (error) throw error;
-                return decode(request, code, killed, Buffer.concat(stdout), Buffer.concat(stderr));
+                const result = decode(request, code, killed, Buffer.concat(stdout), Buffer.concat(stderr), fileLimits);
+                if (fileLimits) result.files = await snapshot(cwd);
+                if (error) throw error;
+                return result;
             } finally {
                 clearTimeout(timer);
                 signal?.removeEventListener('abort', abort);

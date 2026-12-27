@@ -92,7 +92,7 @@ async function qualifyStdout(runner, artifact) {
             readyHex: timedOutPrefix.map(byte => byte.toString(16).padStart(2, '0')).join('')}};
 }
 
-async function qualifyFileStorage(runner, artifact) {
+export async function qualifyFileStorage(runner, artifact) {
     const decode = bytes => new TextDecoder().decode(bytes);
     const files = Object.fromEntries(Array.from({length: 128}, (_, index) =>
         [`input-${index}.bin`, new Uint8Array()]));

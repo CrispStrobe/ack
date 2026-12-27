@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createNativeEmRunner} from '../../examples/brickwright/native-em-runner.mjs';
+import {qualifyFileStorage} from '../wasm/standalone-em-runner.mjs';
 import {qualifyPascalClock} from '../wasm/pascal-debug-clock.mjs';
 
 const [packageDir, interpreter] = process.argv.slice(2);
@@ -107,6 +108,25 @@ try {
     const sourceC = await readFile(new URL('../wasm/em44-stdout.c', import.meta.url));
     const {artifact} = await compiler.compile({language: 'c', target: 'em44', optimize: 0, files: {'stream.c': sourceC}});
     await controls(native, artifact);
+    const boundedRunner = () => createNativeEmRunner(interpreter, {fileLimits: true});
+    if (process.platform === 'linux') {
+        const bounded = boundedRunner();
+        try {
+            const input = Uint8Array.of(0, 255, 65);
+            const first = bounded.run({artifact, files: {'binary.dat': input}});
+            input.fill(0);
+            const result = await first;
+            assert.deepEqual([...result.files['binary.dat']], [0, 255, 65]);
+            assert.deepEqual(Object.keys((await bounded.run({artifact})).files), []);
+            await assert.rejects(bounded.run({artifact, files: {'int.core': input}}), {code: 'FILE_PATH'});
+            report.fileStorage = await qualifyFileStorage(bounded, artifact);
+            assert.deepEqual(report.fileStorage, await qualifyFileStorage(wasm, artifact));
+        } finally {
+            bounded.dispose();
+        }
+    } else {
+        assert.throws(boundedRunner, {code: 'UNSUPPORTED_OPTION'});
+    }
     report.console = {imageSha256: sha(artifact), inputExit: 0, eofExit: 4, cancellation: 'ABORTED', deadline: 'TIMEOUT'};
     console.log(JSON.stringify(report, null, 2));
 } finally {
