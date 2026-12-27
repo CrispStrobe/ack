@@ -251,6 +251,60 @@ provider and 50,566 bytes with the C89 provider at `-O1`. The source-addressed
 Wasm release workflow includes both CP/M receipts in `SHA256SUMS` after
 checking the archive, runner and fixture bytes.
 
+### Standalone Pascal on STC12
+
+For the [editable CRC-16 example](../tests/wasm/pascal/crc-editor.p),
+select `language: 'pascal'`, `target: 'stc12'`, `entrypoints: ['main.p']`,
+`defines: {CRISP_PASCAL_ONLY: null}` and `output: 'program.ihx'`.
+Supply the example as `main.p` with `crc16-type.p.inc` and `crc16.p.inc`
+from [CrispLib c01a533d](https://github.com/CrispStrobe/CrispLib/tree/c01a533da25b42ab70c35d2cbcabfff32e487dd2/pascal/core).
+The STC12 compiler rejects the mixed C89 `pascalProvider` option with
+`INVALID_REQUEST`. The package reports `runner: null` for this target.
+Run the Intel HEX file in an external emulator.
+
+On STC12C5A60S2, the startup code sends the guest status as the last
+UART byte, then loops at `.halt`. For `123456789`, expect `10673\n` and
+status 0. Changing the last digit to 8 produces `14736\n` and status 0.
+The `halt(7)` control keeps the original text and changes only the
+status byte. The native emulator process exits successfully in all
+three cases.
+
+The [eight recorded comparisons](audit/2026-12-27/pascal-stc12.json)
+cover those cases and the upstream self-test at `-O0` and `-O1`.
+The SDK and Node Wasm compiler produced identical Intel HEX files.
+Native and Wasm builds of emu8051-stc agreed on every UART byte and
+cycle count. The largest image occupied 5,006 of 61,440 flash bytes.
+The hardware stack peaked at 26 bytes out of 159 for that program.
+Separately, 634 bytes of XDATA lay between the end of BSS and the
+initial EM stack pointer. The heap shares that space with the stack.
+The image converter reserves at least 128 bytes and the runtime keeps a 32-byte
+gap. The top 96 bytes of XDATA belong to the interrupt stack. These
+measurements cover the emulator fixtures only.
+
+To reproduce the run, set `ACK_WASM_DIR` to the extracted
+[`ack-wasm.zip` at dca0891d1](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-dca0891d101e7bb0589fc38d6d3f12b7b28d75c5)
+and `ACKDIR` to the extracted `ack` directory of the
+[rc.9 SDK](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.9).
+Set `CRISPLIB_CHECKOUT` to a Git checkout containing the commit above
+and `EMU8051` to [emu8051-stc df59238d](https://github.com/CrispStrobe/emu8051-stc/tree/df59238dbd557083b1270a1f8d615099431b722a).
+Run from the ACK repository root in Bash or Zsh.
+
+```sh
+mkdir -p .obj
+nice -n 19 cc -O1 -Iscripts/stc12-run -I"$EMU8051" -o .obj/emu8051-run \
+  scripts/stc12-run/emu8051-run.c \
+  "$EMU8051"/{wasm_api,core,opcodes,disasm,stc12,debug,checkpoint}.c -lm
+nice -n 19 python3 scripts/qualify-pascal-stc12.py \
+  --package "$ACK_WASM_DIR" --staging "$ACKDIR" --crisplib "$CRISPLIB_CHECKOUT" \
+  --emulator "$EMU8051" --runner .obj/emu8051-run --output .obj/pascal-stc12.json
+```
+
+The check pins the manifest and both Wasm emulator assets by SHA-256.
+For another release, supply its independently verified manifest digest
+with `--manifest-sha256`. Missing runners, unexpected package contents
+and incomplete executions fail the check. A one-cycle budget must stop
+the native emulator with exit code 2 before it sends any UART data.
+
 ### Released EM44 C89 provider
 
 The `77307c1b76adce6d862971824382d7783385637c` Wasm release advertises

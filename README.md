@@ -80,6 +80,11 @@ for C, Pascal and BASIC. The [Chromium check](plat/eater65c02/tests/README.md#te
 compares offline C and Pascal builds with native ROMs and boots them on
 cw-board. See the [released compiler results](doc/audit/2026-12-27/eater-release.json).
 
+The [STC12 Pascal check](doc/WASM.md#standalone-pascal-on-stc12) compiles
+a CRC-16 example with the native SDK and the released Wasm compiler.
+It compares Intel HEX files and checks UART output, exit status and
+hardware stack use in the 8051 emulator.
+
 The Cortex-M tests compare startup, console
 output and exit status under QEMU, LabWired and Renode on selected
 machines. Pico tests use rp2040js

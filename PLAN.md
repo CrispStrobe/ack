@@ -107,10 +107,6 @@ controls and receipts. Claim one target or profile at a time.
   cold offline browser environments. Check exact image/output/status,
   source/runner digests, missing or incompatible guest refusal and SB3
   save/reopen after a source edit.
-- [ ] **PAS-03-I51 — Qualify one bounded 8051 provider.** Start with STC12.
-  Compare the published image with the extracted SDK, replay exact UART
-  and exit behavior, record flash and stack limits, and check unsupported
-  profile and missing-runner refusals before extending to another part.
 - [ ] **PAS-04-next — Extend debug support one profile at a time.** Select
   the next frontend or execution profile after unoptimized EM44 Pascal.
   Reuse source/image binding and the existing step/frame API. Require

@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "target": "STC12C5A60S2",
+  "provider": "CRISP_PASCAL_ONLY",
+  "packageSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "dca0891d101e7bb0589fc38d6d3f12b7b28d75c5",
+    "sourceFileCount": 11787,
+    "sourceTreeSha256": "95234edefdb41f66fc25378a10be0499d6a42e8178463c29b454d808f42d26bf"
+  },
+  "manifestSha256": "42a4ba3ef12b632c840bc08c2f99b9ac31d9339059883d356071fe07a6a59c28",
+  "sdkSource": {
+    "revision": "16aa505c991035bd2c8b93430f09334e480988ba",
+    "version": "v0.1.0-rc.9",
+    "host": "darwin-x86_64"
+  },
+  "stagingInventorySha256": "362d671f54328b22ae8701e5016f40218a7fd2a96d51bca27a6db83e7f855856",
+  "runnerSha256": "70044a3ad6376c02c5a5fde1df16fbb49f9f254262fb6b68a7c7e62d4ae58d2a",
+  "wasmRunnerSha256": {
+    "emu8051.js": "99d371302bac871c8b269d503635bcf9a245a8892f7c4da6677595ed9e21f64b",
+    "emu8051.wasm": "013f7498fee877751be39ebe82129609916b1a57d39660905794bd392a3b0c7f"
+  },
+  "sourceSha256": {
+    "scripts/qualify-pascal-stc12.py": "2ce1361dd4d92b68d504cf790f7de0917c2205989f7e47fd17082153152de73a",
+    "scripts/i51_image.py": "53e5f0727a0d2aed30bace578fe72e7a9e1da7d12469d848db765e8fd60f6873",
+    "tests/wasm/pascal-stc12.mjs": "40464c9105a18e5e581b56c59ba57f286efc78373af810e6f05bdf1ac00286b2",
+    "tests/wasm/pascal/crc-editor.p": "d3d2cd19d72214b88f235e1cba3f75ccac70a3637f7fd40d7869c9c67bb2e95d",
+    "scripts/stc12-run/emu8051-run.c": "d14061e8f5ffaade1a0b05002529eecfd6249245908f0d3501fc0867b78e370e",
+    "scripts/stc12-run/emscripten/emscripten.h": "feffc9b735ffa98905697753d50cfc5abb5dd88f2b84f52720549d8ba3d7a366"
+  },
+  "crispLibRevision": "c01a533da25b42ab70c35d2cbcabfff32e487dd2",
+  "includeSha256": {
+    "crc16-type.p.inc": "2390c686a8af580a026a09f94532bfd31d6879926684f8eaeec4ad3430f355f0",
+    "crc16.p.inc": "939e461d87533444dadb571c58afc56e987d7b0b214fe1a9073f4ce4814d5184"
+  },
+  "converterLimits": {
+    "ram": 800,
+    "rom": 61440,
+    "arguments": [
+      "-r",
+      "-x",
+      "-l",
+      "61440",
+      "-m",
+      "0x320",
+      "-i",
+      "0x80",
+      "<",
+      ">"
+    ]
+  },
+  "cycleBudget": 10000000,
+  "runs": [
+    {
+      "name": "upstream-O0",
+      "optimize": 0,
+      "mainSha256": "398c878989a04d4eb26bb0f4eb15c47e3f5f2835bd63bb958b1fea2c8b55bfaa",
+      "hexSha256": "a90aa08449315bca9e23acf38fdab624c8f852820994b520eb2354a771d18668",
+      "hexBytes": 13780,
+      "uartHex": "4352433136204f4b0a00",
+      "guestStatus": 0,
+      "cycles": 4417315,
+      "memory": {
+        "symbols": {
+          ".halt": 65,
+          ".isrtop": 1024,
+          ".minstack": 128,
+          ".stacktop": 928,
+          ".stkgap": 32,
+          "endbss": 294,
+          "endibss": 97
+        },
+        "flashBytes": 5006,
+        "flashSha256": "5d64d9acc949082f1b588a09ce04e464596cee5727e20eaa1ebc7fa8d68f4475",
+        "initialMainStackSpace": 634,
+        "interruptStackBytes": 96,
+        "hardwareStackBytes": 159,
+        "observedHardwareStackBytes": 26
+      }
+    },
+    {
+      "name": "editor-O0",
+      "optimize": 0,
+      "mainSha256": "d3d2cd19d72214b88f235e1cba3f75ccac70a3637f7fd40d7869c9c67bb2e95d",
+      "hexSha256": "fde57ccfcf15b1fc1577629af2ac059104d5ab14c7f6086f2e94007f11684d98",
+      "hexBytes": 13738,
+      "uartHex": "31303637330a00",
+      "guestStatus": 0,
+      "cycles": 141677,
+      "memory": {
+        "symbols": {
+          ".halt": 65,
+          ".isrtop": 1024,
+          ".minstack": 128,
+          ".stacktop": 928,
+          ".stkgap": 32,
+          "endbss": 290,
+          "endibss": 96
+        },
+        "flashBytes": 4991,
+        "flashSha256": "e6190c5cc7e6b71fa54c635ff7dd6a15c1b7ecc191b12e4454c645f91b734c9c",
+        "initialMainStackSpace": 638,
+        "interruptStackBytes": 96,
+        "hardwareStackBytes": 160,
+        "observedHardwareStackBytes": 22
+      }
+    },
+    {
+      "name": "edited-O0",
+      "optimize": 0,
+      "mainSha256": "cd5541fea06670d1aa78cf9f459004dc8621de5903369806b802ceb0936f35a6",
+      "hexSha256": "fc1bb7a6067aa57a514169657caac73939a394b8d18448cc1651cc19845468a9",
+      "hexBytes": 13738,
+      "uartHex": "31343733360a00",
+      "guestStatus": 0,
+      "cycles": 140878,
+      "memory": {
+        "symbols": {
+          ".halt": 65,
+          ".isrtop": 1024,
+          ".minstack": 128,
+          ".stacktop": 928,
+          ".stkgap": 32,
+          "endbss": 290,
+          "endibss": 96
+        },
+        "flashBytes": 4991,
+        "flashSha256": "8ffb4d505fbc66f274c1fcdd57357f7696bc0218aac4c3f35ccde147ae340c17",
+        "initialMainStackSpace": 638,
+        "interruptStackBytes": 96,
+        "hardwareStackBytes": 160,
+        "observedHardwareStackBytes": 22
+      }
+    },
+    {
+      "name": "halt-O0",
+      "optimize": 0,
+      "mainSha256": "4310fe82f3af596427b793e4a344727b4db2f43199838084cd9e40355568cff3",
+      "hexSha256": "81b54ee4a51802cf449227ca8d33ca53458e8d85913618ea34b9005429b86fc0",
+      "hexBytes": 13764,
+      "uartHex": "31303637330a07",
+      "guestStatus": 7,
+      "cycles": 141639,
+      "memory": {
+        "symbols": {
+          ".halt": 65,
+          ".isrtop": 1024,
+          ".minstack": 128,
+          ".stacktop": 928,
+          ".stkgap": 32,
+          "endbss": 290,
+          "endibss": 96
+        },
+        "flashBytes": 4998,
+        "flashSha256": "34d6007400d8079759087c7264ca03b0b699f215e4583c105df60be137719415",
+        "initialMainStackSpace": 638,
+        "interruptStackBytes": 96,
+        "hardwareStackBytes": 160,
+        "observedHardwareStackBytes": 22
+      }
+    },
+    {
+      "name": "upstream-O1",
+      "optimize": 1,
+      "mainSha256": "398c878989a04d4eb26bb0f4eb15c47e3f5f2835bd63bb958b1fea2c8b55bfaa",
+      "hexSha256": "a90aa08449315bca9e23acf38fdab624c8f852820994b520eb2354a771d18668",
+      "hexBytes": 13780,
+      "uartHex": "4352433136204f4b0a00",
+      "guestStatus": 0,
+      "cycles": 4417315,
+      "memory": {
+        "symbols": {
+          ".halt": 65,
+          ".isrtop": 1024,
+          ".minstack": 128,
+          ".stacktop": 928,
+          ".stkgap": 32,
+          "endbss": 294,
+          "endibss": 97
+        },
+        "flashBytes": 5006,
+        "flashSha256": "5d64d9acc949082f1b588a09ce04e464596cee5727e20eaa1ebc7fa8d68f4475",
+        "initialMainStackSpace": 634,
+        "interruptStackBytes": 96,
+        "hardwareStackBytes": 159,
+        "observedHardwareStackBytes": 26
+      }
+    },
+    {
+      "name": "editor-O1",
+      "optimize": 1,
+      "mainSha256": "d3d2cd19d72214b88f235e1cba3f75ccac70a3637f7fd40d7869c9c67bb2e95d",
+      "hexSha256": "fde57ccfcf15b1fc1577629af2ac059104d5ab14c7f6086f2e94007f11684d98",
+      "hexBytes": 13738,
+      "uartHex": "31303637330a00",
+      "guestStatus": 0,
+      "cycles": 141677,
+      "memory": {
+        "symbols": {
+          ".halt": 65,
+          ".isrtop": 1024,
+          ".minstack": 128,
+          ".stacktop": 928,
+          ".stkgap": 32,
+          "endbss": 290,
+          "endibss": 96
+        },
+        "flashBytes": 4991,
+        "flashSha256": "e6190c5cc7e6b71fa54c635ff7dd6a15c1b7ecc191b12e4454c645f91b734c9c",
+        "initialMainStackSpace": 638,
+        "interruptStackBytes": 96,
+        "hardwareStackBytes": 160,
+        "observedHardwareStackBytes": 22
+      }
+    },
+    {
+      "name": "edited-O1",
+      "optimize": 1,
+      "mainSha256": "cd5541fea06670d1aa78cf9f459004dc8621de5903369806b802ceb0936f35a6",
+      "hexSha256": "fc1bb7a6067aa57a514169657caac73939a394b8d18448cc1651cc19845468a9",
+      "hexBytes": 13738,
+      "uartHex": "31343733360a00",
+      "guestStatus": 0,
+      "cycles": 140878,
+      "memory": {
+        "symbols": {
+          ".halt": 65,
+          ".isrtop": 1024,
+          ".minstack": 128,
+          ".stacktop": 928,
+          ".stkgap": 32,
+          "endbss": 290,
+          "endibss": 96
+        },
+        "flashBytes": 4991,
+        "flashSha256": "8ffb4d505fbc66f274c1fcdd57357f7696bc0218aac4c3f35ccde147ae340c17",
+        "initialMainStackSpace": 638,
+        "interruptStackBytes": 96,
+        "hardwareStackBytes": 160,
+        "observedHardwareStackBytes": 22
+      }
+    },
+    {
+      "name": "halt-O1",
+      "optimize": 1,
+      "mainSha256": "4310fe82f3af596427b793e4a344727b4db2f43199838084cd9e40355568cff3",
+      "hexSha256": "81b54ee4a51802cf449227ca8d33ca53458e8d85913618ea34b9005429b86fc0",
+      "hexBytes": 13764,
+      "uartHex": "31303637330a07",
+      "guestStatus": 7,
+      "cycles": 141639,
+      "memory": {
+        "symbols": {
+          ".halt": 65,
+          ".isrtop": 1024,
+          ".minstack": 128,
+          ".stacktop": 928,
+          ".stkgap": 32,
+          "endbss": 290,
+          "endibss": 96
+        },
+        "flashBytes": 4998,
+        "flashSha256": "34d6007400d8079759087c7264ca03b0b699f215e4583c105df60be137719415",
+        "initialMainStackSpace": 638,
+        "interruptStackBytes": 96,
+        "hardwareStackBytes": 160,
+        "observedHardwareStackBytes": 22
+      }
+    }
+  ],
+  "refusals": {
+    "mixedProvider": "INVALID_REQUEST",
+    "missingWasmRunner": "ENOENT",
+    "nativeOneCycleExit": 2
+  }
+}

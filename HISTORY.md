@@ -10,6 +10,23 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Standalone Pascal CRC-16 on STC12 (PAS-03-I51)
+
+The [qualification script](scripts/qualify-pascal-stc12.py) at `01de45027`
+compared the published `dca0891d1` Wasm compiler with the extracted
+macOS x86_64 rc.9 SDK under Rosetta. All [eight Intel HEX comparisons](doc/audit/2026-12-27/pascal-stc12.json)
+passed. Native and Wasm builds of emu8051-stc matched on UART bytes
+and cycles, including an edited input and `halt(7)`. The largest test
+used 5,006 bytes of flash and 26 bytes of hardware stack.
+
+The compiler refused the mixed C89 profile. Separate invocations with
+a missing native runner, missing emulator assets and a wrong manifest
+digest failed before compilation. The shared image decoder also passed
+all 45 RAM boundary cases and five descriptor checks on the same SDK.
+The [reproduction guide](doc/WASM.md#standalone-pascal-on-stc12)
+covers the external STC12 emulator. Browser and physical board execution
+remain outside this run.
+
 ## 2026-12-27 — Eater compiler released and installed in CrispWright (T-6502-Code)
 
 [Run 52077247510](https://github.com/CrispStrobe/ack/actions/runs/52077247510)
