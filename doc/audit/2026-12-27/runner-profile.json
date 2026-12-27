@@ -1,0 +1,87 @@
+{
+  "revision": "b3100777ed4426c0f2ba7e9d9c08d9fd0f4c5b0b",
+  "tree": "a3e5443e27ddcdf9bee3497662dac0def2a60553",
+  "filesSha256": {
+    "examples/brickwright/native-em-runner.mjs": "c764b74b0288f9f9e1e5ebaed28cd74c047c9f2cf2e6f1efe865f0de9baaaa9c",
+    "tests/external-em/runner-profile.mjs": "edb66f3b10bbff6b62d0135db2a69c765184ac0703fe40a8cc8a729ced42ce9d",
+    "wasm/em-runtime.mjs": "010424fba4b7cce10cc5d2824280474b766113ccc72bb2fb8234c2495079f7ea"
+  },
+  "scope": "Node on macOS arm64 and a private offline Linux x86-64 Kaggle CPU worker. Standalone packages from different source revisions. No browser or compiler comparison.",
+  "command": "node tests/external-em/runner-profile.mjs \"$NATIVE_DIR\" \"$WASM_DIR\"",
+  "wasm": {
+    "revision": "dca0891d101e7bb0589fc38d6d3f12b7b28d75c5",
+    "archiveSha256": "905982f7f27c2ac2b353f66243b72bc6b323f15580491d4be092c9893a934834",
+    "manifestSha256": "368c63e59d8420dd2bffdd5e794f2d89d354f345c75da580bf037117d6e69646",
+    "interpreterSha256": "8b53c31b509b6a46c764d1e391e88ee5ee4b7da18b05740ed5f10cd54d02c340"
+  },
+  "macOS": {
+    "node": "v26.4.0",
+    "fileLimits": false,
+    "native": {
+      "revision": "792d96093bec11f3f653daad558c48d932a9a160",
+      "archiveSha256": "79d5ba894ea8543b4ac5c2deada1e733bf70fba5a36517c3047b828b4a87ebc1",
+      "manifestSha256": "e5e328eb7c4b4ca81271afb703adc9a72800c26894e3a65289e00608673978ff",
+      "interpreterSha256": "14399d2940ddf3fb7cb6d592914a40debef514ad737c6d043e1e2129fb322c7c"
+    },
+    "localWorkerManifestSha256": "a76792951f9f6c858d8dfb45bf7eef36046bf97d087431fe3f5bfdbae2501bfa",
+    "localWorkerMatched": true
+  },
+  "linux": {
+    "node": "v22.16.0",
+    "fileLimits": true,
+    "option": "--file-limits",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build": "PLATS=\"em22 em44\" DEFAULT_PLATFORM=em22 NINJA=\"ninja -j2\" nice -n 8 make PREFIX=\"$PWD/.obj/staging\" +em-interpreter util/ack/+all",
+    "staging": "Driver and interpreter only. Staging moved before comparison.",
+    "native": {
+      "revision": "b3100777ed4426c0f2ba7e9d9c08d9fd0f4c5b0b",
+      "archiveSha256": "a493696d7f4b7dc138390fb82239c88fea823487b59e7122396d9de9c29b65eb",
+      "manifestSha256": "04acc712c4a210970b433151c030f8910cf085aac33c0e15d9aa99e2240f27ef",
+      "interpreterSha256": "595cad3cad7fc6a6fffe0d745f8058dba8ebd5544e9e5278c2a82d3892e30757"
+    },
+    "binaryFileHex": "00ff41",
+    "fileLimitControlsPassed": true
+  },
+  "common": {
+    "models": {
+      "em22": {
+        "imageSha256": "c85536a835e7763fab9d8bab782cd85bba699e4b5be06ce510a34e2e8a003dd4",
+        "exitCode": 7,
+        "budgetPC": 1
+      },
+      "em44": {
+        "imageSha256": "1167fd0022cd1950e9f569efdd02342b964487747c4aa1c54b5965510af0c390",
+        "exitCode": 7,
+        "budgetPC": 1
+      }
+    },
+    "instructionLimit": 1,
+    "wrongImageVersion": "UNSUPPORTED_IMAGE_VERSION",
+    "nativeRefusals": [
+      "changedManifest",
+      "runtimeVersion",
+      "apiVersion",
+      "profileVersion",
+      "imageVersion",
+      "models",
+      "entrypoint",
+      "core",
+      "instructionBudgetOption",
+      "host",
+      "changedInterpreter",
+      "linkedInterpreter"
+    ],
+    "wasmRefusals": [
+      "changedManifest",
+      "runtimeVersion",
+      "apiVersion",
+      "profileVersion",
+      "imageVersion",
+      "models",
+      "changedInterpreter"
+    ],
+    "recovered": true,
+    "requestChecksPassedPerHost": 59,
+    "temporaryDirectoryEmpty": true
+  }
+}

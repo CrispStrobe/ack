@@ -111,10 +111,12 @@ controls and receipts. Claim one target or profile at a time.
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 
 - [ ] **SC02-session — Publish one versioned native/Wasm contract.**
-  Inventory existing deadline, quota, clock and file adapters. Bind
-  profile/image/runtime/session negotiation to the same fixtures, then
-  verify blocked I/O termination and bounded file, terminal and clock
-  operations across native and packaged Node/Chromium. Run the
+  Inventory deadline, file, clock and terminal adapters and define how
+  runners advertise these services in a versioned session. Extend the
+  [paired profile tests](tests/external-em/runner-profile.mjs)
+  to reject unsupported session options before guest startup. Test
+  termination during blocked input and recovery on native, Node and
+  Chromium runners. Run the
   [Chromium comparison](doc/WASM.md#check-pascal-replay-in-chromium)
   without `--checkout-helper` on a published SDK that bundles EM22
   parameter inspection and cancellation. Keep compact EMVM separately

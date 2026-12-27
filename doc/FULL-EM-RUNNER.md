@@ -22,8 +22,9 @@ of the interface versions. EM24 remains available on its existing native routes.
 The public Wasm API refuses EM24. The compact interpreter for constrained boards
 has its own contract.
 
-The Wasm worker checks the declared standalone runtime, API, profile and image
-versions and requested model before loading interpreter assets. An incompatible
+The Wasm worker and [pinned native Node adapter](#pin-a-native-runner-in-node)
+check the declared standalone runtime, API, profile and image versions and
+requested model before loading interpreter assets. An incompatible
 declaration returns `UNSUPPORTED_RUNNER_PROFILE`. Full SDK packages can use
 their existing interpreter stage without a standalone profile declaration.
 Consumers that pin a package can pass its lowercase manifest SHA-256 as
@@ -248,6 +249,62 @@ EM44 example, use a separate SDK and link its C startup with
 `ack -mem44 -.c -O0 -o program.out program.e`. The input and expected output
 are in [the external EM fixtures](../tests/external-em/). That program
 deliberately exits with status 42.
+
+### Pin a native runner in Node
+
+For a standalone native package, record the SHA-256 of the **internal**
+`ack-em-runner/RUNNER.json` from a verified archive. The adjacent
+`.manifest.json` also describes the archive and has a different digest.
+Keep the expected value with your application. Only use trusted packages
+and trusted, single-process guests.
+
+```sh
+tar -xOf "$NATIVE_RUNNER_TAR" ack-em-runner/RUNNER.json | shasum -a 256
+```
+
+Set `ACK_RUNNER_MANIFEST_SHA256` to the recorded lowercase digest. With
+the package extracted in the checkout root, this example uses the same
+option name as the Wasm worker.
+
+```js
+import {readFile} from 'node:fs/promises';
+import {createNativeEmRunner} from './examples/brickwright/native-em-runner.mjs';
+
+const expectedManifestSha256 = process.env.ACK_RUNNER_MANIFEST_SHA256;
+if (!expectedManifestSha256) throw new Error('Missing native runner pin');
+const runner = createNativeEmRunner('./ack-em-runner/bin/em_int', {expectedManifestSha256});
+try {
+  const artifact = await readFile('program.out');
+  const result = await runner.run({artifact, instructionLimit: 1000000});
+  console.log(result.exitCode, result.manifestSha256, result.runner.executableSha256);
+} finally {
+  runner.dispose();
+}
+```
+
+Each call checks the internal manifest, package host, EM model, interface
+versions, entry point and instruction budget option. It checks the size
+and SHA-256 of `bin/em_int` and runs a private copy of those bytes outside
+the guest working directory. The temporary filesystem must allow execution.
+On Linux you can combine the pin with [guest files](#use-guest-files-on-linux).
+Without a pin, the adapter continues to run a trusted executable directly,
+including the SDK's `lib/ack/em_int`.
+
+A changed manifest raises `PACKAGE_MISMATCH`. Incompatible versions, host
+or model raise `UNSUPPORTED_RUNNER_PROFILE`. An unreadable package or
+changed interpreter raises `PACKAGE_ERROR`. To verify both extracted
+packages in Node, run the [profile test](../tests/external-em/runner-profile.mjs)
+from the checkout root. It changes disposable copies only.
+
+```sh
+node tests/external-em/runner-profile.mjs ./ack-em-runner ./runner
+```
+
+Append `--file-limits` for a Linux package with quota support. The
+[recorded runs](audit/2026-12-27/runner-profile.json) compare exit status
+and instruction stops for the same two linked images across package
+versions. The [full qualification](#qualification) also
+checks packages built from the same source revision.
 
 ### Live stdout from a worker
 

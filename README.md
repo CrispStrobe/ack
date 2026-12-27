@@ -49,7 +49,9 @@ linking, run `"$ACKDIR/bin/ack" -mem44 -c.e -o hello.e hello.c` and open
 
 To run linked EM22 or EM44 images on another machine, you can
 [package the interpreter separately](doc/FULL-EM-RUNNER.md#produce-packages-from-an-sdk)
-on Linux x86-64 or Apple Silicon using the matching SDK.
+on Linux x86-64 or Apple Silicon using the matching SDK. Node applications
+can [pin a standalone runner](doc/FULL-EM-RUNNER.md#pin-a-native-runner-in-node)
+and check its interpreter before each run.
 
 For a browser or Node application, start with the
 [WebAssembly SDK](doc/WASM.md). Its compiler runs in a worker. The package

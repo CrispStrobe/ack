@@ -10,6 +10,23 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — Pinned native and Wasm runner profiles (SC02)
+
+At `b3100777e`, the [native Node adapter](doc/FULL-EM-RUNNER.md#pin-a-native-runner-in-node)
+checks an optional pin for the internal `RUNNER.json`. The previous
+adapter ran an EM22 guest with a deliberately incorrect pin. The updated
+adapter refused it before startup. It checks the package host and uses
+the same runtime, API, profile, image and model checks as the Wasm worker.
+
+The [paired tests](doc/audit/2026-12-27/runner-profile.json) used the
+Apple Silicon rc.3 interpreter, a Linux x86-64 build from a private CPU
+worker and the Wasm runner derived from `dca0891d1`. Both models exited
+7 and stopped at PC 1 with a one-instruction budget. All 12 native and
+seven Wasm package refusals passed on both hosts. Each runner recovered
+after its files were restored. Linux also returned the binary input file
+with quotas enabled. Both hosts passed all 59 request checks. Replacing
+the worker host module in a local Wasm copy reproduced the Mac results.
+
 ## 2026-12-27 — Linux file limits before guest startup (SC02)
 
 At `575f7c10a`, [`em_int --file-limits`](doc/FULL-EM-RUNNER.md#use-guest-files-on-linux)
