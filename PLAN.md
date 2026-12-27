@@ -107,10 +107,10 @@ controls and receipts. Claim one target or profile at a time.
   cold offline browser environments. Check exact image/output/status,
   source/runner digests, missing or incompatible guest refusal and SB3
   save/reopen after a source edit.
-- [ ] **PAS-04-next — Extend debug support one profile at a time.** Select
-  the next frontend or execution profile after unoptimized EM44 Pascal.
-  Reuse source/image binding and the existing step/frame API. Require
-  line/step/value parity, stale-map refusal and clean restart after cancel.
+- [ ] **PAS-04-args — Qualify EM22 Pascal value parameters.** Check
+  two-byte argument windows against direct-call cleanup in native and
+  Wasm em_int. Verify nested static links, unavailable indirect calls,
+  wrong extents, cancellation and EM44 parity before enabling the API.
 
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 

@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 1,
+  "packageSource": {
+    "baseManifestSha256": "42a4ba3ef12b632c840bc08c2f99b9ac31d9339059883d356071fe07a6a59c28",
+    "changedPaths": [
+      "ack.mjs",
+      "pascal-debug-map.mjs",
+      "runtime.mjs"
+    ],
+    "dirty": true,
+    "localWebAssets": {
+      "ack.mjs": "87497daed4cd6d23003a0931978d146ec8ef03e482c2e8edae3ffc5205f03cd5",
+      "pascal-debug-map.mjs": "d204274c55787d09182466a18141d3b7c73cfb5268db6d3d32985da04c6cf28e",
+      "runtime.mjs": "722ea408c2faefb546ebecd3fe63040728af96679878883050a7da8bf2205473"
+    },
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "dca0891d101e7bb0589fc38d6d3f12b7b28d75c5",
+    "sourceFileCount": 11787,
+    "sourceTreeSha256": "95234edefdb41f66fc25378a10be0499d6a42e8178463c29b454d808f42d26bf"
+  },
+  "manifestSha256": "ccb900761b096d40c70270731e2c8d7bd9ea05c2599098e05499a07ef8c13c28",
+  "helperSha256": "d204274c55787d09182466a18141d3b7c73cfb5268db6d3d32985da04c6cf28e",
+  "options": {
+    "language": "pascal",
+    "target": "em22",
+    "optimize": 0,
+    "lineNumbers": true,
+    "entrypoints": [
+      "main.p"
+    ],
+    "output": "program.out",
+    "pascalProvider": {
+      "schemaVersion": 1,
+      "id": "pascal-debug-fixture",
+      "model": "em22",
+      "sources": [
+        "provider/math.c"
+      ]
+    }
+  },
+  "files": {
+    "main.p": "program debug(output);\nvar result: integer;\nprocedure addtwo(var value: integer); extern;\nprocedure outer(base: integer);\n  procedure inner;\n  begin\n    {$I 'lib/body.p.inc'}\n    addtwo(result)\n  end;\nbegin\n  inner\nend;\nbegin\n  outer(40);\n  writeln(result:1)\nend.\n",
+    "lib/body.p.inc": "    result := base;\n",
+    "provider/math.c": "void addtwo(int *value) { *value += 2; }\n"
+  },
+  "nativeArgs": [
+    "-mem22",
+    "-O0",
+    "-NL",
+    "-.p",
+    "-Iprovider/include",
+    "main.p",
+    "provider/math.c",
+    "-o",
+    "program.out"
+  ],
+  "instructionLimit": 100000,
+  "nativeRunnerSha256": "2a0bbc9c7ea5ac03f11cd9195d4a83836a4758d759b095580c1257a982e2f287",
+  "map": {
+    "schemaVersion": 1,
+    "options": {
+      "entrypoints": [
+        "main.p"
+      ],
+      "language": "pascal",
+      "lineNumbers": true,
+      "optimize": 0,
+      "output": "program.out",
+      "pascalProvider": {
+        "id": "pascal-debug-fixture",
+        "model": "em22",
+        "schemaVersion": 1,
+        "sources": [
+          "provider/math.c"
+        ]
+      },
+      "target": "em22"
+    },
+    "sources": [
+      {
+        "file": "lib/body.p.inc",
+        "sha256": "e27e414fd97426fbce0d445b60d25c4f6c840460a03fdf131c569bcee6b29340"
+      },
+      {
+        "file": "main.p",
+        "sha256": "7427afc9048ed1ab9fb81cd44f52d9a86b82e149788cd144b2c77ca713b96b26"
+      },
+      {
+        "file": "provider/math.c",
+        "sha256": "6f4cdc378c3c4eb6f4391e0f4fb2a479800797e0b9d26f16c4c093124873cd5a"
+      }
+    ],
+    "imageSha256": "69f9528871e20f24881c3e33c6e161177c44aa16ba74bbe8dd8b8588f015a314",
+    "spans": {
+      "caller": {
+        "file": "main.p",
+        "line": 14
+      },
+      "outer": {
+        "file": "main.p",
+        "line": 11
+      },
+      "include": {
+        "file": "lib/body.p.inc",
+        "line": 1
+      },
+      "nested": {
+        "file": "main.p",
+        "line": 8
+      },
+      "returned": {
+        "file": "main.p",
+        "line": 15
+      }
+    }
+  },
+  "stops": {
+    "main": {
+      "events": 1,
+      "instructionsExecuted": 98,
+      "line": 14,
+      "file": "main.p",
+      "frame": 65514,
+      "nextPC": 67,
+      "request": {
+        "breakpoints": [
+          {
+            "file": "main.p",
+            "line": 14
+          }
+        ]
+      }
+    },
+    "outer": {
+      "events": 2,
+      "instructionsExecuted": 103,
+      "line": 11,
+      "file": "main.p",
+      "frame": 65498,
+      "nextPC": 31,
+      "request": {
+        "after": 1,
+        "step": "into"
+      }
+    },
+    "body": {
+      "events": 3,
+      "instructionsExecuted": 108,
+      "line": 1,
+      "file": "lib/body.p.inc",
+      "frame": 65482,
+      "nextPC": 8,
+      "request": {
+        "after": 2,
+        "breakpoints": [
+          {
+            "file": "lib/body.p.inc",
+            "line": 1
+          }
+        ]
+      }
+    },
+    "inner": {
+      "events": 4,
+      "instructionsExecuted": 113,
+      "line": 8,
+      "file": "main.p",
+      "frame": 65482,
+      "nextPC": 17,
+      "request": {
+        "after": 3,
+        "step": "into"
+      }
+    },
+    "over": {
+      "events": 6,
+      "instructionsExecuted": 132,
+      "line": 15,
+      "file": "main.p",
+      "frame": 65514,
+      "nextPC": 76,
+      "request": {
+        "after": 1,
+        "step": "over",
+        "frame": 65514
+      }
+    },
+    "out": {
+      "events": 6,
+      "instructionsExecuted": 132,
+      "line": 15,
+      "file": "main.p",
+      "frame": 65514,
+      "nextPC": 76,
+      "request": {
+        "after": 3,
+        "step": "out",
+        "frame": 65482
+      }
+    }
+  },
+  "stdout": "42\n",
+  "exitCode": 0,
+  "nativeStepping": {
+    "main": [
+      "-B14:main.p"
+    ],
+    "outer": [
+      "-E1",
+      "-Si"
+    ],
+    "body": [
+      "-E2",
+      "-B1:lib/body.p.inc"
+    ],
+    "inner": [
+      "-E3",
+      "-Si"
+    ],
+    "over": [
+      "-E1",
+      "-So65514"
+    ],
+    "out": [
+      "-E3",
+      "-Su65482"
+    ]
+  },
+  "budgetBoundary": {
+    "exactLimit": 108,
+    "instructionLimit": 107,
+    "instructionsExecuted": 107,
+    "nextPC": 6
+  },
+  "frameInspection": {
+    "request": {
+      "language": "pascal",
+      "target": "em22",
+      "optimize": 0,
+      "lineNumbers": true,
+      "debugSymbols": true,
+      "entrypoints": [
+        "frame.p"
+      ],
+      "output": "frame.out",
+      "files": {
+        "frame.p": "program framedebug(output);\nprocedure inspect;\nvar first, second: integer;\nbegin\n  first := 258;\n  second := -7;\n  writeln(first + second:1)\nend;\nbegin\n  inspect\nend.\n"
+      }
+    },
+    "map": {
+      "schemaVersion": 1,
+      "options": {
+        "debugSymbols": true,
+        "entrypoints": [
+          "frame.p"
+        ],
+        "language": "pascal",
+        "lineNumbers": true,
+        "optimize": 0,
+        "output": "frame.out",
+        "target": "em22"
+      },
+      "sources": [
+        {
+          "file": "frame.p",
+          "sha256": "26b7c726d47b29ec72db1082068ca1358e755ab3cff72daf84c2cbbddc4d1c1a"
+        }
+      ],
+      "imageSha256": "365bf03f17803c06027c2a6fa26c19ae159302e0f8795d15c6540d7aac1f38d6",
+      "spans": {
+        "caller": {
+          "file": "frame.p",
+          "line": 10
+        },
+        "initial": {
+          "file": "frame.p",
+          "line": 5
+        },
+        "betweenAssignments": {
+          "file": "frame.p",
+          "line": 6
+        },
+        "assigned": {
+          "file": "frame.p",
+          "line": 7
+        }
+      }
+    },
+    "nativeArgs": [
+      "-mem22",
+      "-O0",
+      "-NL",
+      "-g",
+      "frame.p",
+      "-o",
+      "frame.out"
+    ],
+    "stops": {
+      "caller": {
+        "events": 1,
+        "instructionsExecuted": 98,
+        "line": 10,
+        "file": "frame.p",
+        "frame": 65514,
+        "nextPC": 67,
+        "locals": {
+          "offset": -4,
+          "length": 4,
+          "hex": null
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 10
+            }
+          ],
+          "locals": {
+            "offset": -4,
+            "length": 4
+          }
+        }
+      },
+      "initial": {
+        "events": 2,
+        "instructionsExecuted": 102,
+        "line": 5,
+        "file": "frame.p",
+        "frame": 65500,
+        "nextPC": 8,
+        "locals": {
+          "offset": -4,
+          "length": 4,
+          "hex": "????????"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "offset": -4,
+            "length": 4
+          }
+        }
+      },
+      "betweenAssignments": {
+        "events": 3,
+        "instructionsExecuted": 106,
+        "line": 6,
+        "file": "frame.p",
+        "frame": 65500,
+        "nextPC": 17,
+        "locals": {
+          "offset": -4,
+          "length": 4,
+          "hex": "????0201"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 6
+            }
+          ],
+          "locals": {
+            "offset": -4,
+            "length": 4
+          }
+        }
+      },
+      "assigned": {
+        "events": 4,
+        "instructionsExecuted": 110,
+        "line": 7,
+        "file": "frame.p",
+        "frame": 65500,
+        "nextPC": 25,
+        "locals": {
+          "offset": -4,
+          "length": 4,
+          "hex": "f9ff0201"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 7
+            }
+          ],
+          "locals": {
+            "offset": -4,
+            "length": 4
+          }
+        }
+      }
+    },
+    "named": {
+      "initial": [
+        {
+          "name": "first",
+          "type": "int16",
+          "value": null
+        },
+        {
+          "name": "second",
+          "type": "int16",
+          "value": null
+        }
+      ],
+      "betweenAssignments": [
+        {
+          "name": "first",
+          "type": "int16",
+          "value": 258
+        },
+        {
+          "name": "second",
+          "type": "int16",
+          "value": null
+        }
+      ],
+      "assigned": [
+        {
+          "name": "first",
+          "type": "int16",
+          "value": 258
+        },
+        {
+          "name": "second",
+          "type": "int16",
+          "value": -7
+        }
+      ]
+    },
+    "compactEmSha256": "611ff9216fdf933771dd25d888fb7350657e264b2ab4ad944ee9e1efcb1da811",
+    "stdout": "251\n",
+    "exitCode": 0,
+    "interruptedReplay": "ABORTED"
+  },
+  "verification": {
+    "scope": "Local Node worker and native SDK. Released Wasm binaries with the three localWebAssets listed above.",
+    "revision": "81192dc2a269e25b62d1ddc0e1561a988fadb3b1",
+    "node": "v26.4.0",
+    "sdk": {
+      "revision": "16aa505c991035bd2c8b93430f09334e480988ba",
+      "host": "darwin-x86_64",
+      "version": "v0.1.0-rc.9"
+    },
+    "nativeDriverSha256": "957ed2fe084cda0e43798d81a233766c26e950763aa62b6ececfe70f724cad3c",
+    "testSha256": {
+      "tests/wasm/pascal-debug.mjs": "965bf5654fac106e625e580d5a73e5f1734efda7fc6a20169679e8103730c774",
+      "tests/wasm/pascal-debug-transport.mjs": "1dc00a086a53c7eb017da80a5a5a1be38b072c5c8b4622c65769a61928e80c09",
+      "tests/wasm/pascal/scalars.p": "dded414460f6e3b7b210851e58f8c455984b62903bf48f9008eda20eee26a589"
+    },
+    "wasmInterpreterSha256": {
+      "pascal-debug-map.mjs": "d204274c55787d09182466a18141d3b7c73cfb5268db6d3d32985da04c6cf28e",
+      "stage-em-int.wasm": "8b53c31b509b6a46c764d1e391e88ee5ee4b7da18b05740ed5f10cd54d02c340"
+    },
+    "em44Regression": {
+      "imageSha256": "bee1ab6eae473ec14f5f5b7417ac462c92693a4f6b672ead4a06b8be3abfb10a",
+      "budgetBoundary": {
+        "exactLimit": 108,
+        "instructionLimit": 107,
+        "instructionsExecuted": 107,
+        "nextPC": 6
+      },
+      "named": [
+        {
+          "name": "first",
+          "type": "int32",
+          "value": 16909060
+        },
+        {
+          "name": "second",
+          "type": "int32",
+          "value": -7
+        }
+      ],
+      "stdout": "42\n",
+      "parameterOutput": "323\n323\n"
+    }
+  }
+}

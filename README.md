@@ -48,7 +48,9 @@ linking, run `"$ACKDIR/bin/ack" -mem44 -c.e -o hello.e hello.c` and open
 
 For a browser or Node application, start with the
 [WebAssembly SDK](doc/WASM.md). Its compiler runs in a worker. The package
-provides separate runners for selected output formats.
+provides separate runners for selected output formats. To step through
+unoptimized Pascal and inspect local variables, see the
+[EM22 and EM44 replay guide](doc/WASM.md#replay-pascal-source-stops-with-a-build-bound-map).
 
 ## What can I target?
 

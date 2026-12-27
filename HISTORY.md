@@ -10,6 +10,24 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-27 — EM22 Pascal source debugging (PAS-04-next)
+
+[Source replay](doc/WASM.md#replay-pascal-source-stops-with-a-build-bound-map)
+at `81192dc2a` supports unoptimized EM22 Pascal. The public `dca0891d1`
+helper refused this target with `UNSUPPORTED_DEBUG_BUILD`. The
+[local replay](doc/audit/2026-12-27/pascal-debug-em22.json) used that
+package's compiler and interpreter binaries with three updated JavaScript
+modules. It ran under Node against the extracted macOS x86_64 rc.9 SDK
+on Apple Silicon. The published package remains unchanged.
+
+Both interpreters reached the included source at instruction 108 and
+stopped on the budget at 107. Step into, over and out agreed. The frame
+test read 258 and −7 from two-byte locals and printed 251. Cancellation
+followed by restart restored uninitialized locals. The tests rejected
+wrong targets, stale maps, invalid offsets and wrong-width types.
+EM44 step and parameter regressions passed. The scalar tests covered
+Boolean and Char on both models. Parameter inspection stays EM44-only.
+
 ## 2026-12-27 — Standalone Pascal CRC-16 on STC12 (PAS-03-I51)
 
 The [qualification script](scripts/qualify-pascal-stc12.py) at `01de45027`

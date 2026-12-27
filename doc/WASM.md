@@ -380,10 +380,11 @@ helper against its `manifest.json` entry. The source-addressed release
 workflow replays the shipped copy and retains the manifest, helper and
 image digests in its `brickwright-pascal-debug` artifact. The example uses
 the compiler's `lineNumbers: true` option and the full EM runner's
-`lineStop` request. Build with `language: 'pascal'`, `target: 'em44'`, and
-explicit `optimize: 0`. Use the same compile request to create and open the
-map. Version 1 records the linked image digest, each input file digest, and
-the exact build options, including the selected C provider and its link order.
+`lineStop` request. Build with `language: 'pascal'`, `target: 'em22'` or
+`target: 'em44'`, and explicit `optimize: 0`. Use the same compile request to create
+and open the map. Version 1 records the linked image digest, each input
+file digest, and the exact build options, including the selected C provider
+and its link order.
 
 ```js
 import { makePascalDebugMap, openPascalDebugReplay } from './pascal-debug-map.mjs';
@@ -419,8 +420,8 @@ The fixture uses known offsets for its two integers. Variable names and
 types require compiler debug metadata.
 
 For tooling that reads Pascal compiler symbols, add `debugSymbols: true` to
-an unoptimized EM44 Pascal compile request with `lineNumbers: true` and one
-Pascal entrypoint. The compiler returns a `debugSymbols` object with
+an unoptimized EM22 or EM44 Pascal compile request with `lineNumbers: true`
+and one Pascal entrypoint. The compiler returns a `debugSymbols` object with
 `schemaVersion: 1`, the linked `imageSha256`, the Pascal `source` path, and
 the `compactEm` bytes supplied to the linker with their `compactEmSha256`.
 The `procedures` array gives
@@ -430,8 +431,9 @@ find the procedure for a stop. The same source line and frame address can
 occur in different procedures.
 
 The compact EM and linker listing are limited to 1 MiB and 256 KiB,
-respectively. The compiler uses `em_decode` on demand to attach signed
-32-bit integers, Boolean, and Char procedure locals to the ranges.
+respectively. The compiler uses `em_decode` on demand to attach Integer,
+Boolean and Char locals to each procedure. Use the returned type tag to
+interpret an integer. It is `int16` on EM22 and `int32` on EM44.
 The decoded EM is limited to 8 MiB.
 Pass the trusted `debugSymbols` result to the replay helper along with the
 exact compile request and image. The helper checks the compact EM digest,
@@ -448,13 +450,16 @@ const local = await named.readLocal(lineStop, 'count');
 ```
 
 `readLocal` replays to the same stop and returns `{name, type, value}`.
-An `int32` returns a signed number, a `boolean` returns `true` or `false`,
+An `int16` or `int32` returns a signed number, a `boolean` returns `true` or `false`,
 and a `char` returns the one-character string with the Pascal ordinal
 as its code point (0–255). Unavailable bytes yield `value: null`. Use a stop
 returned by that replay instance. Pascal identifiers match case-insensitively.
 Out-of-range Boolean or Char words raise `INVALID_DEBUG_LOCAL_VALUE`.
 
-When a procedure has a compiler parameter-size record, its metadata also
+**Parameter inspection requires EM44.** On EM22 the helper omits
+`readParameter`, the compiler omits parameter metadata, and the runner
+rejects raw `lineStop.arguments` with `UNSUPPORTED_OPTION`.
+On EM44, when a procedure has a compiler parameter-size record, its metadata
 includes `parameterBytes` and a `parameters` array for supported by-value
 scalars. A parameter offset is relative to the EM Actual Base (AB).
 The recorded size includes hidden slots such as a nested procedure's
@@ -467,6 +472,21 @@ without a verified window raise `UNAVAILABLE_DEBUG_PARAMETER`.
 The Brickwright package workflow retains the `brickwright-pascal-debug-transport`
 qualification artifact with the package digests, exact parameter fixture,
 observed stops and values, and boundary controls.
+
+To compare EM22 stepping and frame values with an installed native SDK,
+use a package built with the EM22 debug changes. Older packages including
+`dca0891d1` support only EM44 for this helper. The final argument selects
+the model and defaults to `em44`.
+
+```sh
+node tests/wasm/pascal-debug.mjs "$ACK_WASM_DIR" "$ACKDIR" em22-debug.json em22
+```
+
+The [EM22 replay](audit/2026-12-27/pascal-debug-em22.json) compares
+linked images, compact EM, source locations, stack
+frames, signed local values and the exact instruction budget at a stop.
+It checks that changing the target invalidates a map and that cancellation
+leaves the next run with uninitialized locals.
 
 ## Run an external EM program
 
