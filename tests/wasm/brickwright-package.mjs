@@ -5,9 +5,10 @@ import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {qualifyEater} from './eater65c02.mjs';
 import {qualifyPackagedStdout} from './standalone-em-runner.mjs';
 
-const [path, revision, emulator] = process.argv.slice(2);
+const [path, revision, emulator, sdk] = process.argv.slice(2);
 assert.ok(path && /^[a-f0-9]{40}$/.test(revision) && emulator,
     'Expected a package directory, complete source revision, and emu8051-run path');
 const baseURL = pathToFileURL(resolve(path) + sep);
@@ -15,6 +16,7 @@ const manifest = JSON.parse(await readFile(new URL('manifest.json', baseURL), 'u
 assert.equal(manifest.source.repository.replace(/\.git$/, ''), 'https://github.com/CrispStrobe/ack');
 assert.equal(manifest.source.revision, revision);
 assert.equal(manifest.source.dirty, false);
+assert.ok(!Object.hasOwn(manifest, 'testOnlyRuntimeOverride'), 'Test-only runtime in release package');
 assert.deepEqual(manifest.source.changedPaths, []);
 assert.deepEqual((await readdir(baseURL)).sort(), ['manifest.json', ...manifest.files.map(file => file.path)].sort());
 for (const file of manifest.files) {
@@ -26,7 +28,7 @@ for (const file of manifest.files) {
 
 const i51Parts = {mcs51: 2, stc12: 0, stc15: 1, stc15w: 3, stc89: 2};
 const targets = {cpm: '.com', msdos86: '.com', z80bench: '.bin', msdos386: '.exe', pc86: '.img', minix68k: '.out',
-    ...Object.fromEntries(Object.keys(i51Parts).map(part => [part, '.ihx']))};
+    eater65c02: '.rom', ...Object.fromEntries(Object.keys(i51Parts).map(part => [part, '.ihx']))};
 for (const [target, extension] of Object.entries(targets)) {
     assert.equal(manifest.capabilities.targetDetails[target]?.extension, extension, target);
 }
@@ -73,6 +75,7 @@ int main(void) {
 }`;
 const scratch = await mkdtemp(join(tmpdir(), 'ack-wasm-i51-'));
 try {
+    await qualifyEater(compiler, scratch, sdk);
     const stdout = await qualifyPackagedStdout(compiler, baseURL);
     console.log('Offline EM44 live stdout passed', JSON.stringify(stdout));
     for (const [language, [entry, source]] of Object.entries(examples)) {
