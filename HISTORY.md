@@ -10,6 +10,28 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — Switch dominators, Thumb stack offsets and EM assembly (Q-2, HP-6)
+
+[PR #535](https://github.com/CrispStrobe/ack/pull/535) fixed stale
+immediate dominators after a switch block is folded, guarded Thumb
+stack offsets and enabled strict warnings for `util/ass`. The assembler
+now keeps the count and extra flags independent, preserves unresolved
+data addends and decodes relocation bytes with unsigned shifts.
+The [quick suite](https://github.com/CrispStrobe/ack/actions/runs/52394621557)
+passed at `c4d6ea0f8`.
+
+At `4e7069e37`, the seed 1168 regression sequences its three calls to
+preserve the accumulator order. It passed under host C89, EM22 and EM44.
+For `linux68k -O3`, the assembly comparison showed the previously missing
+initialization of `a5` before indirect calls. The PR records the Linux
+execution results for the original fixture.
+
+The Thumb optimizer now checks the space used by the actual argument
+count. All 43 optimizer cases passed, including retention of a legal
+1020-byte offset and three checks against emitting 1024. The loadfile
+suite passed the new flag and unresolved relocation cases, all three
+narrow image comparisons, wide records and 19 refusal cases.
+
 ## 2026-12-28 — Windows single-process monitor calls (SC02)
 
 At `42f378269`, the Windows monitor handles process identifiers, wall
