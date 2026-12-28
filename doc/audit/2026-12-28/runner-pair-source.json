@@ -1,0 +1,86 @@
+{
+  "revision": "95cb8823c5fea89f156c3d454713fdf76ca84a5b",
+  "testSha256": "c7eceb61d6dfa7f1b63fd803c0dc7d7de0463b28a204c058d4c69eed7f07f2ff",
+  "host": "darwin-arm64",
+  "node": "v26.4.0",
+  "matched": {
+    "sourceRevision": "792d96093bec11f3f653daad558c48d932a9a160",
+    "native": {
+      "manifestSha256": "e5e328eb7c4b4ca81271afb703adc9a72800c26894e3a65289e00608673978ff",
+      "interpreterSha256": "14399d2940ddf3fb7cb6d592914a40debef514ad737c6d043e1e2129fb322c7c",
+      "models": {
+        "em22": {
+          "imageSha256": "c85536a835e7763fab9d8bab782cd85bba699e4b5be06ce510a34e2e8a003dd4",
+          "exitCode": 7,
+          "budgetPC": 1
+        },
+        "em44": {
+          "imageSha256": "1167fd0022cd1950e9f569efdd02342b964487747c4aa1c54b5965510af0c390",
+          "exitCode": 7,
+          "budgetPC": 1
+        }
+      },
+      "refused": [
+        "changedManifest",
+        "runtimeVersion",
+        "apiVersion",
+        "profileVersion",
+        "imageVersion",
+        "models",
+        "entrypoint",
+        "core",
+        "instructionBudgetOption",
+        "host",
+        "changedInterpreter",
+        "linkedInterpreter"
+      ],
+      "clockProbeRefused": [
+        "changedManifest",
+        "profileVersion"
+      ],
+      "recovered": true
+    },
+    "wasm": {
+      "manifestSha256": "1397d97d9349ddbd920ee386bb19d4c9d6318208081dad4437fee800637b7f4e",
+      "interpreterSha256": "42ab1e04720bd1d054866600b9099fd173530a550d257c234392a8253cb2b8c0",
+      "models": {
+        "em22": {
+          "imageSha256": "c85536a835e7763fab9d8bab782cd85bba699e4b5be06ce510a34e2e8a003dd4",
+          "exitCode": 7,
+          "budgetPC": 1
+        },
+        "em44": {
+          "imageSha256": "1167fd0022cd1950e9f569efdd02342b964487747c4aa1c54b5965510af0c390",
+          "exitCode": 7,
+          "budgetPC": 1
+        }
+      },
+      "refused": [
+        "changedManifest",
+        "runtimeVersion",
+        "apiVersion",
+        "profileVersion",
+        "imageVersion",
+        "models",
+        "changedInterpreter"
+      ],
+      "clockProbeRefused": [],
+      "recovered": true
+    },
+    "resultSha256": "8376a08fec1be8d3c346e531d135ddd9198a714999bc8378081fdfe07d66e329"
+  },
+  "archives": {
+    "nativeRc3Sha256": "79d5ba894ea8543b4ac5c2deada1e733bf70fba5a36517c3047b828b4a87ebc1",
+    "wasmRc3Sha256": "1d82f6c8a0255d7b64ee54a8cfbd767ae834ca30c0e305c6c91748f17e77b540",
+    "wasmRc3ParentSha256": "d9b95ce32d698583ad920b66a35da9b6952db4ae156a2796d9f96058a82c4179",
+    "mixedWasmSha256": "68464c9bf56f62decb628b447840a93ff782ec4e80d6c3b0fa37e5cb205ac88f",
+    "mixedWasmParentSha256": "8c1c4b37ca065a03138b77c415b843dfc3141a253da97361e0178bdd75cdd36f"
+  },
+  "refused": {
+    "differentWasmRevision": "1077fe4440f24fc694f3d86ba01e58833b19f83e",
+    "abbreviatedRevision": true,
+    "dirtyWasmSource": true
+  },
+  "unpinnedMixedComparisonPassed": true,
+  "scratchEmpty": true
+}

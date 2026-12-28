@@ -10,6 +10,16 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Source revision checks for downloaded runner pairs (SC02)
+
+At `95cb8823c`, the paired runner test accepts a full expected Git
+revision and checks both source records before executing a guest. The
+matching rc.3 native and Wasm packages passed on Apple Silicon. A
+mixed-revision pair, an abbreviated revision and a dirty Wasm source
+record failed before execution. The unpinned comparison still accepts
+independently verified packages from different revisions.
+[Verification record](doc/audit/2026-12-28/runner-pair-source.json)
+
 ## 2026-12-28 — Fixed-clock qualification on Linux and Chromium (SC02)
 
 At `dcb0fde6c`, the rebuilt Linux interpreter answered the versioned clock
