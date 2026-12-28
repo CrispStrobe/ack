@@ -1,5 +1,6 @@
 from build.ab import export, simplerule
 from build.c import cprogram, hostcprogram
+from mach.strict import strict
 
 hostcprogram(
     name="maktab",
@@ -8,6 +9,7 @@ hostcprogram(
         "h",
         "modules/src/em_data",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 simplerule(
@@ -44,6 +46,7 @@ cprogram(
         "modules/src/data",
         "modules/src/system",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 export(

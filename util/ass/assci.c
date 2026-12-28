@@ -323,6 +323,7 @@ static int needed(void)
 				break;
 			default:
 				error("Unexpected byte after ms_ext");
+				/* fall through */
 			case sp_cend:
 				return false;
 		}
@@ -384,7 +385,7 @@ static void setline(void)
 	else
 	{
 		newline(LINES);
-		pstate.s_fline->instr_num = sp_fpseu;
+		pstate.s_fline->instr_num = (char)sp_fpseu;
 		pstate.s_fline->ad.ad_ln.ln_extra = 0;
 		pstate.s_fline->ad.ad_ln.ln_first = line_num;
 	}
@@ -632,6 +633,7 @@ static void compact_line(void)
 			line_num++;
 			if (table1() != sp_fpseu)
 				fatal("no pseudo after data label");
+			/* fall through */
 		case sp_fpseu:
 			inpseudo(tabval);
 			setline();
@@ -639,7 +641,7 @@ static void compact_line(void)
 		case sp_ilb1:
 			newline(LOCSYM);
 			pstate.s_fline->ad.ad_lp = loclookup(tabval, DEFINING);
-			pstate.s_fline->instr_num = sp_ilb1;
+			pstate.s_fline->instr_num = (char)sp_ilb1;
 			return;
 	}
 
@@ -731,7 +733,7 @@ static cons_t maxval(int bits)
 	 * fitting in a 'cons_t' .
 	 */
 
-	if (bits >= sizeof(cons_t) * CHAR_BIT - 1)
+	if (bits >= (int)(sizeof(cons_t) * CHAR_BIT - 1))
 		return LONG_MAX;
 	return ((unsigned long)1 << bits) - 1;
 }
@@ -761,7 +763,7 @@ static void exchange(int p1, int p2)
 	size = 0;
 	newline(LINES);
 	a_lnp = pstate.s_fline;
-	a_lnp->instr_num = sp_fpseu;
+	a_lnp->instr_num = (char)sp_fpseu;
 	a_lnp->ad.ad_ln.ln_first = line;
 	a_lnp->ad.ad_ln.ln_extra = -1;
 	for (; a_lnp; a_lnp = a_lnp->l_next)
@@ -846,7 +848,7 @@ static void doinsert(line_t* lnp, int first, int extra)
 	t_lnp = pstate.s_fline;
 	pstate.s_fline = lnp->l_next;
 	newline(LINES);
-	pstate.s_fline->instr_num = sp_fpseu;
+	pstate.s_fline->instr_num = (char)sp_fpseu;
 	pstate.s_fline->ad.ad_ln.ln_first = first;
 	pstate.s_fline->ad.ad_ln.ln_extra = extra;
 	lnp->l_next = pstate.s_fline;
