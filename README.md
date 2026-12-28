@@ -47,11 +47,12 @@ four-byte words and four-byte pointers. To see the instructions before
 linking, run `"$ACKDIR/bin/ack" -mem44 -c.e -o hello.e hello.c` and open
 `hello.e` in a text editor.
 
-To run linked EM22 or EM44 images on another machine, you can
-[package the interpreter separately](doc/FULL-EM-RUNNER.md#produce-packages-from-an-sdk)
-on Linux x86-64 or Apple Silicon using the matching SDK. Node applications
-can [pin a standalone runner](doc/FULL-EM-RUNNER.md#pin-a-native-runner-in-node)
-and check its interpreter before each run.
+To run linked EM22 or EM44 images on another machine, download the
+[standalone runner prerelease](https://github.com/CrispStrobe/ack/releases/tag/ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0)
+for Linux x86-64 or Wasm. On Apple Silicon, use the matching SDK to
+[package the native interpreter](doc/FULL-EM-RUNNER.md#produce-packages-from-an-sdk).
+Node applications can [pin a standalone runner](doc/FULL-EM-RUNNER.md#pin-a-native-runner-in-node)
+and verify its interpreter before each run.
 
 For a browser or Node application, start with the
 [WebAssembly SDK](doc/WASM.md). Its compiler runs in a worker. The package

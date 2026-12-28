@@ -6,6 +6,12 @@ The common package profile covers EM22 (two-byte words and pointers) and EM44
 (four-byte words and pointers). Native packages target Linux x86-64 and macOS arm64.
 The portable package exposes the existing worker API to Node and browsers.
 
+The [source-addressed prerelease](https://github.com/CrispStrobe/ack/releases/tag/ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0)
+includes the Linux x86-64 archive and the Wasm ZIP from the same commit.
+Verify both archives and their adjacent manifests with the release's
+`SHA256SUMS` before extracting them. To derive a macOS arm64 package,
+use the [matching native SDK](#produce-packages-from-an-sdk).
+
 | Contract | Native | Wasm |
 | --- | --- | --- |
 | Entry point | `ack-em-runner/bin/em_int` | `createEmRunner()` from `em.mjs` |

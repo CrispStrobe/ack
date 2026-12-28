@@ -10,6 +10,15 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Published the standalone EM22 and EM44 runner pair (SC02)
+
+The [source-addressed prerelease](https://github.com/CrispStrobe/ack/releases/tag/ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0)
+contains the Linux x86-64 and Wasm runners built from `dcb0fde6c`.
+All six published assets matched the qualified build, including the
+archives, manifests and checksums. The downloaded Wasm ZIP passed the
+EM22 and EM44 clock checks in Node.
+[Publication record](doc/audit/2026-12-28/standalone-runner-publication.json)
+
 ## 2026-12-28 — Matched standalone runner packages (SC02)
 
 The Colab CPU build packaged a Linux x86-64 runner and a standalone Wasm

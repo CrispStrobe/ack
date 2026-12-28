@@ -1,0 +1,57 @@
+{
+  "revision": "dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+  "sourceTree": "4736dd50cdbd06f7c7f0b45b70214150c1516a71",
+  "qualification": "standalone-runner-pair.json",
+  "release": {
+    "url": "https://github.com/CrispStrobe/ack/releases/tag/ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+    "tagName": "ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+    "targetCommitish": "dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+    "isPrerelease": true,
+    "isDraft": false,
+    "publishedAt": "2026-12-28T08:56:13Z"
+  },
+  "downloadedAssets": {
+    "ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0-linux-x86_64.manifest.json": {
+      "id": "RA_kwDOV_6Ntc45D4Zd",
+      "bytes": 1675,
+      "sha256": "3d457dd5f1dd31a5d9487ebd484b3c6219f51d5dd8ff930fe71fa59a159b2712"
+    },
+    "ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0-linux-x86_64.sha256": {
+      "id": "RA_kwDOV_6Ntc45D4ZZ",
+      "bytes": 289,
+      "sha256": "e62d7e2e4c74f7c17468c19d2b9935b7b17299d0d45922cbe42f854af80b41d7"
+    },
+    "ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0-linux-x86_64.tar.gz": {
+      "id": "RA_kwDOV_6Ntc45D4ZX",
+      "bytes": 297630,
+      "sha256": "ed610971c4104c82f35b215bd44babfbab3e1782e2a3461fa84840c922921ea4"
+    },
+    "ack-em-runner-wasm.manifest.json": {
+      "id": "RA_kwDOV_6Ntc45D4Zq",
+      "bytes": 3333,
+      "sha256": "d8014952a8e7e67bac553707b582d741464bd9e7f6b1c135c8f0914018ad7a96"
+    },
+    "ack-em-runner-wasm.zip": {
+      "id": "RA_kwDOV_6Ntc45D4aU",
+      "bytes": 129312,
+      "sha256": "193d9cfd867bbb1ca37da62e902b457b4c38de97b02e59433ceae4af35018b6d"
+    },
+    "SHA256SUMS": {
+      "id": "RA_kwDOV_6Ntc45D4Zu",
+      "bytes": 618,
+      "sha256": "fe7ccd5730a740293e6444f93a3a4ee14e177f556681f14f3de1ee5cbfd8b8b7"
+    }
+  },
+  "clockChecksFromReleaseDownloads": {
+    "wasmNodeMac": {
+      "host": "darwin-arm64",
+      "node": "v26.4.0",
+      "observed": {
+        "manifestSha256": "d8014952a8e7e67bac553707b582d741464bd9e7f6b1c135c8f0914018ad7a96",
+        "em22": true,
+        "em44": true,
+        "recovered": true
+      }
+    }
+  }
+}

@@ -110,10 +110,10 @@ controls and receipts. Claim one target or profile at a time.
 
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 
-- [ ] **SC02-session — Publish one versioned native/Wasm contract.**
-  Publish the [qualified Linux and Wasm runner pair](doc/audit/2026-12-28/standalone-runner-pair.json)
-  from `dcb0fde6c`. Verify the published manifests and rerun the clock
-  checks on the downloaded packages.
+- [ ] **SC02-session — Rerun the release clock checks on Linux and Chromium.**
+  Download the [published runner pair](doc/audit/2026-12-28/standalone-runner-publication.json)
+  from `dcb0fde6c`. Run the native clock probe on Linux x86-64
+  and the Wasm clock check in Chromium.
 - [ ] **SC02-Windows — Port the remaining native Windows services.**
   Distinguish budget, breakpoint and quota stops from guest exit codes on
   Windows. Enforce file quotas during execution. Verify binary stdin and
