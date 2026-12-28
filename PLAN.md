@@ -111,11 +111,11 @@ controls and receipts. Claim one target or profile at a time.
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 
 - [ ] **SC02-session — Publish one versioned native/Wasm contract.**
-  Qualify the [clock probe](tests/external-em/clock-capabilities.mjs) with
-  rebuilt Linux interpreters from before and after the clock and query
-  changes. Run the
-  [prebuilt-package check](tests/wasm/clock-capabilities-browser.mjs) in
-  Chromium with a clock-capable SDK and a pre-clock interpreter fixture.
+  Run the [clock probe](tests/external-em/clock-capabilities.mjs) against
+  a current Linux build and the
+  two [verified historical SDK interpreters](doc/audit/2026-12-28/native-clock-baselines.json).
+  Run the [prebuilt-package check](tests/wasm/clock-capabilities-browser.mjs)
+  in Chromium with a clock-capable SDK and a pre-clock interpreter fixture.
 - [ ] **SC02-Windows — Port the remaining native Windows services.**
   Implement the selected full-runner file/process/deadline adapter and run
   the same quota, EOF and termination fixtures on Windows.

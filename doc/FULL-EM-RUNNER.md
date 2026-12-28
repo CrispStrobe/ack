@@ -254,6 +254,18 @@ An existing runner or an earlier package can be checked again after
 replacing its interpreter. The adapter checks each explicit clock request
 before starting that guest.
 
+Test an interpreter from an extracted native SDK by setting `EM_INT` to
+its executable path. The probe checks EM22 and EM44 and runs a linked
+control image without invoking the compiler.
+
+```sh
+node tests/external-em/clock-capabilities.mjs --native "$EM_INT" supported
+```
+
+Use `unsupported` for an interpreter from before fixed-clock support.
+The test checks that a fixed-clock request is refused before guest
+startup and a subsequent run with host time succeeds.
+
 For a browser check, point `ACK_WASM_DIR` at a verified, extracted SDK
 with the current adapter and worker. Use an installed Chromium and make the
 Playwright module available to Node. The test runs a small linked image

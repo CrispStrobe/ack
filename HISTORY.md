@@ -10,6 +10,17 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Archived native clock baselines (SC02)
+
+At `3faaee2ad`, the clock qualification command can test a single native
+interpreter. The retained Apple Silicon SDK from before fixed-clock support
+refused fixed time before guest startup and recovered with host time.
+The published rc.3 SDK passed through the legacy option probe.
+Both results cover EM22 and EM44. The current Linux build answered the
+capability query. The two verified historical Linux SDK interpreters are
+ready for the remaining comparison.
+[Verification record](doc/audit/2026-12-28/native-clock-baselines.json)
+
 ## 2026-12-28 — Independent clock checks for prebuilt packages (SC02)
 
 At `ccb310807`, the native and browser qualification tools share clock

@@ -1,0 +1,77 @@
+{
+  "revision": "3faaee2ad1e6223029d25a6a63b2a01dc8046100",
+  "sourceTree": "905f75ce47479c49d000546cecff554a5b8ee765",
+  "toolSha256": "29afe829f4777616eab3485572ff6d1c1d616eb80fc399d16ce3979b4e6a9896",
+  "appleSilicon": {
+    "host": "darwin-arm64",
+    "node": "v26.4.0",
+    "beforeClock": {
+      "revision": "8a27855dbf3265ed367dad8d430f189e05d8ed78",
+      "sourceTree": "eea04715843d0fdb1ca3485304b321e892f85c3a",
+      "runId": 48968321929,
+      "artifactId": 16617175559,
+      "artifactSha256": "02b5e160e3f680b52d7654684502e16af714813da60da84383162484a6e0a41b",
+      "sdkSha256": "3546881b2c35719cdd0379e1eb66691578c67a3858cbd64dd4e4098813738fd6",
+      "manifestSha256": "9632253dcf58f63a3d8b4d7345f9d14fb2a7df599ca7490739b82ba57ca62688",
+      "executableSha256": "e9a5092fa2e9e4f04930a353457871635099f08fa695b70534414f72248e4c00",
+      "legacyProbe": "em_int: bad option: -T2147483647999",
+      "em22": false,
+      "em44": false,
+      "recovered": true,
+      "cliOutputSha256": "980a02c7e9265808af20656d12b7dc10d300c6d0ef70527d6d94aa4b0e5c3426"
+    },
+    "beforeQuery": {
+      "revision": "792d96093bec11f3f653daad558c48d932a9a160",
+      "sourceTree": "53a0b8b9f2532aadcfa8b57e903bee28631ac4b3",
+      "release": "v0.1.0-rc.3",
+      "executableSha256": "14399d2940ddf3fb7cb6d592914a40debef514ad737c6d043e1e2129fb322c7c",
+      "legacyProbe": "em_int: bad option: --clock-capabilities",
+      "em22": true,
+      "em44": true,
+      "recovered": true,
+      "cliOutputSha256": "f830c7e52b8f2a3347a490bf2f2f9cbeee6c8ff355cd8b2410aba1c8a3614450",
+      "sdkSha256": "e7efb6994debf68d722662b2c332e8f8d4cf3cd993589232a7d6ad89d1ba9dd3",
+      "manifestSha256": "013a7489b27ec2aabe1d2bc14cf6ebccf6a5636ac0d544a76e4a4cc242465ef3"
+    },
+    "scratchEmpty": true
+  },
+  "linuxSdkInputs": {
+    "host": "linux-x86_64",
+    "evidence": "ELF binaries matched their SDK manifests. The glibc floor is recorded by the SDKs.",
+    "beforeClock": {
+      "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+      "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+      "sdkSha256": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5",
+      "manifestSha256": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8",
+      "binarySha256": "56138185c44c9d05b1b020f4d5e6451b88f227c2d75d3b237fffa01f63445133",
+      "glibc": "GLIBC_2.34",
+      "runId": 49237808513,
+      "artifactId": 16727213918,
+      "artifactSha256": "68d1389a6e2b826e66a7f6cfe8dab2122a4dba3920cdbd3ad11022aaa86c4733"
+    },
+    "beforeQuery": {
+      "revision": "792d96093bec11f3f653daad558c48d932a9a160",
+      "sourceTree": "53a0b8b9f2532aadcfa8b57e903bee28631ac4b3",
+      "sdkSha256": "1b4258f738a34ba0e440c128ddeb3875de8ebe8ddc7454fc5c408156d57aaa28",
+      "manifestSha256": "761c06411e40f9b9f4bf4059939023109ad96430d7588a91090bb22a939b6f96",
+      "binarySha256": "52f95ddfa2b0d56527c4878b9b8c56cae45e4c50fc8bb3458f0d8cfb01b37640",
+      "glibc": "GLIBC_2.34",
+      "release": "v0.1.0-rc.3"
+    }
+  },
+  "linuxCandidate": {
+    "worker": "Kaggle CPU",
+    "job": "https://www.kaggle.com/code/chr1s4/ack-clock-probe-01e3532",
+    "version": 1,
+    "node": "v22.16.0",
+    "compiler": "GCC 13.3.0",
+    "build": "passed",
+    "directClockQuery": {
+      "code": 0,
+      "stdout": "ack-em-fixed-clock 1 2147483647999\n",
+      "stderr": ""
+    },
+    "comparison": "Stopped on the first historical diagnostic assertion because the invocation supplied a path as the executable name.",
+    "logSha256": "744756fa19e0e77c1d28df0f73a009d8a268c7c133c52cc04e9a669503f08d16"
+  }
+}
