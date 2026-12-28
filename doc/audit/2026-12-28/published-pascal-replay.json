@@ -1,0 +1,164 @@
+{
+  "revision": "1077fe4440f24fc694f3d86ba01e58833b19f83e",
+  "tree": "5f058aa5433429f9c84ba28dac7e3def328d8e1b",
+  "release": {
+    "isImmutable": false,
+    "isPrerelease": true,
+    "tagName": "brickwright-wasm-1077fe4440f24fc694f3d86ba01e58833b19f83e",
+    "url": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-1077fe4440f24fc694f3d86ba01e58833b19f83e"
+  },
+  "job": {
+    "runId": 52231106688,
+    "artifactId": 18024452834,
+    "artifactSha256": "57881c8b595475d1345fffa53384779a8a0b91b53984046072368f4da0b20b99",
+    "scope": "Linux x86-64 official build, native interpreter, Node and Chromium",
+    "filesCompared": [
+      "ack-wasm.zip",
+      "manifest.json",
+      "build-receipt.json",
+      "pascal-replay-browser.json",
+      "SHA256SUMS"
+    ]
+  },
+  "sha256": {
+    "ack-wasm.zip": "8c1c4b37ca065a03138b77c415b843dfc3141a253da97361e0178bdd75cdd36f",
+    "manifest.json": "63626a9f3c1d1c1768fb2e992a2029e23c2edcce05f5c9d259b611e289d11dd8",
+    "build-receipt.json": "9ac2c2de3cfc105b389ba533ccc9becce3f3b7031eb2343e822c6b5f2bc80fa8",
+    "pascal-replay-browser.json": "6141ddc1475a094a2bb35e91fe7d4f9a4051afae9407f666dcfe0983257139ba",
+    "SHA256SUMS": "a8efe6c5b55b0cec117e65782a5ecd506dfe9e11e448d496f1c76dff573748f8"
+  },
+  "qualified": {
+    "node": "v22.16.0",
+    "chromium": "151.0.7922.34",
+    "host": "linux-x64",
+    "nativeRunnerSha256": "1db8c26565e835a07c9c661b3fe4aac0e931df7038571bf0f29c6a7d93a615fa",
+    "manifestSha256": "63626a9f3c1d1c1768fb2e992a2029e23c2edcce05f5c9d259b611e289d11dd8",
+    "verifiedFiles": 168,
+    "helper": "package",
+    "helperSha256": "ba940c1adf76955f635e48907fc14b310864fad12f720498821aa84e21edfd9b",
+    "sourceSha256": "1e108ee97facbbe1275a246dae3e3efaada7b734025967bbc8f9889eb2167136",
+    "browserAssets": 43,
+    "blocked": [],
+    "models": {
+      "em22": {
+        "imageSha256": "fd4c69eea4cf8fd89a2dd05fe16fdc362dd89949bec618f57d33b6f16c19e94a",
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 110,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 65492,
+          "nextPC": 52
+        },
+        "parameter": {
+          "name": "number",
+          "type": "int16",
+          "value": -7
+        },
+        "next": {
+          "events": 4,
+          "instructionsExecuted": 114,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 65492,
+          "nextPC": 60
+        },
+        "stdout": "323\n323\n",
+        "cancelledDuring": [
+          "pause",
+          "readParameter"
+        ]
+      },
+      "em44": {
+        "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 110,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 2147483568,
+          "nextPC": 52
+        },
+        "parameter": {
+          "name": "number",
+          "type": "int32",
+          "value": -7
+        },
+        "next": {
+          "events": 4,
+          "instructionsExecuted": 114,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 2147483568,
+          "nextPC": 60
+        },
+        "stdout": "323\n323\n",
+        "cancelledDuring": [
+          "pause",
+          "readParameter"
+        ]
+      }
+    }
+  },
+  "brickwright": {
+    "revision": "777cd0699e86ac8b2359a8e83c95337683db88b8",
+    "host": "darwin-arm64",
+    "preflight": {
+      "revision": "1077fe4440f24fc694f3d86ba01e58833b19f83e",
+      "chromium": "151.0.7922.34",
+      "results": {
+        "em22": {
+          "imageSha256": "53c511e9021fbf81548d69107a3de32921fc741ad7cdc62fd18d8ec11f1d6dfb",
+          "number": {
+            "name": "number",
+            "type": "int16",
+            "value": -7
+          },
+          "cancelledRead": "ABORTED",
+          "staleStop": "INVALID_DEBUG_STOP",
+          "event": 3,
+          "nextEvent": 4,
+          "stdout": "323\n323\n"
+        },
+        "em44": {
+          "imageSha256": "e0ed04dd739bf72045671692b9f4985a7ba38e35adb4b8c9b3f943aa94bd5ba1",
+          "number": {
+            "name": "number",
+            "type": "int32",
+            "value": -7
+          },
+          "cancelledRead": "ABORTED",
+          "staleStop": "INVALID_DEBUG_STOP",
+          "event": 3,
+          "nextEvent": 4,
+          "stdout": "323\n323\n"
+        }
+      }
+    },
+    "legacy": {
+      "revision": "dca0891d101e7bb0589fc38d6d3f12b7b28d75c5",
+      "chromium": "151.0.7922.34",
+      "results": {
+        "em44": {
+          "imageSha256": "e0ed04dd739bf72045671692b9f4985a7ba38e35adb4b8c9b3f943aa94bd5ba1",
+          "number": {
+            "name": "number",
+            "type": "int32",
+            "value": -7
+          },
+          "cancelledRead": "ABORTED",
+          "staleStop": "INVALID_DEBUG_STOP",
+          "event": 3,
+          "nextEvent": 4,
+          "stdout": "323\n323\n"
+        }
+      }
+    },
+    "installedMatchesCandidate": true,
+    "importerChecks": 14,
+    "sourceHandoffChecks": 60,
+    "sourceRevision": "4ba1d9a021",
+    "rebasedArtifactsUnchanged": true,
+    "supplementalRouteSweep": "Stopped after 18 passes during high host load"
+  }
+}

@@ -10,6 +10,15 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Published EM22 and EM44 Pascal replay (SC02/SC06)
+
+The Wasm prerelease at `1077fe444` passed the bundled replay test in
+native Linux, Node and Chromium. Each model reached the same breakpoint
+and step, read −7 and recovered after cancelling a pending read. The
+downloaded ZIP and replay receipt matched the workflow artifact byte for
+byte. Brickwright verified the release and its own Chromium debugger
+before updating the pin. [Delivery record](doc/audit/2026-12-28/published-pascal-replay.json)
+
 ## 2026-12-28 — Full EM session capabilities and console recovery (SC02)
 
 At `d677af9f4`, the native and Wasm adapters expose a versioned

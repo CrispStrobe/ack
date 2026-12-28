@@ -113,11 +113,8 @@ controls and receipts. Claim one target or profile at a time.
 - [ ] **SC02-session — Publish one versioned native/Wasm contract.**
   Add build-verified fixed-clock capability discovery for native and Wasm
   interpreters. Extend the paired profile tests to refuse incompatible
-  session capabilities before guest startup. Run the
-  [Chromium comparison](doc/WASM.md#check-pascal-replay-in-chromium)
-  with the published helper and check the same package in Brickwright.
-  - Codex on `improve/replay-release` will qualify the bundled helper
-    in the prerelease job and verify the published ZIP in Brickwright.
+  session capabilities before guest startup and run the clock-capable and
+  older interpreter controls on Linux and Chromium.
 - [ ] **SC02-Windows — Port the remaining native Windows services.**
   Implement the selected full-runner file/process/deadline adapter and run
   the same quota, EOF and termination fixtures on Windows.

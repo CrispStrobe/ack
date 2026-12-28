@@ -361,8 +361,9 @@ The source-addressed Wasm package workflow runs these tests on the exact
 release archive. It includes `pascal-provider-em22.json` and
 `pascal-provider-em22-chromium.json` in the release's `SHA256SUMS`. Before
 pinning an EM22 package, verify both files and the ZIP against that inventory,
-match the source revision in `manifest.json` to the release tag, and confirm
-the release reports `isImmutable: true`. The earlier merge-preview package
+match the source revision in `manifest.json` to the release tag and record
+the release's immutability status. For a mutable release, compare the pinned
+ZIP and receipts with the successful workflow artifact. The earlier merge-preview package
 has its own source and runner identity.
 
 ```sh
@@ -530,32 +531,32 @@ keep EM44 at the top level and record EM22 under `em22`.
 
 ### Check Pascal replay in Chromium
 
-The [`dca0891d1` prerelease](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-dca0891d101e7bb0589fc38d6d3f12b7b28d75c5)
-ships an EM44-only replay helper without `cancel()`. For EM22 and EM44
-line stepping and cancellation with that SDK, import
-[`pascal-debug-map.mjs` from this checkout](../examples/brickwright/pascal-debug-map.mjs)
-in your application. Keep the release intact and load `ack.mjs` and
-`em.mjs` from it. Omit `debugSymbols` for this compatibility path.
-The released compiler rejects EM22 debug symbols.
+The [`1077fe444` prerelease](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-1077fe4440f24fc694f3d86ba01e58833b19f83e)
+includes the helper for EM22 and EM44 parameter inspection, stepping,
+cancellation and restart. Its `pascal-replay-browser.json` receipt is
+checksummed alongside the compiler ZIP. The
+[delivery record](audit/2026-12-28/published-pascal-replay.json) includes
+the workflow artifact comparison and the Brickwright browser checks.
 
-To [compare the three runners](../tests/wasm/pascal-replay-browser.mjs),
-use Node with the Playwright module on its search path and set
-`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed Chromium binary.
-Point `ACK_WASM_DIR` at the extracted SDK and `ACKDIR` at a native SDK
-with a current `em_int`. Run from the checkout root.
+To compare the three runners, use Node with the Playwright module on its
+search path and set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed
+Chromium binary. Point `ACK_WASM_DIR` at the extracted SDK and `ACKDIR` at
+a native SDK with a current `em_int`. Run from the checkout root.
 
 ```sh
-node tests/wasm/pascal-replay-browser.mjs "$ACK_WASM_DIR" "$ACKDIR/lib/ack/em_int" --checkout-helper
+node tests/wasm/pascal-replay-browser.mjs "$ACK_WASM_DIR" "$ACKDIR/lib/ack/em_int"
 ```
 
-With a current SDK that bundles cancellation and EM22 parameter support,
-omit `--checkout-helper`. That mode also tests stale stops and cancellation
-during a parameter read. Both modes verify the SDK file inventory,
-compile the same Pascal program for each model and compare the linked
-image digest, stops and output across Node and Chromium workers and
-native `em_int`. Playwright serves the verified assets from memory and
-blocks other requests. The [recorded runs](audit/2026-12-27/pascal-replay-browser.json)
-identify the published and locally assembled SDKs separately.
+The test verifies the SDK inventory and compares a linked image, stops and
+output for each model in Node, Chromium and native `em_int`. It also
+checks stale stops and cancellation during a parameter read. Playwright
+serves the verified browser assets from memory and blocks other requests.
+
+The [older `dca0891d1` prerelease](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-dca0891d101e7bb0589fc38d6d3f12b7b28d75c5)
+ships an EM44-only helper. For stepping and cancellation on that package,
+use `--checkout-helper` with the test. The compatibility path loads the
+checkout helper and omits `debugSymbols`. The [compatibility runs](audit/2026-12-27/pascal-replay-browser.json)
+record this configuration and the locally assembled SDK.
 
 ## Run an external EM program
 
