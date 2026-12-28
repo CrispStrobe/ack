@@ -91,7 +91,11 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Audit `mach/proto/as`, `util/ego` and `lang/{cem,m2,pc}` next.
+  - Antigravity (`improve/ego-as-hardening`) audited `util/ego` (strict warnings,
+    `DLINK` NULL-deref fix, `instr_lab`/`sp_dlb2` unsigned label fixes) and
+    `mach/proto/as` (`small()` OOB/NULL guard, `comm2.y` arithmetic/shift UB &
+    `INT64_MIN/-1`, `align()`/`readcode()`/`archive()` fixes); `lang/{cem,m2,pc}`
+    remain next.
 
 ## P0 — Runtime and consumer gates
 
@@ -162,8 +166,9 @@ controls and receipts. Claim one target or profile at a time.
   [runtime audit](doc/audit/2026-12-15/c-runtime-linux-local.json) or a new
   reproducer. Require exact reference output and malformed-input controls
   on Linux i386 and m68k at default optimization and `-O6`.
-  - Antigravity (`improve/post-519-hardening`) to check `printf`, `scanf`
-    and math edge cases on Linux including PowerPC, MS-DOS 86 and CP/M.
+  - Antigravity (`improve/ego-as-hardening`) fixed `fabs(-0.0)` sign clearing
+    and C99 `%F` in `printf`/`scanf` across `linux386`, `linux68k`, `linuxarm`,
+    `linuxppc`, `linuxmips`, and `em44`; MS-DOS 86 and CP/M remain next.
 
 ### P1-10. Turbo51 and i51
 
