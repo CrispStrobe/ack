@@ -10,6 +10,23 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Win32 target file removal (R-WIN32)
+
+At `c815a3f48`, Win32 `unlink` calls `DeleteFileA` and translates
+common failures to ACK's `errno` values. The Win32 build suite checked
+16 linked PE32 images. The removal fixture passed in EM44, and the PE32
+import table contains both new Kernel32 calls. A mock verified valid
+removal, argument checks and error translation. Native Windows
+execution remains pending.
+[Verification record](doc/audit/2026-12-28/win32-unlink.json)
+
+## 2026-12-28 — Published Wasm runner clock checks in Chromium (SC02)
+
+Chromium 151 on Apple Silicon passed the EM22 and EM44 fixed-clock checks
+from the published `dcb0fde6c` Wasm ZIP. The archive and manifest matched
+the release checksums.
+[Verification record](doc/audit/2026-12-28/release-chromium-mac.json)
+
 ## 2026-12-28 — On-demand checks for published standalone runners (SC02)
 
 At `f9c1e0170`, one manual Linux job downloads the released archives,

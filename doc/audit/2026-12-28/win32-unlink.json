@@ -1,0 +1,75 @@
+{
+  "revision": "c815a3f48a9d7e9583678387f5b433c04a9fceea",
+  "sourceTree": "a99f78bb20043ec7e6d46a98ba8f574b69c6f63e",
+  "host": "darwin-arm64",
+  "compilerSdk": {
+    "version": "v0.1.0-rc.3",
+    "archiveSha256": "e7efb6994debf68d722662b2c332e8f8d4cf3cd993589232a7d6ad89d1ba9dd3"
+  },
+  "build": "Recompiled unlink.o and win32.o, then replaced those members in an isolated copy of the SDK libsys archive.",
+  "mockedKernel32": {
+    "baseline": "failed successful-deletion control",
+    "candidate": "passed",
+    "cases": [
+      "success",
+      "null path",
+      "empty path",
+      "missing file",
+      "missing directory",
+      "access denied",
+      "sharing violation",
+      "invalid name",
+      "fallback error"
+    ]
+  },
+  "pe32": {
+    "sha256": "9973a25461f2dbb8fd0bac726d4b664f65644ecf9075323cdf55b8518a70a874",
+    "imports": {
+      "dll": "kernel32.dll",
+      "imports": [
+        "GetStdHandle",
+        "WriteFile",
+        "ReadFile",
+        "ExitProcess",
+        "VirtualAlloc",
+        "GetCommandLineA",
+        "GetFileType",
+        "SetFilePointer",
+        "CloseHandle",
+        "CreateFileA",
+        "GetCurrentProcessId",
+        "DeleteFileA",
+        "GetLastError"
+      ]
+    },
+    "sectionAndImportChecks": "passed",
+    "nativeRun": "pending"
+  },
+  "em44": {
+    "imageSha256": "1043e9f056eaebeb7dc47c5ed19bcde021d2bda4be68ffc01c2e9fa1de925da4",
+    "stdout": "file removal ok\n",
+    "exitCode": 0
+  },
+  "suite": {
+    "pe32Built": [
+      "argv",
+      "arrays",
+      "echo",
+      "exact64-stdio-O0",
+      "exact64-stdio-O1",
+      "exitcode",
+      "fib",
+      "heap",
+      "hello",
+      "hello42",
+      "hello48",
+      "hellom",
+      "printfmt",
+      "return42",
+      "structs",
+      "unlink"
+    ],
+    "status": "passed",
+    "logSha256": "740e770865f94de2854b977207012f63d6802463701361b05948f0c52f1a5b65"
+  }
+}

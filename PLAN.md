@@ -85,8 +85,8 @@ controls and receipts. Claim one target or profile at a time.
   relocation and execution. Finish macOS full-runtime qualification and
   add signed package verification when the signing route is chosen. Keep
   app, SDK and standalone interpreter receipts separate.
-- [ ] **R-WIN32 — Close Win32 runtime gaps.** Give `unlink` and
-  `gettimeofday` explicit behavior, then run file-removal and time/error
+- [ ] **R-WIN32 — Close Win32 runtime gaps.** Implement `gettimeofday`
+  and run the [file-removal](tests/win32/programs/unlink.c) and time/error
   controls on Windows. Track the full Windows EM interpreter port under
   P0-7.
 - [ ] **HP-6 — Audit remaining host-width conversions.** Choose one
@@ -110,8 +110,8 @@ controls and receipts. Claim one target or profile at a time.
 
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 
-- [ ] **SC02-session — Rerun the release clock checks on Linux and Chromium.**
-  Verify the native and Chromium JSON receipts for the
+- [ ] **SC02-session — Verify the published native runner on Linux.**
+  Check the native clock and paired profile receipts for the
   [published runner pair](doc/audit/2026-12-28/standalone-runner-publication.json)
   from `dcb0fde6c` when the
   [manual release check](https://github.com/CrispStrobe/ack/actions/runs/52262588852)

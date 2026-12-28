@@ -1,0 +1,22 @@
+{
+  "revision": "dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+  "host": "darwin-arm64",
+  "node": "v26.4.0",
+  "release": "https://github.com/CrispStrobe/ack/releases/tag/ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+  "archiveSha256": "193d9cfd867bbb1ca37da62e902b457b4c38de97b02e59433ceae4af35018b6d",
+  "browser": {
+    "version": "151.0.7922.34",
+    "manifestSha256": "d8014952a8e7e67bac553707b582d741464bd9e7f6b1c135c8f0914018ad7a96",
+    "result": {
+      "em22": true,
+      "em44": true,
+      "recovered": true
+    }
+  },
+  "receiptSha256": "bc5e2faf5fa05c4dbd92fd92b5839021e251cb5909f167a000c7328fcc4ae39b",
+  "resourceCheck": {
+    "oneMinuteLoad": 7.97,
+    "cpuCount": 8,
+    "availableMiBIncludingInactive": 4904
+  }
+}
