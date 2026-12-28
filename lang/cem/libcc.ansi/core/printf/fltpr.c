@@ -180,7 +180,7 @@ char* _f_print_decimal(va_list* ap, int* field_flags, char* s, char c, int preci
 	int flags = *field_flags;
 	int general = c == 'g' || c == 'G';
 	int scientific = c == 'e' || c == 'E';
-	int upper = c == 'E' || c == 'G';
+	int upper = c == 'E' || c == 'F' || c == 'G';
 	int negative, i, fractional;
 	double value;
 	struct decimal number;

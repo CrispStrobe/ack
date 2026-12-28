@@ -12,7 +12,9 @@
 double
 fabs(double x)
 {
-	return x < 0 ? -x : x;
+	if (x == 0.0)
+		return 0.0;
+	return x < 0.0 ? -x : x;
 }
 
 #endif

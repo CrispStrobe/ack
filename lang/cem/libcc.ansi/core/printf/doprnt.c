@@ -464,6 +464,7 @@ int _vfprintf(const char* fmt, va_list ap)
 			case 'g':
 				if ((flags & FL_PRECSPEC) && (precision == 0))
 					precision = 1;
+			case 'F':
 			case 'f':
 			case 'E':
 			case 'e':

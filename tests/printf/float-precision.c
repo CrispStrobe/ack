@@ -61,5 +61,16 @@ int main(void)
     if (snprintf(NULL, 0, "x%.*f", INT_MAX - 2, 0.0) >= 0) return 18;
     if (snprintf(out, sizeof out, "%.*g", INT_MAX, 0.125) != 5 ||
         strcmp(out, "0.125") != 0) return 19;
+    sprintf(out, "%.2F|%F|%F", 1.25, INFINITY, -INFINITY);
+    if (strcmp(out, "1.25|INF|-INF") != 0) return 20;
+    {
+        volatile double nanv = NAN;
+        double scanned = 0.0;
+        if (nanv != nanv) {
+            sprintf(out, "%F", nanv);
+            if (strcmp(out, "NAN") != 0) return 21;
+        }
+        if (sscanf("-12.5", "%lF", &scanned) != 1 || scanned != -12.5) return 22;
+    }
     return 0;
 }

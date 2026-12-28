@@ -23,6 +23,7 @@ int main(void)
     if (!isinf(v)) return 9;
     v = -0.0;
     if (!signbit(v)) return 10;
+    if (signbit(fabs(v)) || fabs(v) != 0.0) return 11;
 
     puts("c99math ok");
     return 0;

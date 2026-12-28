@@ -591,6 +591,7 @@ int _doscan(const char* format, va_list ap)
 			case 'e':
 			case 'E':
 			case 'f':
+			case 'F':
 			case 'g':
 			case 'G':
 			{
