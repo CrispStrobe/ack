@@ -17,7 +17,8 @@ seconds and microseconds and reports overflow with `ERANGE`. The C
 library's `time` returns and stores -1 when the clock read fails.
 Mocked clock controls passed at the epoch, both signed seconds bounds
 and beyond them. Both optimization levels of the new clock fixture
-linked as PE32 and passed section and import checks.
+linked as PE32 and passed section and import checks. The staged SDK
+passed the 18-image Win32 build suite and the EM44 reference checks.
 [Verification record](doc/audit/2026-12-28/win32-clock.json)
 
 ## 2026-12-28 — Release-download clock qualification on Linux (SC02)

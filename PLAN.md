@@ -86,10 +86,10 @@ controls and receipts. Claim one target or profile at a time.
   add signed package verification when the signing route is chosen. Keep
   app, SDK and standalone interpreter receipts separate.
 - [ ] **R-WIN32 — Qualify Win32 file removal and wall-clock behavior.**
-  Run the [Win32 runtime check](.github/workflows/win32-runtime-check.yml)
-  on Windows. Verify the file-removal fixture and both optimization
-  levels of the clock fixture. Track the full Windows EM interpreter port
-  under P0-7.
+  Verify the native file-removal and clock fixture results from
+  [Windows run 52285889783](https://github.com/CrispStrobe/ack/actions/runs/52285889783),
+  including both clock optimization levels. Track the full Windows EM
+  interpreter port under P0-7.
 - [ ] **HP-6 — Audit remaining host-width conversions.** Choose one
   unchecked pointer, file-position or target-constant conversion outside
   completed object I/O and EGO reader paths. Reproduce the failure on the

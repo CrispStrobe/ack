@@ -36,5 +36,35 @@
     "O1": "ad8b0cbf353ef140f681290d391bbc13b7afddc4b3aa3474605e4b90e285996f",
     "import": "GetSystemTimeAsFileTime",
     "sectionAndImportChecks": "passed"
+  },
+  "buildSuite": {
+    "testRevision": "215c16d9ce6e73f787b254889aa8069b0ced8e98",
+    "pe32Images": [
+      "argv",
+      "arrays",
+      "echo",
+      "exact64-stdio-O0",
+      "exact64-stdio-O1",
+      "exitcode",
+      "fib",
+      "gettimeofday-O0",
+      "gettimeofday-O1",
+      "heap",
+      "hello",
+      "hello42",
+      "hello48",
+      "hellom",
+      "printfmt",
+      "return42",
+      "structs",
+      "unlink"
+    ],
+    "referenceOutputs": "passed",
+    "logSha256": "6bd46d564917635debea6c6a1e52de8aa689c761757956036890727594078da5"
+  },
+  "nativeQualification": {
+    "runId": 52285889783,
+    "jobId": 161697169174,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/52285889783"
   }
 }
