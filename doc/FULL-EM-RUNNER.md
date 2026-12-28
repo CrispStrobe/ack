@@ -123,8 +123,9 @@ try {
 Cancelling a pause invalidates that replay. To restart, open a fresh
 replay on the same runner before disposing it. When cancelling an active
 operation, await its rejection before starting another run. The adapter
-waits for the child process and pipes to close and removes the temporary
-directory before accepting new work.
+closes its pipe ends on cancellation or deadline expiry. It waits for the
+child to be reaped and removes the temporary directory before accepting new
+work.
 
 Both adapters use `normalizeEmRequest` from `wasm/em.mjs` to validate and
 copy the image, input, arguments and stop options. The native adapter

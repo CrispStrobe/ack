@@ -214,7 +214,13 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
         const stopChild = reason => {
             if (error) return;
             error = reason || failure('HOST_ERROR', 'Native EM callback failed');
-            child?.kill('SIGKILL');
+            if (child) {
+                child.kill('SIGKILL');
+                // Other open pipe ends must not delay the child's close event.
+                child.stdin?.destroy();
+                child.stdout.destroy();
+                child.stderr.destroy();
+            }
         };
         const abort = () => stopChild(failure('ABORTED', 'EM execution cancelled', {name: 'AbortError'}));
         active = abort;
