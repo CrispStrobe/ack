@@ -248,7 +248,7 @@ static bool in_data(bblock_p b)
 	return INSTR(b->b_start) == op_lab && Cis_elem(INSTRLAB(b->b_start), data_labels);
 }
 
-static void bo_switch(bblock_p b)
+static void bo_switch(proc_p p, bblock_p b)
 {
 	bblock_p s, x;
 	Lindex i;
@@ -282,11 +282,18 @@ static void bo_switch(bblock_p b)
 			Ldeleteset(s->b_pred);
 			s->b_succ = Lempty_set();
 			s->b_pred = Lempty_set();
+			s->b_idom = (bblock_p)0;
 			for (i = Lfirst(b->b_succ); i != (Lindex)0; i = Lnext(i, b->b_succ))
 			{
 				x = (bblock_p)Lelem(i);
 				Lremove(s, &x->b_pred);
 				Ladd(b, &x->b_pred);
+			}
+			/* Non-successor blocks (e.g. switch merge blocks and
+			 * cross-jumped tails) can also have s as their immediate
+			 * dominator, so redirect every block in the procedure. */
+			for (x = p->p_start; x != (bblock_p)0; x = x->b_next)
+			{
 				if (x->b_idom == s)
 				{
 					x->b_idom = b;
@@ -334,7 +341,6 @@ static void bo_cleanproc(proc_p p)
 
 	loop_p lp;
 	Lindex pi;
-	bblock_p b;
 
 	for (pi = Lfirst(p->p_loops); pi != (Lindex)0; pi = Lnext(pi, p->p_loops))
 	{
@@ -356,7 +362,7 @@ void bo_optimize(void* vp)
 	data_labels = find_data_labels(p);
 	for (b = p->p_start; b != 0; b = b->b_next)
 	{
-		bo_switch(b);
+		bo_switch(p, b);
 	}
 	Cdeleteset(data_labels);
 	bo_cleanproc(p);

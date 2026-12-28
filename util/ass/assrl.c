@@ -233,6 +233,8 @@ static void dataprocess(FILE* f1, FILE* outf)
 					}
 					if (unresolved == 0)
 						fatal("Definition botch");
+					xputc(xgetc(f1), outf);
+					break;
 				case RELHEAD:
 					xputc((int)(xgetc(f1) + datareloc.r_val.rel_i), outf);
 					break;

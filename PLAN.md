@@ -91,8 +91,7 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Antigravity (`improve/post-519-hardening`) to audit `util/ass`,
-    `mach/proto/as`, `util/ego` and `lang/{cem,m2,pc}` next.
+  - Audit `mach/proto/as`, `util/ego` and `lang/{cem,m2,pc}` next.
 
 ## P0 — Runtime and consumer gates
 

@@ -20,8 +20,6 @@
  * this file contains several library routines.
  */
 
-static char* filename;
-
 /* VARARGS1 */
 static void pr_error(const char* string1, va_list ap)
 {
@@ -190,37 +188,35 @@ unsigned int get8(void)
 
 cons_t xgetarb(int l, FILE* f)
 {
-	cons_t val;
-	int shift;
-	int c;
+	uint64_t val = 0;
+	int shift = 0;
+	int c = 0;
 
-	shift = 0;
-	val = 0;
 	while (l--)
 	{
 		/* val += ((cons_t)(c = ctrunc(xgetc(f))))<<shift ;
 		   Bug here: shifts with too large shift counts
 		  get unspecified results. --Ceriel */
 		c = ctrunc(xgetc(f));
-		if (shift < 8 * sizeof(cons_t))
+		if (shift < (int)(8 * sizeof(cons_t)))
 		{
-			val += ((cons_t)c) << shift;
+			val += ((uint64_t)(unsigned char)c) << shift;
 		}
 		shift += 8;
 	}
 	/* Wide text relocations carry signed compact addends in a placeholder
 	 * the size of the whole instruction (at most six bytes, not four). */
-	if (wide_mode && c >= 128)
-		val -= INT64_C(1) << shift;
+	if (wide_mode && c >= 128 && shift > 0 && shift < (int)(8 * sizeof(cons_t)))
+		val -= UINT64_C(1) << shift;
 	else if (c == 0377 && shift > 8 && ((shift >> 3) & 1))
 	{
-		while (shift < 8 * sizeof(cons_t))
+		while (shift < (int)(8 * sizeof(cons_t)))
 		{
-			val += ((cons_t)c) << shift;
+			val += ((uint64_t)(unsigned char)c) << shift;
 			shift += 8;
 		}
 	}
-	return val;
+	return (cons_t)val;
 }
 
 void ext8(int b)

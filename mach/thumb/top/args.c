@@ -86,6 +86,7 @@ int argument_words(int *place)
 	for (i = 2; i < ncode; i++) {
 		const struct insn *c = &code[i];
 		int offset;
+		int low = -(locals_size + spills_size);
 
 		if ((c->kind == LABEL && labels[c->label].entry) || c->kind == JUMPR
 		    || c->sp == UNKNOWN_SP || c->def & BIT(FP)
@@ -93,10 +94,14 @@ int argument_words(int *place)
 			return 0;
 		if (in_stack(c)) {
 			offset = from_fp(c);
-			if (offset < 0)
+			if (offset < 0) {
+				if (c->rn == SP && offset >= low && c->imm + 4 * WORDS > 1020)
+					return 0;
 				continue;
+			}
 			if (offset < FIRST || offset % 4 || offset >= FIRST + 4 * WORDS
-			    || (c->kind == STORE && c->name[3]))
+			    || (c->kind == STORE && c->name[3])
+			    || (unsigned)(low + (offset - FIRST) - c->sp) > 1020)
 				return 0;
 			if (words < (offset - FIRST) / 4 + 1)
 				words = (offset - FIRST) / 4 + 1;
@@ -105,6 +110,8 @@ int argument_words(int *place)
 		if (c->kind == ADDSP || (c->kind == ADDI && c->rn == FP)) {
 			offset = c->kind == ADDSP ? c->sp + c->imm : c->imm;
 			if (offset >= 0)
+				return 0;
+			if (c->kind == ADDSP && offset >= low && c->imm + 4 * WORDS > 1020)
 				return 0;
 			continue;
 		}

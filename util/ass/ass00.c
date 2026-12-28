@@ -126,6 +126,7 @@ static siz_t* getsizes(char* str)
 	{
 		default:
 			error("bad size option %s", str);
+			/* fall through */
 		case 's':
 			return &sizes[0];
 			break;
@@ -265,6 +266,7 @@ static void flags(char* arg)
 								intflags |= 010;
 							else
 								intflags &= ~010;
+							break;
 						case 'e':
 							if (on)
 								intflags |= 040;
@@ -349,7 +351,7 @@ static void archive(void)
 			if ((i = fgetc(ifile)) == EOF)
 				break;
 			*p++ = i;
-			for (i = 1; i < sizeof archhdr.ar_name; i++)
+			for (i = 1; i < (int)sizeof archhdr.ar_name; i++)
 				*p++ = get8();
 			for (i = 0; i < 8; i++)
 				get8();
@@ -410,8 +412,7 @@ static void skipentry(void)
 	while (inpoff < libeof)
 		get8();
 	if (odd(libeof)) /* archive entries are evensized */
-		if (fgetc(ifile) == EOF) /* except maybe the last one */
-			;
+		(void)fgetc(ifile); /* except maybe the last one */
 }
 
 void init_vars(void)

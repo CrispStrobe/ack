@@ -301,6 +301,7 @@ static int decflag(char* str)
 			if (escape != ILLGL)
 				error("Conflicting escapes");
 			escape = ILLGL;
+			/* fall through */
 		case OP16:
 		case OP16U:
 		case OP8:

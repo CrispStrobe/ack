@@ -226,7 +226,8 @@ static char* findnop(int instr)
 	char *currc, *endc;
 
 	endc = opindex[instr + 1];
-	for (currc = opindex[instr]; currc < endc; currc++)
+	currc = opindex[instr];
+	while (currc < endc)
 	{
 		switch (ctrunc(*currc) & OPTYPE)
 		{
@@ -236,7 +237,7 @@ static char* findnop(int instr)
 			case OPMINI:
 				currc++;
 		}
-		currc++;
+		currc += 2;
 	}
 	fatal("Cannot find interpreter opcode");
 	UNREACHABLE_CODE;
@@ -338,6 +339,7 @@ cons_t parval(line_t* lnp, char* defined)
 			{
 				default:
 					error("bad pass in parval");
+					/* fall through */
 				case 3:
 					*defined = false;
 					switch (lbp->l_defined)
@@ -347,6 +349,7 @@ cons_t parval(line_t* lnp, char* defined)
 						case NO:
 							error("Undefined local label");
 							lbp->l_defined = NOTPRESENT;
+							/* fall through */
 						case NOTPRESENT:
 							return max_bytes;
 						case SEEN:
@@ -420,6 +423,7 @@ static int valid(line_t* lnp)
 		case PAR_W:
 			if (type == MISSING)
 				return true;
+			/* fall through */
 		case PAR_S:
 			return type == CONST && val > 0 && val % wordsize == 0;
 		case PAR_Z:
