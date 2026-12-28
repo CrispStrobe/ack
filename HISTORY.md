@@ -10,6 +10,23 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Native Win32 file removal and clock qualification (R-WIN32)
+
+A single Windows job installed the checksummed rc.3 compiler SDK,
+recompiled the four runtime objects and executed all 18 PE32 fixtures.
+The `unlink` fixture and both optimization levels of the clock fixture
+passed. The downloaded artifact matched GitHub's SHA-256 digest.
+[Verification record](doc/audit/2026-12-28/win32-native-runtime.json)
+
+## 2026-12-28 — Native adapter cancellation closes its pipes (SC02)
+
+At `c9b5e1932`, the native Node adapter closes its local pipe ends when
+stopping a run or capability query. It waits for the child to be reaped
+and removes the work directory before accepting a new operation.
+Simulated abort and deadline controls and a real child process passed
+on Apple Silicon. Both retained SDK clock baselines still passed.
+[Verification record](doc/audit/2026-12-28/native-runner-pipe-cleanup.json)
+
 ## 2026-12-28 — Win32 target UTC wall clock (R-WIN32)
 
 At `525c22aef`, Win32 `gettimeofday` converts Kernel32 FILETIME to Unix

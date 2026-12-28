@@ -1,0 +1,38 @@
+{
+  "revision": "c9b5e1932e245c7b0187d37aa9ce3eed45ab7f2c",
+  "host": "darwin-arm64",
+  "node": "v26.4.0",
+  "baseline": "The simulated aborted child still had its stdin open.",
+  "controls": {
+    "abort": "ABORTED",
+    "probeDeadline": "TIMEOUT",
+    "localPipesDestroyed": true,
+    "busyUntilClose": true,
+    "recoveryExit": 7
+  },
+  "realChild": {
+    "artifactSha256": "c85536a835e7763fab9d8bab782cd85bba699e4b5be06ce510a34e2e8a003dd4",
+    "abort": "ABORTED",
+    "deadline": "TIMEOUT",
+    "recoveryExit": 7
+  },
+  "sdkClockControls": {
+    "beforeClock": {
+      "executableSha256": "e9a5092fa2e9e4f04930a353457871635099f08fa695b70534414f72248e4c00",
+      "em22": false,
+      "em44": false,
+      "recovered": true
+    },
+    "beforeQuery": {
+      "executableSha256": "14399d2940ddf3fb7cb6d592914a40debef514ad737c6d043e1e2129fb322c7c",
+      "em22": true,
+      "em44": true,
+      "recovered": true
+    }
+  },
+  "temporaryDirectoryEmpty": true,
+  "sourceSha256": {
+    "examples/brickwright/native-em-runner.mjs": "9fdbe0c5a2a9642b8b35394c7e7cef36431f75c0048a372d83e0940d8a0503c1",
+    "tests/external-em/native-stop-pipes.mjs": "8cbcef97e6875130d1383a18e9a69c54e9873a3c93f5485eb76d9cd81423a1b4"
+  }
+}

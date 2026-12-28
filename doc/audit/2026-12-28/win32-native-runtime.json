@@ -1,0 +1,44 @@
+{
+  "testRevision": "215c16d9ce6e73f787b254889aa8069b0ced8e98",
+  "runId": 52285889783,
+  "jobId": 161697169174,
+  "runUrl": "https://github.com/CrispStrobe/ack/actions/runs/52285889783",
+  "status": "passed",
+  "runner": "windows-latest",
+  "target": "Win32 PE32",
+  "compilerSdk": {
+    "version": "v0.1.0-rc.3",
+    "installerSha256": "12e7d4f037d3177d5c295d9c4b1bbfbd1124625174beef6a14b7424aafaf1679"
+  },
+  "artifact": {
+    "id": 18046514983,
+    "bytes": 638,
+    "sha256": "92db5221aad6b78764e3cabf09ac0ba73d372d83dcbf986674627283df45b2e7"
+  },
+  "nativePasses": [
+    "argv (exit 4)",
+    "arrays",
+    "echo",
+    "exact64-stdio-O0",
+    "exact64-stdio-O1",
+    "exitcode",
+    "fib",
+    "gettimeofday-O0",
+    "gettimeofday-O1",
+    "heap",
+    "hello",
+    "hello42 (exit 42)",
+    "hello48 (exit 48)",
+    "hellom",
+    "printfmt",
+    "return42 (exit 42)",
+    "structs",
+    "unlink"
+  ],
+  "selectedImageSha256": {
+    "unlink.exe": "ef67a2142526ede5f3aecbf318cb252e542cd176ee4d8defdb394d7044064557",
+    "gettimeofday-O0.exe": "ad8b0cbf353ef140f681290d391bbc13b7afddc4b3aa3474605e4b90e285996f",
+    "gettimeofday-O1.exe": "ad8b0cbf353ef140f681290d391bbc13b7afddc4b3aa3474605e4b90e285996f"
+  },
+  "logSha256": "9b4bbd1babfafa77ae8143060d166cdf92aed46f8b997823d5132d8ab124e984"
+}
