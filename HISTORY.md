@@ -10,6 +10,21 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Fixed-clock capability discovery (SC02)
+
+At `6ead1c0da`, the full EM adapters expose `probeClock(model)`. The Wasm
+worker verifies the package and reads the interpreter's clock export.
+Native `em_int --clock-capabilities` reports its protocol version and
+maximum clock value. The native Node adapter also checks earlier builds
+that accept `-T`. Both adapters reject a fixed-clock request before an
+unsupported guest starts.
+
+The [lightweight checks](doc/audit/2026-12-28/fixed-clock-probe.json)
+used existing binaries, a published pre-clock Wasm interpreter and
+fixtures for native query replies. Wrong-pin refusal, cancellation,
+recovery, 60 admission checks and native C syntax passed on Apple Silicon.
+Rebuilt Linux and Chromium checks remain in the plan.
+
 ## 2026-12-28 — Published EM22 and EM44 Pascal replay (SC02/SC06)
 
 The Wasm prerelease at `1077fe444` passed the bundled replay test in

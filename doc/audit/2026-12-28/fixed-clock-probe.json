@@ -1,0 +1,62 @@
+{
+  "revision": "6ead1c0da7427a754d83cfd0c8617aeec40348fc",
+  "scope": "Low-priority Apple Silicon Node checks with prebuilt interpreters. Native positive and negative query replies were also exercised with shell fixtures.",
+  "node": "v26.4.0",
+  "previousNativePackageSha256": "e5e328eb7c4b4ca81271afb703adc9a72800c26894e3a65289e00608673978ff",
+  "olderWasm": {
+    "revision": "aba1af43fc665fd544369e9abebdffafa36b2c85",
+    "zipSha256": "5b5a86a1219e0b60adf670a29a2a45c0fcd35cb3f6ce93c591f770f4f8d55820",
+    "stageSha256": "442cf40e33b92c67467da84dc2ac0e6cd6340e50075adf70c36878da5913a75c"
+  },
+  "candidateWasmSha256": "b05a612232d9f89019cf6e6a4baacca63ddc761c04ea22e38d2f092855a5ce4d",
+  "observed": {
+    "wasm": {
+      "manifestSha256": "9cf8cbab3a5ed60e114d60630c4bf686a1a6f4d39a3263bce0585babd7a0b437",
+      "em22": true,
+      "em44": true,
+      "recovered": true
+    },
+    "withoutWasmExport": {
+      "manifestSha256": "0e1285663d5139278313f6bd90cb3df2af3be804fad021a06f38c33225e03ca5",
+      "em22": false,
+      "em44": false,
+      "recovered": true
+    },
+    "native": {
+      "executableSha256": "b570188cc7f6a8e202889da7ceaa836c8b18a91b51115d08159958966ae709b3",
+      "em22": true,
+      "em44": true,
+      "recovered": true
+    },
+    "beforeClock": {
+      "executableSha256": "9d40f66934a81ff96fe83092aea3ab7b5c7887d3b0627e4d7530c77230cc9476",
+      "em22": false,
+      "em44": false,
+      "recovered": true
+    },
+    "beforeQuery": {
+      "executableSha256": "14399d2940ddf3fb7cb6d592914a40debef514ad737c6d043e1e2129fb322c7c",
+      "em22": true,
+      "em44": true,
+      "recovered": true
+    }
+  },
+  "requestChecksPassed": 60,
+  "controls": {
+    "guestStartOnRefusal": false,
+    "cancelBeforeProbe": "ABORTED",
+    "wrongManifest": "PACKAGE_MISMATCH",
+    "invalidModel": "INVALID_REQUEST",
+    "overlappingProbe": "BUSY",
+    "afterDispose": "DISPOSED",
+    "syntaxOnlyNativeMain": true
+  },
+  "sources": {
+    "util/int/main.c": "6c93ab6d5560501bace7259e4012a4bd646e0137776300d6bcead4b0af59c081",
+    "examples/brickwright/native-em-runner.mjs": "9d6a4036af33a02f603b8af7827b33ea69c07a81fa3a14f0c3b65d5cf6336918",
+    "wasm/em.mjs": "3af74dd60b6daaa2e7e6ed2ca4b7a1507202b7de331ddfddbbf18f94e7879d33",
+    "wasm/em-runtime.mjs": "b57951f282a708b98a6701b6c7fef552e2455cd243ab830eb09250ba10858168",
+    "wasm/em-worker.mjs": "f870c91d05fb5a10200ae95cf95e60728460c4b5af8a8663537e5d656e1b3221",
+    "tests/external-em/clock-capabilities.mjs": "6411316760f524a6e871e901862a2a61c876c16d27520cc8105dee6d4d4b856a"
+  }
+}

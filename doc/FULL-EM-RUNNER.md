@@ -204,12 +204,11 @@ omit the object. Reading it does not start a child process or a worker.
 | `files` | `bounded` in Wasm, `disabled` by default in native Node, or `linux-quota-probe` when the native runner checks interpreter quota support before the guest starts. |
 | `clock` | `interpreter-dependent`. Fixed clock support depends on the loaded interpreter. The adapter descriptor alone cannot establish that the package supports `clockMs`. |
 
-For a pinned or otherwise verified package, use its fixed-clock execution
-receipt to decide whether to offer clock control. The Wasm runner checks
-the interpreter's support before it starts a guest with `clockMs`. Native
-callers should use an interpreter that accepts `-T`. Keep the declared
-services separate from package identity and keep both output adapters
-within the same request limits.
+When the adapter provides `probeClock(model, options)`, call it to decide
+whether to offer clock control. The model must be `em22` or `em44`.
+The probe uses the runner's package verification, deadline and cancellation
+and returns a boolean. It does not open a load image or start the guest.
+Use the adapter and worker modules from the same package.
 
 For a native process with an open stdin pipe, the console fixture waits
 after printing `ready`. The qualification harness leaves that pipe open,
@@ -229,14 +228,31 @@ when using a shared browser store.
 
 ### Fixed guest wall clock
 
-Pass `-T<milliseconds>` to the native interpreter or `clockMs` in a Wasm
-run request to give the guest a fixed UTC instant. Both accept whole Unix
+Pass `-T<milliseconds>` to the native interpreter or `clockMs` to a
+native Node or Wasm runner to give the guest a fixed UTC instant. Both accept whole Unix
 milliseconds from 0 through 2147483647999. The guest's `ftime` and `time`
 return that instant on every call, with UTC timezone fields in `ftime`.
 Omit the option for host wall time. CPU accounting, file timestamps and
-host deadlines continue to use their existing clocks. A Wasm package
-with an older interpreter rejects `clockMs` as `UNSUPPORTED_OPTION` before
-starting the guest.
+host deadlines continue to use their existing clocks. The adapters reject
+`clockMs` with `UNSUPPORTED_OPTION` before guest startup when the loaded
+interpreter lacks support.
+
+```js
+if (await runner.probeClock('em44', {timeoutMs: 10000, signal})) {
+  const result = await runner.run({artifact, clockMs: 0}, {signal});
+  console.log(result.exitCode);
+}
+```
+
+The Wasm probe checks the actual interpreter's exported clock query after
+verifying its package. Current native interpreters print
+`ack-em-fixed-clock 1 2147483647999` for `em_int --clock-capabilities`.
+The Node adapter also accepts earlier native builds that recognize `-T`
+with the same upper bound. An empty working directory and an option parse
+that exits before image loading keep these checks separate from the guest.
+An existing runner or an earlier package can be checked again after
+replacing its interpreter. The adapter checks each explicit clock request
+before starting that guest.
 
 ## Run an image
 

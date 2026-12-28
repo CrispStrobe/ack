@@ -63,6 +63,8 @@ for bundled EM22 and EM44 parameter reads, stepping and cancellation.
 Node can also [debug trusted programs with native `em_int`](doc/FULL-EM-RUNNER.md#replay-pascal-with-a-native-interpreter).
 On Linux, the Node adapter can [pass files to a guest and collect its output](doc/FULL-EM-RUNNER.md#use-guest-files-on-linux).
 It checks the interpreter's file limits before writing guest data.
+Both full EM adapters can [check fixed-clock support](doc/FULL-EM-RUNNER.md#fixed-guest-wall-clock)
+before opening an image.
 
 ## What can I target?
 

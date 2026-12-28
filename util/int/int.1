@@ -105,6 +105,12 @@ it exits with status 152 instead and notifies its host directly.
 Set the guest wall clock to \fIN\fP whole UTC milliseconds since the Unix
 epoch, from 0 to 2147483647999. Guest \fIftime\fP and \fItime\fP read the
 same instant on each call. If omitted, the guest reads the host wall clock.
+.IP \fB\-\-clock\-capabilities\fP
+With this flag alone, a native interpreter prints
+\fBack\-em\-fixed\-clock 1 2147483647999\fP
+and exits successfully before loading the guest.
+The two numbers give the protocol version and largest accepted UTC
+millisecond value.
 .IP \fB\-E\fP\fIN\fP
 Source line stops: skip the first \fIN\fP line events (default 0).
 A line event is one executed LIN or LNI instruction; a LIN or LNI that

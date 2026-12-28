@@ -111,10 +111,11 @@ controls and receipts. Claim one target or profile at a time.
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 
 - [ ] **SC02-session — Publish one versioned native/Wasm contract.**
-  Add build-verified fixed-clock capability discovery for native and Wasm
-  interpreters. Extend the paired profile tests to refuse incompatible
-  session capabilities before guest startup and run the clock-capable and
-  older interpreter controls on Linux and Chromium.
+  Qualify the [clock probe](tests/external-em/clock-capabilities.mjs) with
+  rebuilt Linux interpreters from before and after the clock and query
+  changes. Exercise the packaged Wasm probe and unsupported-clock refusal
+  in Chromium. Extend the paired profile tests to reject incompatible
+  session capabilities before guest startup.
 - [ ] **SC02-Windows — Port the remaining native Windows services.**
   Implement the selected full-runner file/process/deadline adapter and run
   the same quota, EOF and termination fixtures on Windows.
