@@ -1,7 +1,29 @@
 #include "host.h"
 
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+static int binary_stream(FILE* stream)
+{
+	int fd = _fileno(stream);
+	return fd < 0 || _setmode(fd, _O_BINARY) != -1;
+}
+#endif
+
 int main(int argc, char* argv[])
 {
+#ifdef _WIN32
+	/* EM console and file operations carry bytes, including CR and Ctrl-Z. */
+	if (_set_fmode(_O_BINARY) != 0 || !binary_stream(stdin)
+	    || !binary_stream(stdout) || !binary_stream(stderr))
+	{
+		fputs("em_int: cannot configure binary I/O\n", stderr);
+		return EXIT_FAILURE;
+	}
+#endif
 	return em_int_main(argc, argv);
 }
 

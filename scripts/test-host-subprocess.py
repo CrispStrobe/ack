@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Verify native launcher arguments, inherited streams, and child exit status.
+"""Verify native launcher arguments, binary I/O, and child exit status.
 
 On POSIX, also compile the Windows branch against a spawn shim and compare its
 argument encoder byte-for-byte with Python's independent CRT encoder. Actual
-Windows process launching is qualified by running this script on Windows.
+Windows process launching and EM interpreter startup I/O are qualified by
+running this script on Windows.
 """
 
 import argparse
@@ -39,24 +40,28 @@ CHILD = r'''
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#if defined(_WIN32) || defined(WIN32)
-#include <io.h>
-#include <fcntl.h>
-#endif
-int main(int argc, char** argv)
+
+static int copy(FILE* input)
 {
-#if defined(_WIN32) || defined(WIN32)
-    _setmode(0, _O_BINARY);
-    _setmode(1, _O_BINARY);
-#endif
+    int c;
+    while ((c = getc(input)) != EOF)
+        if (putchar(c) == EOF) return 4;
+    return ferror(input) ? 5 : 0;
+}
+
+int em_int_main(int argc, char** argv)
+{
     if (argc == 2 && !strncmp(argv[1], "--status=", 9))
         return atoi(argv[1] + 9);
     if (argc == 2 && !strcmp(argv[1], "--copy"))
+        return copy(stdin);
+    if (argc == 3 && !strcmp(argv[1], "--copy-file"))
     {
-        int c;
-        while ((c = getchar()) != EOF)
-            if (putchar(c) == EOF) return 4;
-        return ferror(stdin) ? 5 : 0;
+        FILE* input = fopen(argv[2], "r");
+        if (!input) return 6;
+        int result = copy(input);
+        fclose(input);
+        return result;
     }
     for (int i = 1; i < argc; i++)
     {
@@ -148,6 +153,7 @@ def main():
     if not args.no_sanitize:
         flags += ["-fsanitize=undefined", "-fno-sanitize-recover=all"]
     include = root / "modules/src/system"
+    interpreter = root / "util/int"
     with tempfile.TemporaryDirectory(prefix="host-subprocess-", dir=build) as temporary:
         work = Path(temporary)
         launch_source = work / "launcher.c"
@@ -159,7 +165,8 @@ def main():
         child = work / ("child" + suffix)
         compile_launcher = cc + flags + ["-I" + str(include), str(launch_source)]
         run(compile_launcher + [str(include / "syssystem.c"), "-o", str(launch)])
-        run(cc + flags + [str(child_source), "-o", str(child)])
+        run(cc + flags + ["-I" + str(interpreter), str(interpreter / "host/main.c"),
+                          str(child_source), "-o", str(child)])
         env = dict(os.environ, ACK_ARG_LITERAL="expanded")
         # Keep argv boundary checks independent from executable path quoting.
         result = run([launch, child, *ARGUMENTS], env=env)
@@ -179,6 +186,11 @@ def main():
         result = run([launch, child, "--copy"], input=payload)
         if status(result) != 0 or result.stdout != payload:
             raise RuntimeError("inherited input/output stream data changed")
+        input_file = work / "binary input.dat"
+        input_file.write_bytes(payload)
+        result = run([launch, child, "--copy-file", input_file])
+        if status(result) != 0 or result.stdout != payload:
+            raise RuntimeError("default file translation changed the input")
         redirected = work / "redirected output.dat"
         result = run([launch, "--redirect", redirected, child, "--copy"], input=payload)
         if status(result) != 0 or result.stdout or redirected.read_bytes() != payload:
@@ -194,7 +206,7 @@ def main():
         if status(result) == 0 or len(result.stderr.splitlines()) < 2:
             raise RuntimeError("missing executable did not report a failure")
         print(f"ACK native subprocesses: PASS ({len(ARGUMENTS)} argument cases, "
-              f"{len(path_cases)} executable paths, streams, exit status, missing program)", flush=True)
+              f"{len(path_cases)} executable paths, streams and files, exit status, missing program)", flush=True)
         if os.name != "nt":
             shim = work / "shim"
             shim.mkdir()
