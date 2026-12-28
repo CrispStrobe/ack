@@ -6,11 +6,17 @@ import {cp, mkdtemp, readFile, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {parseArgs} from 'node:util';
 import {createNativeEmRunner} from '../../examples/brickwright/native-em-runner.mjs';
 
-const [native, wasm, mode, ...extra] = process.argv.slice(2);
-assert.ok(native && wasm && !extra.length && (!mode || mode === '--file-limits'),
-    'Usage: node tests/external-em/runner-profile.mjs NATIVE_DIR WASM_DIR [--file-limits]');
+const {positionals: [native, wasm, ...extra], values} = parseArgs({
+    allowPositionals: true,
+    options: {'file-limits': {type: 'boolean', default: false}, revision: {type: 'string'}}
+});
+const {'file-limits': fileLimits, revision} = values;
+assert.ok(native && wasm && !extra.length,
+    'Usage: node tests/external-em/runner-profile.mjs NATIVE_DIR WASM_DIR [--file-limits] [--revision FULL_SHA]');
+if (revision !== undefined) assert.match(revision, /^[0-9a-f]{40}$/, 'Expected a full lowercase Git revision');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 // Linked exit(7) images from exit_image() in scripts/package-native-em-runner.py.
 const images = {
@@ -18,6 +24,22 @@ const images = {
     em44: Buffer.from('ad0e01000000030004000400000000000400000002000000010000000000000000000000080000000000000000000000' +
         '0701fe5903010000000000010000000000000000000000', 'hex')
 };
+
+async function checkPairRevision(root, expected) {
+    const [nativeManifest, nativeSource, wasmManifest] = await Promise.all(
+        ['native/RUNNER.json', 'native/SOURCE.json', 'wasm/manifest.json'].map(async name =>
+            JSON.parse(await readFile(join(root, name)))));
+    assert.equal(nativeManifest.revision, expected, 'Native runner revision differs from the requested revision');
+    assert.equal(nativeSource.revision, expected, 'Native source record differs from the requested revision');
+    assert.equal(wasmManifest.source?.revision, expected, 'Wasm runner revision differs from the requested revision');
+    assert.match(nativeManifest.sourceTree, /^[0-9a-f]{40}$/, 'Expected a full native source tree ID');
+    assert.equal(nativeSource.sourceTree, nativeManifest.sourceTree, 'Native source tree records disagree');
+    assert.equal(nativeManifest.repository, 'https://github.com/CrispStrobe/ack', 'Unexpected native source repository');
+    assert.equal(nativeSource.repository, nativeManifest.repository, 'Native source repositories disagree');
+    assert.equal(wasmManifest.source.repository, nativeManifest.repository, 'Wasm source repository differs from native');
+    assert.equal(wasmManifest.source.dirty, false, 'Wasm runner requires a clean source revision');
+    assert.deepEqual(wasmManifest.source.changedPaths, [], 'Wasm runner source contains local changes');
+}
 
 async function qualify(directory, isNative) {
     const path = join(directory, isNative ? 'RUNNER.json' : 'manifest.json');
@@ -28,7 +50,7 @@ async function qualify(directory, isNative) {
     const binary = await readFile(asset);
     const create = isNative ? options => createNativeEmRunner(asset, options) :
         (await import(pathToFileURL(join(directory, 'em.mjs')))).createEmRunner;
-    const open = pin => create({expectedManifestSha256: pin, ...(isNative && mode ? {fileLimits: true} : {})});
+    const open = pin => create({expectedManifestSha256: pin, ...(isNative && fileLimits ? {fileLimits: true} : {})});
     const refused = [];
     const clockProbeRefused = [];
     async function refuse(runner, code, name) {
@@ -65,7 +87,7 @@ async function qualify(directory, isNative) {
             await assert.rejects(runner.run({artifact: bad}), {code: 'UNSUPPORTED_IMAGE_VERSION'});
             models[model] = {imageSha256: sha(artifact), exitCode: result.exitCode, budgetPC: 1};
         }
-        if (mode) {
+        if (fileLimits) {
             const files = {'input.bin': Uint8Array.of(0, 255, 65)};
             const result = await runner.run({artifact: images.em22, files});
             assert.equal(result.exitCode, 7);
@@ -115,8 +137,10 @@ try {
     for (const [name, source] of Object.entries({native, wasm})) {
         await cp(source, join(root, name), {recursive: true, dereference: true});
     }
+    if (revision !== undefined) await checkPairRevision(root, revision);
     const results = {
-        host: process.platform + '-' + process.arch, node: process.version, fileLimits: Boolean(mode),
+        host: process.platform + '-' + process.arch, node: process.version, fileLimits,
+        ...(revision === undefined ? {} : {sourceRevision: revision}),
         native: await qualify(join(root, 'native'), true),
         wasm: await qualify(join(root, 'wasm'), false)
     };

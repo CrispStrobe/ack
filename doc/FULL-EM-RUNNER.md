@@ -388,11 +388,14 @@ from the checkout root. It changes disposable copies only.
 node tests/external-em/runner-profile.mjs ./ack-em-runner ./runner
 ```
 
-Append `--file-limits` for a Linux package with quota support. The
+Append `--file-limits` for a Linux package with quota support. After
+verifying downloaded archives against their release checksums, pass
+`--revision "$ACK_REVISION"` with the full Git SHA to check the native
+and Wasm source records before running either guest. The
 [recorded runs](audit/2026-12-27/runner-profile.json) compare exit status
 and instruction stops for the same two linked images across package
-versions. The [full qualification](#qualification) also
-checks packages built from the same source revision.
+versions. The [full qualification](#qualification) also compares the
+standalone Wasm runner with its parent SDK.
 
 ### Live stdout from a worker
 
