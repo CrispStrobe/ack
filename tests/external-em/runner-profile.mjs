@@ -30,12 +30,22 @@ async function qualify(directory, isNative) {
         (await import(pathToFileURL(join(directory, 'em.mjs')))).createEmRunner;
     const open = pin => create({expectedManifestSha256: pin, ...(isNative && mode ? {fileLimits: true} : {})});
     const refused = [];
+    const clockProbeRefused = [];
     async function refuse(runner, code, name) {
         const starts = [];
         await assert.rejects(runner.run({artifact: images.em44}, {
             onProgress: event => { if (event.event === 'start') starts.push(event); }
         }), {code});
         assert.deepEqual(starts, []);
+        // Exercise the same package admission when discovering capabilities.
+        // Earlier packages can still run the original profile checks.
+        if (typeof runner.probeClock === 'function' && ['changedManifest', 'profileVersion'].includes(name)) {
+            await assert.rejects(runner.probeClock('em44', {
+                onProgress: event => { if (event.event === 'start') starts.push(event); }
+            }), {code});
+            assert.deepEqual(starts, []);
+            clockProbeRefused.push(name);
+        }
         refused.push(name);
     }
     const runner = open(expected);
@@ -94,7 +104,7 @@ async function qualify(directory, isNative) {
         }
         await writeFile(asset, binary, {mode: 0o755});
         assert.equal((await runner.run({artifact: images.em44})).exitCode, 7);
-        return {manifestSha256: expected, interpreterSha256: sha(binary), models, refused, recovered: true};
+        return {manifestSha256: expected, interpreterSha256: sha(binary), models, refused, clockProbeRefused, recovered: true};
     } finally {
         runner.dispose();
     }
