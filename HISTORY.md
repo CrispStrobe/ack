@@ -10,6 +10,15 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Fixed-clock guest checks for both EM image models (SC02)
+
+At `dcb0fde6c`, the shared clock control runs separate linked EM22 and EM44
+images. Each run checks the model and exit status after a fixed-clock
+request or verifies that an unsupported request starts no guest. Both
+models also pass a plain run after the check. The archived native SDKs
+and two Wasm fixtures passed in Node on Apple Silicon.
+[Verification record](doc/audit/2026-12-28/clock-image-models.json)
+
 ## 2026-12-28 — Archived native clock baselines (SC02)
 
 At `3faaee2ad`, the clock qualification command can test a single native

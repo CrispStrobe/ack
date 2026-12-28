@@ -1,0 +1,37 @@
+{
+  "revision": "dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+  "sourceTree": "4736dd50cdbd06f7c7f0b45b70214150c1516a71",
+  "host": "darwin-arm64",
+  "node": "v26.4.0",
+  "scope": "Each model uses its own linked control image for the maximum fixed-clock request and the plain recovery run.",
+  "controlsSha256": "11a318ee64c74f7d828bac3c28dce0b194aff3500ee434f04d64e6e58161ea32",
+  "native": {
+    "beforeClock": {
+      "executableSha256": "e9a5092fa2e9e4f04930a353457871635099f08fa695b70534414f72248e4c00",
+      "em22": false,
+      "em44": false,
+      "recovered": true
+    },
+    "beforeQuery": {
+      "executableSha256": "14399d2940ddf3fb7cb6d592914a40debef514ad737c6d043e1e2129fb322c7c",
+      "em22": true,
+      "em44": true,
+      "recovered": true
+    }
+  },
+  "wasmInNode": {
+    "adapter-fixture": {
+      "manifestSha256": "9cf8cbab3a5ed60e114d60630c4bf686a1a6f4d39a3263bce0585babd7a0b437",
+      "em22": true,
+      "em44": true,
+      "recovered": true
+    },
+    "published-pre-clock": {
+      "manifestSha256": "0e1285663d5139278313f6bd90cb3df2af3be804fad021a06f38c33225e03ca5",
+      "em22": false,
+      "em44": false,
+      "recovered": true
+    }
+  },
+  "scratchEmpty": true
+}
