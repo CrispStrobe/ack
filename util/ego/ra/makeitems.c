@@ -30,27 +30,29 @@ void convert(FILE* mnemfile, FILE* itemfile)
 {
 	char mnem1[20], mnem2[20], def[20], itemtype[20];
 	int opc, index;
-	bool newcl, have_item = false;
+	int fields;
+	bool read_next = true, have_item = false;
 
-	newcl = true;
 	printf("struct item_descr itemtab[] = {\n");
 	for (;;)
 	{
-		if (fscanf(mnemfile, "%19s%19s%d", def, mnem1, &opc) != 3)
+		if (read_next)
 		{
-			if (feof(mnemfile))
-				break;
-			error("bad mnemonic file entry");
+			/* read a line like "op_loc CONST 4" */
+			fields = fscanf(itemfile, "%19s%19s%d", mnem2, itemtype, &index);
+			have_item = fields == 3;
+			if (!have_item && (fields != EOF || ferror(itemfile)))
+				error("bad item file entry");
 		}
+		fields = fscanf(mnemfile, "%19s%19s%d", def, mnem1, &opc);
+		if (fields == EOF && !ferror(mnemfile))
+			break;
+		if (fields != 3)
+			error("bad mnemonic file entry");
 		/* read a line like "#define op_aar 1" */
 		if (strcmp(def, "#define") != 0)
 		{
 			error("bad mnemonic file, #define expected");
-		}
-		if (newcl)
-		{
-			/* read a line like "op_loc CONST 4" */
-			have_item = fscanf(itemfile, "%19s%19s%d", mnem2, itemtype, &index) == 3;
 		}
 		if (!have_item || strcmp(mnem1, mnem2) != 0)
 		{
@@ -58,14 +60,17 @@ void convert(FILE* mnemfile, FILE* itemfile)
 			 * it has no type.
 			 */
 			printf("{NO_ITEM,0}, /* %s */\n", mnem1);
-			newcl = false;
+			read_next = false;
 		}
 		else
 		{
 			printf("{%s,%d}, /* %s */\n", itemtype, index, mnem1);
-			newcl = true;
+			read_next = true;
 		}
 	}
+	/* A pending or extra entry would silently hide later mappings. */
+	if (have_item)
+		error("unmatched item file entry");
 	printf("};\n");
 }
 

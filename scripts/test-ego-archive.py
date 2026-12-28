@@ -152,6 +152,18 @@ def main():
             expected = module_line(*selected) + module_line(*selected_data)
             run("archive-first", "traverse", ["first.ma"], output=expected)
             run("ordinary-then-archive", "traverse", ["seed.m", "first.ma"], output=module_line("seed.m", seed) + expected)
+            # MES ms_ext advertises numeric data labels as unsigned identifiers.
+            for number in (255, 40000, 65535):
+                label = bytes((242, number)) if number < 256 else bytes((243,)) + struct.pack("<H", number)
+                payload = MAGIC + bytes((159, 128)) + label + b"\xff"
+                (work / "label.ma").write_bytes(archive([("label.m", payload)]))
+                run(f"data-label-{number}", "traverse", ["label.ma"], output=module_line("label.m", payload))
+            for token, width in ((240, 1), (241, 2), (242, 1), (243, 2)):
+                for length in range(width):
+                    payload = MAGIC + bytes((159, 128, token)) + b"\xff" * length
+                    (work / "label.ma").write_bytes(archive([("label.m", payload)]))
+                    run(f"short-label-{token}-{length}", "traverse", ["label.ma"],
+                        error="unexpected end of EM label")
             for value in (b"", b"abc", b"\x00\xff\x80"):
                 # Strings carry a length and raw bytes; numeric constants
                 # instead carry their value width, string length and bytes.

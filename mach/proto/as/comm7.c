@@ -253,6 +253,8 @@ int small(int fitsmall, int gain)
 void emit1(int arg)
 {
 	static int olddottyp = -1;
+	if ((uvalu_t)DOTVAL >= SECTION_MAX)
+		fatal("section too large");
 #ifdef LISTING
 	if (listeoln)
 	{
@@ -290,8 +292,6 @@ void emit1(int arg)
 			wr_putc(arg);
 			break;
 	}
-	if (DOTVAL == (ADDR_T)~0)
-		fatal("section too large");
 	DOTVAL++;
 }
 
@@ -402,12 +402,12 @@ void emitf(int size, int negative)
 {
 	char buffer[40];
 
+	if (stringlen < 0 || (size_t)stringlen > sizeof(buffer) - 1 - (size_t)negative)
+		fatal("floating point constant too long");
 	/* Quoted operands retain their byte length. Do not let an embedded NUL
 	 * hide a suffix from the floating parser's C-string interface. */
 	if (memchr(stringbuf, '\0', stringlen) != NULL)
 		fatal("invalid floating point constant");
-	if (stringlen < 0 || (size_t)stringlen > sizeof(buffer) - 1 - (size_t)negative)
-		fatal("floating point constant too long");
 
 	if (negative)
 	{

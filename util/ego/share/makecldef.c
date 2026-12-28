@@ -33,29 +33,31 @@ void convert(FILE* mnemfile, FILE* classfile)
 {
 	char mnem1[10], mnem2[10], def[10];
 	int src, res, opc;
-	bool newcl, have_class = false;
+	int fields;
+	bool read_next = true, have_class = false;
 
-	newcl = true;
 	printf("struct class classtab[] = {\n");
 	printf("\t{ NOCLASS,\tNOCLASS },\n");
 	/* EM mnemonics start at 1, arrays in C at 0 */
 	for (;;)
 	{
-		if (fscanf(mnemfile, "%9s%9s%d", def, mnem1, &opc) != 3)
+		if (read_next)
 		{
-			if (feof(mnemfile))
-				break;
-			error("bad mnemonic file entry");
+			/* read a line like "op_loc 8 1" */
+			fields = fscanf(classfile, "%9s%d%d", mnem2, &src, &res);
+			have_class = fields == 3;
+			if (!have_class && (fields != EOF || ferror(classfile)))
+				error("bad class file entry");
 		}
+		fields = fscanf(mnemfile, "%9s%9s%d", def, mnem1, &opc);
+		if (fields == EOF && !ferror(mnemfile))
+			break;
+		if (fields != 3)
+			error("bad mnemonic file entry");
 		/* read a line like "#define op_aar 1" */
 		if (strcmp(def, "#define") != 0)
 		{
 			error("bad mnemonic file, #define expected");
-		}
-		if (newcl)
-		{
-			/* read a line like "op_loc 8 1" */
-			have_class = fscanf(classfile, "%9s%d%d", mnem2, &src, &res) == 3;
 		}
 		if (!have_class || strcmp(mnem1, mnem2) != 0)
 		{
@@ -63,15 +65,18 @@ void convert(FILE* mnemfile, FILE* classfile)
 			 * it has no class.
 			 */
 			printf("\t{ NOCLASS,\tNOCLASS },\n");
-			newcl = false;
+			read_next = false;
 		}
 		else
 		{
 			printf("\t{ CLASS%d,\tCLASS%d },\n", src, res);
 			/* print a line like "{ CLASS8, CLASS1 }," */
-			newcl = true;
+			read_next = true;
 		}
 	}
+	/* A pending or extra entry would silently hide later mappings. */
+	if (have_class)
+		error("unmatched class file entry");
 	printf("};\n");
 }
 

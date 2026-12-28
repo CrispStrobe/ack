@@ -251,7 +251,7 @@ operation
 	|	SPACE absexp
 			{	if (DOTSCT == NULL)
 					nosect();
-				if ($2 < 0 || (uvalu_t)$2 > (uvalu_t)((ADDR_T)~0) - (uvalu_t)DOTVAL)
+				if ($2 < 0 || (uvalu_t)$2 > SECTION_MAX - (uvalu_t)DOTVAL)
 					fatal("section too large");
 				DOTVAL += $2;
 				DOTSCT->s_zero += $2;
@@ -259,7 +259,7 @@ operation
 	|	SEEK absexp
 			{	if (DOTSCT == NULL)
 					nosect();
-				if ($2 < 0 || (uvalu_t)$2 > (uvalu_t)((ADDR_T)~0))
+				if ($2 < 0 || (uvalu_t)$2 > SECTION_MAX)
 					fatal("section too large");
 				if ((ADDR_T)$2 < DOTVAL)
 					serror("cannot move location counter backwards");

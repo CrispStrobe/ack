@@ -86,7 +86,8 @@ dblock_p symlookup(const char* name, int status)
 	(void)status;
 	pending.d_pseudo = DUNKNOWN;
 	defined.d_pseudo = DROM;
-	if (!strcmp(name, "wanted_data"))
+	if (!strcmp(name, "wanted_data") || !strcmp(name, ".255") || !strcmp(name, ".40000")
+	    || !strcmp(name, ".65535"))
 		return &pending;
 	return !strcmp(name, "defined_data") ? &defined : NULL;
 }

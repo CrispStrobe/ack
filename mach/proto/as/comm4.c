@@ -17,6 +17,7 @@
 #include	"bison.h"
 #include	"object.h"
 #include <errno.h>
+#include <limits.h>
 #include "system.h"
 
 extern YYSTYPE	yylval;
@@ -231,33 +232,41 @@ pass_1(int argc, char **argv)
 
 #ifdef ASLD
 
+void rd_fatal(void)
+{
+	fatal("cannot read archive header");
+}
+
 static void
 archive(void) {
 	long offset;
 	struct ar_hdr header;
 	char ar_name[AR_NAME_MAX+1];
-	char getsize[AR_TOTAL];
 
 	archmode++;
 	offset = 2;
 	for (;;) {
 		if (unresolved == 0)
 			break;
-		fseek(input,offset,0);
-		if (fread(getsize,AR_TOTAL,1,input) != 1)
+		if (fseek(input, offset, SEEK_SET) != 0)
+			fatal("cannot seek in archive");
+		if (!rd_arhdr(input, &header)) {
+			if (ferror(input))
+				rd_fatal();
 			break;
-		offset += AR_TOTAL;
-		strncpy(ar_name,getsize,sizeof(header.ar_name)) ;
-		header.ar_size = (long)(((unsigned long)(unsigned char)getsize[AR_SIZE + 1] << 24)
-		    | ((unsigned long)(unsigned char)getsize[AR_SIZE] << 16)
-		    | ((unsigned long)(unsigned char)getsize[AR_SIZE + 3] << 8)
-		    | (unsigned long)(unsigned char)getsize[AR_SIZE + 2]);
-		if (header.ar_size < 0)
+		}
+		/* Headers start at even offsets. Leave room for the member
+		 * and its possible padding byte in the host's seek range. */
+		if (header.ar_size < 0 || offset > LONG_MAX - AR_TOTAL
+		    || header.ar_size >= LONG_MAX - offset - AR_TOTAL)
 			fatal("invalid archive member size");
+		offset += AR_TOTAL;
 		archsize = header.ar_size;
 		if (needed()) {
-			fseek(input,offset,0);
+			if (fseek(input, offset, SEEK_SET) != 0)
+				fatal("cannot seek in archive");
 			archsize = header.ar_size;
+			memcpy(ar_name, header.ar_name, AR_NAME_MAX);
 			ar_name[AR_NAME_MAX] = '\0';
 			parse(remember(ar_name));
 		}
@@ -299,13 +308,15 @@ needed(void)
 			continue;
 		}
 		if (first) {
-			if (ip == &keytab[KEYSECT]) {
+			if (ip->i_type == SECTION) {
 				while ((c = nextchar()) != '\n')
-					;
+					if (c == 0)
+						fatal("unterminated archive section directive");
 				continue;
 			}
 
-			if (ip != &keytab[KEYDEFINE])
+			/* .extern shares the EXTERN token with .define. */
+			if (strcmp(ip->i_name, ".define") != 0)
 				break;
 			first = 0;
 		}

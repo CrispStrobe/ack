@@ -64,6 +64,7 @@ jobs:
           if echo "$files" | grep -Eq "$2"; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"
         }
         area ncg '^(tests/ncg/|mach/proto/ncg/|util/ncgg/|mach/(i386|m68020|powerpc)/ncg/)'
+        area bounds '^(mach/(proto|mc6800|thumb)/as/|util/ego/|scripts/test-(assembler-bounds|ego-tables)\.py$)'
         area fortran '^(lang/fortran/comp/|scripts/check-fortran-warnings\.py$)'
         area arm '^(mach/arm/|plat/linuxarm/|mach/proto/top/|util/ego/)'
         area avr '^(mach/avr/|plat/atmega328p/|tests/mach-avr/|tests/atmega328p/|mach/proto/mcg/)'
@@ -91,6 +92,12 @@ jobs:
         make "${targets[@]}"
     - name: Local controls and EM quick suite
       run: python3 scripts/ack-test.py --suite controls --suite quick
+    - name: Assembler section bounds and EGO input tables
+      if: steps.changed.outputs.bounds == 'true'
+      run: |
+        python3 scripts/test-assembler-bounds.py .obj/plat/e6800/+as/as 16
+        python3 scripts/test-assembler-bounds.py .obj/mach/thumb/+as/as 32
+        python3 scripts/test-ego-tables.py
     - name: MC6800 byte-half relocations
       run: sh mach/mc6800/tests/run-link-test.sh
     - name: Shared register regressions

@@ -102,10 +102,15 @@ offset get_off(void)
 	}
 }
 
-static void make_string(int n)
+/* A missing byte must not turn into label 255 or 65535. */
+static unsigned read_label(int token)
 {
+	int low = readbyte();
+	int high = (token == sp_ilb2 || token == sp_dlb2) ? readbyte() : 0;
 
-	sprintf(string, ".%u", n);
+	if (low == EOF || high == EOF)
+		error("unexpected end of EM label");
+	return (unsigned)low | ((unsigned)high << 8);
 }
 
 static void inident(void)
@@ -134,16 +139,12 @@ int table3(int n)
 	switch (n)
 	{
 		case sp_ilb1:
-			tabval = readbyte();
-			return (ILBX);
 		case sp_ilb2:
-			tabval = readshort();
+			tabval = (short)read_label(n);
 			return (ILBX);
 		case sp_dlb1:
-			make_string(readbyte());
-			return (DLBX);
 		case sp_dlb2:
-			make_string((unsigned short)readshort());
+			sprintf(string, ".%u", read_label(n));
 			return (DLBX);
 		case sp_dnam:
 			inident();

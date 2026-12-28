@@ -83,6 +83,10 @@ _include	<string.h>
 
 #include	"mach0.c"
 
+/* Both ADDR_T and the 32-bit outsect fields must hold the value.
+ * Casting UINT32_MAX gives the unsigned target limit, or -1 on long32. */
+#define SECTION_MAX ((ADDR_T)UINT32_MAX > 0 ? (uvalu_t)(ADDR_T)UINT32_MAX : (uvalu_t)INT32_MAX)
+
 /* ========== default option setting ========== */
 
 #ifndef ASLD
@@ -169,8 +173,6 @@ _include <assert.h>
 #define	FB_FORW		(3*FB_SIZE)
 
 /* miscellaneous */
-#define	KEYDEFINE	0
-#define KEYSECT		12
 #define	DOTGAIN		DOTSCT->s_gain
 
 /* ========== type declarations ========== */
