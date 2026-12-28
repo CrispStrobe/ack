@@ -48,11 +48,12 @@ ExitProcess, so the exit status is the one the shell or cmd.exe sees.
 Restrictions
 ============
 
-There is no file system layer yet. read(), write() and isatty() work on the
-three standard handles, so console input/output, printf, and redirection of
-the standard streams by the command interpreter all work; open(), creat(),
-lseek(), stat(), unlink() and the rest of the POSIX surface are not
-implemented, and a program that calls them will not link.
+read(), write() and isatty() work on the standard handles. The runtime
+also provides open(), creat(), lseek(), close() and unlink() for files.
+unlink() uses DeleteFileA and reports a missing file as ENOENT. Its paths
+and removal of files with open handles follow the Windows API.
+gettimeofday() is an unimplemented stub. The runtime does not provide
+stat() or a full POSIX file interface.
 
 There is no environment: envp is NULL, so getenv() returns NULL.
 

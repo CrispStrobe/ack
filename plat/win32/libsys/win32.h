@@ -8,9 +8,8 @@
 
 /*
  * The types and the handful of kernel32 entry points that libsys uses.  Each
- * function is a thunk in win32.s which tail-jumps into the PE import address
- * table; see the comment there.  Nothing else in the system calls kernel32
- * directly.
+ * function is a thunk in win32.s that adapts ACK's calling convention before
+ * calling through the PE import address table.
  */
 
 typedef void* HANDLE;
@@ -29,6 +28,8 @@ extern int k32_CloseHandle(HANDLE handle);
 extern HANDLE k32_CreateFileA(const char* path, DWORD desired, DWORD share, void* security,
     DWORD disposition, DWORD attributes, HANDLE template);
 extern unsigned long k32_GetCurrentProcessId(void);
+extern int k32_DeleteFileA(const char* path);
+extern DWORD k32_GetLastError(void);
 
 /* Argument for GetStdHandle. */
 
