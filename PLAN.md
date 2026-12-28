@@ -121,6 +121,8 @@ controls and receipts. Claim one target or profile at a time.
   without `--checkout-helper` on a published SDK that bundles EM22
   parameter inspection and cancellation. Keep compact EMVM separately
   bounded.
+  - Codex on `improve/replay-release` will qualify the bundled helper
+    in the prerelease job and verify the published ZIP in Brickwright.
 - [ ] **SC02-Windows — Port the remaining native Windows services.**
   Implement the selected full-runner file/process/deadline adapter and run
   the same quota, EOF and termination fixtures on Windows.

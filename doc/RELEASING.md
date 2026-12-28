@@ -36,7 +36,10 @@ instead builds an artifact for review and skips publication. The
 [archive check](../tests/wasm/brickwright-package.mjs) rejects test-only
 runtime overrides. It compiles Eater C and Pascal at both optimization
 levels, checks the ROMs against the same build's native SDK and runs
-each through a cold boot and reset with Py65 1.2.0. Before changing
+each through a cold boot and reset with Py65 1.2.0. The job also runs the
+bundled Pascal replay helper for EM22 and EM44 in Node, Chromium and
+native `em_int`. The checksummed `pascal-replay-browser.json` records
+stepping, parameter reads, cancellation and restart. Before changing
 the consumer pin, verify the release checksums and build receipt and
 [compare the browser output](../plat/eater65c02/tests/README.md#test-a-code-package-in-chromium).
 
