@@ -26,6 +26,7 @@
 .define __imp_GetFileType, __imp_SetFilePointer, __imp_CloseHandle
 .define __imp_CreateFileA, __imp_GetCurrentProcessId
 .define __imp_DeleteFileA, __imp_GetLastError
+.define __imp_GetSystemTimeAsFileTime
 __imp_GetStdHandle:
 	.space 4
 __imp_WriteFile:
@@ -51,6 +52,8 @@ __imp_GetCurrentProcessId:
 __imp_DeleteFileA:
 	.space 4
 __imp_GetLastError:
+	.space 4
+__imp_GetSystemTimeAsFileTime:
 	.space 4
 	.data4 0                      ! IAT terminator, before any other ROM data
 
@@ -165,4 +168,10 @@ _k32_DeleteFileA:               ! (path)
 .define _k32_GetLastError
 _k32_GetLastError:              ! ()
 	call (__imp_GetLastError)
+	ret
+
+.define _k32_GetSystemTimeAsFileTime
+_k32_GetSystemTimeAsFileTime:    ! (filetime)
+	push 4(esp)
+	call (__imp_GetSystemTimeAsFileTime)
 	ret

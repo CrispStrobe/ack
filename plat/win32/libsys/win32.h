@@ -14,6 +14,10 @@
 
 typedef void* HANDLE;
 typedef unsigned long DWORD;
+typedef struct {
+	DWORD low;
+	DWORD high;
+} WIN32_FILETIME;
 
 extern HANDLE k32_GetStdHandle(long which);
 extern int k32_WriteFile(
@@ -30,6 +34,7 @@ extern HANDLE k32_CreateFileA(const char* path, DWORD desired, DWORD share, void
 extern unsigned long k32_GetCurrentProcessId(void);
 extern int k32_DeleteFileA(const char* path);
 extern DWORD k32_GetLastError(void);
+extern void k32_GetSystemTimeAsFileTime(WIN32_FILETIME* time);
 
 /* Argument for GetStdHandle. */
 

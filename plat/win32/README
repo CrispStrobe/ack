@@ -52,8 +52,11 @@ read(), write() and isatty() work on the standard handles. The runtime
 also provides open(), creat(), lseek(), close() and unlink() for files.
 unlink() uses DeleteFileA and reports a missing file as ENOENT. Its paths
 and removal of files with open handles follow the Windows API.
-gettimeofday() is an unimplemented stub. The runtime does not provide
-stat() or a full POSIX file interface.
+gettimeofday() reads the UTC system clock and returns Unix seconds with a
+microsecond fraction. Values outside the signed 32-bit seconds range
+return -1 with ERANGE. The obsolete timezone fields are zeroed when
+requested. The runtime does not provide stat() or a full POSIX file
+interface.
 
 There is no environment: envp is NULL, so getenv() returns NULL.
 

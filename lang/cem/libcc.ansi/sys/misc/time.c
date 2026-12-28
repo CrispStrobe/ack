@@ -14,7 +14,8 @@ time_t time(time_t* timer)
 {
 	struct timeval tv;
 	struct timezone tz;
-	gettimeofday(&tv, &tz);
+	if (gettimeofday(&tv, &tz) < 0)
+		tv.tv_sec = (time_t)-1;
 
 	if (timer)
 		*timer = tv.tv_sec;

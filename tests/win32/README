@@ -36,3 +36,7 @@ model at -O0 and -O1. The recorded output covers ULLONG_MAX, LLONG_MIN,
 2^53+1 and a mixed hexadecimal value. The fixture verifies the scanf
 result values, input position and trailing delimiter as well as printf
 output. EM44's default C model lacks eight-byte long long.
+
+`target-only/gettimeofday.c` checks the native UTC clock and time() at both
+optimization levels. It also supplies fixed FILETIME inputs to check the
+Unix epoch, negative fractional times, and both signed seconds boundaries.
