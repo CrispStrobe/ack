@@ -1,0 +1,154 @@
+{
+  "revision": "dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+  "sourceTree": "4736dd50cdbd06f7c7f0b45b70214150c1516a71",
+  "scope": "Colab CPU qualification of a rebuilt native interpreter, two archived native interpreters and two Wasm browser fixtures.",
+  "worker": {
+    "host": "linux-x64",
+    "compiler": "GCC 13.3.0",
+    "node": "v22.16.0",
+    "cpuCount": 2,
+    "buildLoad1m": 0.88,
+    "buildAvailableMiB": 11997,
+    "released": true
+  },
+  "native": {
+    "current": {
+      "revision": "dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+      "tree": "4736dd50cdbd06f7c7f0b45b70214150c1516a71",
+      "binarySha256": "ed23e5c3555a1d154ef16cc01c5b709ec246b67806d85c627825c3e9e198af83",
+      "query": {
+        "code": 0,
+        "stdout": "ack-em-fixed-clock 1 2147483647999\n",
+        "stderr": ""
+      },
+      "observed": {
+        "executableSha256": "ed23e5c3555a1d154ef16cc01c5b709ec246b67806d85c627825c3e9e198af83",
+        "em22": true,
+        "em44": true,
+        "recovered": true
+      }
+    },
+    "beforeClock": {
+      "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+      "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+      "sdkSha256": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5",
+      "manifestSha256": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8",
+      "binarySha256": "56138185c44c9d05b1b020f4d5e6451b88f227c2d75d3b237fffa01f63445133",
+      "glibc": "GLIBC_2.34",
+      "query": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "em_int: bad option: --clock-capabilities\n"
+      },
+      "legacyProbe": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "em_int: bad option: -T2147483647999\n"
+      },
+      "observed": {
+        "executableSha256": "56138185c44c9d05b1b020f4d5e6451b88f227c2d75d3b237fffa01f63445133",
+        "em22": false,
+        "em44": false,
+        "recovered": true
+      }
+    },
+    "beforeQuery": {
+      "revision": "792d96093bec11f3f653daad558c48d932a9a160",
+      "sourceTree": "53a0b8b9f2532aadcfa8b57e903bee28631ac4b3",
+      "sdkSha256": "1b4258f738a34ba0e440c128ddeb3875de8ebe8ddc7454fc5c408156d57aaa28",
+      "manifestSha256": "761c06411e40f9b9f4bf4059939023109ad96430d7588a91090bb22a939b6f96",
+      "binarySha256": "52f95ddfa2b0d56527c4878b9b8c56cae45e4c50fc8bb3458f0d8cfb01b37640",
+      "glibc": "GLIBC_2.34",
+      "query": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "em_int: bad option: --clock-capabilities\n"
+      },
+      "legacyProbe": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "em_int: bad option: --clock-capabilities\n"
+      },
+      "observed": {
+        "executableSha256": "52f95ddfa2b0d56527c4878b9b8c56cae45e4c50fc8bb3458f0d8cfb01b37640",
+        "em22": true,
+        "em44": true,
+        "recovered": true
+      }
+    },
+    "emptyScratchAfterReplay": true,
+    "fileLimitNegotiation": "passed",
+    "replay": {
+      "baseline": "../2026-12-27/linux-replay.json",
+      "matched": [
+        "models",
+        "clock",
+        "console",
+        "fileStorage"
+      ],
+      "inputWasmZipSha256": "8c1c4b37ca065a03138b77c415b843dfc3141a253da97361e0178bdd75cdd36f",
+      "fixtureManifestSha256": "1237b614596b14b6c01b684bcd0bc8392dfdb929b4725e8584159dac5ae71c7e",
+      "console": {
+        "imageSha256": "a81532fcea5ca9958c21412bbdb2fba33083af916e54d64a40a63c6b6a6fd364",
+        "inputExit": 0,
+        "eofExit": 4,
+        "cancellation": "ABORTED",
+        "deadline": "TIMEOUT"
+      },
+      "fileStorage": {
+        "name": "file-storage",
+        "liveRefusals": 4,
+        "overwriteBytes": 5238784,
+        "releasedBytes": 3145728,
+        "freshRuns": 4
+      }
+    }
+  },
+  "chromium": {
+    "playwright": "1.62.1",
+    "scope": "Fixtures combine the tested adapter with prebuilt interpreter stages.",
+    "clockCapable": {
+      "version": "151.0.7922.34",
+      "manifestSha256": "9cf8cbab3a5ed60e114d60630c4bf686a1a6f4d39a3263bce0585babd7a0b437",
+      "result": {
+        "em22": true,
+        "em44": true,
+        "recovered": true
+      },
+      "fixtureSourceRevision": "dca0891d101e7bb0589fc38d6d3f12b7b28d75c5",
+      "interpreterModuleSha256": "3a0d3dac6618fc58f6568f065ff1fbb83dea0de5a4772e70562b3f969b00e7d1",
+      "interpreterWasmSha256": "b05a612232d9f89019cf6e6a4baacca63ddc761c04ea22e38d2f092855a5ce4d"
+    },
+    "beforeClock": {
+      "version": "151.0.7922.34",
+      "manifestSha256": "0e1285663d5139278313f6bd90cb3df2af3be804fad021a06f38c33225e03ca5",
+      "result": {
+        "em22": false,
+        "em44": false,
+        "recovered": true
+      },
+      "fixtureSourceRevision": "aba1af43fc665fd544369e9abebdffafa36b2c85",
+      "interpreterModuleSha256": "1f46c8712cfa6cfa8060d0e7bae67e105b65600e6d57a46b4c6758f43f72a3e1",
+      "interpreterWasmSha256": "442cf40e33b92c67467da84dc2ac0e6cd6340e50075adf70c36878da5913a75c"
+    }
+  },
+  "sources": {
+    "tests/wasm/clock-capabilities-browser.mjs": "4e0d1d523185daba37578b81b407171e6072a69e0d081bdc707c4d8feb6b8d3c",
+    "tests/wasm/clock-capability-controls.mjs": "11a318ee64c74f7d828bac3c28dce0b194aff3500ee434f04d64e6e58161ea32",
+    "tests/external-em/clock-capabilities.mjs": "29afe829f4777616eab3485572ff6d1c1d616eb80fc399d16ce3979b4e6a9896",
+    "examples/brickwright/native-em-runner.mjs": "9d6a4036af33a02f603b8af7827b33ea69c07a81fa3a14f0c3b65d5cf6336918",
+    "wasm/em.mjs": "3af74dd60b6daaa2e7e6ed2ca4b7a1507202b7de331ddfddbbf18f94e7879d33",
+    "wasm/em-runtime.mjs": "b57951f282a708b98a6701b6c7fef552e2455cd243ab830eb09250ba10858168",
+    "wasm/em-worker.mjs": "f870c91d05fb5a10200ae95cf95e60728460c4b5af8a8663537e5d656e1b3221"
+  },
+  "outputSha256": {
+    "chromium-adapter-fixture.json": "6315840968fa4a1a6680dcf20f6bbaa236895cedd96c0782d5aa41c685d5d22c",
+    "chromium-published-pre-clock.json": "d2fdd1fbc9b5bcd7ace9e38499805dbf0189ca7b7660a8a9d56bd8b3ca1690a9",
+    "clock-beforeClock.json": "93441b95c19820d7b2211419f85337e8d056b48a761bddd0cec383ad8c52b7e3",
+    "clock-beforeQuery.json": "80dfb981b2d6a1f8ce5deadccf0ca2dc4d2422a4535d269a913d684eac6f77ee",
+    "clock-current.json": "f72034a331fea5ad283768730c056a1262ba250703e08f608a885368f82016e8",
+    "pass.json": "c1f58af3ed33eef3afed5d0e212edc92dc5fe3aa28d8072d299e115d6c3cd7e5",
+    "replay.json": "ec1236dc8f8c0647e08016c55d17cbd98c7536ba1a6793c950980661659a4994"
+  },
+  "workerLogSha256": "15fb5285c07fd66dcc42b545f2bdece64ddde577866e2f763060d87013b073d9"
+}

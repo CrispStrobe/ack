@@ -281,6 +281,13 @@ Bind the fixture's asset inventory to the bytes actually tested. The
 [paired package test](../tests/external-em/runner-profile.mjs) also checks
 that a mismatched pin or profile version prevents capability discovery.
 
+The Linux qualification ran the current interpreter and two earlier SDK
+interpreters. The current build answered the versioned query, rc.3
+passed the legacy probe and the pre-clock interpreter refused fixed time.
+Chromium passed the two Wasm fixtures with the current adapter. These
+results are tied to the tested interpreter bytes and fixture manifests.
+[Verification record](audit/2026-12-28/clock-linux-chromium.json)
+
 ## Run an image
 
 For a native archive, check the files from the directory containing one

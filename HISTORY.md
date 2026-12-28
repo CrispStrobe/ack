@@ -10,6 +10,20 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Fixed-clock qualification on Linux and Chromium (SC02)
+
+At `dcb0fde6c`, the rebuilt Linux interpreter answered the versioned clock
+query. The archived pre-clock SDK refused fixed time before guest startup,
+and rc.3 passed through the legacy option probe. Both models recovered
+in all three cases. The native replay matched the earlier clock, console,
+source stops and file-storage results, and the file-limit negotiation
+checks passed.
+
+Chromium 151 passed clock discovery, startup refusal and recovery for
+EM22 and EM44 with the current adapter and two prebuilt Wasm interpreters.
+One interpreter supports fixed time and the other predates it.
+[Verification record](doc/audit/2026-12-28/clock-linux-chromium.json)
+
 ## 2026-12-28 — Fixed-clock guest checks for both EM image models (SC02)
 
 At `dcb0fde6c`, the shared clock control runs separate linked EM22 and EM44
