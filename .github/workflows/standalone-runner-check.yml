@@ -1,0 +1,80 @@
+name: Check published standalone EM runners
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full ACK source revision in the release tag
+        required: true
+        type: string
+      checksums_sha256:
+        description: SHA-256 of SHA256SUMS from the qualification receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: standalone-runner-check-${{ inputs.revision }}
+  cancel-in-progress: true
+
+jobs:
+  clock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      ACK_REVISION: ${{ inputs.revision }}
+      ACK_CHECKSUMS_SHA256: ${{ inputs.checksums_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.16.0'
+      - name: Verify and extract published archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$ACK_REVISION" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$ACK_CHECKSUMS_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          tag="ack-em-runner-$ACK_REVISION"
+          tag_ref="refs/tags/$tag"
+          tag_commit=$(git ls-remote origin "$tag_ref" "$tag_ref^{}" | tail -n 1 | cut -f 1)
+          test "$tag_commit" = "$ACK_REVISION"
+          downloads="$RUNNER_TEMP/runner-downloads"
+          native="$tag-linux-x86_64"
+          mkdir "$downloads"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$downloads" \
+            --pattern SHA256SUMS --pattern "$native.*" --pattern 'ack-em-runner-wasm.*'
+          cd "$downloads"
+          printf '%s  SHA256SUMS\n' "$ACK_CHECKSUMS_SHA256" | sha256sum --strict -c -
+          sha256sum --strict -c SHA256SUMS
+          tar -xzf "$native.tar.gz"
+          python3 -m zipfile -e ack-em-runner-wasm.zip wasm
+      - name: Run the paired profile and native clock checks
+        run: |
+          downloads="$RUNNER_TEMP/runner-downloads"
+          results="$RUNNER_TEMP/runner-results"
+          mkdir "$results"
+          node tests/external-em/runner-profile.mjs "$downloads/ack-em-runner" "$downloads/wasm" \
+            --revision "$ACK_REVISION" --file-limits | tee "$results/paired-profile.json"
+          node tests/external-em/clock-capabilities.mjs --native "$downloads/ack-em-runner/bin/em_int" \
+            supported | tee "$results/native-clock.json"
+      - name: Check the published Wasm runner in Chromium
+        run: |
+          playwright="$RUNNER_TEMP/runner-playwright"
+          npm install --prefix "$playwright" --ignore-scripts --no-fund --no-audit playwright@1.62.1
+          node "$playwright/node_modules/playwright/cli.js" install --with-deps --only-shell chromium
+          NODE_PATH="$playwright/node_modules" node tests/wasm/clock-capabilities-browser.mjs \
+            "$RUNNER_TEMP/runner-downloads/wasm" supported | tee "$RUNNER_TEMP/runner-results/chromium-clock.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: standalone-runner-release-check
+          path: ${{ runner.temp }}/runner-results/*.json
+          if-no-files-found: ignore

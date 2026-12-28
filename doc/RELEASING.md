@@ -46,6 +46,13 @@ stepping, parameter reads, cancellation and restart. Before changing
 the consumer pin, verify the release checksums and build receipt and
 [compare the browser output](../plat/eater65c02/tests/README.md#test-a-code-package-in-chromium).
 
+For an already published standalone EM runner pair, dispatch the
+[release check](../.github/workflows/standalone-runner-check.yml) with the
+full source revision and the `SHA256SUMS` digest from the build receipt.
+One Linux job downloads the released archives, checks their identity and
+runs the paired profile and fixed-clock probes in native Node and Chromium.
+The job uploads the three JSON results as `standalone-runner-release-check`.
+
 The opt-in macOS job runs the [same archive and relocation checks](../scripts/qualify-macos-package.sh)
 as the release builds. Download `ack-macos-<sha>` and
 `ack-package-check-macos-<sha>` together. Check the host in the manifest
