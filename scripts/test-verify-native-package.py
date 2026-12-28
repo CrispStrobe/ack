@@ -244,6 +244,27 @@ class PackageTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "expected one ACK_VERSION"):
                 staging.release_notes("v1.2.3", REV)
 
+    def test_package_and_matrix_workflows_are_opt_in(self):
+        def triggers(name):
+            workflow = (staging.ROOT / ".github/workflows" / name).read_text()
+            return workflow.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+
+        matrix = triggers("target-matrix.yml")
+        self.assertNotIn("  push:", matrix)
+        self.assertIn("  pull_request:", matrix)
+        self.assertIn("  workflow_call:", matrix)
+
+        standalone = triggers("brickwright-wasm-release.yml")
+        self.assertNotIn("    branches:", standalone)
+        self.assertIn("    tags: ['brickwright-wasm-*']", standalone)
+        self.assertIn("      qualification_revision:", standalone)
+
+        release = triggers("release.yml")
+        self.assertIn("    branches: ['ci/release-rehearsal-*']", release)
+        self.assertIn("    tags: ['v*']", release)
+        for config in (matrix, standalone, release):
+            self.assertIn("  workflow_dispatch:", config)
+
     def test_release_workflow_publishes_verified_notes(self):
         workflow = (staging.ROOT / ".github/workflows/release.yml").read_text()
         self.assertIn("--target-matrix .obj/receipts/target-matrix.txt --release-notes", workflow)

@@ -6,19 +6,13 @@ name: Target matrix
 # reason, so a target that lands later starts being covered without editing
 # this workflow.
 #
-# Runs on demand, on a pull request labelled ci:targets, from the release
-# workflow, and on every push to the main branches.  It is deliberately not
-# triggered by pushes to unlabelled pull requests. A labelled PR requalifies
-# after a push so its receipts correspond to its latest revision.
+# Dispatch the full matrix, label a PR ci:targets, or call it from the
+# versioned release workflow. Labelled PRs requalify at their new head.
 
 on:
   workflow_dispatch:
   pull_request:
     types: [labeled, synchronize]
-  push:
-    branches: [main, default]
-    paths-ignore:
-      - 'doc/**'
   workflow_call:
     inputs:
       macos:
@@ -29,11 +23,14 @@ on:
 permissions:
   contents: read
 
-# A newer commit on main replaces the run of the previous one. Releases
-# call this workflow and are never cancelled.
+# New work replaces the old matrix for the same labelled PR. Manual and
+# release runs retain separate groups for their requested inputs.
 concurrency:
   group: >-
-    target-matrix-${{ github.ref }}-${{ (github.event_name == 'push' && github.ref_type == 'branch') && 'push' || github.run_id }}
+    target-matrix-${{ (github.event_name == 'pull_request' &&
+      contains(github.event.pull_request.labels.*.name, 'ci:targets') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'ci:targets')) &&
+      format('pr-{0}', github.event.pull_request.number) || github.run_id }}
   cancel-in-progress: true
 
 env:

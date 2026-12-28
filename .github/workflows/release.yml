@@ -2,7 +2,7 @@ name: Compiler packages and versioned releases
 
 on:
   push:
-    branches: [main, default, 'ci/release-rehearsal-*']
+    branches: ['ci/release-rehearsal-*']
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -26,15 +26,11 @@ env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
 concurrency:
-  # An ordinary push must not displace a pending manual rehearsal on main.
   group: ack-release-${{ github.event_name }}-${{ github.ref }}-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
   source:
-    # target-matrix.yml already runs all three jobs on these branch pushes.
-    # Keep manual rehearsals, version tags and opt-in rehearsal branches.
-    if: github.event_name != 'push' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/default')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:

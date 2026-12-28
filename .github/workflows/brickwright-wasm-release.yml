@@ -2,36 +2,6 @@ name: Brickwright ACK Wasm package
 
 on:
   push:
-    branches: [main]
-    paths:
-      - '.github/workflows/brickwright-wasm-release.yml'
-      - 'scripts/build-wasm.py'
-      - 'scripts/check-wasm-source.sh'
-      - 'wasm/**'
-      - 'tests/external-em/**'
-      - 'tests/wasm/brickwright-package.mjs'
-      - 'tests/wasm/pascal-em44.mjs'
-      - 'tests/wasm/pascal-debug.mjs'
-      - 'tests/wasm/pascal-debug-clock.mjs'
-      - 'tests/wasm/pascal-replay-browser.mjs'
-      - 'tests/wasm/pascal-debug-transport.mjs'
-      - 'tests/wasm/pascal/ownership.p'
-      - 'tests/wasm/pascal/print.p.inc'
-      - 'tests/wasm/pascal/scalars.p'
-      - 'tests/wasm/pascal/parameters.p'
-      - 'examples/brickwright/pascal-debug-map.mjs'
-      - 'examples/brickwright/native-em-runner.mjs'
-      - 'tests/wasm/pascal-provider.mjs'
-      - 'tests/wasm/pascal-provider-browser.py'
-      - 'tests/wasm/pascal/classical-console.p'
-      - 'tests/wasm/pascal/crc-editor.p'
-      - 'tests/wasm/external-em*.mjs'
-      - 'tests/wasm/external-em-package.py'
-      - 'tests/wasm/runtime-archive-order.py'
-      - 'build/archive.py'
-      - 'plat/*/libsys/build.py'
-      - 'mach/*/libem/build.py'
-      - 'scripts/stc12-run/**'
     tags: ['brickwright-wasm-*']
   workflow_dispatch:
     inputs:
