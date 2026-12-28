@@ -10,6 +10,16 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Binary I/O startup for the Windows EM host (SC02)
+
+At `4d3dc8462`, the Windows interpreter launcher selects binary CRT mode
+for standard streams and subsequent file opens before entering the core.
+The subprocess suite now builds its test child through that launcher.
+Apple Silicon passed the byte, path, status and argument controls. A
+Windows CRT shim checked startup order, missing stderr and refusal
+when translation setup fails.
+[Verification record](doc/audit/2026-12-28/windows-host-binary-io.json)
+
 ## 2026-12-28 — Native Win32 file removal and clock qualification (R-WIN32)
 
 A single Windows job installed the checksummed rc.3 compiler SDK,

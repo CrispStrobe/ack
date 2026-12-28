@@ -1,0 +1,32 @@
+{
+  "revision": "4d3dc84629802e7ae2d4d52ba0af2e5eb5868179",
+  "sourceTree": "4d2829bb16038bb89ccfc7b9b18b6147837438e9",
+  "host": "darwin-arm64",
+  "binaryPayload": {
+    "bytes": 768,
+    "sha256": "f3a25aa93aa2fbba28d79260535bbd6a5eb0fc1c24a8b0f04e12b484c1dfe363"
+  },
+  "posixSubprocess": {
+    "argumentCases": 24,
+    "executablePaths": 7,
+    "stdinStdout": "passed",
+    "redirectedStdout": "passed",
+    "fileInput": "passed",
+    "exitStatusAndMissingExecutable": "passed"
+  },
+  "mockedWindowsCrt": {
+    "baseline": "Interpreter entered before configuring translation modes.",
+    "candidate": [
+      "binary file default",
+      "all three standard streams",
+      "absent stderr",
+      "refusal on default setup failure",
+      "refusal on stdout setup failure",
+      "unchanged arguments and exit status"
+    ]
+  },
+  "sourceSha256": {
+    "util/int/host/main.c": "1e1536ec25152ac45791d967f796c7ec51e3ea309d08ab4c2f77226ec85cc66a",
+    "scripts/test-host-subprocess.py": "14256edc5fb13a485e12ea1ae75a2c1d2b860136b58af94547fd5fbeb65ed909"
+  }
+}
