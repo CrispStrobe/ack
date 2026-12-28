@@ -1,0 +1,39 @@
+{
+  "revision": "42f3782699dc74c65797985da6bbb13c65e0cf60",
+  "sourceTree": "7d98835dc15d0ee9cf058d8164fda7b1c131df23",
+  "host": "darwin-arm64",
+  "baseline": {
+    "revision": "44b24cf7524d252c69738c57cd6dc92968596507",
+    "windowsCompile": "moncalls.c requires sys/times.h, which MSYS2 UCRT64 does not provide."
+  },
+  "windowsCrossCompilation": {
+    "target": "x86_64-w64-windows-gnu",
+    "compiler": "Homebrew clang 23.1.6",
+    "msys2Ucrt64Version": "14.0.0.r777.g38da246f8-2",
+    "format": "COFF-x86-64",
+    "objectSha256": {
+      "hostio.obj": "7f711be8470bb96e7c39aba7c35378144a9ce80c8dcaa74f61cddeefa973876f",
+      "m_sigtrp.obj": "8e5b5d2cb460491319144336ffebb38c3599135d8030b531a8289ab689457303",
+      "moncalls.obj": "4468d32ffba41cdde91c032845f53c3348f286911fe05bf57d1ddd19464836e2",
+      "monstruct.obj": "6d08530902b887e26b3ec7e6caabf6335fee373473aae5be34aad8ee22c83b4d"
+    }
+  },
+  "guestFixture": "tests/external-em/monitor-host.c",
+  "guestSha256": {
+    "em22": "630d65cd9c41d953d49aee3e3baa3de596b74a65db5814feb38ca2f485941c9f",
+    "em44": "9b1d043bfec1d7b0e383bab17cb8fc04f878b34d41069e3f41feb8d1d5282731"
+  },
+  "posixMacos": "Both models passed fixed clock, CPU time, binary pipe, dup2, EOF, EBADF, fork and wait.",
+  "windowsApiShimsOnMacos": [
+    "Both models passed the guest fixture with blocking binary pipe, dup2, EOF and EBADF.",
+    "Both models returned EINVAL for fork and ECHILD for wait.",
+    "The process clock converted a FILETIME with a nonzero high word and zeroed the child time fields in both models.",
+    "The CRT shim rejected closed and unattached descriptors and restored the caller handler."
+  ],
+  "windowsExecution": "Pending. Colab declined CPU allocation.",
+  "logSha256": {
+    "verify.log": "3f1589620c54ebe57fb03af1bfaf6f8c222c2e44f9ac888ef6cc114deaf9225f",
+    "descriptor.log": "19d54d16fe29ab206f9f8b1f3c6a9bca41f3f6cf7b88616dcb7b7c6c560ab03a",
+    "colab.log": "0c20be366cff7142ee6b2e7168512fff1139e5bab460e2da57cc431fa3222d39"
+  }
+}

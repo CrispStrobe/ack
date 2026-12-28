@@ -10,6 +10,15 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Windows single-process monitor calls (SC02)
+
+At `42f378269`, the Windows monitor handles process identifiers, wall
+and CPU time, and binary pipes. Unsupported process calls use the V7
+error or trap path for their calling convention. Closed descriptors
+return `EBADF`. The changed C units cross-compiled for Windows x64.
+The EM22 and EM44 fixture passed on macOS and with Windows API shims.
+[Verification record](doc/audit/2026-12-28/windows-monitor-calls.json)
+
 ## 2026-12-28 — Windows EM monitor file I/O (SC02)
 
 At `d6d4c392a`, the Windows monitor opens files in binary mode and

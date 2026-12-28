@@ -144,6 +144,21 @@ with an EM44 C program in both runners.
 node tests/external-em/native-replay.mjs "$ACK_WASM_DIR" "$ACKDIR/lib/ack/em_int"
 ```
 
+### Qualify the Windows monitor
+
+The Windows port targets single-process EM22 and EM44 programs. The
+monitor uses binary pipes and returns CPU time in 100 ticks per second.
+`fork` returns `EINVAL` and `wait` returns `ECHILD`. It returns
+`EINVAL` for descriptor status flag requests and `ENOTTY` for
+recognized terminal requests.
+
+Compile [monitor-host.c](../tests/external-em/monitor-host.c) with the
+ACK driver for both `-mem22` and `-mem44`. Run each image with
+`em_int.exe -T123456 IMAGE windows`. The fixture expects exact binary
+pipe data, EOF, a closed descriptor error, a fixed wall clock, populated
+CPU time fields and the process error codes above. Windows execution is
+tracked in [PLAN.md](../PLAN.md).
+
 ### Use guest files on Linux
 
 To check a current Linux build, run `em_int --file-limits` with no other

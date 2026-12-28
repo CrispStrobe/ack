@@ -107,10 +107,10 @@ controls and receipts. Claim one target or profile at a time.
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 
 - [ ] **SC02-Windows — Port the remaining native Windows services.**
-  Port the remaining process and timing monitor calls for a Windows build.
-  Qualify blocking file I/O, EOF and error returns for unsupported descriptor
-  flag and terminal requests on Windows. Distinguish budget, breakpoint and
-  quota stops from guest exit codes and enforce file quotas during execution.
+  Link and run the Windows UCRT64 interpreter. Run the EM22 and EM44
+  monitor fixture and qualify binary files, EOF, descriptor errors and
+  terminal refusals on Windows. Distinguish budget, breakpoint and quota
+  stops from guest exit codes and enforce file quotas during execution.
   Verify binary stdin and EOF, cancellation and deadline cleanup with
   inherited pipes, and restart on an extracted Windows runner.
 
