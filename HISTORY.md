@@ -10,6 +10,15 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Scope automatic CI to routine checks
+
+At `d2da96412`, ordinary branch pushes retain compiler and Wasm checks
+on their existing source paths. Documentation changes skip C/C++ CI.
+The full target matrix and source-addressed Wasm packaging use explicit
+qualification or release triggers. New matrix events replace earlier ones
+for the same labelled PR. The release workflows retain their steps for
+tags, rehearsals and requested artifacts. [Routing and queue audit](doc/audit/2026-12-28/ci-queue.json)
+
 ## 2026-12-28 — Fixed-clock capability discovery (SC02)
 
 At `6ead1c0da`, the full EM adapters expose `probeClock(model)`. The Wasm

@@ -1,0 +1,36 @@
+{
+  "revision": "d2da96412898c8f6da16ccbae55e69febe75e3e7",
+  "baseline": "d923568ad23d9ba11e267e1929e97d63698db834",
+  "scope": "Static workflow routing checks and package policy unit tests. No hosted qualification was dispatched.",
+  "baselineRoutingChecks": "21/29 passed",
+  "updatedRoutingChecks": "29/29 passed",
+  "repaired": [
+    "main documentation push needs no compiler job",
+    "main source push skips Target matrix",
+    "main source push skips Compiler packages and versioned releases",
+    "main source push skips Brickwright ACK Wasm package",
+    "default documentation push needs no compiler job",
+    "default source push skips Target matrix",
+    "default source push skips Compiler packages and versioned releases",
+    "Superseding matrix work is grouped by pull request"
+  ],
+  "unchangedSteps": [
+    "ccpp.yml",
+    "target-matrix.yml",
+    "release.yml",
+    "brickwright-wasm-release.yml"
+  ],
+  "ackOpenPRs": 0,
+  "ackActiveWorkflowRuns": 0,
+  "crispwright": {
+    "olderRunId": 47858269722,
+    "supersedingSuccessfulMainRunId": 47993937880,
+    "surfacedStatus": "queued",
+    "cancelResponse": "Cannot cancel a workflow run that is completed",
+    "retainedActiveRuns": [
+      52239143451,
+      52235935619,
+      52235935591
+    ]
+  }
+}

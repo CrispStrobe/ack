@@ -3,6 +3,9 @@
 The fork builds downloadable compiler packages separately from publishing a
 versioned GitHub release. Ordinary pushes never create, move or force-push tags.
 The inherited rolling `dev` release workflow has been retired.
+Source pushes still produce compiler check artifacts. The full target
+matrix and the source-addressed Wasm package are opt-in qualification
+workflows and release dependencies.
 
 ## Build artifacts
 

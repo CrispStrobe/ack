@@ -47,6 +47,23 @@ Add a label to a pull request when you want deeper qualification before merging:
 | `ci:analyze` | Host static analysis (`-fanalyzer`) and compiler ASan/UBSan checks in `host-analysis.yml` |
 | `ci:aarch64` | Apple Silicon / AArch64 prototype checks in `w5-aarch64.yml` |
 
+## Main pushes and release qualification
+
+Source changes on `main` and `default` still get C/C++ Linux compiler
+checks. The Wasm workflow checks its source paths on `main`. README,
+plan, history and documentation edits skip the compiler workflow when
+they are the only changes.
+
+Use `ci:targets` or dispatch the target matrix for host and emulator
+coverage beyond the regular checks. A new qualifying event replaces an
+older matrix for the same PR. Manual and release runs have separate
+groups so they keep the requested revision and inputs.
+
+Dispatch the Brickwright Wasm package workflow to qualify or publish a
+specific revision. Source-addressed tags, version tags and release
+rehearsal branches retain their release workflows. See the [release
+instructions](RELEASING.md).
+
 ## Local Equivalents
 
 Run the same tiers locally via [`scripts/ack-test.py`](../scripts/ack-test.py)
