@@ -881,9 +881,14 @@ static bool optimize(const struct function *f)
 	frame_dropped = false;
 	if (drop_frame_pointer()) {
 		/* copies from and to R7 */
-		for (round = 0; round < 5; round++)
-			if (!(improve_values() | join_moves() | remove_dead()))
+		for (round = 0; round < 5; round++) {
+			bool step = improve_values();
+
+			step |= join_moves();
+			step |= remove_dead();
+			if (!step)
 				break;
+		}
 		clean_jumps();
 	}
 	use_negatives();
