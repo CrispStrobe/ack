@@ -13,10 +13,12 @@ async function rejects(pending, code) {
     throw new Error('Expected clock capability error ' + code);
 }
 
-// Linked exit(7) fixture used by the standalone packager.
-const artifact = Uint8Array.from(
-    'ad0e0100000003000200020000000000040002000100000000000800000000000701fe590301000000030000000000'
-        .match(/../g), byte => parseInt(byte, 16));
+// Linked exit(7) images from exit_image() in scripts/package-native-em-runner.py.
+const exitImages = {
+    em22: 'ad0e0100000003000200020000000000040002000100000000000800000000000701fe590301000000030000000000',
+    em44: 'ad0e01000000030004000400000000000400000002000000010000000000000000000000080000000000000000000000' +
+        '0701fe5903010000000000010000000000000000000000'
+};
 
 export async function qualifyClockCapabilities(runner, supported) {
     let starts = 0;
@@ -31,15 +33,21 @@ export async function qualifyClockCapabilities(runner, supported) {
         check(starts === 0, 'A capability probe started a guest');
         await rejects(runner.probeClock('em24'), 'INVALID_REQUEST');
         await rejects(runner.probeClock('em22', {signal: AbortSignal.abort()}), 'ABORTED');
-        const request = {artifact, clockMs: 2147483647999};
-        if (supported) {
-            check((await runner.run(request, options)).exitCode === 7, 'Fixed-clock guest changed exit status');
-            check(starts === 1, 'Expected one fixed-clock guest start');
-        } else {
-            await rejects(runner.run(request, options), 'UNSUPPORTED_OPTION');
-            check(starts === 0, 'Unsupported clock request started a guest');
+        for (const [model, hex] of Object.entries(exitImages)) {
+            const artifact = Uint8Array.from(hex.match(/../g), byte => parseInt(byte, 16));
+            const previousStarts = starts;
+            const request = {artifact, clockMs: 2147483647999};
+            if (supported) {
+                const result = await runner.run(request, options);
+                check(result.model === model && result.exitCode === 7, model + ' fixed-clock guest result changed');
+                check(starts === previousStarts + 1, 'Expected one ' + model + ' fixed-clock guest start');
+            } else {
+                await rejects(runner.run(request, options), 'UNSUPPORTED_OPTION');
+                check(starts === previousStarts, 'Unsupported clock request started an ' + model + ' guest');
+            }
+            const recovered = await runner.run({artifact});
+            check(recovered.model === model && recovered.exitCode === 7, model + ' plain run failed after the clock check');
         }
-        check((await runner.run({artifact})).exitCode === 7, 'Plain run failed after the clock check');
     } finally {
         runner.dispose();
     }

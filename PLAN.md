@@ -112,13 +112,15 @@ controls and receipts. Claim one target or profile at a time.
 
 - [ ] **SC02-session — Publish one versioned native/Wasm contract.**
   Run the [clock probe](tests/external-em/clock-capabilities.mjs) against
-  a current Linux build and the
-  two [verified historical SDK interpreters](doc/audit/2026-12-28/native-clock-baselines.json).
+  a current Linux build and the two
+  [verified historical SDK interpreters](doc/audit/2026-12-28/native-clock-baselines.json).
   Run the [prebuilt-package check](tests/wasm/clock-capabilities-browser.mjs)
   in Chromium with a clock-capable SDK and a pre-clock interpreter fixture.
 - [ ] **SC02-Windows — Port the remaining native Windows services.**
-  Implement the selected full-runner file/process/deadline adapter and run
-  the same quota, EOF and termination fixtures on Windows.
+  Distinguish budget, breakpoint and quota stops from guest exit codes on
+  Windows. Enforce file quotas during execution. Verify binary stdin and
+  EOF, cancellation and deadline cleanup with inherited pipes, and restart
+  using the same fixtures on an extracted Windows runner.
 
 ## P1 — Qualification, catalogs and consumers
 

@@ -255,8 +255,8 @@ replacing its interpreter. The adapter checks each explicit clock request
 before starting that guest.
 
 Test an interpreter from an extracted native SDK by setting `EM_INT` to
-its executable path. The probe checks EM22 and EM44 and runs a linked
-control image without invoking the compiler.
+its executable path. The probe checks clock discovery and runs one linked
+control image for each of EM22 and EM44 without invoking the compiler.
 
 ```sh
 node tests/external-em/clock-capabilities.mjs --native "$EM_INT" supported
@@ -268,9 +268,8 @@ startup and a subsequent run with host time succeeds.
 
 For a browser check, point `ACK_WASM_DIR` at a verified, extracted SDK
 with the current adapter and worker. Use an installed Chromium and make the
-Playwright module available to Node. The test runs a small linked image
-and checks clock discovery, startup refusal and recovery without invoking
-the compiler.
+Playwright module available to Node. The test checks clock discovery,
+startup refusal and recovery with the same two linked images.
 
 ```sh
 node tests/wasm/clock-capabilities-browser.mjs "$ACK_WASM_DIR" supported
