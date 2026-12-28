@@ -427,6 +427,17 @@ The Wasm packager accepts a full or compatible external-EM SDK ZIP and checks it
 inventory. Pass the expected SDK digest with `--package-sha256` when pinning
 an upstream build.
 
+On Linux x86-64, build both parent SDKs from one checkout with the pinned
+Emscripten toolchain. The Wasm build also stages the native tools.
+
+```sh
+python3 scripts/build-wasm.py --targets em22 em44 --jobs 2
+python3 scripts/package-release.py --host linux-x86_64 --linux-release-baseline \
+    --staging .obj/wasm/native/staging --output .obj/runner-sdk
+SDK_TAR=".obj/runner-sdk/ack-$(git rev-parse HEAD)-linux-x86_64.tar.gz"
+SDK_ZIP=.obj/wasm/ack-wasm.zip
+```
+
 ```sh
 NATIVE_RUNNER_TAR=$(python3 scripts/package-native-em-runner.py --sdk "$SDK_TAR" --output dist/native)
 python3 scripts/package-wasm-em-runner.py --package "$SDK_ZIP" --output dist/ack-em-runner-wasm.zip

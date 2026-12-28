@@ -10,6 +10,17 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Matched standalone runner packages (SC02)
+
+The Colab CPU build packaged a Linux x86-64 runner and a standalone Wasm
+runner from `dcb0fde6c`. The extracted archives passed the paired profile
+test with Linux file limits enabled. Fixed-clock checks passed for EM22
+and EM44 in native Node and Chromium 151. The Wasm packager reproduced
+the archive and passed nine refusal cases. The retrieved archives matched
+their manifests and checksums, and the retrieved Wasm archive passed
+the clock check again in Node on Apple Silicon.
+[Verification record](doc/audit/2026-12-28/standalone-runner-pair.json)
+
 ## 2026-12-28 — Source revision checks for downloaded runner pairs (SC02)
 
 At `95cb8823c`, the paired runner test accepts a full expected Git

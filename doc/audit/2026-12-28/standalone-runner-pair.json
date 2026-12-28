@@ -1,0 +1,143 @@
+{
+  "revision": "dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+  "sourceTree": "4736dd50cdbd06f7c7f0b45b70214150c1516a71",
+  "host": "linux-x86_64",
+  "build": {
+    "wasmTargets": [
+      "em22",
+      "em44"
+    ],
+    "worker": "Colab CPU",
+    "parallelJobs": 2,
+    "releasedWorker": true,
+    "toolchain": {
+      "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+      "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "emscriptenVersion": "4.0.23",
+      "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+    },
+    "highestSdkGlibcSymbol": "GLIBC_2.34"
+  },
+  "parentManifestSha256": {
+    "native": "e2dc5db02da3a6ed0349d109c7c54b8946aa493df61d36548b410495b1189451",
+    "wasm": "71639c458c10256e05e0b889919086063f43be153bcc88589063542854b17f12"
+  },
+  "assets": {
+    "sha256SumsSha256": "fe7ccd5730a740293e6444f93a3a4ee14e177f556681f14f3de1ee5cbfd8b8b7",
+    "listedSha256": {
+      "ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0-linux-x86_64.manifest.json": "3d457dd5f1dd31a5d9487ebd484b3c6219f51d5dd8ff930fe71fa59a159b2712",
+      "ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0-linux-x86_64.sha256": "e62d7e2e4c74f7c17468c19d2b9935b7b17299d0d45922cbe42f854af80b41d7",
+      "ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0-linux-x86_64.tar.gz": "ed610971c4104c82f35b215bd44babfbab3e1782e2a3461fa84840c922921ea4",
+      "ack-em-runner-wasm.manifest.json": "d8014952a8e7e67bac553707b582d741464bd9e7f6b1c135c8f0914018ad7a96",
+      "ack-em-runner-wasm.zip": "193d9cfd867bbb1ca37da62e902b457b4c38de97b02e59433ceae4af35018b6d"
+    },
+    "wasmManifestSha256": "d8014952a8e7e67bac553707b582d741464bd9e7f6b1c135c8f0914018ad7a96",
+    "nativeInterpreterSha256": "2ffe36ed435d8c757e1121bdcd548abf15aaa1d1695e35fc8ee78aea07c1f603"
+  },
+  "qualification": {
+    "linuxProfile": {
+      "host": "linux-x64",
+      "node": "v22.16.0",
+      "fileLimits": true,
+      "native": {
+        "manifestSha256": "0b0dbf6e0c3d6c10b1967d6bb6b7a8b52eeab78cce4cf822c500fdb3f953de35",
+        "interpreterSha256": "2ffe36ed435d8c757e1121bdcd548abf15aaa1d1695e35fc8ee78aea07c1f603",
+        "models": {
+          "em22": {
+            "imageSha256": "c85536a835e7763fab9d8bab782cd85bba699e4b5be06ce510a34e2e8a003dd4",
+            "exitCode": 7,
+            "budgetPC": 1
+          },
+          "em44": {
+            "imageSha256": "1167fd0022cd1950e9f569efdd02342b964487747c4aa1c54b5965510af0c390",
+            "exitCode": 7,
+            "budgetPC": 1
+          }
+        },
+        "refused": [
+          "changedManifest",
+          "runtimeVersion",
+          "apiVersion",
+          "profileVersion",
+          "imageVersion",
+          "models",
+          "entrypoint",
+          "core",
+          "instructionBudgetOption",
+          "host",
+          "changedInterpreter",
+          "linkedInterpreter"
+        ],
+        "clockProbeRefused": [
+          "changedManifest",
+          "profileVersion"
+        ],
+        "recovered": true
+      },
+      "wasm": {
+        "manifestSha256": "d8014952a8e7e67bac553707b582d741464bd9e7f6b1c135c8f0914018ad7a96",
+        "interpreterSha256": "9ced80bc3984f44edeb886bbc6dd1240873ec3cb993ad2c749d7afd2ad39e4ff",
+        "models": {
+          "em22": {
+            "imageSha256": "c85536a835e7763fab9d8bab782cd85bba699e4b5be06ce510a34e2e8a003dd4",
+            "exitCode": 7,
+            "budgetPC": 1
+          },
+          "em44": {
+            "imageSha256": "1167fd0022cd1950e9f569efdd02342b964487747c4aa1c54b5965510af0c390",
+            "exitCode": 7,
+            "budgetPC": 1
+          }
+        },
+        "refused": [
+          "changedManifest",
+          "runtimeVersion",
+          "apiVersion",
+          "profileVersion",
+          "imageVersion",
+          "models",
+          "changedInterpreter"
+        ],
+        "clockProbeRefused": [
+          "changedManifest",
+          "profileVersion"
+        ],
+        "recovered": true
+      }
+    },
+    "nativeClock": {
+      "executableSha256": "2ffe36ed435d8c757e1121bdcd548abf15aaa1d1695e35fc8ee78aea07c1f603",
+      "em22": true,
+      "em44": true,
+      "recovered": true
+    },
+    "chromiumClock": {
+      "version": "151.0.7922.34",
+      "manifestSha256": "d8014952a8e7e67bac553707b582d741464bd9e7f6b1c135c8f0914018ad7a96",
+      "result": {
+        "em22": true,
+        "em44": true,
+        "recovered": true
+      }
+    },
+    "wasmArchiveControls": "repeatable archive and nine refusal cases passed",
+    "wasmClockFromDownloadedBuildArtifact": {
+      "host": "darwin-arm64",
+      "node": "v26.4.0",
+      "observed": {
+        "manifestSha256": "d8014952a8e7e67bac553707b582d741464bd9e7f6b1c135c8f0914018ad7a96",
+        "em22": true,
+        "em44": true,
+        "recovered": true
+      }
+    }
+  },
+  "releaseStatus": "qualified build artifacts",
+  "receiptSha256": {
+    "chromium-clock.json": "bc5e2faf5fa05c4dbd92fd92b5839021e251cb5909f167a000c7328fcc4ae39b",
+    "native-clock.json": "87b8894d928a0bde7c51ec06166e5781c63d2929bbcd19830fcf3778873f1b08",
+    "profile-qualification.json": "a27f4249bc457def6502a1d219849ba5e494c4dc83c112ce9ace70153d641c6b",
+    "runner-build.json": "43d634d5e954d4d2a1d260eb736789f22a5e7e4d80d9234df707a5287b522994"
+  },
+  "workerLogSha256": "de788dda78f9e9e0152a578bc1f7d2471260c22e5e8e6f18aacadaaa0811e8ec"
+}
