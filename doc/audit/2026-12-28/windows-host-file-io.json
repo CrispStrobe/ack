@@ -1,0 +1,52 @@
+{
+  "revision": "d6d4c392a743f708bd0e41ff66e4a181800c234b",
+  "sourceTree": "d66ea4ee3917b60caea9cbcb182bc14c9f5df056",
+  "host": "darwin-arm64",
+  "windowsCrossCompilation": {
+    "target": "x86_64-w64-windows-gnu",
+    "compiler": "Homebrew clang 23.1.6",
+    "flags": [
+      "-std=c99",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "msys2Ucrt64Version": "14.0.0.r777.g38da246f8-2",
+    "msys2Packages": {
+      "headers": "b4e4ac07e2985c7e9e8c2a2f012ab01bc868f2e7bf8e981d9fe24fffd2283468",
+      "crt": "70e07cad0db01e5f2d8a84a8c30df1704a7e9e470af3eb887d08cdb6648ef8a5"
+    },
+    "baseline": {
+      "revision": "b5b7ea45c1f72163bfae0966f11e1702d9ec616a",
+      "mockHeaders": "POSIX unistd.h and termios.h deliberately unavailable",
+      "msys2Headers": "POSIX header dependencies blocked compilation with the checked headers"
+    },
+    "candidate": "Both adapters compiled to AMD64 COFF. The UCRT import archive contains the thread-local handler used by hostio.obj.",
+    "objectSha256": {
+      "hostio.obj": "0e771b9e35c4b8ddcbaaf418f16cae9ecca9be637ca693f4b4d0496f77a88bb8",
+      "terminal.obj": "749a36f93fc9e5241e8e4ec63228ec94f982b3e637c5348d31179aa227d52bc2"
+    }
+  },
+  "mockedWindowsCrt": [
+    "binary create, truncate, exclusive create and append flag mapping",
+    "Windows read and write permission bits",
+    "EEXIST propagation and rejection of unsupported modes",
+    "NUL, CRLF and Ctrl-Z byte preservation, EOF and negative length rejection",
+    "EBADF with scoped CRT error handler and caller handler restored",
+    "EINVAL for descriptor flag operations, ENOTTY for recognized terminal requests"
+  ],
+  "posixMacos": "Open, append, descriptor flag changes, nonblocking pipe EAGAIN and EOF passed.",
+  "emscriptenGlueShims": "Descriptor flag translation, synthetic PIPEFS EOF and terminal refusals passed.",
+  "windowsExecution": "Pending. Colab declined CPU allocation.",
+  "sourceSha256": {
+    "modules/src/em_hostio/hostio.c": "f0d65e0d2a91e68abe9908727791f45ee49b3f4da882215e1b60a708e8e06060",
+    "modules/src/em_hostio/em_hostio.h": "da1a6dc81789d8dc42536d4f1f3dad96c00d868ea6e4bfc770444169ce420705",
+    "util/int/m_hostio.c": "061ce43ad6763eb27d17eee5c10f9ea70241057828dac1bc855359ea877d5133"
+  },
+  "logSha256": {
+    "windows.log": "82ef02cfb52ace0d0cccfea053ce1232250bcc76beab5e678def7e9403014e32",
+    "posix.log": "095c3120338f682a9bfd97d98ee9976a2e4e7eca45e3c841de90104590e69d04",
+    "wasm.log": "aad83b651e17961798aef1cc570d525db890129abc332b805816dccc88cf12e5",
+    "colab.log": "38060976adadfa75dd49db6781d2d1fffff66d972a5090702fd21e509a98b17a"
+  }
+}

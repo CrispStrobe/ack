@@ -10,6 +10,16 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Windows EM monitor file I/O (SC02)
+
+At `d6d4c392a`, the Windows monitor opens files in binary mode and
+reports CRT file errors through the EM ABI. Unsupported descriptor flags
+return `EINVAL` and recognized terminal requests return `ENOTTY`.
+The two adapters cross-compiled for Windows x64 against MSYS2 UCRT
+headers. The Windows CRT shim, macOS file and pipe controls, and
+Emscripten C shims passed. Native Windows execution remains open.
+[Verification record](doc/audit/2026-12-28/windows-host-file-io.json)
+
 ## 2026-12-28 — Binary I/O startup for the Windows EM host (SC02)
 
 At `4d3dc8462`, the Windows interpreter launcher selects binary CRT mode
