@@ -207,7 +207,7 @@ static void init_code(code_p code, offset tmp)
 			 * So just change the lar or sar into a aar ...
 			 */
 			l->l_instr = (byte)op_aar;
-			/* ... and fall through !! */
+			/* fall through */
 		case op_aar:
 			/* append code to store a pointer in temp. local */
 			l->l_next = move_pointer(tmp, STORE);

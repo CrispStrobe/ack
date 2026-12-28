@@ -119,8 +119,11 @@ extern short alloc_id; /* last al_id used for current procedure */
 #define B_END b_extend->bx_ra.bx_end
 
 #define DLINK(l1, l2)                                                                              \
-	l1->l_next = l2;                                                                               \
-	l2->l_prev = l1
+	do                                                                                             \
+	{                                                                                              \
+		(l1)->l_next = (l2);                                                                       \
+		(l2)->l_prev = (l1);                                                                       \
+	} while (0)
 
 struct item_descr
 {

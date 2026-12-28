@@ -55,8 +55,6 @@ void go(
 	bblock_p g;
 	line_p l;
 	short kind;
-	int i;
-	char* p;
 	bool time_opt = true;
 	char* machfile = NULL;
 

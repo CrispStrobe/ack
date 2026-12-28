@@ -39,8 +39,11 @@ static int Sbo; /* #optimizations found */
 static cset data_labels; /* labels of curproc that occur in data */
 
 #define DLINK(l1, l2)                                                                              \
-	l1->l_next = l2;                                                                               \
-	l2->l_prev = l1
+	do                                                                                             \
+	{                                                                                              \
+		(l1)->l_next = (l2);                                                                       \
+		(l2)->l_prev = (l1);                                                                       \
+	} while (0)
 
 /* This module performs some very simple branch optimizations.
  *
@@ -119,7 +122,7 @@ static void bo_optloop(proc_p p, bblock_p b, bblock_p x, line_p bra, line_p bcc)
 	if (l == (line_p)0 || INSTR(l) != op_lab)
 	{
 		l = newline(OPINSTRLAB);
-		l->l_instr = op_lab;
+		l->l_instr = (byte)op_lab;
 		INSTRLAB(l) = freshlabel();
 		if (n->b_start != (line_p)0)
 		{

@@ -33,39 +33,42 @@ void convert(FILE* mnemfile, FILE* classfile)
 {
 	char mnem1[10], mnem2[10], def[10];
 	int src, res, opc;
-	bool newcl;
+	bool newcl, have_class = false;
 
 	newcl = true;
 	printf("struct class classtab[] = {\n");
-	printf("\tNOCLASS,\tNOCLASS,\n");
+	printf("\t{ NOCLASS,\tNOCLASS },\n");
 	/* EM mnemonics start at 1, arrays in C at 0 */
 	for (;;)
 	{
-		fscanf(mnemfile, "%9s%9s%d", def, mnem1, &opc);
+		if (fscanf(mnemfile, "%9s%9s%d", def, mnem1, &opc) != 3)
+		{
+			if (feof(mnemfile))
+				break;
+			error("bad mnemonic file entry");
+		}
 		/* read a line like "#define op_aar 1" */
-		if (feof(mnemfile))
-			break;
 		if (strcmp(def, "#define") != 0)
 		{
 			error("bad mnemonic file, #define expected");
 		}
 		if (newcl)
 		{
-			fscanf(classfile, "%9s%d%d", mnem2, &src, &res);
 			/* read a line like "op_loc 8 1" */
+			have_class = fscanf(classfile, "%9s%d%d", mnem2, &src, &res) == 3;
 		}
-		if (feof(classfile) || strcmp(mnem1, mnem2) != 0)
+		if (!have_class || strcmp(mnem1, mnem2) != 0)
 		{
 			/* there is no line for this mnemonic, so
 			 * it has no class.
 			 */
-			printf("\tNOCLASS,\tNOCLASS,\n");
+			printf("\t{ NOCLASS,\tNOCLASS },\n");
 			newcl = false;
 		}
 		else
 		{
-			printf("\tCLASS%d,\t\tCLASS%d,\n", src, res);
-			/* print a line like "CLASS8, CLASS1," */
+			printf("\t{ CLASS%d,\tCLASS%d },\n", src, res);
+			/* print a line like "{ CLASS8, CLASS1 }," */
 			newcl = true;
 		}
 	}

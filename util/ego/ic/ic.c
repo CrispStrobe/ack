@@ -155,7 +155,7 @@ static void add_end(void)
 
 	lastline->l_next = newline(OPNO);
 	lastline = lastline->l_next;
-	lastline->l_instr = ps_end;
+	lastline->l_instr = (byte)ps_end;
 }
 
 static void process_lines(FILE* fout)
@@ -281,7 +281,7 @@ static int readline(short* instr_out, line_p* lnp_out)
 			/* global variable, used by inpseudo */
 			lnp = newline(OPSHORT);
 			SHORT(lnp) = (short)db->d_id;
-			lnp->l_instr = ps_sym;
+			lnp->l_instr = (byte)ps_sym;
 			*lnp_out = lnp;
 			if (firstline == (line_p)0)
 			{
@@ -295,8 +295,8 @@ static int readline(short* instr_out, line_p* lnp_out)
 			/* instruction label defining occurrence */
 			labelcount++;
 			lnp = newline(OPINSTRLAB);
-			lnp->l_instr = op_lab;
-			INSTRLAB(lnp) = instr_lab(tabval);
+			lnp->l_instr = (byte)op_lab;
+			INSTRLAB(lnp) = instr_lab((unsigned short)tabval);
 			*lnp_out = lnp;
 			return NORMAL;
 		case PSEU:
@@ -428,7 +428,7 @@ static char* hol_label(void)
 	db = block_of_lab(string);
 	lnp = newline(OPSHORT);
 	SHORT(lnp) = (short)db->d_id;
-	lnp->l_instr = ps_sym;
+	lnp->l_instr = (byte)ps_sym;
 	if (firstline == (line_p)0)
 	{
 		firstline = lnp;

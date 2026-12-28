@@ -95,7 +95,7 @@ static lab_id label(bblock_p b)
 	}
 	/* The block has no label yet. */
 	l = newline(OPINSTRLAB);
-	l->l_instr = op_lab;
+	l->l_instr = (byte)op_lab;
 	INSTRLAB(l) = freshlabel();
 	if (b->b_start)
 	{

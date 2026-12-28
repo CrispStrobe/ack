@@ -143,7 +143,7 @@ int table3(int n)
 			make_string(readbyte());
 			return (DLBX);
 		case sp_dlb2:
-			make_string(readshort());
+			make_string((unsigned short)readshort());
 			return (DLBX);
 		case sp_dnam:
 			inident();

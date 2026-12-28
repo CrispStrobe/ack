@@ -34,7 +34,7 @@ extern sym_p symhash[];
 extern prc_p prochash[];
 extern num_p numhash[];
 
-lab_id instr_lab(short number); /*
+lab_id instr_lab(unsigned short number); /*
                                  * Maps EM labels to sequential
                                  * integers.
                                  */

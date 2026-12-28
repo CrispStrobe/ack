@@ -38,7 +38,7 @@ char* lastname;
 
 /* instr_lab */
 
-lab_id instr_lab(short number)
+lab_id instr_lab(unsigned short number)
 {
 	num_p *npp, np;
 

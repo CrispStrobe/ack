@@ -41,8 +41,9 @@ static const struct
 	bool needsdescr;
 
 } phase_data[] = {
-	{},       { "ic" }, { "cf" }, { "il" }, { "cs", true }, { "sr" }, { "ud", true },
-	{ "lv" }, { "ra" }, { "sp" }, { "bo" }, { "cj" },       { "ca" },
+	{ NULL, false },  { "ic", false }, { "cf", false }, { "il", false }, { "cs", true },
+	{ "sr", false },  { "ud", true },  { "lv", false }, { "ra", false }, { "sp", false },
+	{ "bo", false },  { "cj", false }, { "ca", false },
 };
 
 #define MAXUPHASES 64 /* max # of phases to be run */
@@ -135,15 +136,6 @@ static void add_file(char* s)
 	phargs[nfiles++] = s;
 }
 
-static void add_uphase(int p)
-{
-	/*	Add an optimizer phase to the list of phases to run */
-
-	if (nuphases >= MAXUPHASES)
-		fatal("too many phases");
-	uphases[nuphases++] = p;
-}
-
 static void catch (int signum)
 {
 	/*	Catch interrupts and exit gracefully */
@@ -213,11 +205,10 @@ static void run_phase(int phase)
 	/*	Run one phase of the global optimizer; special cases are
 	IC and CA.
   */
-	static int flags_added;
 	int argc;
 	int i;
 	char buf[256];
-	int pid, status;
+	int status;
 
 	/* Skip this phase if it requires a descr file and one hasn't been
 	 * provided. */
@@ -313,7 +304,6 @@ static void run_phase(int phase)
 
 int main(int argc, char* argv[])
 {
-	int opt;
 	int i;
 
 	if (signal(SIGINT, catch) == SIG_IGN)

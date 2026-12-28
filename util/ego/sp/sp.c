@@ -72,7 +72,7 @@ static void stack_pollution(bblock_p b)
 	 */
 
 	line_p l;
-	line_p asp, next = b->b_start;
+	line_p asp = (line_p)0, next = b->b_start;
 	bool asp_seen = false;
 	int stack_diff, pop, push;
 	bool ok;

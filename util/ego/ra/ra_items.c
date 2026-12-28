@@ -166,7 +166,7 @@ static bool lt_item(item_p a, item_p b)
  * considered to be a usage of its address.
  */
 
-static item_p items[NRITEMTYPES]; /* items[i] points to the list of type i */
+/* items is passed explicitly to clean_tab(), item_of(), add_item(), and add_usage(). */
 
 static short reg_type(item_p item)
 {

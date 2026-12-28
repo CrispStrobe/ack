@@ -1,6 +1,7 @@
 from build.ab import export, simplerule, filenamesof, targetof, filenameof, G
 from build.c import cprogram
 from build.pkg import package
+from mach.strict import strict
 from glob import glob
 from fnmatch import filter
 
@@ -30,7 +31,7 @@ def build_ego_helper(name, srcs=[], deps=[]):
             "util/ego/share",
         ]
         + deps,
-        cflags=["-DDEBUG", "-DVERBOSE", "-DNOTCOMPACT"],
+        cflags=["-DDEBUG", "-DVERBOSE", "-DNOTCOMPACT"] + strict("-Wno-unused-parameter"),
     )
     exports[f"$(PLATDEP)/ego/{name}$(EXT)"] = f".+{name}"
 
@@ -91,6 +92,7 @@ cprogram(
         "modules/h",
         "h",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 export(

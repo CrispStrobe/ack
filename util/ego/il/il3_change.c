@@ -181,7 +181,7 @@ line_p make_label(line_p l, proc_p p)
 		return l->l_next;
 	}
 	lab = newline(OPINSTRLAB);
-	lab->l_instr = op_lab;
+	lab->l_instr = (byte)op_lab;
 	p->p_nrlabels++;
 	INSTRLAB(lab) = p->p_nrlabels;
 	appnd_line(lab, l);

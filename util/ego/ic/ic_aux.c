@@ -282,6 +282,7 @@ line_p arglist(int n)
 				error("unknown byte in arglist");
 			case CSTX1:
 				tabval2 = (offset)tabval;
+				/* fall through */
 			case CSTX2:
 				*app = ap = newarg(ARGOFF);
 				ap->a_a.a_offset = tabval2;
@@ -289,7 +290,7 @@ line_p arglist(int n)
 				break;
 			case ILBX:
 				*app = ap = newarg(ARGINSTRLAB);
-				ap->a_a.a_instrlab = instr_lab((short)tabval);
+				ap->a_a.a_instrlab = instr_lab((unsigned short)tabval);
 				app = &ap->a_next;
 				break;
 			case DLBX:
@@ -305,6 +306,7 @@ line_p arglist(int n)
 				break;
 			case VALX1:
 				tabval2 = (offset)tabval;
+				/* fall through */
 			case VALX2:
 				*app = ap = newarg(ARGOBJECT);
 				ap->a_a.a_obj = object(string, tabval2, (offset)0);

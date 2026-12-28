@@ -26,19 +26,19 @@ static struct inf_entity
 	byte inf_used; /* Kind of entity used by key.	*/
 	byte inf_size; /* Indication of the size.	*/
 } inf_table[] = {
-	op_adp, ENAOFFSETTED, PS,   op_dee, ENEXTERNAL,  WS1,     op_del, ENLOCAL,     WS1,
-	op_ine, ENEXTERNAL,   WS1,  op_inl, ENLOCAL,     WS1,     op_lae, ENAEXTERNAL, PS,
-	op_lal, ENALOCAL,     PS,   op_lar, ENARRELEM,   ARDESC3, op_ldc, ENCONST,     WS2,
-	op_lde, ENEXTERNAL,   WS2,  op_ldf, ENOFFSETTED, WS2,     op_ldl, ENLOCAL,     WS2,
-	op_lil, ENINDIR,      WS1,  op_lim, ENIGNMASK,   WS1,     op_loc, ENCONST,     WS1,
-	op_loe, ENEXTERNAL,   WS1,  op_lof, ENOFFSETTED, WS1,     op_loi, ENINDIR,     ARGW,
-	op_lol, ENLOCAL,      WS1,  op_lpi, ENPROC,      PS,      op_lxa, ENAARGBASE,  PS,
-	op_lxl, ENALOCBASE,   PS,   op_sar, ENARRELEM,   ARDESC3, op_sde, ENEXTERNAL,  WS2,
-	op_sdf, ENOFFSETTED,  WS2,  op_sdl, ENLOCAL,     WS2,     op_sil, ENINDIR,     WS1,
-	op_sim, ENIGNMASK,    WS1,  op_ste, ENEXTERNAL,  WS1,     op_stf, ENOFFSETTED, WS1,
-	op_sti, ENINDIR,      ARGW, op_stl, ENLOCAL,     WS1,     op_zer, ENCONST,     ARGW,
-	op_zre, ENEXTERNAL,   WS1,  op_zrf, ENFZER,      ARGW,    op_zrl, ENLOCAL,     WS1,
-	op_nop /* Delimitor. */
+	{ op_adp, ENAOFFSETTED, PS },   { op_dee, ENEXTERNAL, WS1 },    { op_del, ENLOCAL, WS1 },
+	{ op_ine, ENEXTERNAL, WS1 },    { op_inl, ENLOCAL, WS1 },       { op_lae, ENAEXTERNAL, PS },
+	{ op_lal, ENALOCAL, PS },       { op_lar, ENARRELEM, ARDESC3 }, { op_ldc, ENCONST, WS2 },
+	{ op_lde, ENEXTERNAL, WS2 },    { op_ldf, ENOFFSETTED, WS2 },   { op_ldl, ENLOCAL, WS2 },
+	{ op_lil, ENINDIR, WS1 },       { op_lim, ENIGNMASK, WS1 },     { op_loc, ENCONST, WS1 },
+	{ op_loe, ENEXTERNAL, WS1 },    { op_lof, ENOFFSETTED, WS1 },   { op_loi, ENINDIR, ARGW },
+	{ op_lol, ENLOCAL, WS1 },       { op_lpi, ENPROC, PS },         { op_lxa, ENAARGBASE, PS },
+	{ op_lxl, ENALOCBASE, PS },     { op_sar, ENARRELEM, ARDESC3 }, { op_sde, ENEXTERNAL, WS2 },
+	{ op_sdf, ENOFFSETTED, WS2 },   { op_sdl, ENLOCAL, WS2 },       { op_sil, ENINDIR, WS1 },
+	{ op_sim, ENIGNMASK, WS1 },     { op_ste, ENEXTERNAL, WS1 },    { op_stf, ENOFFSETTED, WS1 },
+	{ op_sti, ENINDIR, ARGW },      { op_stl, ENLOCAL, WS1 },       { op_zer, ENCONST, ARGW },
+	{ op_zre, ENEXTERNAL, WS1 },    { op_zrf, ENFZER, ARGW },       { op_zrl, ENLOCAL, WS1 },
+	{ op_nop, 0, 0 } /* Delimitor. */
 };
 
 #define INFKEY(ip) (ip->inf_instr & BMASK)
@@ -174,11 +174,13 @@ entity_p getentity(line_p lnp, line_p* l_out)
 			break;
 		case ENALOCAL:
 			en.en_static = true;
+			/* fall through */
 		case ENLOCAL:
 			en.en_loc = off_set(lnp);
 			break;
 		case ENAEXTERNAL:
 			en.en_static = true;
+			/* fall through */
 		case ENEXTERNAL:
 			en.en_ext = OBJ(lnp);
 			break;
@@ -193,6 +195,7 @@ entity_p getentity(line_p lnp, line_p* l_out)
 			break;
 		case ENAOFFSETTED:
 			en.en_static = true;
+			/* fall through */
 		case ENOFFSETTED:
 			Pop(&tk, (offset)ps);
 			*l_out = tk.tk_lfirst;

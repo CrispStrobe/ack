@@ -54,11 +54,12 @@
 
 static int Scj; /* number of optimizations found */
 
-static void showinstr(line_p lnp);
-
 #define DLINK(l1, l2)                                                                              \
-	l1->l_next = l2;                                                                               \
-	l2->l_prev = l1
+	do                                                                                             \
+	{                                                                                              \
+		(l1)->l_next = (l2);                                                                       \
+		(l2)->l_prev = (l1);                                                                       \
+	} while (0)
 
 static bool same_instr(line_p l1, line_p l2)
 {
@@ -214,7 +215,7 @@ static void jump_cross(line_p l1, line_p l2, bblock_p b1, bblock_p b2)
 	else
 	{
 		l = newline(OPINSTRLAB);
-		l->l_instr = op_lab;
+		l->l_instr = (byte)op_lab;
 		INSTRLAB(l) = freshlabel();
 		DLINK(l, l1);
 	}
@@ -357,6 +358,7 @@ int main(int argc, char* argv[])
 	exit(0);
 }
 
+#if 0
 /******
  * Debugging stuff
  */
@@ -398,3 +400,4 @@ static void showinstr(line_p lnp)
 	}
 	printf("\n");
 } /* showinstr */
+#endif

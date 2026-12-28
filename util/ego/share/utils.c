@@ -91,7 +91,7 @@ line_p reg_mes(offset tmp, short size, int typ, int score)
 	a = a->a_next;                                                                                 \
 	a->a_a.a_offset = val
 	l = newline(OPLIST);
-	l->l_instr = ps_mes;
+	l->l_instr = (byte)ps_mes;
 	a = ARG(l) = newarg(ARGOFF);
 	a->a_a.a_offset = ms_reg;
 	NEXTARG(a, tmp);

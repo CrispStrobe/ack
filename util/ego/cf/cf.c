@@ -531,7 +531,6 @@ int main(int argc, char* argv[])
 	char* pname_in = argv[1];
 	char* dname_in = argv[2];
 	char* lname_in = argv[3];
-	char* bname_in = argv[4];
 
 	/* The output file names */
 

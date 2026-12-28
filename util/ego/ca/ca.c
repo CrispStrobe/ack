@@ -94,7 +94,7 @@ static line_p get_ca_lines(FILE* lf, proc_p* p_out)
 	{
 		/* append register message without arguments to list */
 		l = newline(OPLIST);
-		l->l_instr = ps_mes;
+		l->l_instr = (byte)ps_mes;
 		a = ARG(l) = newarg(ARGOFF);
 		a->a_a.a_offset = ms_reg;
 		*mp = l;
@@ -219,7 +219,7 @@ int main(int argc, char* argv[])
 	 * pname_out and dname_out arguments contain the names of the
 	 * dump files created by IC.
 	 */
-	struct files* files = findfiles(argc, argv);
+	(void)findfiles(argc, argv);
 
 	FILE *f, *f2; /* The EM input and output. */
 	FILE *df, *pf; /* The dump files */
@@ -240,14 +240,11 @@ int main(int argc, char* argv[])
 	char* pname_in = argv[1];
 	char* dname_in = argv[2];
 	char* lname_in = argv[3];
-	char* bname_in = argv[4];
 
 	/* The output file names */
 
 	char* pname_out = argv[5];
 	char* dname_out = argv[6];
-	char* lname_out = argv[7];
-	char* bname_out = argv[8];
 
 	fproc = getptable(pname_in); /* proc table */
 	fdblock = getdtable(dname_in); /* data block table */

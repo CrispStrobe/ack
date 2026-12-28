@@ -1,8 +1,9 @@
 from build.ab import simplerule, filenamesof, targetof
 from build.c import hostcprogram, cprogram
+from mach.strict import strict
 from fnmatch import filter
 
-hostcprogram(name="makeitems", srcs=["./makeitems.c"])
+hostcprogram(name="makeitems", srcs=["./makeitems.c"], cflags=strict("-Wno-unused-parameter"))
 
 em_mnem = filter(filenamesof([targetof("modules/src/em_data")]), "*/em_mnem.h")[
     0
@@ -42,5 +43,5 @@ cprogram(
         "modules/src/em_data",
         "h",
     },
-    cflags=["-DVERBOSE", "-DNOTCOMPACT"],
+    cflags=["-DVERBOSE", "-DNOTCOMPACT"] + strict("-Wno-unused-parameter"),
 )

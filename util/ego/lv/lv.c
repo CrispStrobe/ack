@@ -295,7 +295,7 @@ static line_p make_mesg(short mesg, local_p loc)
 	line_p l = newline(OPLIST);
 	arg_p ap;
 
-	l->l_instr = ps_mes;
+	l->l_instr = (byte)ps_mes;
 	ap = ARG(l) = newarg(ARGOFF);
 	ap->a_a.a_offset = ms_ego;
 	ap = ap->a_next = newarg(ARGOFF);

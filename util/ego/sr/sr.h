@@ -51,8 +51,11 @@ struct code_info
 #define STORE 1
 
 #define DLINK(l1, l2)                                                                              \
-	l1->l_next = l2;                                                                               \
-	l2->l_prev = l1
+	do                                                                                             \
+	{                                                                                              \
+		(l1)->l_next = (l2);                                                                       \
+		(l2)->l_prev = (l1);                                                                       \
+	} while (0)
 
 #define same_local(l1, l2) (off_set(l1) == off_set(l2))
 
