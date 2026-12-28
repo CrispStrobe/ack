@@ -30,6 +30,9 @@ owns cross-project dependencies.
   failing seed using its `report.json` replay command. Check
   the reduced C for undefined behavior, commit a standalone fixture and
   expected output, then demonstrate failure before and success after the fix.
+  - Antigravity (`improve/post-534-audit`) promoted `linux68k` seed 1168
+    (`-O3`/`-O4` SIGSEGV from stale `b_idom` in `util/ego/bo/bo.c:bo_switch`)
+    to `tests/plat/bugs/switch-dominator-init,c,-O3,.c` and fixed it.
 
 ## Audit lanes
 
@@ -91,8 +94,9 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Antigravity (`improve/post-519-hardening`) to audit `util/ass`,
-    `mach/proto/as`, `util/ego` and `lang/{cem,m2,pc}` next.
+  - Antigravity (`improve/post-534-audit`) audited `util/ass` (strict warnings,
+    signed-shift UB, `flags()` missing `break`, unresolved `RELGLO` fallthrough);
+    `mach/proto/as`, `util/ego` and `lang/{cem,m2,pc}` remain next.
 
 ## P0 — Runtime and consumer gates
 
