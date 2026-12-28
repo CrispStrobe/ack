@@ -8,7 +8,7 @@
 #include "monstruct.h"
 #include "whatever.h"
 
-#ifndef __EMSCRIPTEN__
+#if !defined(__EMSCRIPTEN__) && !defined(_WIN32)
 #include <termios.h>
 
 /* sgtty's speed indices are an EM ABI, never host speed_t values. */
@@ -27,13 +27,11 @@ static int em_speed(speed_t speed)
 }
 #endif
 
-/* Native implementations translate the supported V7 sgtty fields to POSIX
- * termios. Unknown sgtty modes fail rather than being silently ignored.
- * Emscripten's default TTY.tcsets is a successful no-op; it is deliberately
- * not used to pretend that an in-browser terminal changed its mode. */
+/* POSIX hosts translate the supported V7 sgtty fields to termios.
+ * The Wasm and Windows adapters report ENOTTY for these requests. */
 int em_termios(int fd, int request, ptr address)
 {
-#ifndef __EMSCRIPTEN__
+#if !defined(__EMSCRIPTEN__) && !defined(_WIN32)
     struct termios tty;
     int ispeed, ospeed, flags;
     enum { EM_CBREAK = 2, EM_ECHO = 8, EM_CRMOD = 16, EM_RAW = 32,
@@ -43,7 +41,9 @@ int em_termios(int fd, int request, ptr address)
         errno = EINVAL;
         return -1;
     }
-#ifdef __EMSCRIPTEN__
+#if defined(__EMSCRIPTEN__) || defined(_WIN32)
+    (void)fd;
+    (void)address;
     errno = ENOTTY;
     return -1;
 #else

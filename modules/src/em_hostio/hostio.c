@@ -1,9 +1,44 @@
 /* Translate host services to the EM ABI, including hosts with non-V7 errno. */
 #include <errno.h>
 #include <fcntl.h>
+#ifdef _WIN32
+#include <io.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <sys/stat.h>
+#define HOST_OPEN_FLAG(name) _O_##name
+#else
 #include <unistd.h>
+#define HOST_OPEN_FLAG(name) O_##name
+#endif
 #include "em_mon.h"
 #include "em_hostio.h"
+
+#ifdef _WIN32
+#ifdef __MINGW32__
+/* MinGW-w64's UCRT import library provides this function, which its headers omit. */
+__declspec(dllimport) _invalid_parameter_handler __cdecl
+_set_thread_local_invalid_parameter_handler(_invalid_parameter_handler handler);
+#endif
+
+/* Let the CRT return errno for an invalid guest file operation. */
+static void crt_file_error(const wchar_t *expression, const wchar_t *function,
+                           const wchar_t *file, unsigned int line, uintptr_t reserved)
+{
+    (void)expression;
+    (void)function;
+    (void)file;
+    (void)line;
+    (void)reserved;
+}
+
+static void restore_crt_handler(_invalid_parameter_handler previous)
+{
+    int saved_errno = errno;
+    _set_thread_local_invalid_parameter_handler(previous);
+    errno = saved_errno;
+}
+#endif
 
 int em_errno(int error)
 {
@@ -63,16 +98,29 @@ int em_open(const char *path, int flags, int mode)
         return -1;
     }
     switch (flags & EM_O_ACCMODE) {
-        case 0: host = O_RDONLY; break;
-        case 1: host = O_WRONLY; break;
-        default: host = O_RDWR; break;
+        case 0: host = HOST_OPEN_FLAG(RDONLY); break;
+        case 1: host = HOST_OPEN_FLAG(WRONLY); break;
+        default: host = HOST_OPEN_FLAG(RDWR); break;
     }
-    if (flags & EM_O_CREAT) host |= O_CREAT;
-    if (flags & EM_O_EXCL) host |= O_EXCL;
-    if (flags & EM_O_TRUNC) host |= O_TRUNC;
-    if (flags & EM_O_APPEND) host |= O_APPEND;
+    if (flags & EM_O_CREAT) host |= HOST_OPEN_FLAG(CREAT);
+    if (flags & EM_O_EXCL) host |= HOST_OPEN_FLAG(EXCL);
+    if (flags & EM_O_TRUNC) host |= HOST_OPEN_FLAG(TRUNC);
+    if (flags & EM_O_APPEND) host |= HOST_OPEN_FLAG(APPEND);
+#ifdef _WIN32
+    _invalid_parameter_handler previous;
+    int result;
+    if (flags & EM_O_NONBLOCK) {
+        errno = EINVAL;
+        return -1;
+    }
+    previous = _set_thread_local_invalid_parameter_handler(crt_file_error);
+    result = _open(path, host | _O_BINARY, _S_IREAD | (mode & _S_IWRITE));
+    restore_crt_handler(previous);
+    return result;
+#else
     if (flags & EM_O_NONBLOCK) host |= O_NONBLOCK;
     return open(path, host, mode);
+#endif
 }
 
 #ifdef __EMSCRIPTEN__
@@ -102,15 +150,36 @@ EM_JS(int, em_pipe_eof, (int fd), {
 
 int em_read(int fd, char *buffer, int length)
 {
+#ifdef _WIN32
+    _invalid_parameter_handler previous;
+    int result;
+    if (length < 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    previous = _set_thread_local_invalid_parameter_handler(crt_file_error);
+    result = _read(fd, buffer, (unsigned int)length);
+    restore_crt_handler(previous);
+    return result;
+#else
     int result = read(fd, buffer, length);
 #ifdef __EMSCRIPTEN__
     if (result == -1 && errno == EAGAIN && em_pipe_eof(fd)) return 0;
 #endif
     return result;
+#endif
 }
 
 int em_fcntl(int fd, int command, int flags)
 {
+#ifdef _WIN32
+    /* The CRT does not expose POSIX descriptor status flags. */
+    (void)fd;
+    (void)command;
+    (void)flags;
+    errno = EINVAL;
+    return -1;
+#else
     int original, result;
     if (command != EM_F_GETFL && command != EM_F_SETFL) {
         errno = EINVAL;
@@ -137,6 +206,7 @@ int em_fcntl(int fd, int command, int flags)
     return result;
 #else
     return fcntl(fd, F_SETFL, result);
+#endif
 #endif
 }
 
