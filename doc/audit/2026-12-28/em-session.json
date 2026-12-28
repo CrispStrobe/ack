@@ -1,0 +1,132 @@
+{
+  "revision": "d677af9f4c561576599dee5491252da3327dae7b",
+  "scope": "Apple Silicon native and Node and Chromium workers. Locally assembled SDK and standalone ZIP with prebuilt native and Wasm interpreters.",
+  "runner": {
+    "manifestSha256": "b7c478fac22db76c52e81624c02289d978ddf30e013478d1bde05138ed7f410c",
+    "source": {
+      "baseManifestSha256": "42a4ba3ef12b632c840bc08c2f99b9ac31d9339059883d356071fe07a6a59c28",
+      "changedPaths": [
+        "ack.mjs",
+        "em-runtime.mjs",
+        "em.mjs",
+        "pascal-debug-map.mjs",
+        "runtime.mjs",
+        "stage-em-int.mjs",
+        "stage-em-int.wasm"
+      ],
+      "dirty": true,
+      "localAssets": {
+        "ack.mjs": "87497daed4cd6d23003a0931978d146ec8ef03e482c2e8edae3ffc5205f03cd5",
+        "em-runtime.mjs": "c0648e180e7cc2cd96bf2a959920c1439dd2da45ab557d21d12bb295da544ba9",
+        "em.mjs": "4c0189652c30ac610dfd5e04156720e639a44ad5f053b6a17e670bba39356927",
+        "pascal-debug-map.mjs": "ba940c1adf76955f635e48907fc14b310864fad12f720498821aa84e21edfd9b",
+        "runtime.mjs": "d8513ba8d23d28a183d5d68e3ed90433ae69c9c746293325cdec719489984293",
+        "stage-em-int.mjs": "3a0d3dac6618fc58f6568f065ff1fbb83dea0de5a4772e70562b3f969b00e7d1",
+        "stage-em-int.wasm": "b05a612232d9f89019cf6e6a4baacca63ddc761c04ea22e38d2f092855a5ce4d"
+      },
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "dca0891d101e7bb0589fc38d6d3f12b7b28d75c5",
+      "sourceFileCount": 11787,
+      "sourceTreeSha256": "95234edefdb41f66fc25378a10be0499d6a42e8178463c29b454d808f42d26bf"
+    },
+    "parentArchiveSha256": "2966badcc42f0a6123d2d0c942a5e72fb4fb6f3805306d846e9d5be525fe678e",
+    "parentManifestSha256": "2361879cd0d16105f41fa48c2ff68f2271c5a5d0a9f658ab8439948b5bbee0a7",
+    "moduleSha256": "3a0d3dac6618fc58f6568f065ff1fbb83dea0de5a4772e70562b3f969b00e7d1",
+    "wasmSha256": "b05a612232d9f89019cf6e6a4baacca63ddc761c04ea22e38d2f092855a5ce4d"
+  },
+  "wasmArchiveSha256": "e87f55efc0c126891671fdcfbb09316e2d7a4e40d6bf44604aa073dd41126cf3",
+  "native": {
+    "interpretedImageSha256": "a81532fcea5ca9958c21412bbdb2fba33083af916e54d64a40a63c6b6a6fd364",
+    "interpreterSha256": "459bb8441c0c2865f2173f536892307f460add017ec4a08759c50062f92e0d89",
+    "spinDeadline": {
+      "readyHex": "72656164790a",
+      "termination": "SIGKILL"
+    },
+    "blockedInput": {
+      "readyHex": "72656164790a",
+      "termination": "SIGKILL",
+      "instructionLimit": 100000,
+      "bufferedInputExit": 0,
+      "eofExit": 4
+    }
+  },
+  "engines": {
+    "node": {
+      "version": "26.4.0",
+      "sessionCapabilities": {
+        "version": 1,
+        "deadline": "wall-clock",
+        "stdin": "buffered-eof",
+        "stdout": "stream-and-buffer",
+        "stderr": "buffered",
+        "files": "bounded",
+        "clock": "interpreter-dependent"
+      },
+      "live": {
+        "name": "live-stdout",
+        "stoppedAfter": "ready\\n",
+        "streamedBytes": 9009,
+        "burstBytesBeforeStop": 271,
+        "notifications": 26,
+        "exitCode": 7,
+        "limitPrefixBytes": 5,
+        "bufferedInputExit": 0,
+        "eofExit": 4,
+        "hostDeadline": {
+          "timeoutMs": 5000,
+          "code": "TIMEOUT",
+          "readyHex": "72656164790a"
+        }
+      },
+      "fileStorage": {
+        "name": "file-storage",
+        "liveRefusals": 4,
+        "overwriteBytes": 5238784,
+        "releasedBytes": 3145728,
+        "freshRuns": 4
+      }
+    },
+    "chromium": {
+      "version": "151.0.7922.34",
+      "sessionCapabilities": {
+        "version": 1,
+        "deadline": "wall-clock",
+        "stdin": "buffered-eof",
+        "stdout": "stream-and-buffer",
+        "stderr": "buffered",
+        "files": "bounded",
+        "clock": "interpreter-dependent"
+      },
+      "live": {
+        "name": "live-stdout",
+        "stoppedAfter": "ready\\n",
+        "streamedBytes": 9009,
+        "burstBytesBeforeStop": 271,
+        "notifications": 21,
+        "exitCode": 7,
+        "limitPrefixBytes": 5,
+        "bufferedInputExit": 0,
+        "eofExit": 4,
+        "hostDeadline": {
+          "timeoutMs": 5000,
+          "code": "TIMEOUT",
+          "readyHex": "72656164790a"
+        }
+      },
+      "fileStorage": {
+        "name": "file-storage",
+        "liveRefusals": 4,
+        "overwriteBytes": 5238784,
+        "releasedBytes": 3145728,
+        "freshRuns": 4
+      }
+    }
+  },
+  "requestChecks": 60,
+  "harnessSha256": {
+    "tests/wasm/standalone_em_runner.py": "c881ceb5836380ebeee7a27d31449f5c14f354dce8984c2a0f7fe37005ede78b",
+    "tests/wasm/standalone-em-runner.mjs": "699249d1b116cc7fdc370e3e0d16336e67faa25be103987a541cd26d04624e87",
+    "tests/wasm/external-em-requests.mjs": "dd6a227b23e1eb25178243c934ba1d5dd0ea08e73c4a2e97611b3e0555ca27ff",
+    "tests/external-em/native_console.py": "5ac1ae7d687075aafdae6440cc3031103f4e94046dd1d8b9e80488aa01a015ee"
+  }
+}

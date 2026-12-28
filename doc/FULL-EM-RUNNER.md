@@ -189,6 +189,44 @@ the path to an interpreter from before quota support to verify refusal.
 Use the [replay comparison](#replay-pascal-with-a-native-interpreter) to
 exercise a quota-capable interpreter against the Wasm worker.
 
+### Inspect session capabilities
+
+The full Node and Wasm adapters expose a frozen `runner.sessionCapabilities`
+object. Check `version === 1` before using its fields. Older adapters may
+omit the object. Reading it does not start a child process or a worker.
+
+| Field | Version 1 behavior |
+| --- | --- |
+| `deadline` | `wall-clock`. `timeoutMs` limits a run independently of its instruction budget. |
+| `stdin` | `buffered-eof`. The interpreter receives the request's bytes followed by EOF. |
+| `stdout` | `stream-and-buffer`. `onStdout` receives guest bytes during the run, and the result includes the collected bytes. |
+| `stderr` | `buffered`. Read it from the result or from errors that carry guest output. |
+| `files` | `bounded` in Wasm, `disabled` by default in native Node, or `linux-quota-probe` when the native runner checks interpreter quota support before the guest starts. |
+| `clock` | `interpreter-dependent`. Fixed clock support depends on the loaded interpreter. The adapter descriptor alone cannot establish that the package supports `clockMs`. |
+
+For a pinned or otherwise verified package, use its fixed-clock execution
+receipt to decide whether to offer clock control. The Wasm runner checks
+the interpreter's support before it starts a guest with `clockMs`. Native
+callers should use an interpreter that accepts `-T`. Keep the declared
+services separate from package identity and keep both output adapters
+within the same request limits.
+
+For a native process with an open stdin pipe, the console fixture waits
+after printing `ready`. The qualification harness leaves that pipe open,
+enforces a deadline and reaps the process, then checks fresh runs with a
+binary byte and with EOF. The Node and Chromium workers exercise the same
+image: they time out a guest that spins and return promptly when the
+supplied input runs out.
+
+```sh
+python3 tests/wasm/standalone_em_runner.py --parent "$SDK_ZIP" \
+  --archive "$WASM_RUNNER_ZIP" --native-interpreter "$ACKDIR/lib/ack/em_int" \
+  --host node --host chromium --output results
+```
+
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an installed Chromium binary
+when using a shared browser store.
+
 ### Fixed guest wall clock
 
 Pass `-T<milliseconds>` to the native interpreter or `clockMs` in a Wasm

@@ -111,16 +111,11 @@ controls and receipts. Claim one target or profile at a time.
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 
 - [ ] **SC02-session — Publish one versioned native/Wasm contract.**
-  Inventory deadline, file, clock and terminal adapters and define how
-  runners advertise these services in a versioned session. Extend the
-  [paired profile tests](tests/external-em/runner-profile.mjs)
-  to reject unsupported session options before guest startup. Test
-  termination during blocked input and recovery on native, Node and
-  Chromium runners. Run the
+  Add build-verified fixed-clock capability discovery for native and Wasm
+  interpreters. Extend the paired profile tests to refuse incompatible
+  session capabilities before guest startup. Run the
   [Chromium comparison](doc/WASM.md#check-pascal-replay-in-chromium)
-  without `--checkout-helper` on a published SDK that bundles EM22
-  parameter inspection and cancellation. Keep compact EMVM separately
-  bounded.
+  with the published helper and check the same package in Brickwright.
   - Codex on `improve/replay-release` will qualify the bundled helper
     in the prerelease job and verify the published ZIP in Brickwright.
 - [ ] **SC02-Windows — Port the remaining native Windows services.**

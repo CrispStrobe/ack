@@ -10,6 +10,18 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Full EM session capabilities and console recovery (SC02)
+
+At `d677af9f4`, the native and Wasm adapters expose a versioned
+`sessionCapabilities` descriptor for terminal I/O, deadlines, file transport
+and interpreter-dependent clock support. The [Apple Silicon qualification](doc/audit/2026-12-28/em-session.json)
+used one linked EM44 console image. The native harness timed out and
+reaped the process while stdin remained open. The Node and Chromium
+workers delivered the same readiness marker before timing out a spinning
+guest. All three hosts returned exit 0 for byte 255 and exit 4 for EOF
+in fresh runs. The Wasm tests used a local SDK and passed all 60 admission
+checks in Node.
+
 ## 2026-12-27 — Pinned native and Wasm runner profiles (SC02)
 
 At `b3100777e`, the [native Node adapter](doc/FULL-EM-RUNNER.md#pin-a-native-runner-in-node)
