@@ -10,6 +10,16 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Independent clock checks for prebuilt packages (SC02)
+
+At `ccb310807`, the native and browser qualification tools share clock
+controls. The Chromium command takes an extracted SDK and a linked fixture,
+so it can run on a separate worker from the Linux interpreter build.
+The paired package test also checks that a mismatched pin or profile
+version prevents clock discovery before guest startup. Both refusals
+passed on the prebuilt native and Wasm packages in Node on Apple Silicon.
+[Verification record](doc/audit/2026-12-28/clock-verification.json)
+
 ## 2026-12-28 — Scope automatic CI to routine checks
 
 At `d2da96412`, ordinary branch pushes retain compiler and Wasm checks

@@ -1,0 +1,98 @@
+{
+  "revision": "ccb310807f40b08d47b0ca86ebadf7c55fef713f",
+  "scope": "Prebuilt interpreters. Shared checks and paired-package refusal tests ran in Node on Apple Silicon.",
+  "node": {
+    "version": "v26.4.0",
+    "host": "darwin-arm64",
+    "sameClockResultsAs": "fixed-clock-probe.json",
+    "wasm": {
+      "manifestSha256": "9cf8cbab3a5ed60e114d60630c4bf686a1a6f4d39a3263bce0585babd7a0b437",
+      "em22": true,
+      "em44": true,
+      "recovered": true
+    },
+    "preClockWasm": {
+      "manifestSha256": "0e1285663d5139278313f6bd90cb3df2af3be804fad021a06f38c33225e03ca5",
+      "em22": false,
+      "em44": false,
+      "recovered": true
+    },
+    "pairedProfileResults": {
+      "host": "darwin-arm64",
+      "node": "v26.4.0",
+      "fileLimits": false,
+      "native": {
+        "manifestSha256": "e5e328eb7c4b4ca81271afb703adc9a72800c26894e3a65289e00608673978ff",
+        "interpreterSha256": "14399d2940ddf3fb7cb6d592914a40debef514ad737c6d043e1e2129fb322c7c",
+        "models": {
+          "em22": {
+            "imageSha256": "c85536a835e7763fab9d8bab782cd85bba699e4b5be06ce510a34e2e8a003dd4",
+            "exitCode": 7,
+            "budgetPC": 1
+          },
+          "em44": {
+            "imageSha256": "1167fd0022cd1950e9f569efdd02342b964487747c4aa1c54b5965510af0c390",
+            "exitCode": 7,
+            "budgetPC": 1
+          }
+        },
+        "refused": [
+          "changedManifest",
+          "runtimeVersion",
+          "apiVersion",
+          "profileVersion",
+          "imageVersion",
+          "models",
+          "entrypoint",
+          "core",
+          "instructionBudgetOption",
+          "host",
+          "changedInterpreter",
+          "linkedInterpreter"
+        ],
+        "clockProbeRefused": [
+          "changedManifest",
+          "profileVersion"
+        ],
+        "recovered": true
+      },
+      "wasm": {
+        "manifestSha256": "9e71df796587a7c1d584176f4dc96dd04507472d0afac9d93efa51a761e76b57",
+        "interpreterSha256": "b05a612232d9f89019cf6e6a4baacca63ddc761c04ea22e38d2f092855a5ce4d",
+        "models": {
+          "em22": {
+            "imageSha256": "c85536a835e7763fab9d8bab782cd85bba699e4b5be06ce510a34e2e8a003dd4",
+            "exitCode": 7,
+            "budgetPC": 1
+          },
+          "em44": {
+            "imageSha256": "1167fd0022cd1950e9f569efdd02342b964487747c4aa1c54b5965510af0c390",
+            "exitCode": 7,
+            "budgetPC": 1
+          }
+        },
+        "refused": [
+          "changedManifest",
+          "runtimeVersion",
+          "apiVersion",
+          "profileVersion",
+          "imageVersion",
+          "models",
+          "changedInterpreter"
+        ],
+        "clockProbeRefused": [
+          "changedManifest",
+          "profileVersion"
+        ],
+        "recovered": true
+      }
+    }
+  },
+  "sources": {
+    "tests/wasm/clock-capabilities-browser.mjs": "4e0d1d523185daba37578b81b407171e6072a69e0d081bdc707c4d8feb6b8d3c",
+    "tests/wasm/clock-capability-controls.mjs": "41abb44d962568805241c0f713a697308c5fb52489dfbe3aa1600c6c199d8cdc",
+    "tests/external-em/clock-capabilities.mjs": "aebf88fe52d0f1766493bdc0daf2394dd343425e331b8d30072eab3fcbdb5fb9",
+    "tests/external-em/runner-profile.mjs": "d91e50eecd8ec973bb33af7680abece1e86f8a84f133cab3db0ef590ce0ab9e0"
+  },
+  "browserStatus": "Not run. The Mac stayed above the resource threshold and the requested remote CPU sessions were unavailable."
+}

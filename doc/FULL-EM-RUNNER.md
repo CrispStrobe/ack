@@ -254,6 +254,22 @@ An existing runner or an earlier package can be checked again after
 replacing its interpreter. The adapter checks each explicit clock request
 before starting that guest.
 
+For a browser check, point `ACK_WASM_DIR` at a verified, extracted SDK
+with the current adapter and worker. Use an installed Chromium and make the
+Playwright module available to Node. The test runs a small linked image
+and checks clock discovery, startup refusal and recovery without invoking
+the compiler.
+
+```sh
+node tests/wasm/clock-capabilities-browser.mjs "$ACK_WASM_DIR" supported
+```
+
+Use `unsupported` for a disposable fixture that combines the current adapter
+and worker with a verified interpreter from before fixed-clock support.
+Bind the fixture's asset inventory to the bytes actually tested. The
+[paired package test](../tests/external-em/runner-profile.mjs) also checks
+that a mismatched pin or profile version prevents capability discovery.
+
 ## Run an image
 
 For a native archive, check the files from the directory containing one
