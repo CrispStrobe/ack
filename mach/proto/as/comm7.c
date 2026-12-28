@@ -31,7 +31,7 @@ valu_t load(const item_t* ip)
 		if (pass == PASS_3)
 		{
 			if (relonami != 0)
-				serror("relocation error (relonami=%d, type=%08x)", relonami, ip->i_type);
+				serror("relocation error (relonami=%lld, type=%08x)", (long long)relonami, (unsigned)ip->i_type);
 			relonami = ip->i_valu + 1;
 		}
 		return (0);
@@ -124,16 +124,21 @@ int combine(int typ1, int typ2, int op)
 #ifdef LISTING
 int printx(int ndig, valu_t val)
 {
-	static char buf[8];
+	static char buf[16];
 	char* p;
 	int c, n;
+	uvalu_t uval = (uvalu_t)val;
 
+	if (ndig <= 0)
+		return 0;
+	if (ndig > (int)sizeof(buf))
+		ndig = (int)sizeof(buf);
 	p = buf;
 	n = ndig;
 	do
 	{
-		*p++ = (int)val & 017;
-		val >>= 4;
+		*p++ = (char)(uval & 017);
+		uval >>= 4;
 	} while (--n);
 	do
 	{
@@ -193,7 +198,7 @@ int small(int fitsmall, int gain)
 	{
 		bitindex++;
 		nbits = 0;
-		if (bitindex == PBITTABSZ)
+		if (bitindex >= PBITTABSZ)
 		{
 			static int w_given;
 			if (pass == PASS_1 && !w_given)
@@ -216,9 +221,9 @@ int small(int fitsmall, int gain)
 				}
 			}
 		}
-		if (pbittab[bitindex] == 0)
-			return (0);
 	}
+	if (bitindex >= PBITTABSZ || pbittab[bitindex] == 0)
+		return (0);
 	bit = 1 << (nbits & 7);
 	p = pbittab[bitindex] + (nbits >> 3);
 	nbits++;
@@ -401,7 +406,7 @@ void emitf(int size, int negative)
 	 * hide a suffix from the floating parser's C-string interface. */
 	if (memchr(stringbuf, '\0', stringlen) != NULL)
 		fatal("invalid floating point constant");
-	if (stringlen > sizeof(buffer) - 1 - negative)
+	if (stringlen < 0 || (size_t)stringlen > sizeof(buffer) - 1 - (size_t)negative)
 		fatal("floating point constant too long");
 
 	if (negative)

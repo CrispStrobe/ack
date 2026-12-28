@@ -226,6 +226,8 @@ align(valu_t bytes)
 
 	if ((sp = DOTSCT) == NULL)
 		nosect();
+	if (bytes < 0)
+		fatal("illegal alignment");
 	if (bytes == 0)
 		bytes = ALIGNWORD;
 	if (sp->s_lign % bytes)
@@ -259,7 +261,7 @@ align(valu_t bytes)
 			DOTGAIN += (bytes - 1) - gap;
 #endif
 	}
-	if ((ADDR_T)(DOTVAL + gap) < DOTVAL)
+	if ((uvalu_t)gap > (uvalu_t)((ADDR_T)~0) - (uvalu_t)DOTVAL)
 		fatal("section too large");
 	DOTVAL += gap;
 	sp->s_zero += gap;

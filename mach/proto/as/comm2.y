@@ -259,12 +259,14 @@ operation
 	|	SEEK absexp
 			{	if (DOTSCT == NULL)
 					nosect();
-				if ($2 < DOTVAL)
+				if ($2 < 0 || (uvalu_t)$2 > (uvalu_t)((ADDR_T)~0))
+					fatal("section too large");
+				if ((ADDR_T)$2 < DOTVAL)
 					serror("cannot move location counter backwards");
 				if (pass == PASS_1)
 					DOTSCT->s_flag |= SOUGHT;
-				DOTSCT->s_zero += $2 - DOTVAL;
-				DOTVAL = $2;
+				DOTSCT->s_zero += (ADDR_T)$2 - DOTVAL;
+				DOTVAL = (ADDR_T)$2;
 			}
 	|	DATA datalist
 	|	DATA8 data8list
@@ -398,23 +400,31 @@ expr	:	error
 				$$.typ = combine($1.typ, $3.typ, '>');
 			}
 	|	expr OP_RR expr
-			{	$$.val = ($1.val >> $3.val);
+			{	if ($3.val < 0)
+					$$.val = 0;
+				else if ($3.val >= 64)
+					$$.val = $1.val < 0 ? -1 : 0;
+				else
+					$$.val = ($1.val >> $3.val);
 				$$.typ = combine($1.typ, $3.typ, 0);
 			}
 	|	expr OP_LL expr
-			{	$$.val = ($1.val << $3.val);
+			{	if ($3.val < 0 || $3.val >= 64)
+					$$.val = 0;
+				else
+					$$.val = (valu_t)((uvalu_t)$1.val << $3.val);
 				$$.typ = combine($1.typ, $3.typ, 0);
 			}
 	|	expr '+' expr
-			{	$$.val = ($1.val + $3.val);
+			{	$$.val = (valu_t)((uvalu_t)$1.val + (uvalu_t)$3.val);
 				$$.typ = combine($1.typ, $3.typ, '+');
 			}
 	|	expr '-' expr
-			{	$$.val = ($1.val - $3.val);
+			{	$$.val = (valu_t)((uvalu_t)$1.val - (uvalu_t)$3.val);
 				$$.typ = combine($1.typ, $3.typ, '-');
 			}
 	|	expr '*' expr
-			{	$$.val = ($1.val * $3.val);
+			{	$$.val = (valu_t)((uvalu_t)$1.val * (uvalu_t)$3.val);
 				$$.typ = combine($1.typ, $3.typ, 0);
 			}
 	|	expr '/' expr
@@ -422,7 +432,9 @@ expr	:	error
 					if (pass == PASS_3)
 						serror("divide by zero");
 					$$.val = 0;
-				} else
+				} else if ($1.val == INT64_MIN && $3.val == -1)
+					$$.val = INT64_MIN;
+				else
 					$$.val = ($1.val / $3.val);
 				$$.typ = combine($1.typ, $3.typ, 0);
 			}
@@ -431,7 +443,9 @@ expr	:	error
 					if (pass == PASS_3)
 						serror("divide by zero");
 					$$.val = 0;
-				} else
+				} else if ($1.val == INT64_MIN && $3.val == -1)
+					$$.val = 0;
+				else
 					$$.val = ($1.val % $3.val);
 				$$.typ = combine($1.typ, $3.typ, 0);
 			}

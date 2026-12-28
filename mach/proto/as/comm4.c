@@ -248,10 +248,12 @@ archive(void) {
 			break;
 		offset += AR_TOTAL;
 		strncpy(ar_name,getsize,sizeof(header.ar_name)) ;
-		header.ar_size= (((((long) (getsize[AR_SIZE+1]&0377))<<8)+
-				((long) (getsize[AR_SIZE  ]&0377))<<8)+
-				((long) (getsize[AR_SIZE+3]&0377))<<8)+
-				((long) (getsize[AR_SIZE+2]&0377)) ;
+		header.ar_size = (long)(((unsigned long)(unsigned char)getsize[AR_SIZE + 1] << 24)
+		    | ((unsigned long)(unsigned char)getsize[AR_SIZE] << 16)
+		    | ((unsigned long)(unsigned char)getsize[AR_SIZE + 3] << 8)
+		    | (unsigned long)(unsigned char)getsize[AR_SIZE + 2]);
+		if (header.ar_size < 0)
+			fatal("invalid archive member size");
 		archsize = header.ar_size;
 		if (needed()) {
 			fseek(input,offset,0);

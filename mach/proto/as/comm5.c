@@ -122,7 +122,7 @@ void putval(int c)
 			goto putnum;
 		case NUMBER8:
 			v = yylval.y_valu;
-			for (n = 0; n < sizeof(v); n++)
+			for (n = 0; n < (int)sizeof(v); n++)
 			{
 				if (v == 0)
 					break;
@@ -155,7 +155,7 @@ void putval(int c)
 			v = stringlen;
 			putc(c, tempfile);
 			putc(c >> 8, tempfile);
-			for (n = 0; n < sizeof(v); n++)
+			for (n = 0; n < (int)sizeof(v); n++)
 			{
 				if (v == 0)
 					break;
@@ -305,8 +305,8 @@ int nextchar(void)
 static void readcode(int n)
 {
 	int c;
+	uvalu_t v = 0;
 
-	yylval.y_valu = 0;
 	do
 	{
 		if (
@@ -315,9 +315,9 @@ static void readcode(int n)
 #endif
 		    (c = getc(input)) == EOF)
 			fatal("unexpected EOF in compact input");
-		yylval.y_valu <<= 8;
-		yylval.y_valu |= c;
+		v = (v << 8) | (unsigned char)c;
 	} while (--n);
+	yylval.y_valu = (valu_t)v;
 }
 
 static int induo(int c)
@@ -466,7 +466,7 @@ static int innumber(int c)
 		if (c > '9')
 			c -= ('a' - '9' - 1);
 		c -= '0';
-		if ((unsigned)c >= radix)
+		if ((unsigned)c >= (unsigned)radix)
 			serror("digit exceeds radix");
 		uv = uv * radix + c;
 	}
