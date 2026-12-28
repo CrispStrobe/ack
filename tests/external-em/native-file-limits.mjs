@@ -9,6 +9,7 @@ assert.equal(process.platform, 'linux');
 const directory = await mkdtemp(join(tmpdir(), 'ack-quota-test-'));
 const executable = join(directory, 'em_int');
 const runner = createNativeEmRunner(executable, {fileLimits: true});
+assert.equal(runner.sessionCapabilities.files, 'linux-quota-probe');
 // Only the header is read by the adapter. The test executable never runs EM.
 const artifact = new Uint8Array(48);
 artifact.set([0xad, 14, 0, 0, 0, 0, 3, 0, 4, 0, 4, 0]);

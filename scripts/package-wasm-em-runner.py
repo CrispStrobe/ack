@@ -15,6 +15,7 @@ STAGE = {"module": "stage-em-int.mjs", "wasm": "stage-em-int.wasm"}
 # Preserve the exact v1 adapter shipped by a previously published SDK.
 # Unknown variants still require explicit review before repackaging.
 PREVIOUS_V1_ADAPTERS = {
+    "9545ff9815e7bf15743679dfe83624ee3f5d795fe4b8ef578650080610711161",  # before session capabilities
     "694d5adb904f546c2f9667b061f9ef63619f5ce2e3111197a65a7e507c1debe7",  # before shared request validation
     "392a276c04c21d82384322411116da73bfca27bd1a96fcbc0dc2763d4abbc7f3",  # before EM64 file helpers (rc.3)
     "46c009ae16b1168320156676dd82cda35d8c51d348a27f3d0aaa4f38a2b312d3",  # before EM22 arguments (dca0891d1)

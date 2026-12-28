@@ -108,6 +108,10 @@ try {
     const sourceC = await readFile(new URL('../wasm/em44-stdout.c', import.meta.url));
     const {artifact} = await compiler.compile({language: 'c', target: 'em44', optimize: 0, files: {'stream.c': sourceC}});
     await controls(native, artifact);
+    assert.equal(native.sessionCapabilities.version, 1);
+    assert.equal(native.sessionCapabilities.files, 'disabled');
+    assert.equal(native.sessionCapabilities.stdin, 'buffered-eof');
+
     const boundedRunner = () => createNativeEmRunner(interpreter, {fileLimits: true});
     if (process.platform === 'linux') {
         const bounded = boundedRunner();

@@ -102,7 +102,20 @@ export interface EmRunResult {
   [key: string]: unknown;
 }
 
+export interface EmSessionCapabilities {
+  readonly version: 1;
+  readonly deadline: 'wall-clock';
+  readonly stdin: 'buffered-eof';
+  readonly stdout: 'stream-and-buffer';
+  readonly stderr: 'buffered';
+  readonly files: 'bounded' | 'disabled' | 'linux-quota-probe';
+  readonly clock: 'interpreter-dependent';
+}
+
+export declare const EM_SESSION_CAPABILITIES: Readonly<EmSessionCapabilities>;
+
 export interface EmRunner {
+  readonly sessionCapabilities: Readonly<EmSessionCapabilities>;
   run(request: EmRunRequest, options?: EmRunOptions): Promise<EmRunResult>;
   dispose(): void;
 }

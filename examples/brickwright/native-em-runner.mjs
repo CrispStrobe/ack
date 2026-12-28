@@ -6,7 +6,7 @@ import {constants} from 'node:fs';
 import {access, lstat, mkdir, mkdtemp, open, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
-import {EM_FILE_NAME, EM_LIMITS, lineStopArguments, normalizeEmRequest} from '../../wasm/em.mjs';
+import {EM_FILE_NAME, EM_LIMITS, EM_SESSION_CAPABILITIES, lineStopArguments, normalizeEmRequest} from '../../wasm/em.mjs';
 import {supportsEmProfile} from '../../wasm/em-runtime.mjs';
 
 function failure(code, message, details = {}) {
@@ -185,6 +185,8 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
     let active = null;
     let disposed = false;
     return {
+        sessionCapabilities: Object.freeze({...EM_SESSION_CAPABILITIES,
+            files: fileLimits ? 'linux-quota-probe' : 'disabled'}),
         async run(input, {signal, timeoutMs = EM_LIMITS.defaultTimeoutMs, onProgress, onStdout} = {}) {
             if (disposed) throw failure('DISPOSED', 'Native EM runner disposed');
             if (active) throw failure('BUSY', 'Native EM runner is busy');

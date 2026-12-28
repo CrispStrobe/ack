@@ -134,6 +134,11 @@ export async function qualify(baseURL, payload) {
     const {createEmRunner} = await import(new URL('em.mjs', baseURL));
     // Exercise the default relative asset URLs from the relocated entry point.
     const runner = createEmRunner({expectedManifestSha256: payload.manifestSha256});
+    if (runner.sessionCapabilities) {
+        const {version, stdin, files} = runner.sessionCapabilities;
+        check(version === 1 && stdin === 'buffered-eof' && files === 'bounded',
+            'unexpected standalone session capabilities');
+    }
     const controls = [];
     const images = Object.fromEntries(payload.cases.map(item => [item.id, bytes(item.image)]));
     const decode = data => new TextDecoder('utf-8', {fatal: true}).decode(data);
@@ -193,7 +198,7 @@ export async function qualify(baseURL, payload) {
             instructionsExecuted: stop.instructionsExecuted, nextPC: stop.nextPC, stderr: diagnostic});
         const sameImage = payload.cases.find(item => item.id === 'em44');
         runs.push(await execute(sameImage, true), await execute(sameImage));
-        return {runs, controls};
+        return {runs, controls, sessionCapabilities: runner.sessionCapabilities};
     } finally {
         runner.dispose();
     }

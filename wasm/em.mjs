@@ -20,6 +20,18 @@ export const EM_LIMITS = Object.freeze({
   frameLocalBytes: 64,
 });
 
+// Transport capabilities for a full EM session. The interpreter still
+// decides whether a particular build supports a fixed clock.
+export const EM_SESSION_CAPABILITIES = Object.freeze({
+  version: 1,
+  deadline: 'wall-clock',
+  stdin: 'buffered-eof',
+  stdout: 'stream-and-buffer',
+  stderr: 'buffered',
+  files: 'bounded',
+  clock: 'interpreter-dependent',
+});
+
 const STEP_MODES = Object.freeze({into: 'i', over: 'o', out: 'u'});
 
 export const EM_FILE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/;
@@ -310,6 +322,7 @@ export function createEmRunner({
   let active = null;
   let disposed = false;
   return {
+    sessionCapabilities: EM_SESSION_CAPABILITIES,
     async run(request, options = {}) {
       if (disposed) throw failure('Error', 'DISPOSED', 'EM runner has been disposed');
       if (active) throw failure('Error', 'BUSY', 'This runner already has an active job');

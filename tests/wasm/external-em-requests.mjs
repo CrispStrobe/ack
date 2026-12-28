@@ -152,6 +152,13 @@ await control('runner-validates-fixed-clock', async () => {
 });
 await control('runner-refuses-oversized-stdin', () => run({artifact: image(4, 4),
     stdin: new Uint8Array(1024 * 1024 + 1)}, 'INPUT_LIMIT'));
+await control('runner-advertises-session-transport-before-startup', () => {
+    assert.deepEqual(runner.sessionCapabilities, {
+        version: 1, deadline: 'wall-clock', stdin: 'buffered-eof', stdout: 'stream-and-buffer',
+        stderr: 'buffered', files: 'bounded', clock: 'interpreter-dependent'
+    });
+    assert.ok(Object.isFrozen(runner.sessionCapabilities));
+});
 await control('runner-refuses-invalid-manifest-pin', () => {
     for (const digest of [null, 1, 'f'.repeat(63), 'F'.repeat(64)]) {
         assert.throws(() => createEmRunner({expectedManifestSha256: digest}), {code: 'INVALID_REQUEST'});

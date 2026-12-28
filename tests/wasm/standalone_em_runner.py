@@ -6,6 +6,7 @@ from functools import partial
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -213,7 +214,8 @@ def browser_run(name, web_root, payload):
     origin = f"http://127.0.0.1:{server.server_port}/"
     try:
         with sync_playwright() as playwright:
-            browser = getattr(playwright, name).launch()
+            executable = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH") if name == "chromium" else None
+            browser = getattr(playwright, name).launch(executable_path=executable)
             context = browser.new_context()
             page = context.new_page()
             errors, workers, external = [], [], []
@@ -254,7 +256,9 @@ def main():
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--parent", required=True, type=Path, help="Compiler package that supplied the interpreter")
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--native-archive", type=Path, help="Linux standalone runner for same-image and C host-I/O comparison")
+    native = parser.add_mutually_exclusive_group()
+    native.add_argument("--native-archive", type=Path, help="Linux standalone runner for same-image and C host-I/O comparison")
+    native.add_argument("--native-interpreter", type=Path, help="Existing em_int for the blocked stdin and recovery checks")
     parser.add_argument("--host", choices=HOSTS, action="append", help="Select individual hosts for partial runs")
     args = parser.parse_args()
     hosts = args.host or HOSTS
@@ -275,11 +279,12 @@ def main():
             shutil.copyfile(HARNESS, web / "harness.mjs")
             (web / "index.html").write_text("<!doctype html><title>EM runner qualification</title>")
             case_path = root / "fixtures.json"
-            node("fixtures-with-host-io" if args.native_archive else "fixtures", root / "compiler", case_path)
+            host_io = args.native_archive or args.native_interpreter
+            node("fixtures-with-host-io" if host_io else "fixtures", root / "compiler", case_path)
             shutil.rmtree(root / "compiler")
             cases = json.loads(case_path.read_text())
             ids = ["em22", "em44"]
-            if args.native_archive:
+            if host_io:
                 ids.extend(["host-io", "stream-io", "fixed-clock-em22", "fixed-clock-em44"])
             check([c["id"] for c in cases] == ids, "missing fixture")
             payload = {**identity, "cases": cases}
@@ -289,6 +294,21 @@ def main():
                           cases=[{key: value for key, value in c.items() if key != "image"} for c in cases])
             if args.native_archive:
                 report["native"] = native_run(args.native_archive, root, payload)
+            elif args.native_interpreter:
+                stream = next(case for case in cases if case["id"] == "stream-io")
+                directory = root / "native"
+                directory.mkdir()
+                image = directory / "program.out"
+                image.write_bytes(base64.b64decode(stream["image"], validate=True))
+                check(file_sha256(image) == stream["imageSha256"], "fixture image digest mismatch")
+                binary = args.native_interpreter.resolve()
+                report["native"] = {
+                    "interpretedImageSha256": stream["imageSha256"],
+                    "interpreterSha256": file_sha256(binary),
+                    "spinDeadline": native_deadline([binary, image.name, "spin"], directory,
+                                                    {"LANG": "C", "PATH": "/"}),
+                    "blockedInput": native_input_controls(binary, image),
+                }
             for host in hosts:
                 if host == "node":
                     result = json.loads(node("run", relocated, payload_path))
@@ -300,6 +320,7 @@ def main():
                     stop = next(row for row in result["controls"] if row["name"] == "instruction-limit")
                     check(all(stop[k] == native_stop[k] for k in ("instructionsExecuted", "nextPC")),
                           f"{host}: native/hosted stop contexts differ")
+                if host_io:
                     live = next(row for row in result["controls"] if row["name"] == "live-stdout")
                     native_deadline_result = report["native"]["spinDeadline"]
                     native_input = report["native"]["blockedInput"]
