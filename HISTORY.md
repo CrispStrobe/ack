@@ -10,6 +10,16 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — On-demand checks for published standalone runners (SC02)
+
+At `f9c1e0170`, one manual Linux job downloads the released archives,
+verifies them against the qualified checksum and runs the native and
+Chromium clock checks. The workflow reuses the published binaries and
+uploads three JSON receipts. The download step matched the six release
+files and rejected an invalid revision and a wrong checksum before
+extraction.
+[First release check](https://github.com/CrispStrobe/ack/actions/runs/52262588852)
+
 ## 2026-12-28 — Published the standalone EM22 and EM44 runner pair (SC02)
 
 The [source-addressed prerelease](https://github.com/CrispStrobe/ack/releases/tag/ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0)
