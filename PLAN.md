@@ -110,12 +110,6 @@ controls and receipts. Claim one target or profile at a time.
 
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 
-- [ ] **SC02-session — Verify the published native runner on Linux.**
-  Check the native clock and paired profile receipts for the
-  [published runner pair](doc/audit/2026-12-28/standalone-runner-publication.json)
-  from `dcb0fde6c` when the
-  [manual release check](https://github.com/CrispStrobe/ack/actions/runs/52262588852)
-  completes.
 - [ ] **SC02-Windows — Port the remaining native Windows services.**
   Distinguish budget, breakpoint and quota stops from guest exit codes on
   Windows. Enforce file quotas during execution. Verify binary stdin and

@@ -10,6 +10,15 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Release-download clock qualification on Linux (SC02)
+
+The published `dcb0fde6c` runner pair passed a fresh download and
+checksum check in one Linux job. The extracted native runner passed the
+EM22 and EM44 clock checks. The paired Node 22 profile check passed with
+file limits enabled, and Chromium 151 passed both Wasm clock checks.
+The downloaded receipts match the released interpreter and manifest.
+[Verification record](doc/audit/2026-12-28/standalone-runner-release-check.json)
+
 ## 2026-12-28 — Win32 target file removal (R-WIN32)
 
 At `c815a3f48`, Win32 `unlink` calls `DeleteFileA` and translates

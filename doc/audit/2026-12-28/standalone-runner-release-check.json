@@ -1,0 +1,114 @@
+{
+  "revision": "dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+  "release": "https://github.com/CrispStrobe/ack/releases/tag/ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+  "checksumFileSha256": "fe7ccd5730a740293e6444f93a3a4ee14e177f556681f14f3de1ee5cbfd8b8b7",
+  "workflow": {
+    "databaseId": 52262588852,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/52262588852",
+    "headSha": "f9c1e017057104d74689327cf7ea4c8adb915c07",
+    "jobCount": 1,
+    "artifact": {
+      "digest": "sha256:ed331ec6a0209de6233a0ac7e357ea20f7e1461a52394a4c74e0cbc039f1ad39",
+      "expired": false,
+      "id": 18037293243,
+      "name": "standalone-runner-release-check",
+      "size_in_bytes": 1277
+    }
+  },
+  "host": "linux-x64",
+  "node": "v22.16.0",
+  "chromium": "151.0.7922.34",
+  "checks": {
+    "profile": {
+      "host": "linux-x64",
+      "node": "v22.16.0",
+      "fileLimits": true,
+      "sourceRevision": "dcb0fde6cc1b08dd873a225af87e9e2d07e981f0",
+      "native": {
+        "manifestSha256": "0b0dbf6e0c3d6c10b1967d6bb6b7a8b52eeab78cce4cf822c500fdb3f953de35",
+        "interpreterSha256": "2ffe36ed435d8c757e1121bdcd548abf15aaa1d1695e35fc8ee78aea07c1f603",
+        "models": {
+          "em22": {
+            "imageSha256": "c85536a835e7763fab9d8bab782cd85bba699e4b5be06ce510a34e2e8a003dd4",
+            "exitCode": 7,
+            "budgetPC": 1
+          },
+          "em44": {
+            "imageSha256": "1167fd0022cd1950e9f569efdd02342b964487747c4aa1c54b5965510af0c390",
+            "exitCode": 7,
+            "budgetPC": 1
+          }
+        },
+        "refused": [
+          "changedManifest",
+          "runtimeVersion",
+          "apiVersion",
+          "profileVersion",
+          "imageVersion",
+          "models",
+          "entrypoint",
+          "core",
+          "instructionBudgetOption",
+          "host",
+          "changedInterpreter",
+          "linkedInterpreter"
+        ],
+        "clockProbeRefused": [
+          "changedManifest",
+          "profileVersion"
+        ],
+        "recovered": true
+      },
+      "wasm": {
+        "manifestSha256": "d8014952a8e7e67bac553707b582d741464bd9e7f6b1c135c8f0914018ad7a96",
+        "interpreterSha256": "9ced80bc3984f44edeb886bbc6dd1240873ec3cb993ad2c749d7afd2ad39e4ff",
+        "models": {
+          "em22": {
+            "imageSha256": "c85536a835e7763fab9d8bab782cd85bba699e4b5be06ce510a34e2e8a003dd4",
+            "exitCode": 7,
+            "budgetPC": 1
+          },
+          "em44": {
+            "imageSha256": "1167fd0022cd1950e9f569efdd02342b964487747c4aa1c54b5965510af0c390",
+            "exitCode": 7,
+            "budgetPC": 1
+          }
+        },
+        "refused": [
+          "changedManifest",
+          "runtimeVersion",
+          "apiVersion",
+          "profileVersion",
+          "imageVersion",
+          "models",
+          "changedInterpreter"
+        ],
+        "clockProbeRefused": [
+          "changedManifest",
+          "profileVersion"
+        ],
+        "recovered": true
+      }
+    },
+    "nativeClock": {
+      "executableSha256": "2ffe36ed435d8c757e1121bdcd548abf15aaa1d1695e35fc8ee78aea07c1f603",
+      "em22": true,
+      "em44": true,
+      "recovered": true
+    },
+    "chromiumClock": {
+      "version": "151.0.7922.34",
+      "manifestSha256": "d8014952a8e7e67bac553707b582d741464bd9e7f6b1c135c8f0914018ad7a96",
+      "result": {
+        "em22": true,
+        "em44": true,
+        "recovered": true
+      }
+    }
+  },
+  "resultSha256": {
+    "paired-profile.json": "9b0c416f2d3ee285d6af73d8247f8d983c5381c0a12f98e97f7aafa505f0608e",
+    "native-clock.json": "87b8894d928a0bde7c51ec06166e5781c63d2929bbcd19830fcf3778873f1b08",
+    "chromium-clock.json": "bc5e2faf5fa05c4dbd92fd92b5839021e251cb5909f167a000c7328fcc4ae39b"
+  }
+}
