@@ -240,6 +240,14 @@ int em_int_main(int argc, char* argv[])
 
 	check_requirements(prog_name);
 
+#ifndef __EMSCRIPTEN__
+	if (argc == 2 && strcmp(argv[1], "--clock-capabilities") == 0)
+	{
+		printf("ack-em-fixed-clock 1 %llu\n", EM_FIXED_CLOCK_MAX_MS);
+		return 0;
+	}
+#endif
+
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)
 	if (argc == 2 && strcmp(argv[1], "--file-limits") == 0)
 	{

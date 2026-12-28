@@ -107,7 +107,7 @@ function guardFileStorage(FS, names, stopHost) {
 
 /* onFatal reports a host limit immediately, so the parent can terminate the
  * worker even if the guest ignores the resulting write error. */
-export async function runEm(base, request, onProgress = () => {}, onFatal = () => {}, onStdout) {
+export async function runEm(base, request, onProgress = () => {}, onFatal = () => {}, onStdout, probeClock = false) {
   const started = performance.now();
   const baseURL = new URL(base);
   const manifestBytes = await readBytes(new URL('manifest.json', baseURL));
@@ -214,6 +214,7 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
     }],
   });
   if (!initialized) throw failure('PACKAGE_ERROR', 'EM interpreter did not initialize');
+  if (probeClock) return module._em_fixed_clock_supported?.() === 1;
   if (request.lineStop?.locals && module._em_frame_local_inspection?.() !== 1) {
     throw failure('UNSUPPORTED_OPTION', 'The EM interpreter does not support frame local inspection');
   }

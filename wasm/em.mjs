@@ -321,82 +321,92 @@ export function createEmRunner({
   }
   let active = null;
   let disposed = false;
+  async function execute(request, options, probeModel) {
+    if (disposed) throw failure('Error', 'DISPOSED', 'EM runner has been disposed');
+    if (active) throw failure('Error', 'BUSY', 'This runner already has an active job');
+    if (probeModel !== undefined && probeModel !== 'em22' && probeModel !== 'em44') {
+      throw failure('TypeError', 'INVALID_REQUEST', 'Clock discovery requires em22 or em44');
+    }
+    const normalized = probeModel === undefined ? normalizeEmRequest(request) :
+      {model: probeModel, stdin: new Uint8Array(), maxOutputBytes: 256};
+    const timeout = deadline(options.timeoutMs ?? timeoutMs);
+    const onStdout = options.onStdout;
+    if (onStdout != null && typeof onStdout !== 'function') {
+      throw failure('TypeError', 'INVALID_REQUEST', 'onStdout must be a function');
+    }
+    const signal = options.signal;
+    if (signal != null && (typeof signal.aborted !== 'boolean' ||
+        typeof signal.addEventListener !== 'function' || typeof signal.removeEventListener !== 'function')) {
+      throw failure('TypeError', 'INVALID_REQUEST', 'signal must be an AbortSignal');
+    }
+    if (signal?.aborted) throw failure('AbortError', 'ABORTED', 'EM execution cancelled');
+    return await new Promise((resolve, reject) => {
+      let worker = null;
+      let settled = false;
+      let timer;
+      const finish = (error, result) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', abort);
+        if (worker) void worker.terminate();
+        active = null;
+        if (error) reject(error);
+        else resolve(result);
+      };
+      const abort = () => finish(failure('AbortError', 'ABORTED', 'EM execution cancelled'));
+      active = {abort};
+      signal?.addEventListener('abort', abort, {once: true});
+      timer = setTimeout(() => finish(failure('TimeoutError', 'TIMEOUT', `EM execution exceeded ${timeout} ms`)), timeout);
+      const receive = message => {
+        if (settled) return;
+        if (message.type === 'progress') {
+          if (typeof options.onProgress === 'function') {
+            try { options.onProgress(message.progress); }
+            catch (error) { finish(error); }
+          }
+        } else if (message.type === 'stdout' && onStdout) {
+          try { onStdout(message.bytes); }
+          catch (error) { finish(error); }
+        } else if (message.type === 'result') finish(null, message.result);
+        else if (message.type === 'error') {
+          const {name, code, message: text, ...details} = message.error;
+          finish(failure(name, code, text, details));
+        }
+      };
+      const start = async () => {
+        try {
+          const workerURL = new URL('em-worker.mjs', packageURL);
+          if (typeof globalThis.Worker === 'function') {
+            worker = new globalThis.Worker(workerURL, {type: 'module'});
+            worker.addEventListener('message', event => receive(event.data));
+            worker.addEventListener('error', event => finish(failure('Error', 'WORKER_ERROR', event.message)));
+            worker.addEventListener('messageerror', () => finish(failure('Error', 'WORKER_ERROR', 'Invalid worker message')));
+          } else {
+            const {Worker} = await import('node:worker_threads');
+            if (settled) return;
+            worker = new Worker(workerURL, {type: 'module', execArgv: []});
+            worker.on('message', receive);
+            worker.on('error', error => finish(failure('Error', 'WORKER_ERROR', error.message)));
+            worker.on('exit', code => {
+              if (!settled) finish(failure('Error', 'WORKER_ERROR', `EM worker exited before returning a result (${code})`));
+            });
+          }
+          if (settled) { void worker.terminate(); return; }
+          worker.postMessage({type: probeModel === undefined ? 'run' : 'probe-clock', request: {...normalized, expectedManifestSha256},
+            baseURL: packageURL.href, streamStdout: Boolean(onStdout)});
+        } catch (error) { finish(failure('Error', 'WORKER_ERROR', error.message)); }
+      };
+      void start();
+    });
+  }
   return {
     sessionCapabilities: EM_SESSION_CAPABILITIES,
-    async run(request, options = {}) {
-      if (disposed) throw failure('Error', 'DISPOSED', 'EM runner has been disposed');
-      if (active) throw failure('Error', 'BUSY', 'This runner already has an active job');
-      const normalized = normalizeEmRequest(request);
-      const timeout = deadline(options.timeoutMs ?? timeoutMs);
-      const onStdout = options.onStdout;
-      if (onStdout != null && typeof onStdout !== 'function') {
-        throw failure('TypeError', 'INVALID_REQUEST', 'onStdout must be a function');
-      }
-      const signal = options.signal;
-      if (signal != null && (typeof signal.aborted !== 'boolean' ||
-          typeof signal.addEventListener !== 'function' || typeof signal.removeEventListener !== 'function')) {
-        throw failure('TypeError', 'INVALID_REQUEST', 'signal must be an AbortSignal');
-      }
-      if (signal?.aborted) throw failure('AbortError', 'ABORTED', 'EM execution cancelled');
-      return await new Promise((resolve, reject) => {
-        let worker = null;
-        let settled = false;
-        let timer;
-        const finish = (error, result) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          signal?.removeEventListener('abort', abort);
-          if (worker) void worker.terminate();
-          active = null;
-          if (error) reject(error);
-          else resolve(result);
-        };
-        const abort = () => finish(failure('AbortError', 'ABORTED', 'EM execution cancelled'));
-        active = {abort};
-        signal?.addEventListener('abort', abort, {once: true});
-        timer = setTimeout(() => finish(failure('TimeoutError', 'TIMEOUT', `EM execution exceeded ${timeout} ms`)), timeout);
-        const receive = message => {
-          if (settled) return;
-          if (message.type === 'progress') {
-            if (typeof options.onProgress === 'function') {
-              try { options.onProgress(message.progress); }
-              catch (error) { finish(error); }
-            }
-          } else if (message.type === 'stdout' && onStdout) {
-            try { onStdout(message.bytes); }
-            catch (error) { finish(error); }
-          } else if (message.type === 'result') finish(null, message.result);
-          else if (message.type === 'error') {
-            const {name, code, message: text, ...details} = message.error;
-            finish(failure(name, code, text, details));
-          }
-        };
-        const start = async () => {
-          try {
-            const workerURL = new URL('em-worker.mjs', packageURL);
-            if (typeof globalThis.Worker === 'function') {
-              worker = new globalThis.Worker(workerURL, {type: 'module'});
-              worker.addEventListener('message', event => receive(event.data));
-              worker.addEventListener('error', event => finish(failure('Error', 'WORKER_ERROR', event.message)));
-              worker.addEventListener('messageerror', () => finish(failure('Error', 'WORKER_ERROR', 'Invalid worker message')));
-            } else {
-              const {Worker} = await import('node:worker_threads');
-              if (settled) return;
-              worker = new Worker(workerURL, {type: 'module', execArgv: []});
-              worker.on('message', receive);
-              worker.on('error', error => finish(failure('Error', 'WORKER_ERROR', error.message)));
-              worker.on('exit', code => {
-                if (!settled) finish(failure('Error', 'WORKER_ERROR', `EM worker exited before returning a result (${code})`));
-              });
-            }
-            if (settled) { void worker.terminate(); return; }
-            worker.postMessage({type: 'run', request: {...normalized, expectedManifestSha256},
-              baseURL: packageURL.href, streamStdout: Boolean(onStdout)});
-          } catch (error) { finish(failure('Error', 'WORKER_ERROR', error.message)); }
-        };
-        void start();
-      });
+    run(request, options = {}) {
+      return execute(request, options);
+    },
+    probeClock(model, options = {}) {
+      return execute(undefined, options, model ?? null);
     },
     dispose() {
       disposed = true;

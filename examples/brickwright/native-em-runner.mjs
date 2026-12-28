@@ -64,13 +64,12 @@ async function snapshot(cwd) {
     return files;
 }
 
-// Only trust a reply from an image-free process. A guest may itself exit
-// with status 1 and print exactly the interpreter's bad-option diagnostic.
-async function supportsFileLimits(child, stopChild) {
+// Keep diagnostics from image-free probes separate from guest output.
+async function readProbeReply(child, stopChild) {
     let stdout = '', stderr = '';
     const capture = stream => bytes => {
         if (stdout.length + stderr.length + bytes.length > 256) {
-            stopChild(failure('UNSUPPORTED_OPTION', 'Oversized native file-limit reply'));
+            stopChild(failure('UNSUPPORTED_OPTION', 'Oversized native EM capability reply'));
             return;
         }
         if (stream === 'stdout') stdout += bytes.toString('latin1');
@@ -80,12 +79,21 @@ async function supportsFileLimits(child, stopChild) {
     child.stderr.on('data', capture('stderr'));
     child.once('error', stopChild);
     const code = await new Promise(resolve => child.once('close', resolve));
+    return {code, stdout, stderr};
+}
+
+function supportsFileLimits({code, stdout, stderr}) {
     const bytes = EM_LIMITS.fileBytes + EM_LIMITS.maximumOutputBytes;
     if (code === 0 && !stderr && stdout === `ack-em-file-limits 1 ${EM_LIMITS.files} ${bytes}\n`) return true;
     // The original Linux quota implementation required an image even for
     // this invocation. Its usage error is distinct from an unknown flag.
     return code === 1 && !stdout &&
         stderr === 'em_int: bad option: --file-limits requires an image and the default diagnostics\n';
+}
+
+const clockOption = '--clock-capabilities';
+function unknownClockOption({code, stdout, stderr}) {
+    return code === 1 && !stdout && stderr === `em_int: bad option: ${clockOption}\n`;
 }
 
 function decode(request, exitCode, signal, stdout, stderr, fileLimits) {
@@ -184,23 +192,81 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
     const path = resolve(interpreter);
     let active = null;
     let disposed = false;
-    return {
-        sessionCapabilities: Object.freeze({...EM_SESSION_CAPABILITIES,
-            files: fileLimits ? 'linux-quota-probe' : 'disabled'}),
-        async run(input, {signal, timeoutMs = EM_LIMITS.defaultTimeoutMs, onProgress, onStdout} = {}) {
-            if (disposed) throw failure('DISPOSED', 'Native EM runner disposed');
-            if (active) throw failure('BUSY', 'Native EM runner is busy');
-            const request = normalizeEmRequest(input);
-            if (!fileLimits && Object.keys(request.files).length) {
-                throw failure('UNSUPPORTED_OPTION', 'Native file transport requires fileLimits');
+    async function execute(input, {signal, timeoutMs = EM_LIMITS.defaultTimeoutMs, onProgress, onStdout}, probeModel) {
+        if (disposed) throw failure('DISPOSED', 'Native EM runner disposed');
+        if (active) throw failure('BUSY', 'Native EM runner is busy');
+        if (probeModel !== undefined && probeModel !== 'em22' && probeModel !== 'em44') {
+            throw failure('INVALID_REQUEST', 'Clock discovery requires em22 or em44');
+        }
+        const request = probeModel === undefined ? normalizeEmRequest(input) : {model: probeModel};
+        const guest = probeModel === undefined;
+        if (guest && !fileLimits && Object.keys(request.files).length) {
+            throw failure('UNSUPPORTED_OPTION', 'Native file transport requires fileLimits');
+        }
+        if (guest && Object.hasOwn(request.files, 'int.core')) throw failure('FILE_PATH', 'int.core is reserved');
+        if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > EM_LIMITS.maximumTimeoutMs ||
+            (onProgress != null && typeof onProgress !== 'function') ||
+            (onStdout != null && typeof onStdout !== 'function') ||
+            (signal != null && !(signal instanceof AbortSignal))) {
+            throw failure('INVALID_REQUEST', 'Invalid native replay options');
+        }
+        let child, directory, error;
+        const stopChild = reason => {
+            if (error) return;
+            error = reason || failure('HOST_ERROR', 'Native EM callback failed');
+            child?.kill('SIGKILL');
+        };
+        const abort = () => stopChild(failure('ABORTED', 'EM execution cancelled', {name: 'AbortError'}));
+        active = abort;
+        const timer = setTimeout(() => stopChild(failure('TIMEOUT', 'Native EM deadline exceeded')), timeoutMs);
+        try {
+            if (signal?.aborted) abort();
+            else signal?.addEventListener('abort', abort, {once: true});
+            if (error) throw error;
+            const verified = expectedManifestSha256 === undefined ? null :
+                await verifiedInterpreter(path, expectedManifestSha256, request.model);
+            if (error) throw error;
+            directory = await mkdtemp(join(tmpdir(), 'ack-replay-'));
+            let cwd = directory, executable = path;
+            if (verified) {
+                // Run exactly the bytes checked above. Keep the executable
+                // outside the guest directory and its file quota.
+                executable = join(directory, 'em_int');
+                await writeFile(executable, verified.bytes, {mode: 0o500, flag: 'wx'});
+                cwd = join(directory, 'work');
+                await mkdir(cwd);
             }
-            if (Object.hasOwn(request.files, 'int.core')) throw failure('FILE_PATH', 'int.core is reserved');
-            if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > EM_LIMITS.maximumTimeoutMs ||
-                (onProgress != null && typeof onProgress !== 'function') ||
-                (onStdout != null && typeof onStdout !== 'function') ||
-                (signal != null && !(signal instanceof AbortSignal))) {
-                throw failure('INVALID_REQUEST', 'Invalid native replay options');
+            if (error) throw error;
+            const spawnOptions = {cwd, argv0: 'em_int', env: {LANG: 'C'}};
+            const query = async args => {
+                child = spawn(executable, args, {...spawnOptions, stdio: ['ignore', 'pipe', 'pipe']});
+                const reply = await readProbeReply(child, stopChild);
+                child = null;
+                if (error) throw error;
+                return reply;
+            };
+            if (!guest || request.clockMs !== undefined) {
+                const reply = await query([clockOption]);
+                const limit = EM_LIMITS.maximumClockMs;
+                let supported = reply.code === 0 && !reply.stderr &&
+                    reply.stdout === `ack-em-fixed-clock 1 ${limit}\n`;
+                if (unknownClockOption(reply)) {
+                    // An older interpreter accepts -T only if it reaches
+                    // the second flag. That flag always stops before init.
+                    supported = unknownClockOption(await query(['-T' + limit, clockOption]));
+                }
+                if (!guest) return supported;
+                if (!supported) throw failure('UNSUPPORTED_OPTION', 'The native interpreter does not support a fixed guest clock');
             }
+            if (fileLimits && !supportsFileLimits(await query(['--file-limits']))) {
+                throw failure('UNSUPPORTED_OPTION', 'Incompatible native EM file limits');
+            }
+            await writeFile(join(cwd, 'program.out'), request.artifact);
+            for (const [name, data] of Object.entries(request.files)) {
+                if (error) throw error;
+                await writeFile(join(cwd, name), data, {flag: 'wx'});
+            }
+            if (error) throw error;
             const args = [
                 ...(fileLimits ? ['--file-limits'] : []),
                 ...(request.instructionLimit ? ['-n' + request.instructionLimit] : []),
@@ -208,100 +274,68 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
                 ...(request.clockMs === undefined ? [] : ['-T' + request.clockMs]),
                 'program.out', ...request.args
             ];
-            let child, directory, error;
-            const stopChild = reason => {
+            child = spawn(executable, args, spawnOptions);
+            const stdout = [], stderr = [];
+            // Allow bounded space for the stop and two hex dumps on stderr.
+            // Charge guest bytes after stripping that suffix on SIGXCPU.
+            const reserve = fileLimits || request.lineStop || request.instructionLimit ? 2048 : 0;
+            let outputBytes = 0;
+            let stdoutBytes = 0;
+            const capture = destination => bytes => {
                 if (error) return;
-                error = reason || failure('HOST_ERROR', 'Native EM callback failed');
-                child?.kill('SIGKILL');
+                outputBytes += bytes.length;
+                if (destination === stdout) stdoutBytes += bytes.length;
+                if (stdoutBytes > request.maxOutputBytes || outputBytes > request.maxOutputBytes + reserve) {
+                    stopChild(outputLimit());
+                    return;
+                }
+                destination.push(bytes);
+                if (destination === stdout && onStdout) {
+                    try { onStdout(Uint8Array.from(bytes)); } catch (reason) { stopChild(reason); }
+                }
             };
-            const abort = () => stopChild(failure('ABORTED', 'EM execution cancelled', {name: 'AbortError'}));
-            active = abort;
-            const timer = setTimeout(() => stopChild(failure('TIMEOUT', 'Native EM deadline exceeded')), timeoutMs);
-            try {
-                if (signal?.aborted) abort();
-                else signal?.addEventListener('abort', abort, {once: true});
-                if (error) throw error;
-                const verified = expectedManifestSha256 === undefined ? null :
-                    await verifiedInterpreter(path, expectedManifestSha256, request.model);
-                if (error) throw error;
-                directory = await mkdtemp(join(tmpdir(), 'ack-replay-'));
-                let cwd = directory, executable = path;
-                if (verified) {
-                    // Run exactly the bytes checked above. Keep the executable
-                    // outside the guest directory and its file quota.
-                    executable = join(directory, 'em_int');
-                    await writeFile(executable, verified.bytes, {mode: 0o500, flag: 'wx'});
-                    cwd = join(directory, 'work');
-                    await mkdir(cwd);
-                }
-                if (error) throw error;
-                const spawnOptions = {cwd, argv0: 'em_int', env: {LANG: 'C'}};
-                if (fileLimits) {
-                    child = spawn(executable, ['--file-limits'], {...spawnOptions, stdio: ['ignore', 'pipe', 'pipe']});
-                    const supported = await supportsFileLimits(child, stopChild);
-                    child = null;
-                    if (error) throw error;
-                    if (!supported) throw failure('UNSUPPORTED_OPTION', 'Incompatible native EM file limits');
-                }
-                await writeFile(join(cwd, 'program.out'), request.artifact);
-                for (const [name, data] of Object.entries(request.files)) {
-                    if (error) throw error;
-                    await writeFile(join(cwd, name), data, {flag: 'wx'});
-                }
-                if (error) throw error;
-                child = spawn(executable, args, spawnOptions);
-                const stdout = [], stderr = [];
-                // Allow bounded space for the stop and two hex dumps on stderr.
-                // Charge guest bytes after stripping that suffix on SIGXCPU.
-                const reserve = fileLimits || request.lineStop || request.instructionLimit ? 2048 : 0;
-                let outputBytes = 0;
-                let stdoutBytes = 0;
-                const capture = destination => bytes => {
-                    if (error) return;
-                    outputBytes += bytes.length;
-                    if (destination === stdout) stdoutBytes += bytes.length;
-                    if (stdoutBytes > request.maxOutputBytes || outputBytes > request.maxOutputBytes + reserve) {
-                        stopChild(outputLimit());
-                        return;
-                    }
-                    destination.push(bytes);
-                    if (destination === stdout && onStdout) {
-                        try { onStdout(Uint8Array.from(bytes)); } catch (reason) { stopChild(reason); }
-                    }
-                };
-                child.stdout.on('data', capture(stdout));
-                child.stderr.on('data', capture(stderr));
-                child.stdin.on('error', reason => {
-                    if (reason.code !== 'EPIPE') stopChild(reason);
-                });
-                child.on('error', reason => { error ??= reason; });
-                child.once('spawn', () => {
-                    try { onProgress?.({event: 'start', stage: 'em_int'}); } catch (reason) { stopChild(reason); }
-                });
-                child.stdin.end(request.stdin);
-                // Even on abort, wait for the process and its pipes before
-                // releasing the working directory or accepting another run.
-                const [code, killed] = await new Promise(resolve => {
-                    child.once('close', (code, killed) => resolve([code, killed]));
-                });
-                if (error) throw error;
-                const result = decode(request, code, killed, Buffer.concat(stdout), Buffer.concat(stderr), fileLimits);
-                if (verified) {
-                    result.manifestSha256 = expectedManifestSha256;
-                    result.runner = {executableSha256: verified.executableSha256};
-                }
-                if (fileLimits) result.files = await snapshot(cwd);
-                if (error) throw error;
-                return result;
-            } finally {
-                clearTimeout(timer);
-                signal?.removeEventListener('abort', abort);
-                try {
-                    if (directory) await rm(directory, {recursive: true, force: true});
-                } finally {
-                    active = null;
-                }
+            child.stdout.on('data', capture(stdout));
+            child.stderr.on('data', capture(stderr));
+            child.stdin.on('error', reason => {
+                if (reason.code !== 'EPIPE') stopChild(reason);
+            });
+            child.on('error', reason => { error ??= reason; });
+            child.once('spawn', () => {
+                try { onProgress?.({event: 'start', stage: 'em_int'}); } catch (reason) { stopChild(reason); }
+            });
+            child.stdin.end(request.stdin);
+            // Even on abort, wait for the process and its pipes before
+            // releasing the working directory or accepting another run.
+            const [code, killed] = await new Promise(resolve => {
+                child.once('close', (code, killed) => resolve([code, killed]));
+            });
+            if (error) throw error;
+            const result = decode(request, code, killed, Buffer.concat(stdout), Buffer.concat(stderr), fileLimits);
+            if (verified) {
+                result.manifestSha256 = expectedManifestSha256;
+                result.runner = {executableSha256: verified.executableSha256};
             }
+            if (fileLimits) result.files = await snapshot(cwd);
+            if (error) throw error;
+            return result;
+        } finally {
+            clearTimeout(timer);
+            signal?.removeEventListener('abort', abort);
+            try {
+                if (directory) await rm(directory, {recursive: true, force: true});
+            } finally {
+                active = null;
+            }
+        }
+    }
+    return {
+        sessionCapabilities: Object.freeze({...EM_SESSION_CAPABILITIES,
+            files: fileLimits ? 'linux-quota-probe' : 'disabled'}),
+        run(input, options = {}) {
+            return execute(input, options);
+        },
+        probeClock(model, options = {}) {
+            return execute(undefined, options, model ?? null);
         },
         dispose() {
             disposed = true;
