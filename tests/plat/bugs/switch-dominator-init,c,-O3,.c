@@ -56,7 +56,10 @@ unsigned long run_switch(int x)
 
 int main(void)
 {
-	unsigned long r = run_switch(0) ^ run_switch(1) ^ run_switch(2);
+	/* Each call updates acc, so the order is part of the test. */
+	unsigned long r = run_switch(0);
+	r ^= run_switch(1);
+	r ^= run_switch(2);
 	ASSERT(r == 0x854a33bbUL);
 	finished();
 	return 0;

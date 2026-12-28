@@ -68,6 +68,7 @@ static void choose_registers(int words, int *place)
 int argument_words(int *place)
 {
 	int i, words = 0, frame = locals_size + spills_size + saved_size;
+	int low = -(locals_size + spills_size), largest_shifted = 0;
 
 	index_labels();
 	stack_depth();
@@ -86,7 +87,6 @@ int argument_words(int *place)
 	for (i = 2; i < ncode; i++) {
 		const struct insn *c = &code[i];
 		int offset;
-		int low = -(locals_size + spills_size);
 
 		if ((c->kind == LABEL && labels[c->label].entry) || c->kind == JUMPR
 		    || c->sp == UNKNOWN_SP || c->def & BIT(FP)
@@ -95,8 +95,8 @@ int argument_words(int *place)
 		if (in_stack(c)) {
 			offset = from_fp(c);
 			if (offset < 0) {
-				if (c->rn == SP && offset >= low && c->imm + 4 * WORDS > 1020)
-					return 0;
+				if (c->rn == SP && offset >= low && c->imm > largest_shifted)
+					largest_shifted = c->imm;
 				continue;
 			}
 			if (offset < FIRST || offset % 4 || offset >= FIRST + 4 * WORDS
@@ -111,8 +111,8 @@ int argument_words(int *place)
 			offset = c->kind == ADDSP ? c->sp + c->imm : c->imm;
 			if (offset >= 0)
 				return 0;
-			if (c->kind == ADDSP && offset >= low && c->imm + 4 * WORDS > 1020)
-				return 0;
+			if (c->kind == ADDSP && offset >= low && c->imm > largest_shifted)
+				largest_shifted = c->imm;
 			continue;
 		}
 		if (c->kind == SPADJ || c->kind == PUSH || c->kind == POP || c->kind == CALL
@@ -122,6 +122,9 @@ int argument_words(int *place)
 		if ((c->use | c->def) & (BIT(FP) | BIT(SP)))
 			return 0;
 	}
+	/* take_arguments shifts these accesses by the actual spill area. */
+	if (largest_shifted > 1020 - 4 * words)
+		return 0;
 	choose_registers(words, place);
 	return words;
 }
@@ -157,7 +160,7 @@ void take_arguments(int words, const int *place)
 			if (part)
 				extend.name = extension(c->name);
 			c->rn = SP;
-			c->imm = low - bytes + (offset - FIRST) - (c->sp - bytes);
+			c->imm = low + (offset - FIRST) - c->sp;
 			if (part) {
 				c->name = "ldr";
 				insert(++i, extend);

@@ -550,11 +550,36 @@ TOP_CASES = (
 )
 
 
+def deep_argument_cases():
+    # One register argument moves the locals four bytes farther from SP.
+    call = "push {r0}\nbl _h\nadd sp, #4\n"
+    callee = ".sect .text\n.thumb_func\n_h:\n"
+    caller = frame(0, 0, 0) + call + LEAVE + callee
+    stack_call = "push {lr}\n" + call + "pop {pc}\n" + callee
+    prologue = "push {r7, lr}\nadd r7, sp, #0\n"
+    deep = "sub sp, #508\n" * 2
+    epilogue = "adds r0, r1, r0\n" + LEAVE
+    for kind, access in [("load", "ldr r0, [sp, #1020]\n"), ("address", "add r0, sp, #1020\n")]:
+        body = deep + "sub sp, #4\nldr r1, [r7, #8]\n" + access + epilogue
+        yield ("deep-local-" + kind, caller + frame(8, 0, 0) + body,
+               stack_call + prologue + "sub sp, #8\n" + body)
+
+    # An FP-based argument would itself need an unencodable SP offset.
+    body = deep + "sub sp, #8\nbl _g\nldr r0, [r7, #8]\n" + LEAVE
+    yield "deep-argument", caller + frame(0, 0, 0) + body, stack_call + prologue + body
+
+    # 1016 + 4 is still encodable, so retain the register entry.
+    body = frame(8, 0, 0) + deep + "ldr r1, [r7, #8]\nadd r0, sp, #1016\n" + epilogue
+    expected = ("push {lr}\nmov r1, r0\nbl .r_h\npop {pc}\n.sect .text\n.thumb_func\n.r_h:\n"
+                "push {r7, lr}\nadd r7, sp, #0\nsub sp, #12\n" + deep + "add r0, sp, #1020\n" + epilogue)
+    yield "last-encodable-local", caller + body, expected
+
+
 def test_top(tools):
     if not os.path.exists(tools.top):
         skip("top", "mach/thumb/+top not built")
         return
-    for name, body, want in TOP_CASES:
+    for name, body, want in (*TOP_CASES, *deep_argument_cases()):
         head = ".sect .text\n.thumb_func\n_f:\n"
         r = subprocess.run([tools.top], input=(head + body).encode(),
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)

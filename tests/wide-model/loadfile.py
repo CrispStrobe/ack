@@ -159,10 +159,27 @@ def check_refusals(ass, work):
     print(f"PASS {len(invalid)} invalid width, unsupported operation and range refusals")
 
 
-def read_image(raw):
+def check_narrow_options(ass, work):
+    # Changing FB_COUNT must leave FB_EXTRA alone in both directions.
+    for options, expected in [(["-+c"], 0o11), (["-+e", "--c"], 0o41)]:
+        result, path = assemble(ass, work, f"flags-{expected}", [fixture(4, 4)], options)
+        flags = struct.unpack_from("<H", success(result, path), 2)[0]
+        assert flags == expected, (options, flags)
+
+    # An unresolved global has no base address yet. Preserve both signed addends.
+    for word, ptr in NARROW_SHA256:
+        module = (sizes(word, ptr) + bytes([EXA]) + label(2) + bytes([CON])
+                  + data_pointer(42) + data_pointer(-7) + bytes([CEND]) + main_proc(word))
+        result, path = assemble(ass, work, f"unresolved-{word}-{ptr}", [module], ["-U"])
+        records = read_image(success(result, path), expected_unresolved=1)[2]
+        assert records[-1] == (4, [42, (1 << (8 * ptr)) - 7]), records
+    print("PASS independent interpreter flags and unresolved data addends")
+
+
+def read_image(raw, *, expected_unresolved=0):
     """Decode without ACK: serialized offsets are not virtual EM addresses."""
     magic, flags, unresolved, version, word, ptr, zero1, zero2 = struct.unpack_from("<8H", raw)
-    assert (magic, flags, unresolved, version, zero1, zero2) == (0x0EAD, 1, 0, 3, 0, 0)
+    assert (magic, flags, unresolved, version, zero1, zero2) == (0x0EAD, 1, expected_unresolved, 3, 0, 0)
     slot = {2: "H", 4: "I", 8: "Q"}[ptr]
     ntext, ndata, nproc, entry, nlines, szdata, zero1, zero2 = struct.unpack_from("<8" + slot, raw, 16)
     assert (zero1, zero2) == (0, 0)
@@ -254,6 +271,7 @@ def main():
                 result, path = assemble(args.baseline_ass.resolve(), work, f"{name}-baseline", [data])
                 assert success(result, path) == raw, name
             print(f"PASS {word}/{ptr} byte-identical narrow loadfile and execution", got_hash)
+        check_narrow_options(ass, work)
         check_wide_records(ass, work)
         check_refusals(ass, work)
 
