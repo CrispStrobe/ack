@@ -70,9 +70,6 @@
 #define V7t_sz_ltch 6L
 
 struct stat;
-struct timeb;
-struct tms;
-
 int stat2mem(ptr, struct stat*);
-int timeb2mem(ptr, struct timeb*);
-int tms2mem(ptr, struct tms*);
+int timeb2mem(ptr, long seconds, unsigned short millis, short minutes_west, short dst);
+int tms2mem(ptr, long user, long system, long child_user, long child_system);

@@ -7,7 +7,7 @@
 #include "em_mnem.h"
 #include "global.h"
 #include "fra.h"
-#include "io.h"
+#include "int_io.h"
 #include "mem.h"
 #include "proctab.h"
 #include "read.h"

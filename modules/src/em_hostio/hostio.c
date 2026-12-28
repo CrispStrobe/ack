@@ -38,6 +38,19 @@ static void restore_crt_handler(_invalid_parameter_handler previous)
     _set_thread_local_invalid_parameter_handler(previous);
     errno = saved_errno;
 }
+
+int em_windows_fd_open(int fd)
+{
+    _invalid_parameter_handler previous = _set_thread_local_invalid_parameter_handler(crt_file_error);
+    intptr_t handle = _get_osfhandle(fd);
+    restore_crt_handler(previous);
+    /* A standard stream without a handle reports -2 instead of -1. */
+    if (handle == -1 || handle == -2) {
+        errno = EBADF;
+        return 0;
+    }
+    return 1;
+}
 #endif
 
 int em_errno(int error)

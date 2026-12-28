@@ -6,7 +6,7 @@
 #include "debug.h"
 #include "global.h"
 #include "alloc.h"
-#include "io.h"
+#include "int_io.h"
 
 /** Allocate "sz" bytes on the heap with description
  * "descr", raise a fatal error if it cannot be

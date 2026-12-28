@@ -12,7 +12,7 @@
 #include "trap.h"
 #include "text.h"
 #include "fra.h"
-#include "io.h"
+#include "int_io.h"
 #include "warn.h"
 #include "switch.h"
 #include <string.h>

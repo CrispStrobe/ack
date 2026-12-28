@@ -23,7 +23,7 @@
 #include "logging.h"
 #include "global.h"
 #include "mem.h"
-#include "io.h"
+#include "int_io.h"
 #include "filequota.h"
 #include "warn.h"
 #include "log.h"

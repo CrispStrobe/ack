@@ -13,26 +13,10 @@
 
 #include <sys/types.h>
 #include <sys/stat.h>
-#if __STDC__
-#include <time.h>
-#endif
-#include <sys/times.h>
 
 #ifdef WANT_SGTTY
 #include <sgtty.h>
 #endif
-
-#ifdef BSD_X /* from system.h */
-#include <sys/timeb.h>
-#endif /* BSD_X */
-#ifdef SYS_V /* from system.h */
-struct timeb
-{ /* non-existing; we use an ad-hoc definition */
-	long time;
-	unsigned short millitm;
-	short timezone, dstflag;
-};
-#endif /* SYS_V */
 
 /******** System to EM memory ********/
 
@@ -59,25 +43,25 @@ int stat2mem(ptr addr, struct stat* statb)
 	return 1;
 }
 
-int timeb2mem(ptr addr, struct timeb* timebb)
+int timeb2mem(ptr addr, long seconds, unsigned short millis, short minutes_west, short dst)
 {
 	if (memfault(addr, V7tb_sz))
 		return 0;
-	mem_stfld(addr, V7tb_time, (long)timebb->time);
-	mem_stfld(addr, V7tb_millitm, (long)timebb->millitm);
-	mem_stfld(addr, V7tb_timezone, (long)timebb->timezone);
-	mem_stfld(addr, V7tb_dstflag, (long)timebb->dstflag);
+	mem_stfld(addr, V7tb_time, seconds);
+	mem_stfld(addr, V7tb_millitm, millis);
+	mem_stfld(addr, V7tb_timezone, minutes_west);
+	mem_stfld(addr, V7tb_dstflag, dst);
 	return 1;
 }
 
-int tms2mem(ptr addr, struct tms* tmsb)
+int tms2mem(ptr addr, long user, long system, long child_user, long child_system)
 {
 	if (memfault(addr, V7tms_sz))
 		return 0;
-	mem_stfld(addr, V7tms_utime, (long)tmsb->tms_utime);
-	mem_stfld(addr, V7tms_stime, (long)tmsb->tms_stime);
-	mem_stfld(addr, V7tms_cutime, (long)tmsb->tms_cutime);
-	mem_stfld(addr, V7tms_cstime, (long)tmsb->tms_cstime);
+	mem_stfld(addr, V7tms_utime, user);
+	mem_stfld(addr, V7tms_stime, system);
+	mem_stfld(addr, V7tms_cutime, child_user);
+	mem_stfld(addr, V7tms_cstime, child_system);
 	return 1;
 }
 

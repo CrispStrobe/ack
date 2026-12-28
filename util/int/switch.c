@@ -14,7 +14,7 @@
 #include "switch.h"
 #include "stack.h"
 #include "data.h"
-#include "io.h"
+#include "int_io.h"
 
 /* Look at the instruction following a direct CAL without advancing PC or
  * raising a guest trap. These are the explicit ASP forms from DoCases. */

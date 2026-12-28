@@ -16,7 +16,7 @@
 #include "global.h"
 #include "dump.h"
 #include "linfil.h"
-#include "io.h"
+#include "int_io.h"
 
 #ifdef LOGGING
 

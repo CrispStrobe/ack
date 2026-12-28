@@ -11,7 +11,7 @@
 #include "global.h"
 #include "log.h"
 #include "trap.h"
-#include "io.h"
+#include "int_io.h"
 #include "warn.h"
 #include "mem.h"
 #include "shadow.h"

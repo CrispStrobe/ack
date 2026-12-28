@@ -5,8 +5,8 @@
  *  Created on: 2019-03-16
  *
  */
-#ifndef IO_H_
-#define IO_H_
+#ifndef ACK_EM_INT_IO_H
+#define ACK_EM_INT_IO_H
 
 #include <stdio.h>
 
@@ -41,4 +41,4 @@ extern NORETURN void close_down_line_stop(unsigned long long events, unsigned lo
 extern void incr_mess_id(void);
 extern FILE* fcreat_high(char* fn);
 
-#endif /* IO_H_ */
+#endif /* ACK_EM_INT_IO_H */

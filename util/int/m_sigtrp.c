@@ -11,7 +11,7 @@
 #include "warn.h"
 #include "trap.h"
 #include "m_sigtrp.h"
-#include "io.h"
+#include "int_io.h"
 #include "whatever.h"
 
 /*************************** SIGTRP *************************************
@@ -24,7 +24,16 @@
  *  indicates an error.							*
  ************************************************************************/
 
+#ifdef _WIN32
+#define UNIX_trap(sn) ((sn) == SIGILL || (sn) == SIGFPE || (sn) == SIGSEGV)
+
+static int supported_signal(int sn)
+{
+	return UNIX_trap(sn) || sn == SIGINT || sn == SIGTERM || sn == SIGABRT;
+}
+#else
 #define UNIX_trap(sn) (SIGILL <= sn && sn <= SIGSYS)
+#endif
 
 #ifndef NSIG
 #define NSIG _NSIG
@@ -45,6 +54,10 @@ void init_signals(void)
 
 	for (sn = 0; sn < NSIG + 1; sn++)
 	{
+#ifdef _WIN32
+		if (!supported_signal(sn))
+			continue;
+#endif
 		/* for all signals that would cause termination */
 		if (!UNIX_trap(sn))
 		{
@@ -76,7 +89,11 @@ int do_sigtrp(
 {
 	int old_tn;
 
-	if (sn <= 0 || sn > NSIG)
+	if (sn <= 0 || sn > NSIG
+#ifdef _WIN32
+	    || !supported_signal(sn)
+#endif
+	)
 	{
 		einval(WILLSN);
 		return (-1);

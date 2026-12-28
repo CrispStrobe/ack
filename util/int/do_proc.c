@@ -20,7 +20,7 @@
 #include "rsb.h"
 #include "linfil.h"
 #include "switch.h"
-#include "io.h"
+#include "int_io.h"
 #include "whatever.h"
 
 extern int running; /* from main.c */

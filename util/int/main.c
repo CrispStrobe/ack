@@ -26,7 +26,7 @@ EM_JS(void, poll_stdout_observer, (void), {
 #include "nofloat.h"
 #include "global.h"
 #include "log.h"
-#include "io.h"
+#include "int_io.h"
 #include "filequota.h"
 #include "trap.h"
 #include "warn.h"

@@ -5,7 +5,7 @@
 /* $Id$ */
 
 #include "sysidf.h"
-#include "io.h"
+#include "int_io.h"
 #include "log.h"
 #include "alloc.h"
 #include "shadow.h"
@@ -15,24 +15,40 @@
 
 #include <sys/types.h>
 #include <sys/stat.h>
-#include <sys/times.h>
-#include <sys/wait.h>
 #include <errno.h>
 #include <signal.h>
 #include <string.h>
 #include <time.h>
+#ifdef _WIN32
+#include <direct.h>
+#include <fcntl.h>
+#include <io.h>
+#include <process.h>
+#include <sys/timeb.h>
+#include <sys/utime.h>
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
+#include <sys/times.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <utime.h>
+#endif
 
 extern int running; /* from main.c */
 extern int fd_limit; /* from io.c */
 
-#define good_fd(fd) (fd >= 0 && fd < fd_limit ? 1 : (errno = EBADF, 0))
+#define fd_in_range(fd) ((fd) >= 0 && (fd) < fd_limit ? 1 : (errno = EBADF, 0))
+#ifdef _WIN32
+#define good_fd(fd) (fd_in_range(fd) && em_windows_fd_open(fd))
+#else
+#define good_fd(fd) fd_in_range(fd)
+#endif
 
 #ifdef BSD_X /* from system.h */
 #include <sys/timeb.h>
 #endif /* BSD_X */
-#ifdef SYS_V
+#if defined(SYS_V) && !defined(_WIN32)
 struct timeb
 { /* non-existing; we use an ad-hoc definition */
 	long time;
@@ -89,7 +105,7 @@ EM_ASYNC_JS(int, circuit_read, (char *bytes, int length), {
 
 /* Detect supported system calls. */
 
-#if !defined __CYGWIN__
+#if !defined(__CYGWIN__) && !defined(_WIN32)
 #define HAS_ACCT 1
 #else
 #define HAS_ACCT 0
@@ -166,47 +182,64 @@ static char* buf[5]; /* Pointers to the buffers */
 
 static void check_buf(int n, size sz);
 static int savestr(int n, ptr addr);
+#ifndef _WIN32
 static int vec(int n1, int n2, ptr addr, char*** vecvec);
+#endif
+
+#ifdef _WIN32
+/* Windows process times are in 100 ns units. Expose 100 ticks per second. */
+static long process_ticks(FILETIME time)
+{
+	unsigned long long ticks = ((unsigned long long)time.dwHighDateTime << 32)
+	    | time.dwLowDateTime;
+	return (long)(ticks / 100000);
+}
+#endif
 
 void moncall(void)
 {
 	int n; /* number actually read/written */
-	int status; /* status for wait-call */
 	int flag; /* various flag parameters */
 	int mode; /* various mode parameters */
 	mode_t oldmask; /* for umask call */
 	int whence; /* parameter for lseek */
-	int address; /* address parameter typed int2 */
-	int owner; /* owner parameter typed int2 */
-	int group; /* group parameter typed int2 */
 	int pid; /* pid parameter typed int2 */
-	int ppid; /* parent process pid */
 	long off; /* offset parameter */
 	int pfds[2]; /* pipe file descriptors */
-	long tm; /* for stime call */
 	long actime, modtime; /* for utime */
-	int incr; /* for nice call */
 	int fd, fdnew; /* file descriptors */
-	int groupid; /* group id */
-	int userid; /* user id */
-	int sig; /* killing signal */
 	ptr dsp1, dsp2, dsp3; /* Data Space Pointers */
 	int nbytes; /* number to be read/written */
-	unsigned int seconds; /* for alarm call */
 	int trap_no; /* for sigtrp; trap number */
 	int old_trap_no; /* for sigtrp; old trap number */
 	int sig_no; /* for sigtrp; signal number */
 	int request; /* ioctl and ptrace request */
+	struct stat st_buf; /* private stat buffer */
+#ifdef _WIN32
+	struct __timeb64 tb_buf;
+	struct __utimbuf64 utimbuf;
+#else
+	int status; /* status for wait-call */
+	int address; /* address parameter typed int2 */
+	int owner; /* owner parameter typed int2 */
+	int group; /* group parameter typed int2 */
+	int ppid; /* parent process pid */
+	int incr; /* for nice call */
+	int groupid; /* group id */
+	int userid; /* user id */
+	int sig; /* killing signal */
+	unsigned int seconds; /* for alarm call */
 	char** envvec; /* environment vector (exec) */
 	char** argvec; /* argument vector (exec) */
-
-	struct stat st_buf; /* private stat buffer */
 	struct tms tm_buf; /* private tms buffer */
 	struct timeb tb_buf; /* private timeb buffer */
 
+#ifdef WANT_STIME
+	long tm; /* for stime call */
 #ifdef BSD4_2 /* from system.h */
 	struct timeval tv; /* private timeval buffer */
 #endif /* BSD4_2			 */
+#endif
 
 #ifdef SYS_V /* from system.h */
 	struct
@@ -216,6 +249,7 @@ void moncall(void)
 #else /* SYS_V */
 	time_t utimbuf[2]; /* private utime buffer */
 #endif /* !SYS_V */
+#endif /* !_WIN32 */
 
 	char* cp;
 	int nr;
@@ -251,6 +285,7 @@ void moncall(void)
 			LOG(("@m9 Exit: ES = %ld", ES));
 			break;
 
+#ifndef _WIN32
 		case 2: /* Fork */
 
 			ppid = getpid();
@@ -278,6 +313,7 @@ void moncall(void)
 				LOG(("@m4 Fork: failed, pid = %d, errno = %d", pid, errno));
 			}
 			break;
+#endif
 
 		case 3: /* Read */
 
@@ -477,6 +513,7 @@ void moncall(void)
 			}
 			break;
 
+#ifndef _WIN32
 		case 7: /* Wait */
 
 			if ((pid = wait(&status)) == -1)
@@ -492,13 +529,18 @@ void moncall(void)
 				LOG(("@m9 Wait: succeeded, status = %d, pid = %d", status, pid));
 			}
 			break;
+#endif
 
 		case 8: /* Creat */
 
 			dsp1 = pop_ptr();
 			flag = pop_int();
 			if (!savestr(0, dsp1) || !em_file_quota_fd_room(1) || !em_file_quota_open(buf[0], EM_O_CREAT) ||
+#ifdef _WIN32
+			    (fd = em_open(buf[0], 1 | EM_O_CREAT | EM_O_TRUNC, flag)) == -1)
+#else
 			    (fd = creat(buf[0], flag)) == -1)
+#endif
 			{
 				push_err();
 				LOG(("@m4 Creat: failed, dsp1 = %lu, flag = %d, errno = %d", dsp1, flag, errno));
@@ -511,6 +553,7 @@ void moncall(void)
 			}
 			break;
 
+#ifndef _WIN32
 		case 9: /* Link */
 
 			dsp1 = pop_ptr();
@@ -526,6 +569,7 @@ void moncall(void)
 				LOG(("@m9 Link: succeeded, dsp1 = %lu, dsp2 = %lu", dsp1, dsp2));
 			}
 			break;
+#endif
 
 		case 10: /* Unlink */
 
@@ -557,6 +601,7 @@ void moncall(void)
 			}
 			break;
 
+#ifndef _WIN32
 		case 14: /* Mknod */
 
 			dsp1 = pop_ptr();
@@ -575,6 +620,7 @@ void moncall(void)
 				LOG(("@m9 Mknod: succeeded, dsp1 = %lu", dsp1));
 			}
 			break;
+#endif
 
 		case 15: /* Chmod */
 
@@ -592,6 +638,7 @@ void moncall(void)
 			}
 			break;
 
+#ifndef _WIN32
 		case 16: /* Chown */
 
 			dsp1 = pop_ptr();
@@ -610,6 +657,7 @@ void moncall(void)
 				LOG(("@m9 Chown: succeeded, dsp1 = %lu", dsp1));
 			}
 			break;
+#endif
 
 		case 18: /* Stat */
 
@@ -634,6 +682,14 @@ void moncall(void)
 			whence = pop_int();
 			LOG(("@m4 Lseek: fd = %d, off = %ld, whence = %d", fd, off, whence));
 
+#ifdef _WIN32
+			if (whence != SEEK_SET && whence != SEEK_CUR && whence != SEEK_END)
+			{
+				errno = EINVAL;
+				push_err();
+				break;
+			}
+#endif
 			if (!good_fd(fd) || (off = lseek(fd, off, whence)) == -1)
 			{
 				push_err();
@@ -649,7 +705,11 @@ void moncall(void)
 
 		case 20: /* Getpid */
 
+#ifdef _WIN32
+			pid = _getpid();
+#else
 			pid = getpid();
+#endif
 			push_i2(pid);
 			LOG(("@m9 Getpid: succeeded, pid = %d", pid));
 			break;
@@ -696,6 +756,7 @@ void moncall(void)
 			break;
 #endif
 
+#ifndef _WIN32
 		case 23: /* Setuid */
 
 			userid = pop_int2();
@@ -720,6 +781,7 @@ void moncall(void)
 			push_i2(userid);
 			LOG(("@m9 Getuid(part 2): eff uid = %d", userid));
 			break;
+#endif
 
 #ifdef WANT_STIME
 		case 25: /* Stime */
@@ -758,6 +820,7 @@ void moncall(void)
 			     request, pid, dsp3, n, errno));
 			break;
 
+#ifndef _WIN32
 		case 27: /* Alarm */
 
 			seconds = pop_uns2();
@@ -766,6 +829,7 @@ void moncall(void)
 			push_i2(seconds);
 			LOG(("@m9 Alarm(part 2) seconds = %u", seconds));
 			break;
+#endif
 
 		case 28: /* Fstat */
 
@@ -783,11 +847,13 @@ void moncall(void)
 			}
 			break;
 
+#ifndef _WIN32
 		case 29: /* Pause */
 
 			pause();
 			LOG(("@m9 Pause: succeeded"));
 			break;
+#endif
 
 		case 30: /* Utime */
 
@@ -801,7 +867,12 @@ void moncall(void)
 			}
 			actime = mem_ldu(dsp2, INT4SIZE);
 			modtime = mem_ldu(dsp2 + INT4SIZE, INT4SIZE);
-#ifdef SYS_V /* from system.h */
+#ifdef _WIN32
+			utimbuf.actime = actime;
+			utimbuf.modtime = modtime;
+			if (!savestr(0, dsp1) || _utime64(buf[0], &utimbuf) == -1)
+			{
+#elif defined(SYS_V)
 			utimbuf.x = actime;
 			utimbuf.y = modtime;
 			if (!savestr(0, dsp1) || utime(buf[0], (struct utimbuf*)&utimbuf) == -1)
@@ -839,12 +910,14 @@ void moncall(void)
 			}
 			break;
 
+#ifndef _WIN32
 		case 34: /* Nice */
 
 			incr = pop_int();
 			nice(incr);
 			LOG(("@m9 Nice: succeeded, incr = %d", incr));
 			break;
+#endif
 
 		case 35: /* Ftime */
 
@@ -858,17 +931,25 @@ void moncall(void)
 			}
 			else
 			{
-#ifdef BSD_X /* from system.h */
+#ifdef _WIN32
+				rc = _ftime64_s(&tb_buf);
+				if (rc != 0)
+				{
+					errno = rc;
+					push_err();
+					break;
+				}
+#elif defined(BSD_X)
 				ftime(&tb_buf);
-#endif /* BSD_X */
-#ifdef SYS_V /* from system.h */
+#elif defined(SYS_V)
 				tb_buf.time = time((time_t*)0);
 				tb_buf.millitm = 0;
 				tb_buf.timezone = timezone / 60;
 				tb_buf.dstflag = daylight;
 #endif /* SYS_V */
 			}
-			if (!timeb2mem(dsp2, &tb_buf))
+			if (!timeb2mem(dsp2, (long)tb_buf.time, tb_buf.millitm,
+			    tb_buf.timezone, tb_buf.dstflag))
 			{
 				push_err();
 				LOG(("@m4 Ftime: failed, dsp2 = %lu, errno = %d", dsp2, errno));
@@ -880,6 +961,7 @@ void moncall(void)
 			}
 			break;
 
+#ifndef _WIN32
 		case 36: /* Sync */
 
 			sync();
@@ -901,6 +983,7 @@ void moncall(void)
 				LOG(("@m9 Kill: succeeded, pid = %d, sig = %d", pid, sig));
 			}
 			break;
+#endif
 
 		case 41: /* Dup & Dup2 */
 
@@ -914,16 +997,17 @@ void moncall(void)
 				if (em_file_quota_active() && fdnew < 3)
 					errno = EBADF;
 				if (!good_fd(fd1) || (em_file_quota_active() &&
-				    (fdnew < 3 || !good_fd(fdnew))))
+			    (fdnew < 3 || !fd_in_range(fdnew))))
 				{
 					fdnew = -1;
 					goto dup2_error;
 				}
-#ifdef BSD_X /* from system.h */
+#ifdef _WIN32
+				if (!fd_in_range(fdnew) || _dup2(fd1, fdnew) == -1)
+					fdnew = -1;
+#elif defined(BSD_X)
 				fdnew = dup2(fd1, fdnew);
-#endif /* BSD_X */
-
-#ifdef SYS_V /* from system.h */
+#elif defined(SYS_V)
 				{
 					/* simulating the semantics of dup2 on SYS_V */
 					int dupped = dup(fd1);
@@ -967,7 +1051,11 @@ void moncall(void)
 
 		case 42: /* Pipe */
 
+#ifdef _WIN32
+			if (_pipe(pfds, 4096, _O_BINARY) == -1)
+#else
 			if (!em_file_quota_fd_room(2) || pipe(pfds) == -1)
+#endif
 			{
 				push_err();
 				LOG(("@m4 Pipe: failed, errno = %d", errno));
@@ -984,8 +1072,23 @@ void moncall(void)
 		case 43: /* Times */
 
 			dsp2 = pop_ptr();
+#ifdef _WIN32
+			{
+				FILETIME start, end, kernel, user;
+				if (!GetProcessTimes(GetCurrentProcess(), &start, &end, &kernel, &user))
+				{
+					trap(EBADMON);
+					break;
+				}
+				/* The Windows monitor cannot create guest child processes. */
+				rc = tms2mem(dsp2, process_ticks(user), process_ticks(kernel), 0, 0);
+			}
+#else
 			times(&tm_buf);
-			if (!tms2mem(dsp2, &tm_buf))
+			rc = tms2mem(dsp2, tm_buf.tms_utime, tm_buf.tms_stime,
+			    tm_buf.tms_cutime, tm_buf.tms_cstime);
+#endif
+			if (!rc)
 			{
 				push_err();
 				LOG(("@m4 Times: failed, dsp2 = %lu, errno = %d", dsp2, errno));
@@ -1009,6 +1112,7 @@ void moncall(void)
 			     dsp1, nbytes, off, n, errno));
 			break;
 
+#ifndef _WIN32
 		case 46: /* Setgid */
 
 			groupid = pop_int2();
@@ -1033,6 +1137,7 @@ void moncall(void)
 			push_i2(groupid);
 			LOG(("@m9 Getgid(part 2): succeeded, eff groupid = %d", groupid));
 			break;
+#endif
 
 		case 48: /* Sigtrp */
 
@@ -1056,6 +1161,7 @@ void moncall(void)
 			}
 			break;
 
+#ifndef _WIN32
 		case 51: /* Acct */
 
 			dsp1 = pop_ptr();
@@ -1076,6 +1182,7 @@ void moncall(void)
 			LOG(("@m4 Acct: failed, request = %d, dsp1 = %lu, errno = %d", request, dsp1, errno));
 #endif
 			break;
+#endif
 
 		case EM_MON_OPEN:
 			dsp1 = pop_ptr();
@@ -1131,6 +1238,7 @@ void moncall(void)
 			    "@m4 Mpxcall: failed, request = %d, dsp1 = %lu, errno = %d", request, dsp1, errno));
 			break;
 
+#ifndef _WIN32
 		case 59: /* Exec */
 
 			dsp1 = pop_ptr();
@@ -1146,15 +1254,21 @@ void moncall(void)
 				     dsp2, dsp3, errno));
 			}
 			break;
+#endif
 
 		case 60: /* Umask */
 
 			mode = pop_int2();
+#ifdef _WIN32
+			oldmask = _umask(mode & (_S_IREAD | _S_IWRITE));
+#else
 			oldmask = umask((mode_t)mode);
+#endif
 			push_int(oldmask);
 			LOG(("@m9 Umask: succeeded, mode = %d, oldmask = %d", mode, oldmask));
 			break;
 
+#ifndef _WIN32
 		case 61: /* Chroot */
 
 			dsp1 = pop_ptr();
@@ -1169,6 +1283,65 @@ void moncall(void)
 				LOG(("@m9 Chroot: succeeded, dsp1 = %lu", dsp1));
 			}
 			break;
+#endif
+
+#ifdef _WIN32
+		/* Preserve the V7 argument and error layout on unsupported calls. */
+		case 9: /* Link */
+			(void)pop_ptr();
+			(void)pop_ptr();
+			goto unsupported;
+		case 14: /* Mknod */
+			(void)pop_ptr();
+			(void)pop_int();
+			(void)pop_int2();
+			goto unsupported;
+		case 16: /* Chown */
+			(void)pop_ptr();
+			(void)pop_int2();
+			(void)pop_int2();
+			goto unsupported;
+		case 23: /* Setuid */
+		case 46: /* Setgid */
+			(void)pop_int2();
+			goto unsupported;
+		case 37: /* Kill */
+			(void)pop_int2();
+			(void)pop_int();
+			goto unsupported;
+		case 59: /* Exec */
+			(void)pop_ptr();
+			(void)pop_ptr();
+			(void)pop_ptr();
+			goto unsupported;
+		case 51: /* Acct */
+		case 61: /* Chroot */
+			(void)pop_ptr();
+			goto unsupported;
+		case 2: /* Fork */
+		unsupported:
+			errno = EINVAL;
+			push_err();
+			break;
+		case 7: /* Wait */
+			errno = ECHILD;
+			push_err();
+			break;
+		/* These calls have no error return in the V7 monitor ABI. */
+		case 27: /* Alarm */
+			(void)pop_uns2();
+			trap(EBADMON);
+			break;
+		case 34: /* Nice */
+			(void)pop_int();
+			/* Fall through. */
+		case 24: /* Getuid */
+		case 29: /* Pause */
+		case 36: /* Sync */
+		case 47: /* Getgid */
+			trap(EBADMON);
+			break;
+#endif
 
 		default:
 			trap(EBADMON);
@@ -1223,6 +1396,7 @@ static int savestr(int n, ptr addr)
 	return em_file_quota_path(buf[n]);
 }
 
+#ifndef _WIN32
 static int vec(int n1, int n2, ptr addr, char*** vecvec)
 {
 	char *cp1, *cp2;
@@ -1269,6 +1443,8 @@ static int vec(int n1, int n2, ptr addr, char*** vecvec)
 	(*vecvec)[n_ent] = 0;
 	return 1;
 }
+
+#endif
 
 int memfault(ptr addr, size length)
 {

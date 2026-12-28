@@ -9,7 +9,7 @@
 #include "local.h"
 #include "em_spec.h"
 #include "as_spec.h"
-#include "io.h"
+#include "int_io.h"
 #include "opcode.h"
 #include "global.h"
 #include "proctab.h"

@@ -20,7 +20,7 @@
 #include "read.h"
 #include "fra.h"
 #include "rsb.h"
-#include "io.h"
+#include "int_io.h"
 #include "linfil.h"
 #include "switch.h"
 #include "whatever.h"

@@ -22,7 +22,7 @@
 #include "warn.h"
 #include "mem.h"
 #include "m_sigtrp.h"
-#include "io.h"
+#include "int_io.h"
 #include "shadow.h"
 #include "trap.h"
 #include "read.h"

@@ -10,7 +10,7 @@
 
 #include "em_mon.h"
 #include "filequota.h"
-#include "io.h"
+#include "int_io.h"
 
 enum { FILE_COUNT = 128, FILE_BYTES = 5 * 1024 * 1024 };
 

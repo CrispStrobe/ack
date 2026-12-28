@@ -13,7 +13,7 @@
 #include "nofloat.h"
 #include "global.h"
 #include "log.h"
-#include "io.h"
+#include "int_io.h"
 #include "data.h"
 #include "proctab.h"
 #include "warn.h"

@@ -22,7 +22,7 @@
 #include "stack.h"
 #include "data.h"
 #include "rsb.h"
-#include "io.h"
+#include "int_io.h"
 #include "wide.h"
 
 /** initial stack size in bytes */

@@ -7,7 +7,7 @@
 #include "logging.h"
 #include "global.h"
 #include "log.h"
-#include "io.h"
+#include "int_io.h"
 #include "alloc.h"
 #include "proctab.h"
 
