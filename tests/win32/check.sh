@@ -70,6 +70,9 @@ if [ $# -gt 0 ]; then
 fi
 
 ACK=$ACKDIR/bin/ack
+if [ -x "$ACKDIR/bin/ack.exe" ]; then
+	ACK=$ACKDIR/bin/ack.exe
+fi
 INT=$ACKDIR/lib/ack/em_int
 HERE=$(cd "$(dirname "$0")" && pwd)
 WORK=$HERE/../../.obj/win32-check
@@ -166,7 +169,7 @@ for src in "$HERE"/target-only/*.c; do
 done
 
 # Check section extents and unbound imports even on hosts without Wine.
-python3 "$HERE/pe-extent.py" "$WORK"/win32/*.exe || fail=1
+"${PYTHON:-python3}" "$HERE/pe-extent.py" "$WORK"/win32/*.exe || fail=1
 
 cd "$WORK"
 for f in reference/*.out; do

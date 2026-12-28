@@ -1,0 +1,69 @@
+name: Check Win32 target runtime
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: win32-runtime-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  win32:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the verified Windows compiler SDK
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'ack-win32-runtime'
+          $sdk = Join-Path $work 'sdk'
+          $name = 'ack-v0.1.0-rc.3-windows-x86_64-setup.exe'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          gh release download v0.1.0-rc.3 --repo $env:GITHUB_REPOSITORY --dir $work --pattern $name
+          if ($LASTEXITCODE -ne 0) { throw 'SDK download failed' }
+          $installer = Join-Path $work $name
+          if ((Get-FileHash -Algorithm SHA256 $installer).Hash -ne '12e7d4f037d3177d5c295d9c4b1bbfbd1124625174beef6a14b7424aafaf1679') {
+            throw 'Windows compiler SDK checksum differs'
+          }
+          $process = Start-Process -FilePath $installer -ArgumentList '/S', "/D=$sdk" -Wait -PassThru
+          if ($process.ExitCode -ne 0 -or -not (Test-Path (Join-Path $sdk 'bin/ack.exe'))) {
+            throw 'Windows compiler SDK installation failed'
+          }
+      - name: Link and run the target runtime fixtures on Windows
+        shell: bash
+        run: |
+          source_root="$PWD"
+          work="$(cygpath -u "$RUNNER_TEMP")/ack-win32-runtime"
+          sdk="$work/sdk"
+          export ACKDIR
+          ACKDIR="$(cygpath -m "$sdk")"
+          ack="$sdk/bin/ack.exe"
+          aal="$sdk/bin/aal.exe"
+          cd "$work"
+          "$ack" -mwin32 -c "$source_root/plat/win32/libsys/win32.s" -o win32.o
+          "$ack" -mwin32 -O0 -c "$source_root/plat/win32/libsys/unlink.c" -o unlink.o
+          "$ack" -mwin32 -O0 -c "$source_root/plat/win32/libsys/gettimeofday.c" -o gettimeofday.o
+          "$ack" -mwin32 -O0 -c "$source_root/lang/cem/libcc.ansi/sys/misc/time.c" -o time.o
+          "$aal" r "$sdk/share/ack/win32/libsys.a" win32.o unlink.o gettimeofday.o
+          "$aal" r "$sdk/share/ack/win32/libc.a" time.o
+          cd "$source_root"
+          PYTHON=python sh tests/win32/check.sh "$sdk" --native | tee "$work/qualification.log"
+          cd .obj/win32-check/win32
+          sha256sum unlink.exe gettimeofday-O0.exe gettimeofday-O1.exe > "$work/pe-images.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: win32-runtime-check
+          path: |
+            ${{ runner.temp }}/ack-win32-runtime/qualification.log
+            ${{ runner.temp }}/ack-win32-runtime/pe-images.sha256
+          if-no-files-found: ignore

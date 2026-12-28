@@ -53,6 +53,13 @@ One Linux job downloads the released archives, checks their identity and
 runs the paired profile and fixed-clock probes in native Node and Chromium.
 The job uploads the three JSON results as `standalone-runner-release-check`.
 
+To qualify just the Win32 target runtime, dispatch the
+[Win32 runtime check](../.github/workflows/win32-runtime-check.yml).
+One Windows job installs a checksummed compiler SDK, recompiles four
+target runtime objects and runs the PE32 fixtures with native Windows
+execution. Its artifact contains the fixture log and clock and
+file-removal image checksums.
+
 The opt-in macOS job runs the [same archive and relocation checks](../scripts/qualify-macos-package.sh)
 as the release builds. Download `ack-macos-<sha>` and
 `ack-package-check-macos-<sha>` together. Check the host in the manifest

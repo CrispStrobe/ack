@@ -1,0 +1,40 @@
+{
+  "revision": "525c22aef6ae05b31d83215097583ac965b8583b",
+  "sourceTree": "b386d21f3e86f911e4b47b3f6488e63af14cf335",
+  "host": "darwin-arm64",
+  "compilerSdk": {
+    "version": "v0.1.0-rc.3",
+    "archiveSha256": "e7efb6994debf68d722662b2c332e8f8d4cf3cd993589232a7d6ad89d1ba9dd3",
+    "overlay": [
+      "win32.o",
+      "unlink.o",
+      "gettimeofday.o",
+      "time.o"
+    ]
+  },
+  "mockedKernel32": {
+    "baseline": "failed epoch control",
+    "candidate": "passed",
+    "cases": [
+      "Unix epoch",
+      "negative fractional time",
+      "fractional time",
+      "signed minimum",
+      "signed maximum",
+      "overflow on either side",
+      "zero and maximum FILETIME",
+      "timezone-only",
+      "libc time failure"
+    ]
+  },
+  "libcTimeFailure": {
+    "baseline": "returned the failed clock output",
+    "candidate": "returned and stored -1"
+  },
+  "pe32": {
+    "O0": "ad8b0cbf353ef140f681290d391bbc13b7afddc4b3aa3474605e4b90e285996f",
+    "O1": "ad8b0cbf353ef140f681290d391bbc13b7afddc4b3aa3474605e4b90e285996f",
+    "import": "GetSystemTimeAsFileTime",
+    "sectionAndImportChecks": "passed"
+  }
+}

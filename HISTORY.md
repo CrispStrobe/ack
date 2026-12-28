@@ -10,6 +10,16 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-28 — Win32 target UTC wall clock (R-WIN32)
+
+At `525c22aef`, Win32 `gettimeofday` converts Kernel32 FILETIME to Unix
+seconds and microseconds and reports overflow with `ERANGE`. The C
+library's `time` returns and stores -1 when the clock read fails.
+Mocked clock controls passed at the epoch, both signed seconds bounds
+and beyond them. Both optimization levels of the new clock fixture
+linked as PE32 and passed section and import checks.
+[Verification record](doc/audit/2026-12-28/win32-clock.json)
+
 ## 2026-12-28 — Release-download clock qualification on Linux (SC02)
 
 The published `dcb0fde6c` runner pair passed a fresh download and
