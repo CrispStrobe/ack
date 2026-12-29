@@ -94,13 +94,16 @@ A value that is not a plain decimal number in the range of an unsigned
 long long is refused with exit status 1 before the program runs.
 When the program would execute instruction \fIN\fP+1, the machine stops:
 the interpreter reports the number executed and the next EM text-segment byte
-offset (PC) on standard error and in the message file, then terminates itself with the signal
-SIGXCPU (shell status 152), without a core file.
-Since a program can exit with any status, a signal, rather than an exit
-status, distinguishes this outcome from a normal exit and from a trap
-(status 1).
-Where the interpreter cannot terminate by SIGXCPU (the WebAssembly build)
-it exits with status 152 instead and notifies its host directly.
+offset (PC) on standard error and in the message file.
+On POSIX the machine terminates with SIGXCPU (shell status 152)
+without a core file, distinguishing the stop from a guest exit or trap.
+WebAssembly notifies its host and exits with status 152.
+Windows exits with status 152 unless the following option is present.
+.IP \fB\-\-stop\-status\fP
+Windows only. Encode a normal exit or trap as 0x1000 plus the low
+eight bits of its status. Report an exhausted instruction budget as
+0x2098 and a source line stop as 0x2099. Check the full process status
+before interpreting the diagnostic on standard error.
 .IP \fB\-T\fP\fIN\fP
 Set the guest wall clock to \fIN\fP whole UTC milliseconds since the Unix
 epoch, from 0 to 2147483647999. Guest \fIftime\fP and \fItime\fP read the
@@ -123,8 +126,9 @@ just after the LIN or LNI, before the line runs.
 It then reports the event number, instructions executed, line, frame (the
 Local Base), next EM PC and file name in one line on standard error
 (\fIline stop: event\fP ...) and in the message file, and ends like an
-exhausted \fB\-n\fP budget (SIGXCPU; in WebAssembly status 153 and a
-direct notification).
+exhausted \fB\-n\fP budget on POSIX.
+Windows returns 153 or 0x2099 with \fB\-\-stop\-status\fP.
+WebAssembly notifies its host and exits with status 153.
 Runs are deterministic for a given input, so a debugger resumes by running
 again with \fB\-E\fP set to the event it stopped at.
 .IP \fB\-B\fP\fIN\fP[\fB:\fP\fIfile\fP]

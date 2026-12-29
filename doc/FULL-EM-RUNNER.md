@@ -90,7 +90,7 @@ one. The standalone runner exposes per-run cancellation through the
 
 ### Replay Pascal with a native interpreter
 
-For trusted, single-process EM22 or EM44 images on a POSIX host, Node
+For trusted, single-process EM22 or EM44 images on POSIX or Windows, Node
 can run the [native adapter](../examples/brickwright/native-em-runner.mjs)
 from this checkout. Use a current `em_int` with line stops, argument
 inspection and fixed clock support. The adapter starts a new process in
@@ -131,8 +131,35 @@ Both adapters use `normalizeEmRequest` from `wasm/em.mjs` to validate and
 copy the image, input, arguments and stop options. The native adapter
 uses finite stdin followed by EOF and counts stdout and stderr together.
 It reserves up to 2 KiB for native stop diagnostics and removes those
-diagnostics from the guest streams only on `SIGXCPU`. It supports a wall
-deadline through `timeoutMs` and an independent EM instruction budget.
+diagnostics from the guest streams only on `SIGXCPU` or a confirmed
+Windows stop. It supports a wall deadline through `timeoutMs` and an
+independent EM instruction budget.
+
+### Run a Windows console session
+
+Pass the path to a current UCRT64 build of `em_int.exe` to
+`createNativeEmRunner`. The Windows adapter requests `--stop-status`
+when running an image. This keeps guest output intact even if it ends
+with the exact text of an interpreter diagnostic.
+
+| Windows process status with `--stop-status` | Node result |
+| --- | --- |
+| `0x1000` through `0x10ff` | Low eight bits of the exit status, as on POSIX |
+| `0x2098` with the matching instruction diagnostic | `INSTRUCTION_LIMIT` with the executed count and next PC |
+| `0x2099` with the matching source diagnostic | `lineStop` with `exitCode: null` |
+
+A previous interpreter that rejects the option cannot produce a tagged
+guest result. Running the interpreter directly without the option keeps
+its original exit codes. The Windows adapter supports trusted console
+programs from a source build. File transport and manifest-pinned Windows
+packages remain unavailable.
+
+Run the [console tests](../tests/external-em/native-stops.mjs) from the
+checkout root with Node and an interpreter built for the host.
+
+```sh
+node tests/external-em/native-stops.mjs .obj/staging/lib/ack/em_int.exe
+```
 
 To compare the [native and Wasm sessions](audit/2026-12-27/native-replay.json),
 point `ACK_WASM_DIR` at an extracted SDK containing the cancellable replay

@@ -10,6 +10,25 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — Windows console replay and stop reporting (SC02)
+
+At `13e2f5c7b` the native Node adapter refused Windows because a guest
+could return the same status as an instruction or source stop. At
+`94cd1be09` the adapter requests [tagged exit codes](doc/FULL-EM-RUNNER.md#run-a-windows-console-session).
+It checks the process status before decoding interpreter diagnostics.
+Invocations without `--stop-status` keep their earlier behavior.
+
+The [Windows x64 run](https://github.com/CrispStrobe/ack/actions/runs/52467796372)
+built the UCRT64 interpreter with SHA-256
+`2af111a4d1cf158ee0382d1aee384901a7acd7c4951297836d937f9b421885fe`.
+The native file controls and both pinned monitor images passed again.
+The [Node console tests](tests/external-em/native-stops.mjs) passed on
+Windows and with the staged macOS interpreter for EM22 and EM44.
+They covered full-word guest exits matching the stop tags, a guest
+writing an exact limit diagnostic, a breakpoint at the instruction
+boundary, binary stdin and EOF, cancellation, deadline and restart.
+File transport and manifest-pinned packages remain disabled on Windows.
+
 ## 2026-12-29 — Native Windows EM monitor execution (SC02)
 
 The [first UCRT64 run](https://github.com/CrispStrobe/ack/actions/runs/52412430202)
