@@ -1,4 +1,4 @@
-%option noyywrap
+%option noyywrap noinput nounput
 %{
 /* $Id$ */
 /*
@@ -234,7 +234,7 @@ int indentation(char *s)
 {
 	register int in=0, c;
 
-	while (c= *s++) {
+	while ((c = *s++) != 0) {
 		if (c=='\t')
 			in=TABSTOP(in);
 		else
