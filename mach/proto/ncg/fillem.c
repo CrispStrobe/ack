@@ -3,6 +3,8 @@ static char rcsid2[] = "$Id$";
 #endif
 
 #include <assert.h>
+#include <limits.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
@@ -118,7 +120,7 @@ static string holstr(word);
    We don't know that about the ANSI C one.
 */
 static long our_atol(char *s) {
-  long total = 0;
+  unsigned long total = 0;
   unsigned digit;
   int minus = 0;
 
@@ -128,11 +130,11 @@ static long our_atol(char *s) {
         s++;
         minus = 1;
   }
-  while ((digit = *s++ - '0') < 10) {
+  while ((digit = (unsigned char)*s++ - '0') < 10) {
         total *= 10;
         total += digit;
   }
-  return(minus ? -total : total);
+  return (long)(minus ? (0UL - total) : total);
 }
 
 
@@ -172,6 +174,7 @@ void fillemlines(void) {
 		switch(t=table1()) {
 		default:
 			error("unknown instruction byte");
+			/* FALLTHROUGH */
 		case sp_ilb1:
 		case sp_ilb2:
 #ifdef USE_TES
@@ -297,6 +300,7 @@ dopseudo(void) {
 	switch (opcode) {
 	case ps_hol:
 		sprintf(labstr,hol_fmt,++holno);
+		/* FALLTHROUGH */
 	case ps_bss:
 		getarg(cst_ptyp);
 		n = (full) argval;
@@ -460,6 +464,8 @@ static int getarg(int typset) {
 	if (t == EOF)
 		fatal("unexpected EOF");
 	t -= sp_fspec;
+	if (t < 0 || t >= 31)
+		error("bad argument type %d",argtyp);
 	t = 1 << t;
 	if ((typset & t) == 0)
 		error("bad argument type %d",argtyp);
@@ -511,6 +517,7 @@ static int table3(int i) {
 		break;
 	case sp_cst2:
 		i = sp_cstx;
+		/* FALLTHROUGH */
 	case sp_ilb2:
 		argval = get16();
 		break;
@@ -540,42 +547,54 @@ static int table3(int i) {
 }
 
 static int get16(void) {
-	int l_byte, h_byte;
+	int b0, b1;
+	uint16_t u;
 
-	l_byte = get8();
-	h_byte = get8();
-	if ( h_byte>=128 ) h_byte -= 256 ;
-	return l_byte | (h_byte*256) ;
+	b0 = get8();
+	b1 = get8();
+	if (b0 == EOF || b1 == EOF)
+		fatal("unexpected EOF");
+	u = (uint16_t)((unsigned)b0 | ((unsigned)b1 << 8));
+	return (int16_t)u;
 }
 
 static long get32(void) {
-	long l;
-	int h_byte;
+	int b0, b1, b2, b3;
+	uint32_t u;
 
-	l = get8();
-	l |= ((unsigned) get8())*256 ;
-	l |= get8()*256L*256L ;
-	h_byte = get8() ;
-	if ( h_byte>=128 ) h_byte -= 256 ;
-	return l | (h_byte*256L*256*256L) ;
+	b0 = get8();
+	b1 = get8();
+	b2 = get8();
+	b3 = get8();
+	if (b0 == EOF || b1 == EOF || b2 == EOF || b3 == EOF)
+		fatal("unexpected EOF");
+	u = (uint32_t)b0
+	  | ((uint32_t)b1 << 8)
+	  | ((uint32_t)b2 << 16)
+	  | ((uint32_t)b3 << 24);
+	return (long)(int32_t)u;
 }
 
 static void getstring(void) {
 	char *p;
-	int n;
+	int n, c;
 
 	getarg(cst_ptyp);
-	if (argval < 0)
+	if (argval < 0 || argval >= INT_MAX)
 		fatal("string/identifier too long");
-	if (argval >= maxstrsiz) {
+	if ((unsigned long)argval >= maxstrsiz) {
 		myfree(str);
-		str = myalloc((unsigned) argval + 1);
-		maxstrsiz = argval + 1;
+		str = myalloc((int)argval + 1);
+		maxstrsiz = (unsigned int)argval + 1;
 	}
 	strsiz = n = (int) argval;
 	p = str;
-	while (--n >= 0)
-		*p++ = get8();
+	while (--n >= 0) {
+		c = get8();
+		if (c == EOF)
+			fatal("unexpected EOF");
+		*p++ = (char)c;
+	}
 	*p++ = '\0';
 }
 
@@ -615,10 +634,6 @@ static string strarg(int t) {
 			;
 		if ((full) argval >= 0)
 			*p++ = '+';
-		else {
-			*p++ = '-';
-			argval = - (full) argval;
-		}
 		sprintf(p,off_fmt,(full)argval);
 		break;
 	case sp_cend:

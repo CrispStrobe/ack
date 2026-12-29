@@ -4,6 +4,7 @@
  *
  * Author: Hans van Staveren
  */
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdbool.h>
 #include "assert.h"
@@ -42,7 +43,7 @@ static void chkstr(string str,char used[])
 			used[middle]=1;
 			return;
 		}
-		if (str<stab[middle])
+		if ((uintptr_t)str < (uintptr_t)stab[middle])
 			high = middle-1;
 		else
 			low = middle+1;
@@ -95,7 +96,7 @@ int compar(const void* pp1, const void* pp2)
 	const char **p2 = (const char**) pp2;
 
 	assert(*p1 != *p2);
-	if (*p1 < *p2)
+	if ((uintptr_t)*p1 < (uintptr_t)*p2)
 		return(-1);
 	return(1);
 }

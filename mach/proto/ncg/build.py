@@ -1,5 +1,6 @@
 from build.ab import Rule, simplerule, Targets
 from build.c import cprogram
+from mach.strict import strict
 from util.ncgg.build import ncgg
 
 
@@ -18,7 +19,9 @@ def build_ncg(self, name, arch, cflags=[], deps: Targets = [], table=None):
 
     cprogram(
         replaces=self,
-        cflags=cflags,
+        cflags=cflags
+        + ["-DNORCSID"]
+        + strict("-Wno-unused-parameter", "-Wno-missing-field-initializers"),
         srcs=[
             "mach/proto/ncg/codegen.c",
             "mach/proto/ncg/compute.c",

@@ -116,10 +116,13 @@ result_t undefres= {EV_UNDEF};
 
 result_t compute(node_p node)
 {
-	result_t leaf1,leaf2,result;
+	result_t leaf1 = undefres, leaf2 = undefres, result;
 	token_p tp;
 	int desc;
-	int i,tmpreg;
+	int tmpreg;
+#ifdef REGVARS
+	int i;
+#endif
 	glosym_p gp;
 
 	desc=opdesc[node->ex_operator];
@@ -213,7 +216,7 @@ result_t compute(node_p node)
 		gp = lookglo(leaf2.e_v.e_str);
 		if (gp == (glosym_p) 0)
 			return(undefres);
-		if ((gp->gl_rom[MAXROM]&(1<<node->ex_rnode))==0)
+		if (((unsigned long)gp->gl_rom[MAXROM] & (1UL << node->ex_rnode)) == 0)
 			return(undefres);
 		result.e_v.e_con = gp->gl_rom[node->ex_rnode];
 		return(result);

@@ -111,8 +111,8 @@ f_regsave(void)
 		if (di_off == -lbytes) lbytes -= 2;
 	}
 	switch (lbytes) {
-	case 4: fputs("\tpush\tax\n", codefile);
-	case 2: fputs("\tpush\tax\n", codefile);
+	case 4: fputs("\tpush\tax\n", codefile); /* FALLTHROUGH */
+	case 2: fputs("\tpush\tax\n", codefile); /* FALLTHROUGH */
 	case 0: break;
 	default:
 		fprintf(codefile, "\tsub\tsp,%d\n",lbytes); break;

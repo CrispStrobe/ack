@@ -46,7 +46,6 @@ con_mult(word sz) {
 
 void prolog(full nlocals)
 {
-	int ss = nlocals + 8;
 	fprintf(codefile, "push fp, lr\n");
 	fprintf(codefile, "mov fp, sp\n");
 	if (nlocals > 0)

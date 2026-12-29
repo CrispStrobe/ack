@@ -191,7 +191,9 @@ void cleanregs(void) {
 #ifndef NDEBUG
 static void inctcount(int regno) {
 	struct reginfo *rp;
+#if MAXMEMBERS!=0
 	int i;
+#endif
 
 	rp = &machregs[regno];
 #if MAXMEMBERS!=0

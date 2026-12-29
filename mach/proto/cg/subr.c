@@ -255,6 +255,7 @@ int distance(int cindex) {
 		break;
 	case DO_XXMATCH:
 		xsekt++;
+		/* FALLTHROUGH */
 	case DO_XMATCH:
 		xsekt++;
 		break;
@@ -434,11 +435,11 @@ unsigned stackupto(token_p limit,int ply,int toplevel)
 	int i,diff;
 	int tpl;        /* saved tokpatlen */
 	int nareg;	/* saved nareg */
-	int areg[MAXALLREG];
+	int areg[MAXALLREG] = {0};
 	c1_p cp;
 	token_p tp;
 	unsigned totalcost=0;
-	struct reginfo *rp,**rpp;
+	struct reginfo *rp = 0, **rpp;
 
 	for (tp=fakestack;tp<=limit;limit--) {
 		for (cp=c1coercs;cp< &c1coercs[NC1]; cp++) {

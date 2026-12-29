@@ -291,6 +291,7 @@ unsigned codegen(byte* codep, int ply, int toplevel, unsigned costlimit, int for
 			}
 			case DO_XXMATCH:
 				DEBUG("XXMATCH");
+				/* FALLTHROUGH */
 			case DO_XMATCH:
 			{
 				int i, temp;

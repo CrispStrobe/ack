@@ -98,7 +98,7 @@ void tryreg(struct regvar *rvlp, int typ) {
 }
 
 void fixregvars(int saveall) {
-	struct reginfo *rp, *rp2;
+	struct reginfo *rp;
 	struct regvar *rv;
 	int i, regno, rvtyp;
 	

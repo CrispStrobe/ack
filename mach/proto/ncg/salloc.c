@@ -3,6 +3,7 @@ static char rcsid[] = "$Id$";
 #endif
 
 #include <assert.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
@@ -72,7 +73,7 @@ static int compar(const void *v1, const void *v2) {
 	char *const *p2 = v2;
 
 	assert(*p1 != *p2);
-	if (*p1 < *p2)
+	if ((uintptr_t)*p1 < (uintptr_t)*p2)
 		return(-1);
 	return(1);
 }
@@ -136,7 +137,7 @@ chkstr(string str, char *used) {
 			used[middle]=1;
 			return;
 		}
-		if (str<stab[middle])
+		if ((uintptr_t)str < (uintptr_t)stab[middle])
 			high = middle-1;
 		else
 			low = middle+1;

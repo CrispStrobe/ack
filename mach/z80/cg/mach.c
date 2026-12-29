@@ -57,10 +57,10 @@ void prolog(full nlocals)
 {
 	fprintf(codefile,"\tpush\tiy\n\tld\thl,0\n\tadd\thl,sp\n\tpush\thl\n\tpop\tiy\n");
 	switch (nlocals) {
-	case 8: fprintf(codefile,"\tpush\thl\n");
-	case 6: fprintf(codefile,"\tpush\thl\n");
-	case 4: fprintf(codefile,"\tpush\thl\n");
-	case 2: fprintf(codefile,"\tpush\thl\n");
+	case 8: fprintf(codefile,"\tpush\thl\n"); /* FALLTHROUGH */
+	case 6: fprintf(codefile,"\tpush\thl\n"); /* FALLTHROUGH */
+	case 4: fprintf(codefile,"\tpush\thl\n"); /* FALLTHROUGH */
+	case 2: fprintf(codefile,"\tpush\thl\n"); /* FALLTHROUGH */
 	case 0: break;
 	default:
 		fprintf(codefile,"\tld\thl,%d\n\tadd\thl,sp\n\tld\tsp,hl\n",-nlocals);

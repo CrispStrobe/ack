@@ -4,6 +4,7 @@
  *
  * Author: Hans van Staveren
  */
+#include <string.h>
 #include "assert.h"
 #include "param.h"
 #include "tables.h"
@@ -27,15 +28,10 @@ state_p stlist=0;
 #endif
 
 
-static void bmove(short *from, short *to, int nbytes)
+static void bmove(const void *from, void *to, size_t nbytes)
 {
-	if (nbytes<=0)
-		return;
-	assert(sizeof(short)==2 && (nbytes&1)==0);
-	nbytes>>=1;
-	do
-		*to++ = *from++;
-	while (--nbytes);
+	if (nbytes > 0)
+		memcpy(to, from, nbytes);
 }
 
 #ifdef STONSTACK
@@ -52,14 +48,14 @@ void savestatus(void)
 		stlist=sp->st_next;
 #endif
 	sp->st_sh = stackheight;
-	bmove((short *)fakestack,(short *)sp->st_fs,stackheight*sizeof(token_t));
+	bmove(fakestack, sp->st_fs, (size_t)stackheight * sizeof(token_t));
 	sp->st_na = nallreg;
-	bmove((short *)allreg,(short *)sp->st_ar,nallreg*sizeof(int));
+	bmove(allreg, sp->st_ar, (size_t)nallreg * sizeof(int));
 	sp->st_ct = curtoken;
-	bmove((short *)dollar,(short *)sp->st_do,LONGESTPATTERN*sizeof(result_t));
-	bmove((short *)machregs,(short *)sp->st_mr,NREGS*sizeof(struct reginfo));
+	bmove(dollar, sp->st_do, LONGESTPATTERN * sizeof(result_t));
+	bmove(machregs, sp->st_mr, NREGS * sizeof(struct reginfo));
 	sp->st_ne = nemlines;
-	bmove((short *)emlines,(short *)sp->st_el,nemlines*sizeof(struct emline));
+	bmove(emlines, sp->st_el, (size_t)nemlines * sizeof(struct emline));
 	sp->st_em = emp;
 	sp->st_se = saveemp;
 	sp->st_tl = tokpatlen;
@@ -69,14 +65,14 @@ void savestatus(void)
 void restorestatus(state_p sp)
 {
 	stackheight = sp->st_sh;
-	bmove((short *)sp->st_fs,(short *)fakestack,stackheight*sizeof(token_t));
+	bmove(sp->st_fs, fakestack, (size_t)stackheight * sizeof(token_t));
 	nallreg = sp->st_na;
-	bmove((short *)sp->st_ar,(short *)allreg,nallreg*sizeof(int));
+	bmove(sp->st_ar, allreg, (size_t)nallreg * sizeof(int));
 	curtoken = sp->st_ct;
-	bmove((short *)sp->st_do,(short *)dollar,LONGESTPATTERN*sizeof(result_t));
-	bmove((short *)sp->st_mr,(short *)machregs,NREGS*sizeof(struct reginfo));
+	bmove(sp->st_do, dollar, LONGESTPATTERN * sizeof(result_t));
+	bmove(sp->st_mr, machregs, NREGS * sizeof(struct reginfo));
 	nemlines = sp->st_ne;
-	bmove((short *)sp->st_el,(short *)emlines,nemlines*sizeof(struct emline));
+	bmove(sp->st_el, emlines, (size_t)nemlines * sizeof(struct emline));
 	emp = sp->st_em;
 	saveemp = sp->st_se;
 	tokpatlen = sp->st_tl;
