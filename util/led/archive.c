@@ -66,7 +66,7 @@ static long getsymdeftable(void)
 		 * Note that `ran_off' is measured from the beginning of the
 		 * string area, NOT from the beginning of the file.
 		 */
-		if (ran->ran_off >= nchar)
+		if (ran->ran_off < 0 || ran->ran_off >= nchar)
 			fatal("bad ranlib string offset");
 		ran->ran_off += off;
 		ran++;
@@ -119,6 +119,8 @@ void arch(void)
 				continue;
 			}
 			modulname = NULL;
+			if (ran->ran_pos < 0)
+				fatal("bad ranlib archive offset");
 			seek(ran->ran_pos);
 			get_archive_header(&arhdr);
 			modulname = arhdr.ar_name;
