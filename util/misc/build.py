@@ -1,5 +1,6 @@
 from build.ab import export
 from build.c import cprogram
+from mach.strict import strict
 
 cprogram(
     name="em_encode",
@@ -14,6 +15,7 @@ cprogram(
         "modules/src/system",
         "modules/src/em_data",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 cprogram(
@@ -29,6 +31,7 @@ cprogram(
         "modules/src/system",
         "modules/src/em_data",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 export(
