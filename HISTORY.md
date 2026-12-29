@@ -10,6 +10,30 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — Standalone Windows x64 EM runner (SC02)
+
+At `9c01dce59` the adapter refused Windows package pins. The
+[UCRT64 workflow](https://github.com/CrispStrobe/ack/actions/runs/52490786891)
+at `b926808b9` checked both monitor images, packaged the interpreter twice,
+hid staging and extracted the archive to a path containing spaces.
+The [downloaded package](https://github.com/CrispStrobe/ack/actions/runs/52490786891/artifacts/18134331344)
+matched the Actions ZIP digest, archive checksums, source tree, manifest
+and every payload digest. The [receipt](doc/audit/2026-12-29/windows-runner-package.json)
+records the executable, internal manifest pin and Windows imports.
+
+EM22 and EM44 passed binary input, EOF, guest exits, stop handling,
+file quotas and restart. The [package tests](tests/external-em/native-package.mjs)
+rejected changes to the interpreter, notices, source data, manifest and
+profile. In the [first run](https://github.com/CrispStrobe/ack/actions/runs/52486646249)
+the Windows test proxy exited before the pipe holder produced output.
+The revised test observed the holder before cancellation and deadline
+expiry, verified directory cleanup and restarted the guest. The standalone
+runner check covers neither the compiler installer nor a signed release.
+
+On macOS arm64 the existing and new packagers produced identical archives
+from the rc.3 SDK with the same Python environment. The new pin, inherited
+pipe and restart tests passed there as well.
+
 ## 2026-12-29 — C, Pascal and Modula-2 frontend review (HP-6)
 
 [PR #537](https://github.com/CrispStrobe/ack/pull/537) enabled strict warnings

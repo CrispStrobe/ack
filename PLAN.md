@@ -111,15 +111,6 @@ controls and receipts. Claim one target or profile at a time.
   source/runner digests, missing or incompatible guest refusal and SB3
   save/reopen after a source edit.
 
-### P0-7. Complete the full-runner host and session contract (SC02/SC06)
-
-- [ ] **SC02-Windows — Package and qualify the native Windows runner.**
-  Build a Windows x64 archive with manifest, dependency list, versioned
-  profile and checksums. Extract it outside staging and verify manifest
-  pinning and rejection of changed files. Test binary input and EOF, quota
-  stops, cancellation and deadline cleanup with inherited pipes, and
-  restart on the extracted runner.
-
 ## P1 — Qualification, catalogs and consumers
 
 - [ ] **P1-2 / C1–C2 — Generate the capability catalog.** Extend

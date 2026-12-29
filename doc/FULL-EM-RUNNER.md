@@ -1,30 +1,34 @@
 # Standalone full EM runner
 
 Use these packages to execute a **linked EM load image** when the compiler lives
-elsewhere. Both contain the full checked interpreter built from `util/int`.
+elsewhere. All packages contain the full checked interpreter built from `util/int`.
 The common package profile covers EM22 (two-byte words and pointers) and EM44
-(four-byte words and pointers). Native packages target Linux x86-64 and macOS arm64.
+(four-byte words and pointers). Native packages target Linux x86-64, macOS arm64
+and Windows x64.
 The portable package exposes the existing worker API to Node and browsers.
 
 The [source-addressed prerelease](https://github.com/CrispStrobe/ack/releases/tag/ack-em-runner-dcb0fde6cc1b08dd873a225af87e9e2d07e981f0)
 includes the Linux x86-64 archive and the Wasm ZIP from the same commit.
 Verify both archives and their adjacent manifests with the release's
 `SHA256SUMS` before extracting them. To derive a macOS arm64 package,
-use the [matching native SDK](#produce-packages-from-an-sdk).
+use the [matching native SDK](#produce-packages-from-an-sdk). The separate
+[Windows workflow artifact](#package-the-windows-x64-runner) contains a
+standalone interpreter. It expires with the Actions retention period.
 
 | Contract | Native | Wasm |
 | --- | --- | --- |
-| Entry point | `ack-em-runner/bin/em_int` | `createEmRunner()` from `em.mjs` |
+| Entry point | `ack-em-runner/bin/em_int` (Windows adds `.exe`) | `createEmRunner()` from `em.mjs` |
 | Version metadata | `RUNNER.json` | `manifest.json` |
 | Runtime / API / profile versions | 1 / 1 / 1 | 1 / 1 / 1 |
 | Linked image version | 3 | 3 |
 | Console, arguments and files | Process streams, guest arguments after the image, working directory | Buffered streams, `args` array, flat in-memory `files` per run |
 | Guest exit | Process exit status | `result.exitCode` |
 | Instruction budget | `-nN` before the image | Positive integer `instructionLimit` on the request |
-| Budget exhaustion | SIGXCPU and a diagnostic with the executed count and next EM byte offset | `INSTRUCTION_LIMIT` rejection. The qualified build supplies `instructionsExecuted` and `nextPC`. |
+| Budget exhaustion | SIGXCPU on POSIX or a [Windows stop status](#run-a-windows-console-session), with the executed count and next EM byte offset | `INSTRUCTION_LIMIT` rejection. The qualified build supplies `instructionsExecuted` and `nextPC`. |
 
-The manifest identifies the exact core source and parent artifact independently
-of the interface versions. EM24 remains available on its existing native routes.
+The manifest identifies the core source and the parent SDK or Windows
+build independently of the interface versions. EM24 remains available on
+its existing native routes.
 The public Wasm API refuses EM24. The compact interpreter for constrained boards
 has its own contract.
 
@@ -156,8 +160,8 @@ with the exact text of an interpreter diagnostic.
 A previous interpreter that rejects the option cannot produce a tagged
 guest result. Running the interpreter directly without the option keeps
 its original exit codes. The Windows adapter supports trusted console
-programs and optional guest files from a source build. Manifest-pinned
-Windows packages remain unavailable.
+programs and optional guest files from a source build or a
+[manifest-pinned archive](#pin-a-native-runner-in-node).
 
 Run the [console tests](../tests/external-em/native-stops.mjs) from the
 checkout root with Node and an interpreter built for the host.
@@ -196,7 +200,8 @@ gh workflow run win32-runtime-check.yml --json < inputs.json
 
 With both images supplied, the [workflow](../.github/workflows/win32-runtime-check.yml)
 builds the UCRT64 interpreter and checks binary files, EOF, invalid
-descriptors and terminal errors. Dispatching without inputs selects the
+descriptors and terminal errors. It then [packages and relocates the runner](#package-the-windows-x64-runner)
+and checks the extracted files. Dispatching without inputs selects the
 separate Win32 target tests.
 
 To replay the images locally from a Windows shell with input redirection,
@@ -394,6 +399,19 @@ tar -xzf ack-em-runner-*-darwin-arm64.tar.gz
 ./ack-em-runner/bin/em_int -n1000000 program.out
 ```
 
+On Windows x64, unpack the Actions ZIP in a fresh directory. From a UCRT64
+shell, compare the tarball digest to the `archive.sha256` in the
+[build receipt](audit/2026-12-29/windows-runner-package.json) before
+extracting. For this build, run
+
+```sh
+stem=ack-em-runner-b926808b90add65984592f047d2889ae6ed9be1d-windows-x86_64
+echo "ccfca40611b015efb8641e2caeb987f115d9ad73f0dd42b5fe77cb5523249be0  $stem.tar.gz" | sha256sum -c - &&
+sha256sum -c "$stem.sha256" &&
+tar -xzf "$stem.tar.gz" &&
+./ack-em-runner/bin/em_int.exe -n1000000 program.out
+```
+
 Extract the Wasm ZIP as a single directory. Node can import the entry point
 from disk. A browser can import it from an HTTP origin that also serves the
 worker, Wasm and manifest files. This Node example forwards console bytes and
@@ -444,7 +462,8 @@ import {createNativeEmRunner} from './examples/brickwright/native-em-runner.mjs'
 
 const expectedManifestSha256 = process.env.ACK_RUNNER_MANIFEST_SHA256;
 if (!expectedManifestSha256) throw new Error('Missing native runner pin');
-const runner = createNativeEmRunner('./ack-em-runner/bin/em_int', {expectedManifestSha256});
+const entry = process.platform === 'win32' ? 'em_int.exe' : 'em_int';
+const runner = createNativeEmRunner(`./ack-em-runner/bin/${entry}`, {expectedManifestSha256});
 try {
   const artifact = await readFile('program.out');
   const result = await runner.run({artifact, instructionLimit: 1000000});
@@ -456,9 +475,10 @@ try {
 
 Each call checks the internal manifest, package host, EM model, interface
 versions, entry point and instruction budget option. It checks the size
-and SHA-256 of `bin/em_int` and runs a private copy of those bytes outside
-the guest working directory. The temporary filesystem must allow execution.
-On Linux you can combine the pin with [guest files](#use-guest-files-on-linux-and-windows).
+and SHA-256 of the executable and runs a private copy outside the guest
+working directory. The temporary filesystem must allow execution.
+On Windows it also checks the stop status option, `SOURCE.json`, copyright
+and source notices. On Linux and Windows you can combine the pin with [guest files](#use-guest-files-on-linux-and-windows).
 Without a pin, the adapter continues to run a trusted executable directly,
 including the SDK's `lib/ack/em_int`.
 
@@ -498,6 +518,41 @@ so each host's speed determines the observed latency. Earlier Wasm interpreter b
 poll hook and can retain a final short burst until another write or interpreter exit. Notifications count against the existing combined stdout/stderr
 `maxOutputBytes` budget once. The callback can abort the supplied signal to stop a running guest.
 An exception from the callback rejects the run and terminates its worker. Each new run starts with fresh buffers.
+
+## Package the Windows x64 runner
+
+The [tested Windows x64 archive](https://github.com/CrispStrobe/ack/actions/runs/52490786891/artifacts/18134331344)
+comes from `b926808b9`. Its [receipt](audit/2026-12-29/windows-runner-package.json)
+records the Actions ZIP, tarball, manifests and direct imports. Use
+`internalManifest.sha256` for the [Node pin](#pin-a-native-runner-in-node).
+
+To rebuild, start with a fresh checkout on Windows x64. The packager records the clean
+Git revision and tree. A clean Git status alone cannot detect an old binary
+in the ignored staging directory. Build from the same checkout in MSYS2
+UCRT64 with the [workflow dependencies](../.github/workflows/win32-runtime-check.yml)
+installed.
+
+```sh
+make PLATS=em22 AB_SANDBOX=no +em-interpreter
+cygpath -aw "$(command -v objdump)" > .obj/objdump.txt
+```
+
+From the checkout root in PowerShell with native x64 Python, run
+
+```powershell
+$tools = (Get-Content .obj/objdump.txt -Raw).Trim()
+python scripts/package-native-em-runner.py --windows-build --objdump $tools --output .obj/native-dist
+```
+
+The packager checks the staged PE executable, records direct Windows system
+and UCRT imports, and tests EM22 and EM44 exits and instruction limits.
+It writes a tarball, adjacent manifest and checksum file. The
+[monitor workflow](#qualify-the-windows-monitor) packages twice, moves
+staging out of the way, and extracts to a path containing spaces.
+It runs the console and file tests with the internal manifest pin and
+[checks tampering, inherited pipes and restart](../tests/external-em/native-package.mjs)
+before uploading `ack-em-runner-windows-x86_64`. This workflow covers the
+standalone runner only. The compiler installer has a separate qualification.
 
 ## Produce packages from an SDK
 

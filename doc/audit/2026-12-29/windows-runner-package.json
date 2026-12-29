@@ -1,0 +1,78 @@
+{
+  "workflow": "https://github.com/CrispStrobe/ack/actions/runs/52490786891",
+  "artifact": "https://github.com/CrispStrobe/ack/actions/runs/52490786891/artifacts/18134331344",
+  "zip": {
+    "bytes": 285708,
+    "sha256": "a72dbcfbd6bbe1b5cfc9329f322efed6ad93631ffe3488ea8c8108ac63e65867"
+  },
+  "archive": {
+    "filename": "ack-em-runner-b926808b90add65984592f047d2889ae6ed9be1d-windows-x86_64.tar.gz",
+    "bytes": 282610,
+    "sha256": "ccfca40611b015efb8641e2caeb987f115d9ad73f0dd42b5fe77cb5523249be0"
+  },
+  "adjacentManifest": {
+    "bytes": 2037,
+    "sha256": "72ad4eecc16e2818eb6b9673dfcafffd7874989413e65b224c0aa1a9e95b1cb5"
+  },
+  "internalManifest": {
+    "bytes": 1818,
+    "sha256": "690d0359c77103e4a953e77ff98a9ac01396c74a1a7f122fbbf32a3be89dbca3"
+  },
+  "package": {
+    "schemaVersion": 1,
+    "product": "ack-em-runner",
+    "version": "b926808b90add65984592f047d2889ae6ed9be1d",
+    "host": "windows-x86_64",
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "b926808b90add65984592f047d2889ae6ed9be1d",
+    "sourceTree": "b396b4062e2c975e9947dac93fb6f6d5651abb1d",
+    "sourceUrl": "https://github.com/CrispStrobe/ack/tree/b926808b90add65984592f047d2889ae6ed9be1d",
+    "runner": {
+      "runtimeVersion": 1,
+      "apiVersion": 1,
+      "imageVersion": 3,
+      "profileVersion": 1,
+      "models": [
+        "em22",
+        "em44"
+      ],
+      "entrypoint": "bin/em_int.exe",
+      "core": "em_int",
+      "instructionBudgetOption": "-n<decimal>",
+      "stopStatusOption": "--stop-status"
+    },
+    "files": {
+      "SOURCE.json": {
+        "bytes": 440,
+        "sha256": "e1debe57a6cf4a6cdbbc6a439b3a44d0323a6975e509b09ea6fedc89f9e5d221"
+      },
+      "bin/em_int.exe": {
+        "bytes": 740777,
+        "sha256": "47ccdb9eed2d72a0c6f0485a6e265ae073f1a83d55a33a538bb25ebc0eda5106"
+      },
+      "share/doc/ack/Copyright": {
+        "bytes": 1726,
+        "sha256": "c3669c8f94270a0e373b99179c926e90bbb557a29a98a424b38ff71ec196eede"
+      },
+      "share/doc/ack/SOURCE.txt": {
+        "bytes": 265,
+        "sha256": "928aaa74e6de1b6f4d8fb386f3ec67aef304a3da6fc213ed049c0497d3ffc4aa"
+      }
+    },
+    "sourceBuild": "+em-interpreter",
+    "windowsImports": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "kernel32.dll"
+    ]
+  }
+}
