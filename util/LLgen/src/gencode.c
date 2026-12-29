@@ -62,7 +62,6 @@ static void generate(p_file);
 static void prset(p_set);
 static void macro(string, p_nont);
 static void controlline(void);
-static void getparams(void);
 static void genprototypes(p_file);
 static void getansiparams(int);
 static int gettok(void);
@@ -432,7 +431,7 @@ static void prset(p_set p)
 	for (;;)
 	{
 		i = (unsigned) *p++;
-		for (k = 0; k < sizeof(int); k++)
+		for (k = 0; k < (int)sizeof(int); k++)
 		{
 			fprintf(fpars, "'\\%o',", (int) (i & 0377));
 			i >>= 8;
@@ -478,51 +477,6 @@ static void controlline(void)
 			fatal(0, "temp file mangled", NULL );
 		putc(l, f2);
 	} while (l != '\n');
-}
-
-static void getparams(void)
-{
-	/* getparams is called if a nonterminal has parameters. The names
-	 * of the parameters have to be found, and they should be declared
-	 */
-	long off;
-	int l;
-	char first;
-	char add_semi = ' ';
-
-	first = ' ';
-	/* save offset in file to be able to copy the declaration later */
-	off = action_tell();
-	/* First pass through declaration, find the parameter names */
-	ltext[0] = '\0';
-	while ((l = gettok()) != ENDDECL)
-	{
-		if ((l == ';' || l == ',') && ltext[0] != '\0')
-		{
-			/*
-			 * The last identifier found before a ';' or a ','
-			 * must be a parameter
-			 */
-			fprintf(fpars, "%c%s", first, ltext);
-			first = ',';
-			ltext[0] = '\0';
-		}
-	}
-	if (ltext[0] != '\0')
-	{
-		fprintf(fpars, "%c%s", first, ltext);
-		add_semi = ';';
-	}
-	fputs(") ", fpars);
-	/*
-	 * Now copy the declarations
-	 */
-	l = getc(fact); /* patch: some implementations of fseek
-	 do not work properly after "ungetc"
-	 */
-	action_seek(off);
-	getaction(0);
-	fprintf(fpars, "%c\n", add_semi);
 }
 
 static void genprototypes(p_file f)

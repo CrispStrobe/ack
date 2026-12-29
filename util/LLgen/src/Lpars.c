@@ -358,7 +358,7 @@ static short LL_index[] = {0,0,
  * This file is copied into Lpars.c.
  */
 
-#ifndef lint
+#if !defined(lint) && !defined(NORCSID)
 static char *rcsid = "$Id$";
 #endif
 

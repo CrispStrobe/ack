@@ -227,7 +227,7 @@ void save_grammar(FILE* f)
 	/* Resolve %substarts */
 	if (!subpars_sim)
 	{
-		int i, s, check;
+		int i, check;
 		p_start ff, gg;
 		p_set temp_set;
 
@@ -238,7 +238,7 @@ void save_grammar(FILE* f)
 			temp_set = setalloc();
 			for (ff = g_getsubparse((sub_list + i)->sub_action); ff; ff = ff->ff_next)
 			{
-				s = setunion(temp_set, (&nonterms[ff->ff_nont])->n_first);
+				(void)setunion(temp_set, (&nonterms[ff->ff_nont])->n_first);
 				check = 0;
 				for (gg = start; gg; gg = gg->ff_next)
 					if (ff->ff_nont == gg->ff_nont)
@@ -378,7 +378,7 @@ static void save_set(p_set p)
 	for (;;)
 	{
 		i = (unsigned)*p++;
-		for (k = 0; k < sizeof(int); k++)
+		for (k = 0; k < (int)sizeof(int); k++)
 		{
 			fprintf(fgram, "0%o,", (int)(i & 0377));
 			i >>= 8;

@@ -1,5 +1,6 @@
 from build.ab import Rule, Targets, simplerule, filenamesof
 from build.c import hostcprogram
+from mach.strict import strict
 from os.path import *
 
 hostcprogram(
@@ -31,7 +32,8 @@ hostcprogram(
         "./src/sets.h",
         "./src/types.h",
     ],
-    cflags=['-DLIBDIR=\\"util/LLgen/lib\\"', "-DNON_CORRECTING"],
+    cflags=['-DLIBDIR=\\"util/LLgen/lib\\"', "-DNON_CORRECTING", "-DNORCSID"]
+    + strict("-Wno-unused-parameter", "-Wno-implicit-fallthrough"),
 )
 
 

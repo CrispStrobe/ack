@@ -59,6 +59,7 @@ static int nfollow(p_nont p);
 static int follow(p_set setp, p_gram p);
 #ifdef NON_CORRECTING
 static int nc_nfollow(p_nont p);
+static int nc_follow(p_set setp, p_gram p);
 #endif
 static void co_dirsymb(p_set setp, p_gram p);
 static void co_others(p_gram p);
@@ -142,14 +143,12 @@ void do_compute(void)
 #ifdef NON_CORRECTING
 	if (subpars_sim)
 	{
-		int s;
-
 		/* compute the union of the first sets of all start symbols
 		 Used to compute the nc-first-sets when -s option is given */
 		start_firsts = get_set();
 		for (st = start; st; st = st->ff_next)
 		{
-			s = setunion(start_firsts, (&nonterms[st->ff_nont])->n_first);
+			(void)setunion(start_firsts, (&nonterms[st->ff_nont])->n_first);
 		}
 	}
 
@@ -394,8 +393,7 @@ static int first(p_set setp, p_gram p, int flag)
 			q = g_getterm(p);
 			if (flag == 0)
 			{
-				if (first(q->t_first, q->t_rule, 0))/*nothing*/
-					;
+				(void)first(q->t_first, q->t_rule, 0);
 			}
 			if (!noenter)
 				s |= setunion(setp, q->t_first);
@@ -411,8 +409,7 @@ static int first(p_set setp, p_gram p, int flag)
 			l = g_getlink(p);
 			if (flag == 0)
 			{
-				if (first(l->l_symbs, l->l_rule, 0))/*nothing*/
-					;
+				(void)first(l->l_symbs, l->l_rule, 0);
 			}
 			if (noenter == 0)
 			{
@@ -662,7 +659,7 @@ static int follow(p_set setp, p_gram p)
 
 static int nc_nfollow(p_nont p)
 {
-	return follow(p->n_nc_follow, p->n_rule);
+	return nc_follow(p->n_nc_follow, p->n_rule);
 }
 
 static int nc_follow(p_set setp, p_gram p)
