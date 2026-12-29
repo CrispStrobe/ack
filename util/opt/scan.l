@@ -11,11 +11,15 @@ extern int lino;
 extern int mlookup(char* name);
 extern void yyerror(const char *);
 
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "bison.h"
 
 %}
+%option noinput nounput
 %%
-\"[^"]*\"	{ strncpy(patid,yytext,sizeof(patid)); return(STRING); }
+\"[^"]*\"	{ snprintf(patid, sizeof(patid), "%s", yytext); return(STRING); }
 notreg		return(NOTREG);
 sfit		return(SFIT);
 ufit		return(UFIT);
@@ -56,9 +60,11 @@ rom		return(ROM);
 "~"		return(COMP);
 "<<"		return(LSHIFT);
 ">>"		return(RSHIFT);
-[0-9]+		{ long l= atol(yytext);
-		  if (l>32767) yyerror("Number too big");
-		  yylval.y_int= (int) l;
+[0-9]+		{ unsigned long ul;
+		  errno = 0;
+		  ul = strtoul(yytext, NULL, 10);
+		  if (errno != 0 || ul > 32767UL) yyerror("Number too big");
+		  yylval.y_int = (int) ul;
 		  return(NUMBER);
 		}
 [ \t]		;

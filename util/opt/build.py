@@ -19,6 +19,7 @@ hostcprogram(
         "./optim.h",
     ],
     deps=["modules/src/em_data"],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 simplerule(

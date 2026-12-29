@@ -103,7 +103,7 @@ pattern	:
 				if (! rplCBO) {
 					yyerror("No CBO in replacement");
 				}
-				for (i=0; i<sizeof(CBO_instrs)/sizeof(int); i++) {
+				for (i=0; i<(int)(sizeof(CBO_instrs)/sizeof(int)); i++) {
 					outpat($2, CBO_instrs[i]);
 				}
 			  }
