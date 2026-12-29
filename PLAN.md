@@ -94,16 +94,20 @@ controls and receipts. Claim one target or profile at a time.
   - Completed: decimal integer, constant-folding, and label conversion in
     `lang/fortran/comp` (PR #540 plus `ABS`/`conspower`/`consbinop` INT32_MIN
     and `convic` guards); `lang/{basic,occam}` (`basic.lex` literal overflow
-    UB + strict warnings); `util/{int,cmisc,misc,LLgen}` (strict warnings,
-    volatile `longjmp`, `tabgen` truncation, `LLgen` `nc_nfollow`);
+    UB, radix bounds + strict warnings); `util/{int,cmisc,misc,LLgen}` (strict
+    warnings, volatile `longjmp`, `tabgen` truncation, `LLgen` `nc_nfollow`);
     `util/opt` (fixed-width overflow-checked `int64_t` peephole expression
-    evaluator, bounded shift patterns, `getline` unsigned byte readers, and
-    `repl_mul` opcode/width guards); and `util/led` (negative ranlib offset
+    evaluator, bounded shift/8-byte `LDC` patterns, `getline` unsigned byte
+    readers, `repl_mul` guards, `mktab` strict warnings + `scan.l` bounds);
+    `util/led` (negative ranlib offset guards); generator tools
+    `util/{topgen,mcgg,cgg,ncgg}` (`topgen` realloc use-after-free, `mcgg`
+    unsigned attribute shifts, `ncgg` `chdir` checks + strict warnings); and
+    `mach/proto/{top,ncg,cg}` (`top` strict warnings, `ncg`/`cg` `compute.c`
+    LP64 `EX_SFIT`/`EX_UFIT` masks, signed shift/overflow UB, and div-by-zero
     guards).
-  - Next: add cross-width `em_opt` peephole boundary tests (long32/long64/wasm32)
-    and audit remaining generator tools (`util/{ncgg,cgg,mcgg,topgen}`,
-    `util/opt/+mktab`, `mach/proto/{cg,ncg,top}`) for host-width conversions
-    and strict warnings.
+  - Next: audit `mach/proto/{ncg,cg}` remaining files for strict warnings and
+    host-width conversions, and verify long32/llp64/wasm32 coverage where
+    applicable.
 
 ## P0 — Runtime and consumer gates
 
