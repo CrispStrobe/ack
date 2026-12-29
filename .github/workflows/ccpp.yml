@@ -66,6 +66,7 @@ jobs:
         area ncg '^(tests/ncg/|mach/proto/ncg/|util/ncgg/|mach/(i386|m68020|powerpc)/ncg/)'
         area bounds '^(mach/(proto|mc6800|thumb)/as/|util/ego/|scripts/test-(assembler-bounds|ego-tables)\.py$)'
         area interpreter '^(util/int/|etc/ip_spec\.t$|tests/external-em/nice\.c$|scripts/test-em-interpreter-build\.py$)'
+        area optimizer '^(util/opt/|scripts/test-em-opt-widths\.py$)'
         area basic '^(lang/basic/src/|scripts/test-basic-integers\.py$)'
         area fortran '^(lang/fortran/comp/|scripts/(check-fortran-warnings|test-fortran-integers)\.py$|tests/fortran/(bit|decimal)-constants\.f$)'
         area arm '^(mach/arm/|plat/linuxarm/|mach/proto/top/|util/ego/)'
@@ -113,6 +114,9 @@ jobs:
     - name: Shared register regressions
       if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changed.outputs.ncg == 'true' }}
       run: python3 scripts/ack-test.py --suite ncg
+    - name: Check compact EM optimizer widths
+      if: steps.changed.outputs.optimizer == 'true'
+      run: python3 scripts/test-em-opt-widths.py --staging .obj/staging
     - name: Check BASIC integer literals
       if: steps.changed.outputs.basic == 'true'
       run: python3 scripts/test-basic-integers.py .obj/staging/lib/ack/em_bem
