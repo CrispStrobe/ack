@@ -17,7 +17,7 @@ void ch3mon(int oper, arith *pval, int *puns)
 		*pval = ~(*pval);
 		break;
 	case '-':
-		*pval = -(*pval);
+		*pval = (arith)(-(unsigned arith)(*pval));
 		break;
 	case '!':
 		*pval = !(*pval);

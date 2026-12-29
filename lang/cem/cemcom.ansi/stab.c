@@ -57,7 +57,7 @@ static void create_db_str(void)
 static void addc_db_str(int c)
 {
 	int df = db_str.currpos - db_str.base;
-	if (df >= db_str.sz - 1)
+	if ((unsigned int)df >= db_str.sz - 1)
 	{
 		db_str.sz += INCR_SIZE;
 		db_str.base = realloc(db_str.base, db_str.sz);
@@ -77,8 +77,6 @@ static void stb_type(struct type* tp)
 {
 	char buf[128], *range;
 	static int stb_count;
-	long l;
-	int uns;
 
 	if (tp->tp_dbindex > 0)
 	{

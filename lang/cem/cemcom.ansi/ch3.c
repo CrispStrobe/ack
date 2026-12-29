@@ -68,6 +68,7 @@ void ch3sel(struct expr** expp, int oper, struct idf* idf)
 					break;
 				default:
 					expr_error(exp, "-> applied to %s", symbol2str(tp->tp_fund));
+					/* fall through */
 				case ERRONEOUS:
 					exp->ex_type = error_type;
 					return;
@@ -93,6 +94,7 @@ void ch3sel(struct expr** expp, int oper, struct idf* idf)
 		default:
 			if (!is_anon_idf(idf))
 				expr_error(exp, "selector %s applied to %s", idf->id_text, symbol2str(tp->tp_fund));
+			/* fall through */
 		case ERRONEOUS:
 			exp->ex_type = error_type;
 			return;
@@ -358,7 +360,7 @@ void ch3cast(struct expr** expp, int oper, struct type* tp)
 					if (oldtp->tp_up->tp_fund == VOID && is_cp_cst(exp) && exp->VL_VALUE == 0)
 						break; /* switch */
 				}
-				/* falltrough */
+				/* fall through */
 			default:
 				if (oper == CASTAB)
 					expr_strict(exp, "incompatible pointers in call");
@@ -403,6 +405,7 @@ void ch3cast(struct expr** expp, int oper, struct type* tp)
 			case RETURN:
 				if (is_cp_cst(exp) && exp->VL_VALUE == 0)
 					break;
+				/* fall through */
 			default:
 				expr_strict(exp, "illegal conversion of %s to pointer", symbol2str(oldtp->tp_fund));
 				break;

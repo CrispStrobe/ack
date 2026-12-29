@@ -175,7 +175,7 @@ void preprocess(char *fn)
 	}
 
 #define do_line_dir(lineno, fn)                                                                    \
-	if (lineno != LineNumber || fn != FileName)                                                    \
+	if ((unsigned int)(lineno) != LineNumber || (fn) != FileName)                                  \
 	{                                                                                              \
 		fn = FileName;                                                                             \
 		lineno = LineNumber;                                                                       \
@@ -424,6 +424,7 @@ void preprocess(char *fn)
 					}
 					UnGetChar();
 					c = 'L';
+					/* fall through */
 				case STIDF:
 				{
 					extern int idfsize; /* ??? */

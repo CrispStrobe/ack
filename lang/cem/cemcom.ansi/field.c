@@ -10,6 +10,7 @@
 
 #ifndef NOBITFIELD
 #include <stddef.h>
+#include <stdint.h>
 #include <stdbool.h>
 #include <assert.h>
 #include <em.h>
@@ -141,8 +142,8 @@ void store_field(struct field* fd, int uns, int code, struct expr* leftop, arith
 		C_slu(word_size);
 	else
 		C_sli(word_size);
-	high_mask = (arith)~full_mask[(int)word_size];
-	C_loc(~((fd->fd_mask << fd->fd_shift) | high_mask));
+	high_mask = (arith)~(uint64_t)full_mask[(int)word_size];
+	C_loc((arith)~(((uint64_t)fd->fd_mask << fd->fd_shift) | (uint64_t)high_mask));
 	if (leftop->ex_depth == 0)
 	{ /* simple case	*/
 		load_val(leftop, RVAL);

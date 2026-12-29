@@ -34,7 +34,7 @@
 #include "l_outdef.h"
 
 #ifdef DEBUG
-#define dbg_lint_stack(m) /*print_lint_stack(m)	/* or not */
+#define dbg_lint_stack(m) /* print_lint_stack(m) or not */
 #else
 #define dbg_lint_stack(m)
 #endif /* DEBUG */

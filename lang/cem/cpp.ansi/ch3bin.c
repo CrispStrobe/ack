@@ -21,7 +21,10 @@ void ch3bin(arith *pval, int *pis_uns, int oper, arith val, int is_uns)
 			break;
 		}
 		if (*pis_uns) {
-			*pval /= (unsigned arith) val;
+			*pval = (arith)((unsigned arith)*pval / (unsigned arith)val);
+		}
+		else if (*pval == arith_sign && val == -1) {
+			*pval = arith_sign;
 		}
 		else {
 			*pval = *pval / val;
@@ -33,31 +36,43 @@ void ch3bin(arith *pval, int *pis_uns, int oper, arith val, int is_uns)
 			break;
 		}
 		if (*pis_uns) {
-			*pval %= (unsigned arith) val;
+			*pval = (arith)((unsigned arith)*pval % (unsigned arith)val);
+		}
+		else if (*pval == arith_sign && val == -1) {
+			*pval = 0;
 		}
 		else {
 			*pval = *pval % val;
 		}
 		break;
 	case '*':
-		*pval = *pval * val;
+		*pval = (arith)((unsigned arith)*pval * (unsigned arith)val);
 		break;
 	case '+':
-		*pval = *pval + val;
+		*pval = (arith)((unsigned arith)*pval + (unsigned arith)val);
 		break;
 	case '-':
-		*pval = *pval - val;
+		*pval = (arith)((unsigned arith)*pval - (unsigned arith)val);
 		break;
 	case LEFT:
-		*pval = *pval << val;
+		if (val < 0 || (unsigned arith)val >= arith_size * 8) {
+			*pval = 0;
+		}
+		else {
+			*pval = (arith)((unsigned arith)*pval << (unsigned int)val);
+		}
 		break;
 	case RIGHT:
 		if (val == 0) break;
-		if (*pis_uns) {
-			*pval = (*pval >> 1) & ~arith_sign;
-			*pval = *pval >> (val - 1);
+		if (val < 0 || (unsigned arith)val >= arith_size * 8) {
+			*pval = (!*pis_uns && *pval < 0) ? -1 : 0;
 		}
-		else *pval = *pval >> val;
+		else if (*pis_uns) {
+			*pval = (arith)((unsigned arith)*pval >> (unsigned int)val);
+		}
+		else {
+			*pval = *pval >> (unsigned int)val;
+		}
 		break;
 	case '<':
 		{	arith tmp = *pval; *pval = val; val = tmp; }

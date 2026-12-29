@@ -30,8 +30,8 @@ struct expr;
 struct type;
 
 #define arith_size (sizeof(arith))
-/* shift unsigned: 1 << 63 in a long is undefined */
-#define arith_sign ((arith)((unsigned long)1 << (arith_size * 8 - 1)))
+/* shift unsigned in writh (>= 64 bits even on LLP64) to avoid shift UB */
+#define arith_sign ((arith)((unsigned writh)1 << (arith_size * 8 - 1)))
 #define max_arith  (~arith_sign)
 
 extern writh full_mask[]; /* cstoper.c */

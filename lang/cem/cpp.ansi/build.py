@@ -1,6 +1,7 @@
 from build.ab import export, simplerule
 from build.c import cprogram
 from build.utils import test
+from mach.strict import strict
 from glob import glob
 from util.LLgen.build import llgen
 from util.cmisc.build import tabgen
@@ -82,6 +83,7 @@ cprogram(
         "modules/src/string",
         "modules/src/system",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 export(name="all", items={"$(PLATDEP)/cpp.ansi$(EXT)": ".+cpp.ansi"})

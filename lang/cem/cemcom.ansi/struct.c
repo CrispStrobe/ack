@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include "parameters.h"
 #include <alloc.h>
 #include "idf.h"
@@ -369,6 +370,7 @@ arith add_field(
 		case LONG:
 		case LNGLNG:
 			strict("non-portable field type");
+			/* fall through */
 		case INT:
 			/* right type; size OK? */
 			if ((int)(*fdtpp)->tp_size > (int)word_size)
@@ -429,10 +431,10 @@ arith add_field(
 	    Sign extension could occur on some machines when shifting
 	    the mask to the left.
 	*/
-	if (fd->fd_width >= 8 * sizeof(arith))
+	if (fd->fd_width >= (int)(8 * sizeof(arith)))
 		fd->fd_mask = -1;
 	else
-		fd->fd_mask = (1L << fd->fd_width) - 1;
+		fd->fd_mask = (arith)((UINT64_C(1) << fd->fd_width) - 1);
 
 	if (options['r']) /* adjust the field at the right	*/
 		fd->fd_shift = bits_declared - fd->fd_width;

@@ -13,6 +13,7 @@
 
 {
     #include <assert.h>
+    #include <stdint.h>
     #include <stdlib.h>
     #include "parameters.h"
     #ifndef LINT
@@ -758,7 +759,7 @@ break;
     */
     void put_bf(struct type* tp, arith val)
     {
-        static long field = (arith)0;
+        static uint64_t field = 0;
         static arith offset = (arith)-1;
         struct field* fd = tp->tp_field;
         struct sdef* sd = fd->fd_sdef;
@@ -774,13 +775,13 @@ break;
             exp.VL_CLASS = Const;
         }
         if (val != 0) /* insert the value into "field"	*/
-            field |= (val & fd->fd_mask) << fd->fd_shift;
+            field |= ((uint64_t)(val & fd->fd_mask)) << fd->fd_shift;
         if (sd->sd_sdef == 0 || sd->sd_sdef->sd_offset != offset)
         {
             /* the selector was the last stored at this address	*/
             exp.VL_VALUE = (writh)field;
             con_int(&exp);
-            field = (arith)0;
+            field = 0;
             offset = (arith)-1;
         }
     }

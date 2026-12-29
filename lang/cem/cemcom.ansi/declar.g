@@ -663,7 +663,7 @@ primary_abstract_declarator(struct declarator* dc;)
 
 parameter_type_list(struct proto** plp;)
     {
-        int save_level;
+        int save_level = level;
     }
     :
         { if (level > L_PROTO) { save_level = level; level = L_PROTO; } else level--; }
@@ -772,7 +772,7 @@ parameter_declarator(struct declarator* dc;)
 
 primary_parameter_declarator(struct declarator* dc;)
     : [
-        %if (AHEAD == ')' || first_of_parameter_type_list(AHEAD) && (AHEAD != IDENTIFIER))
+        %if (AHEAD == ')' || (first_of_parameter_type_list(AHEAD) && (AHEAD != IDENTIFIER)))
         /* empty */
         | identifier(&dc->dc_idf)
         | '('

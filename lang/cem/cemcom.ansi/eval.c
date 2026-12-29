@@ -331,26 +331,32 @@ void EVAL(struct expr* expr, int val, int code, label true_label, label false_la
 					operands(expr, gencode);
 					assert(tp->tp_fund == INT || tp->tp_fund == LONG || tp->tp_fund == LNGLNG);
 					if (gencode)
+					{
 						if (tp->tp_unsigned)
 							C_rmu(tp->tp_size);
 						else
 							C_rmi(tp->tp_size);
+					}
 					break;
 				case LEFT:
 					operands(expr, gencode);
 					if (gencode)
+					{
 						if (tp->tp_unsigned)
 							C_slu(tp->tp_size);
 						else
 							C_sli(tp->tp_size);
+					}
 					break;
 				case RIGHT:
 					operands(expr, gencode);
 					if (gencode)
+					{
 						if (tp->tp_unsigned)
 							C_sru(tp->tp_size);
 						else
 							C_sri(tp->tp_size);
+					}
 					break;
 				case '<':
 				case LESSEQ:

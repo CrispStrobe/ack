@@ -9,6 +9,7 @@
 #include <stdbool.h>
 #include <assert.h>
 #include <alloc.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "parameters.h"
@@ -391,7 +392,7 @@ go_on: /* rescan, the following character has been read	*/
 
 static arith char_constant(char* nm)
 {
-	arith val = 0;
+	uint64_t val = 0;
 	int ch;
 	int size = 0;
 
@@ -409,10 +410,8 @@ static arith char_constant(char* nm)
 			}
 			if (ch == '\\')
 				ch = quoted(GetChar());
-			if (ch >= 128)
-				ch -= 256;
-			if (size < (int)int_size)
-				val |= ch << 8 * size;
+			if (size < (int)int_size && size < (int)sizeof(val))
+				val |= (uint64_t)(unsigned char)ch << (8 * size);
 			size++;
 			ch = GetChar();
 		}
@@ -420,7 +419,9 @@ static arith char_constant(char* nm)
 		lexstrict("%s constant includes more than one character", nm);
 	if (size > (int)int_size)
 		lexerror("%s constant too long", nm);
-	return val;
+	if (size == 1 && (val & 0x80))
+		return (arith)(signed char)val;
+	return (arith)val;
 }
 
 static char* string_token(char* nm, int stop_char, int* plen)
@@ -729,7 +730,7 @@ static void strint2tok(char intbuf[], struct token* ptok)
 		fund = ERRONEOUS;
 	else
 	{
-		assert(sizeof(val) > long_size || (lnglng_size >= 0 && sizeof(val) > lnglng_size));
+		assert((arith)sizeof(val) > long_size || (lnglng_size >= 0 && (arith)sizeof(val) > lnglng_size));
 		lexwarning("constant too large for target machine");
 		cut = 1;
 	}

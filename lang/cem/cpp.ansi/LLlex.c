@@ -7,6 +7,7 @@
 
 #include "parameters.h"
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
@@ -387,7 +388,7 @@ again: /* rescan the input after an error or replacement	*/
 				goto garbage;
 			if (ch == TOKSEP)
 				goto again;
-		/* fallthrough shouldn't happen */
+			/* fall through */
 		default: /* this cannot happen	*/
 			crash("bad class for char 0%o", ch);
 	}
@@ -449,7 +450,7 @@ void skiplinecomment(void)
 
 static arith char_constant(char* nm)
 {
-	arith val = 0;
+	uint64_t val = 0;
 	int ch;
 	int size = 0;
 
@@ -467,18 +468,18 @@ static arith char_constant(char* nm)
 			}
 			if (ch == '\\')
 				ch = quoted(GetChar());
-			if (ch >= 128)
-				ch -= 256;
-			if (size < sizeof(arith))
-				val |= ch << (8 * size);
+			if (size < (int)sizeof(arith) && size < (int)sizeof(val))
+				val |= (uint64_t)(unsigned char)ch << (8 * size);
 			size++;
 			ch = GetChar();
 		}
-	if (size > sizeof(arith))
+	if (size > (int)sizeof(arith))
 		error("%s constant too long", nm);
 	else if (size > 1)
 		strict("%s constant includes more than one character", nm);
-	return val;
+	if (size == 1 && (val & 0x80))
+		return (arith)(signed char)val;
+	return (arith)val;
 }
 
 static char* string_token(char* nm, int stop_char)

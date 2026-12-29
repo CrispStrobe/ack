@@ -56,7 +56,7 @@ void arithbalance(struct expr** e1p, int oper, struct expr** e2p)
 
 	if (int_size != pointer_size)
 	{
-		if (ptrdiff = ((*e1p)->ex_flags & EX_PTRDIFF) || ((*e2p)->ex_flags & EX_PTRDIFF))
+		if ((ptrdiff = ((*e1p)->ex_flags & EX_PTRDIFF) || ((*e2p)->ex_flags & EX_PTRDIFF)))
 		{
 			if (!((*e1p)->ex_flags & EX_PTRDIFF) && (t1 == LONG || t1 == LNGLNG))
 				ptrdiff = 0;
@@ -344,6 +344,7 @@ int any2arith(struct expr** expp, int oper)
 			expr_error(
 			    *expp, "operator %s on non-numerical operand (%s)", symbol2str(oper),
 			    symbol2str(fund));
+			/* fall through */
 		case ERRONEOUS:
 			erroneous2int(expp);
 			break;
@@ -603,6 +604,7 @@ void opnd2logical(struct expr** expp, int oper)
 			break;
 		default:
 			expr_error(*expp, "%s operand to %s", symbol2str(fund), symbol2str(oper));
+			/* fall through */
 		case ERRONEOUS:
 			erroneous2int(expp);
 			break;

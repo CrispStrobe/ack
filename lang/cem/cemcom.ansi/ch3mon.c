@@ -128,8 +128,8 @@ void ch3mon(int oper, struct expr** expp)
 				erroneous2int(expp);
 				break;
 			}
-			/* FALLTHROUGH */
 		}
+			/* fall through */
 		case '-':
 			any2arith(expp, oper);
 			if (is_cp_cst(*expp))

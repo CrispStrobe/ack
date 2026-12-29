@@ -630,6 +630,7 @@ void loc_init(struct expr* expr, struct idf* id)
 		case ARRAY:
 			if (tp->tp_size == (arith)-1)
 				unknownsize = 1;
+			/* fall through */
 		case STRUCT:
 		case UNION:
 			if (e != (struct expr*)0)

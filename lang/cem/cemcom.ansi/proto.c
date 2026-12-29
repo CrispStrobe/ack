@@ -515,7 +515,7 @@ void call_proto(struct expr** expp)
 			pstack[0] = &ellipsis;
 		}
 
-		for (ecnt; ecnt >= 0; ecnt--)
+		for (; ecnt >= 0; ecnt--)
 		{
 			/*	Only the parameters specified in the prototype
 			 are checked and converted. The parameters that
