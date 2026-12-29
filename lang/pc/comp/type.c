@@ -587,6 +587,7 @@ void ArraySizes(struct type *tp)
 	struct type *index_type = IndexType(tp);
 	struct type *elem_type = tp->arr_elem;
 	arith lo, hi, diff;
+	unsigned long span, max_bytes;
 
 	tp->tp_flags |= T_CHECKED;
 	tp->arr_elsize = ArrayElSize(elem_type,(int) IsPacked(tp));
@@ -602,17 +603,29 @@ void ArraySizes(struct type *tp)
 	}
 
 	getbounds(index_type, &lo, &hi);
-	diff = hi - lo;
-
-	if( diff < 0 || !fit(diff, (int) word_size) ) {
+	/* Subtract in the unsigned host type. Even valid endpoints can
+	   span more than LONG_MAX. Recover with one element on error. */
+	span = (unsigned long)hi - (unsigned long)lo;
+	if( hi < lo ) {
+		/* The subrange declaration already diagnosed reversed bounds. */
+		span = 0;
+	}
+	else if( span > (unsigned long)max_int ) {
 		error("too many elements in array");
+		span = 0;
 	}
 
-	if( ((unsigned long)full_mask[(int) pointer_size] >> 1)/(unsigned long)(diff + 1) <
-	    (unsigned long)tp->arr_elsize ) {
+	/* Leave room for word alignment before forming the product. */
+	max_bytes = (unsigned long)full_mask[(int) pointer_size] >> 1;
+	max_bytes -= max_bytes % (unsigned long)word_size;
+	if( tp->arr_elsize <= 0 ||
+	    (unsigned long)tp->arr_elsize > max_bytes / (span + 1) ) {
 		error("array too large");
+		span = 0;
+		tp->arr_elsize = word_size;
 	}
-	tp->tp_psize = (diff + 1) * tp->arr_elsize;
+	diff = (arith)span;
+	tp->tp_psize = (arith)((span + 1) * (unsigned long)tp->arr_elsize);
 	tp->tp_palign = (word_size % tp->tp_psize) ? word_align : tp->tp_psize;
 	tp->tp_size = WA(tp->tp_psize);
 	tp->tp_align = word_align;

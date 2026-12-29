@@ -91,7 +91,10 @@ jobs:
         if [[ $AVR == true ]]; then targets+=(plat/atmega328p/+all); fi
         make "${targets[@]}"
     - name: Local controls and EM quick suite
-      run: python3 scripts/ack-test.py --suite controls --suite quick
+      run: |
+        python3 scripts/ack-test.py --suite controls --suite quick
+        python3 scripts/test-cpp-warning.py --cpp .obj/staging/lib/ack/cpp.ansi
+        python3 scripts/test-pascal-array-bounds.py .obj/staging/lib/ack/em_pc
     - name: Assembler section bounds and EGO input tables
       if: steps.changed.outputs.bounds == 'true'
       run: |
