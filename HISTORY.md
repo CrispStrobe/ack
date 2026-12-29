@@ -10,6 +10,91 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — Generator error handling and register masks (HP-6)
+
+[PR #542](https://github.com/CrispStrobe/ack/pull/542) fixes pointer
+arithmetic across `realloc` in `topgen`, checks numeric pattern input,
+and hardens fit tests, division and shifts in the CG and NCG evaluators.
+The table generators and TOP now use stricter warning flags.
+
+A Linux CPU run on Kaggle exercised both revisions of the generators.
+At `3a17cb629`, `ncgg -o missing` printed an error and removed the caller's
+`tables.c` during parser cleanup. `mcgg` accepted a 33rd register attribute
+for a 32-bit mask, and `mktab` accepted a quoted identifier too long for
+its buffer. At `3cf75e73b`, the [generator tests](scripts/test-generator-bounds.py)
+preserved the caller's files and rejected all three inputs. They also
+checked an unterminated comment, an unavailable second output, bit 31
+and the longest encodable identifier. The run generated and built the
+Thumb MCG and Linux i386 NCG tables. Both EM optimizers passed their
+16 width cases after the table rebuild. The
+[Linux quick suite](https://github.com/CrispStrobe/ack/actions/runs/52535292706)
+repeated the generator, shared register and optimizer checks at `3cf75e73b`.
+
+## 2026-12-29 — Integer literals, compact EM and host tools (HP-6)
+
+[PR #540](https://github.com/CrispStrobe/ack/pull/540) and
+[PR #541](https://github.com/CrispStrobe/ack/pull/541) share the decimal
+parser at `f16cf2b41`. On Linux LP64 the previous translator read
+`18446744073709551617` as 1 in an assignment and jumped to label 1 for
+the same `GOTO` operand. `GOTO 0`, `ASSIGN 0 TO I` and `DO 0 I=1,2` all
+terminated with SIGSEGV. The parser now checks accumulation, token length
+and source label range before generating code. It accepts `-2147483648`
+under unary minus. The follow-up guards absolute value, division, remainder
+and negative exponents at the signed minimum.
+
+BASIC previously emitted the same EM for `&H100000000`, `&O40000000000`
+and zero. It now checks hexadecimal and octal patterns before shifting,
+and handles large decimal values without overflowing the host accumulator.
+
+The optimizer now evaluates peephole expressions with checked 64-bit
+arithmetic. Both optimizers had combined two eight-byte multiplies by
+65536 into a multiply by zero. The [replacement rules](util/opt/patterns)
+now keep the separate instructions if a combined eight-byte constant
+cannot be represented by the signed 32-bit compact `ldc` operand.
+[Width tests](scripts/test-em-opt-widths.py) include legal folds and
+out-of-range shifts on two- and four-byte word models.
+
+The same integration fixes LLgen's non-correcting follow sets, rejects
+negative archive offsets in the linker, checks `tabgen -F` truncation
+and preserves EM interpreter state across traps. BASIC, Occam, LLgen,
+the interpreter and associated utilities now build with stricter warnings.
+
+A Linux CPU run on Kaggle used a patched source snapshot. The compiler,
+runtime, build and test inputs matched `88445b50b` in the compared paths.
+The Fortran README differed. The run passed 36 Fortran refusals, 44
+Fortran runtime cases across EM22 and EM44, 44 Occam EM44 controls,
+32 interpreter budget checks, 47 line-stop checks, the BASIC literal
+suite, three `tabgen` format lengths and 16 cases per optimizer.
+
+| Linux tool | SHA-256 |
+| --- | --- |
+| `f2c` | `caca373a262f98bcefbecafc3e6ff95387f9bb20b2190662881f49bca9e56f10` |
+| `em_bem` | `13ea703d68be348e2c5644043739ad2a95efa53ba698d90d34f94bba7b6d3a10` |
+| `em_occam` | `35f3fa980077bf155a608b0a600a882a428575e49cb9bb291488bd86db129bf7` |
+| `em_int` | `f0ae19e745177a8d126ec65c3c9cf8bb70b6a7ac13b3d4bb5a30d5d8a32eb540` |
+| `em_opt` | `cd2d69badc6f1a345671163d36a3f324e4bd3382f74872694f68909eccd99a15` |
+| `em_opt2` | `11496cb0b389dd20c331313de3a0db104919d8b73fb4b682f65a49da30286629` |
+
+At `d1ef1868a`, the [Linux quick suite](https://github.com/CrispStrobe/ack/actions/runs/52523393942)
+and [host checks](https://github.com/CrispStrobe/ack/actions/runs/52523394097)
+passed. The latter covered Windows LLP64, sanitized Linux LP64 and wasm32.
+The [combined quick suite](https://github.com/CrispStrobe/ack/actions/runs/52525036533)
+passed at `88445b50b`, including BASIC, Fortran and optimizer checks.
+
+The [host comparison](https://github.com/CrispStrobe/ack/actions/runs/52525367329)
+at `88445b50b` ran both optimizers on Linux i386 with signed overflow
+traps, Linux x86-64 and wasm32 under Node. Both variants produced identical
+bytes across all three hosts for each word model. Both Linux hosts passed
+the BASIC controls and the 36 Fortran refusals. All 13 native/Wasm
+Fortran cases passed, and the decimal fixture produced identical C
+on the three hosts.
+
+| Output | SHA-256 |
+| --- | --- |
+| EM22, 35 bytes | `8f545699fb1f8beca176c19a56a4b4f439e766b942ca4405d1d9eaa03b24ad58` |
+| EM44, 438 bytes | `d083a956023822ff5d7e409bfbfeb7f8f008d66b7362ec972a36f036c8922db8` |
+| Decimal fixture C | `64ce1932a60d486b1cddc9a102207c3f2cabd0289b59c5b58411f54fc8e408cb` |
+
 ## 2026-12-29 — Signed Fortran bit constants (HP-6)
 
 At `4ed6d5325` the Linux LP64 translator folded `Z'FFFFFFFF'/2` to

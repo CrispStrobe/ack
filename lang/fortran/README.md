@@ -37,6 +37,16 @@ working floating-point operations, or with another double representation,
 must be qualified separately for the integer/character subset. A successful
 integer fixture does not establish a floating-point contract.
 
+Default decimal integer constants range from `-2147483648` to `2147483647`.
+The extra magnitude `2147483648` is valid only with unary minus. For
+example, `I=-2147483648` is valid, while `I=1-2147483648` contains an
+out-of-range positive operand. Exponentiation binds before unary minus.
+Use parentheses to raise a negative value to a power.
+
+Statement label references must be in the range 1 through 99999. This
+applies to branch targets, `ASSIGN`, loop terminators and labels in I/O
+statements. A reference to label zero is an error.
+
 Binary, octal and hexadecimal constants are 32-bit signed integer bit
 patterns. For example, `B'1111'` is 15, `O'37777777777'` and `Z'FFFFFFFF'`
 are both −1, and `Z'80000000'/2` folds to −1073741824. Leading zeros are
@@ -85,10 +95,11 @@ target/language pairs are exposed to its API.
 
 ## Repeatable tests
 
-Check signed constant folding and malformed literals with just the translator.
+Check integer limits, signed folding and invalid label references with just
+the translator.
 
 ```sh
-python3 scripts/test-fortran-bits.py .obj/staging/lib/ack/f2c
+python3 scripts/test-fortran-integers.py .obj/staging/lib/ack/f2c
 ```
 
 `scripts/test-fortran-runtime.py` requires an execution runner for every
@@ -112,8 +123,8 @@ python3 scripts/test-fortran-runtime.py --staging .obj/wasm/native/staging \
 Every profile checks integer arithmetic, arrays, `INTEGER*2` conversion
 and integer powers. CP/M also runs the character tests. The small EM
 runner adds console input. Linux and the full EM interpreter (`em22`,
-`em24`, `em44`) also check bit constants, list-directed input, floating-point
-and complex arithmetic, and file operations including exclusive creation,
-rewind, reopening, deletion and scratch-file cleanup. The Wasm matrix
-separately compares hosted and native final artifacts and records runner
-availability.
+`em24`, `em44`) also check decimal and bit constants, list-directed
+input, floating-point and complex arithmetic, and file operations including
+exclusive creation, rewind, reopening, deletion and scratch-file cleanup.
+The Wasm matrix separately compares hosted and native final artifacts and
+records runner availability.

@@ -91,23 +91,8 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Completed: decimal integer, constant-folding, and label conversion in
-    `lang/fortran/comp` (PR #540 plus `ABS`/`conspower`/`consbinop` INT32_MIN
-    and `convic` guards); `lang/{basic,occam}` (`basic.lex` literal overflow
-    UB, radix bounds + strict warnings); `util/{int,cmisc,misc,LLgen}` (strict
-    warnings, volatile `longjmp`, `tabgen` truncation, `LLgen` `nc_nfollow`);
-    `util/opt` (fixed-width overflow-checked `int64_t` peephole expression
-    evaluator, bounded shift/8-byte `LDC` patterns, `getline` unsigned byte
-    readers, `repl_mul` guards, `mktab` strict warnings + `scan.l` bounds);
-    `util/led` (negative ranlib offset guards); generator tools
-    `util/{topgen,mcgg,cgg,ncgg}` (`topgen` realloc use-after-free, `mcgg`
-    unsigned attribute shifts, `ncgg` `chdir` checks + strict warnings); and
-    `mach/proto/{top,ncg,cg}` (`top` strict warnings, `ncg`/`cg` `compute.c`
-    LP64 `EX_SFIT`/`EX_UFIT` masks, signed shift/overflow UB, and div-by-zero
-    guards).
-  - Next: audit `mach/proto/{ncg,cg}` remaining files for strict warnings and
-    host-width conversions, and verify long32/llp64/wasm32 coverage where
-    applicable.
+  - Audit the remaining `mach/proto/{ncg,cg}` files for strict warnings and
+    host-width conversions on long32, LLP64 and wasm32.
 
 ## P0 — Runtime and consumer gates
 
