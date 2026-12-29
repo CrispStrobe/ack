@@ -72,7 +72,7 @@ int card(short *sp)
 	int sum, i;
 
 	sum = 0;
-	for (i = 0; i < 8 * sizeof(short) * SETSIZE; i++)
+	for (i = 0; i < (int)(8 * sizeof(short) * SETSIZE); i++)
 		if (BIT(sp, i))
 			sum++;
 	return (sum);

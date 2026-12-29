@@ -2,6 +2,7 @@ from build.ab import simplerule, Targets, Rule
 from build.c import cprogram, cppfile
 from build.yacc import bison, flex
 from glob import glob
+from mach.strict import strict
 
 bison(name="cggparser", src="./cgg.y")
 flex(name="cgglexer", src="./scan.l")
@@ -25,6 +26,7 @@ cprogram(
         + [".+cggparser", ".+cgglexer", ".+keywords"]
     ),
     deps=["h", "modules/src/em_data"],
+    cflags=["-DNORCSID"] + strict("-Wno-unused-parameter"),
 )
 
 

@@ -108,9 +108,7 @@ void initio(void)
 {
 	char* oldcwd = mygetcwd();
 
-	errno = 0;
-	chdir(outputdir);
-	if (errno)
+	if (chdir(outputdir) != 0)
 		perror("output directory inaccessible");
 
 	opnfile(&ctable, c_file);
@@ -123,7 +121,8 @@ void initio(void)
 	if (tabledebug)
 		lineset = (short*)myalloc(SZOFSET(MAXSOURCELINES) * sizeof(short));
 
-	chdir(oldcwd);
+	if (chdir(oldcwd) != 0)
+		perror("failed to restore working directory");
 	free(oldcwd);
 }
 
@@ -282,8 +281,10 @@ void hashpatterns(void)
 		{
 			default: /* 3 or more */
 				hashvalue = (hashvalue << 4) ^ (*tp++ & BMASK);
+				/* FALLTHROUGH */
 			case 2:
 				hashvalue = (hashvalue << 4) ^ (*tp++ & BMASK);
+				/* FALLTHROUGH */
 			case 1:
 				hashvalue = (hashvalue << 4) ^ (*tp++ & BMASK);
 		}
@@ -879,7 +880,7 @@ void dopattern(int stackcoerc, varinfo *kills, varinfo *allocates,
 				break;
 		if (i == nremoves)
 		{
-			assert(nremoves < (sizeof(removelist) / sizeof(int)));
+			assert(nremoves < (int)(sizeof(removelist) / sizeof(int)));
 			removelist[nremoves++] = vp->vi_int[1];
 		}
 	}

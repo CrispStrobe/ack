@@ -432,6 +432,7 @@ int myatoi(char *s)
 			case '9':
 				if (base == 8)
 					error("Bad digit in octal number");
+				/* FALLTHROUGH */
 			case '0':
 			case '1':
 			case '2':

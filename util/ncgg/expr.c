@@ -244,6 +244,7 @@ int eq2expr(expr_t e1, expr_t e2)
 			fatal("invalid operand type for equality");
 		case TYPBOOL:
 			error("== on booleans not implemented");
+			/* FALLTHROUGH */
 		case TYPINT:
 			return (EX_NCPEQ);
 		case TYPADDR:
@@ -264,6 +265,7 @@ int ne2expr(expr_t e1, expr_t e2)
 			fatal("invalid operand type for inequality");
 		case TYPBOOL:
 			error("!= on booleans not implemented");
+			/* FALLTHROUGH */
 		case TYPINT:
 			return (EX_NCPNE);
 		case TYPADDR:

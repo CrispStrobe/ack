@@ -164,6 +164,7 @@ int stringno(string s)
 				{
 					default:
 						yyerror("Bad character after $ in codestring");
+						/* FALLTHROUGH */
 					case '$':
 						*p++ = *s++;
 						continue;
@@ -1062,8 +1063,10 @@ void hashpatterns(void)
 		{
 			default: /* 3 or more */
 				hashvalue = (hashvalue << 4) ^ (*tp++ & BMASK);
+				/* FALLTHROUGH */
 			case 2:
 				hashvalue = (hashvalue << 4) ^ (*tp++ & BMASK);
+				/* FALLTHROUGH */
 			case 1:
 				hashvalue = (hashvalue << 4) ^ (*tp++ & BMASK);
 		}
