@@ -31,6 +31,13 @@ owns cross-project dependencies.
   the reduced C for undefined behavior, commit a standalone fixture and
   expected output, then demonstrate failure before and success after the fix.
 
+- [ ] **EM interpreter warnings — Verify switch input and monitor errors.**
+  Reject missing opcode fields in `mkswitch` and `mkiswitch`. Replace
+  the empty format string in `NoArgs` and compare both generated tables
+  byte for byte with the current output for `etc/ip_spec.t`. Check the
+  MON 34 calling convention and handle a failed `nice()` without
+  misreporting success or changing the guest stack layout.
+
 ## Audit lanes
 
 Use the [audit workflow](doc/AUDIT-WORKFLOW.md) for comparison, failure
@@ -105,12 +112,12 @@ controls and receipts. Claim one target or profile at a time.
 
 ### P0-7. Complete the full-runner host and session contract (SC02/SC06)
 
-- [ ] **SC02-Windows — Enforce file quotas and qualify the packaged runner.**
-  Reject excess file counts and storage growth before creation or write.
-  Verify quota stops separately from guest exits, then enable file transport
-  in the Windows adapter. Test manifest pinning, binary input and EOF,
-  cancellation and deadline cleanup with inherited pipes, and restart
-  on an extracted Windows runner.
+- [ ] **SC02-Windows — Package and qualify the native Windows runner.**
+  Build a Windows x64 archive with manifest, dependency list, versioned
+  profile and checksums. Extract it outside staging and verify manifest
+  pinning and rejection of changed files. Test binary input and EOF, quota
+  stops, cancellation and deadline cleanup with inherited pipes, and
+  restart on the extracted runner.
 
 ## P1 — Qualification, catalogs and consumers
 

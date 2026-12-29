@@ -104,6 +104,15 @@ Windows only. Encode a normal exit or trap as 0x1000 plus the low
 eight bits of its status. Report an exhausted instruction budget as
 0x2098 and a source line stop as 0x2099. Check the full process status
 before interpreting the diagnostic on standard error.
+.IP \fB\-\-file\-limits\fP
+On Linux and Windows, enforce a maximum of 128 guest files and 5 MiB
+of combined logical storage in a private working directory.
+Open unlinked files count until their last descriptor closes.
+On Windows use the image name \fIprogram.out\fP and supply all three
+standard streams as pipes or character devices.
+A file limit or invalid guest path stops execution with SIGXCPU on Linux
+and status 125 on Windows (0x207d with \fB\-\-stop\-status\fP).
+With this option alone, print the protocol version and limits and exit.
 .IP \fB\-T\fP\fIN\fP
 Set the guest wall clock to \fIN\fP whole UTC milliseconds since the Unix
 epoch, from 0 to 2147483647999. Guest \fIftime\fP and \fItime\fP read the

@@ -10,6 +10,28 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — Native Windows guest file quotas (SC02)
+
+At `85b6820e4` the adapter refused file limits on Windows. The
+[UCRT64 build](https://github.com/CrispStrobe/ack/actions/runs/52477840419)
+at `c2e554b5e` passed the EM22 and EM44 monitor, console and
+[file quota tests](tests/external-em/native-quotas.mjs). Its interpreter
+SHA-256 was `8d4a6b288709dfde144b5450131edf2954a253a31fabbe373f4cb86dd64fab1c`.
+
+With [file limits enabled](doc/FULL-EM-RUNNER.md#use-guest-files-on-linux-and-windows),
+Windows accounts for up to 128 files and 5 MiB across sparse writes,
+appends, truncations and unlinked files with live descriptors. The tests
+distinguished quota stops from a normal exit of `0x207d`, verified that
+the rejected write left an empty file and that the 129th file was absent,
+and rejected hard links before the guest ran. Both models recovered
+with a fresh directory. This check used the source build.
+
+The [Linux check](https://github.com/CrispStrobe/ack/actions/runs/52478542365)
+checked out the same `c2e554b5e` source. The interpreter SHA-256 was
+`a63cd83093e5eeef90c96f7dc14c4a6e7b62ef3d8692991ca7bcceecb5331db9`.
+Both models passed the quota and console tests. The Linux capability
+probe also passed negotiation, abort, timeout and recovery controls.
+
 ## 2026-12-29 — Windows console replay and stop reporting (SC02)
 
 At `13e2f5c7b` the native Node adapter refused Windows because a guest

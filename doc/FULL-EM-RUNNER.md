@@ -46,15 +46,18 @@ storage allocation until their last descriptor closes. The read-only load
 image is outside the file budget, and console output has its own budget.
 The worker checks the flat working directory again before returning files.
 
-Linux native callers can opt in with `em_int --file-limits program.out`.
+Linux and Windows native callers can opt in with `em_int --file-limits program.out`.
 Run it in a fresh, private directory containing only the load image and
 regular guest files. Provide the console streams outside that directory.
 The option applies the same 128-file and 5 MiB logical guest storage limits
 before creation and growth, including sparse writes and open unlinked files.
-The caller may also keep the load image outside the working directory.
-File quota stops carry `FILE_LIMIT` or `FILE_PATH` on stderr and terminate
-with SIGXCPU. Interpreter diagnostics go to the process streams or are
-discarded in this mode. The monitor permits the bounded file and console
+Linux also accepts a load image outside the working directory.
+Windows requires `program.out` in the working directory and pipes or
+character devices for all three standard streams. File quota stops carry
+`FILE_LIMIT` or `FILE_PATH` on stderr. Linux signals SIGXCPU. Windows
+returns 125 by default and 0x207d with `--stop-status`.
+Interpreter diagnostics go to the process streams or are discarded in
+this mode. The monitor permits the bounded file and console
 operations and refuses other host services with ENOSYS. Ordinary native
 invocations retain their existing monitor and diagnostic behavior.
 
@@ -97,7 +100,8 @@ inspection and fixed clock support. The adapter starts a new process in
 a private temporary directory for each operation. **Use only trusted
 programs.** By default the guest retains host filesystem access, the
 adapter rejects nonempty input file maps and it discards files left in
-the temporary directory. Linux callers can [enable bounded file access](#use-guest-files-on-linux).
+the temporary directory. Linux and Windows callers can
+[enable bounded file access](#use-guest-files-on-linux-and-windows).
 
 From the checkout root, use the compile request, artifact and map from
 the [Pascal example](WASM.md#replay-pascal-source-stops-with-a-build-bound-map).
@@ -145,14 +149,15 @@ with the exact text of an interpreter diagnostic.
 | Windows process status with `--stop-status` | Node result |
 | --- | --- |
 | `0x1000` through `0x10ff` | Low eight bits of the exit status, as on POSIX |
+| `0x207d` with the matching file diagnostic and file limits enabled | `FILE_LIMIT` or `FILE_PATH` |
 | `0x2098` with the matching instruction diagnostic | `INSTRUCTION_LIMIT` with the executed count and next PC |
 | `0x2099` with the matching source diagnostic | `lineStop` with `exitCode: null` |
 
 A previous interpreter that rejects the option cannot produce a tagged
 guest result. Running the interpreter directly without the option keeps
 its original exit codes. The Windows adapter supports trusted console
-programs from a source build. File transport and manifest-pinned Windows
-packages remain unavailable.
+programs and optional guest files from a source build. Manifest-pinned
+Windows packages remain unavailable.
 
 Run the [console tests](../tests/external-em/native-stops.mjs) from the
 checkout root with Node and an interpreter built for the host.
@@ -201,9 +206,11 @@ checks binary pipe data, EOF, a closed descriptor error, a fixed wall clock,
 CPU time fields and the process errors above. The guest must print
 `monitor controls passed` and exit 0. With `-T124456` it must exit 1 silently.
 
-### Use guest files on Linux
+<a id="use-guest-files-on-linux"></a>
 
-To check a current Linux build, run `em_int --file-limits` with no other
+### Use guest files on Linux and Windows
+
+To check a current build, run `em_int --file-limits` with no other
 arguments. It exits with status 0 and prints `ack-em-file-limits 1 128 5242880`.
 The numbers give the protocol version, maximum file count and total bytes.
 The query opens no image, even if `e.out` exists.
@@ -214,7 +221,8 @@ or EM44 image as `artifact`.
 ```js
 import {createNativeEmRunner} from './examples/brickwright/native-em-runner.mjs';
 
-const runner = createNativeEmRunner(process.env.ACKDIR + '/lib/ack/em_int', {fileLimits: true});
+const binary = process.platform === 'win32' ? 'em_int.exe' : 'em_int';
+const runner = createNativeEmRunner(process.env.ACKDIR + '/lib/ack/' + binary, {fileLimits: true});
 try {
   const files = {'input.bin': Uint8Array.of(0, 255, 65)};
   const result = await runner.run({artifact, files});
@@ -229,8 +237,8 @@ try {
 Before writing the image or input files, each call runs the query in an
 empty directory with no guest input. The query shares the call's
 deadline and cancellation signal. The adapter accepts the exact version
-and limits above. For compatibility it also recognizes the original
-Linux quota implementation's specific missing-image diagnostic. An
+and limits above. On Linux it also recognizes the original
+quota implementation's specific missing-image diagnostic. An
 unknown flag or incompatible reply raises `UNSUPPORTED_OPTION` before
 the guest starts. The adapter keeps the query's output separate from
 guest stdout and stderr.
@@ -242,10 +250,22 @@ matching `[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}`. The native runner reserves
 the regular files still present, including unchanged inputs, as byte
 arrays in `result.files`. The next call starts with only its own inputs.
 
+On Windows use consistent filename casing. The adapter rejects duplicate
+names that differ only by case, trailing dots and DOS device names such
+as `NUL.txt` before staging any input. The interpreter protects the image
+and diagnostics, rejects links and directories, and accounts for an
+unlinked file until its last descriptor closes. The interpreter must
+have exclusive use of its working directory throughout the run.
+
 Oversized inputs fail with `INPUT_LIMIT`. During execution, excess storage
 or file count raises `FILE_LIMIT` and a prohibited path raises `FILE_PATH`.
 Requesting file limits on another host raises `UNSUPPORTED_OPTION` at
 construction. These limits do not sandbox untrusted programs.
+
+Run [quota and recovery tests](../tests/external-em/native-quotas.mjs)
+with `node tests/external-em/native-quotas.mjs PATH/TO/em_int`. Use
+`em_int.exe` on Windows. The tests exercise both EM models, including
+sparse writes, append after seek, descriptor aliases and storage reuse.
 
 On Linux, run the [negotiation checks](../tests/external-em/native-file-limits.mjs)
 with `node tests/external-em/native-file-limits.mjs`. Optionally append
@@ -265,7 +285,7 @@ omit the object. Reading it does not start a child process or a worker.
 | `stdin` | `buffered-eof`. The interpreter receives the request's bytes followed by EOF. |
 | `stdout` | `stream-and-buffer`. `onStdout` receives guest bytes during the run, and the result includes the collected bytes. |
 | `stderr` | `buffered`. Read it from the result or from errors that carry guest output. |
-| `files` | `bounded` in Wasm, `disabled` by default in native Node, or `linux-quota-probe` when the native runner checks interpreter quota support before the guest starts. |
+| `files` | `bounded` in Wasm, `disabled` by default in native Node, or `linux-quota-probe` / `windows-quota-probe` when the native runner checks interpreter quota support before the guest starts. |
 | `clock` | `interpreter-dependent`. Fixed clock support depends on the loaded interpreter. The adapter descriptor alone cannot establish that the package supports `clockMs`. |
 
 When the adapter provides `probeClock(model, options)`, call it to decide
@@ -438,7 +458,7 @@ Each call checks the internal manifest, package host, EM model, interface
 versions, entry point and instruction budget option. It checks the size
 and SHA-256 of `bin/em_int` and runs a private copy of those bytes outside
 the guest working directory. The temporary filesystem must allow execution.
-On Linux you can combine the pin with [guest files](#use-guest-files-on-linux).
+On Linux you can combine the pin with [guest files](#use-guest-files-on-linux-and-windows).
 Without a pin, the adapter continues to run a trusted executable directly,
 including the SDK's `lib/ack/em_int`.
 
