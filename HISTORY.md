@@ -10,6 +10,30 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — C, Pascal and Modula-2 frontend review (HP-6)
+
+[PR #537](https://github.com/CrispStrobe/ack/pull/537) enabled strict warnings
+for the four frontends, fixed constant folding and character and integer
+literal handling, and adjusted LLgen's generated C. Its [initial quick
+check](https://github.com/CrispStrobe/ack/actions/runs/52480465240) passed at
+`694408cc2`. Two additional probes exposed errors outside that test set.
+
+- At `694408cc2`, 11 of 13 new [preprocessor conditions](scripts/test-cpp-warning.py)
+  selected the wrong branch. At `bcecf5725` shifts preserve the left
+  operand's type, comparisons and logical operators produce signed results,
+  and both arms determine the type of a conditional. All 13 conditions and
+  the ten existing diagnostic cases passed.
+- A macOS arm64 probe built with the PR's `type.c` and UndefinedBehaviorSanitizer
+  reported division by zero in `ArraySizes` after rejecting `array[1..0]`.
+  At `328b70b03` the frontend checks the span, product and word alignment
+  before sizing the array. The [EM22 and EM44 cases](scripts/test-pascal-array-bounds.py)
+  passed with the same instrumentation. These probes reused staged objects
+  outside the affected frontend files.
+
+The [Linux quick job](https://github.com/CrispStrobe/ack/actions/runs/52487825945)
+at `328b70b03` passed both new regressions and the existing controls,
+including 56 Pascal extension tests. The new cases share that job.
+
 ## 2026-12-29 — Native Windows guest file quotas (SC02)
 
 At `85b6820e4` the adapter refused file limits on Windows. The
