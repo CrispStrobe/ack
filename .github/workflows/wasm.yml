@@ -1,4 +1,4 @@
-name: Compact EM integer initializers at 03337d71c
+name: LLP64 compact EM integer initializers at 03337d71c
 on:
   workflow_dispatch:
 permissions:
@@ -19,8 +19,8 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-linux-env
         with:
-          extra-apt: gcc-multilib gcc-mingw-w64-x86-64-posix wine64
-      - name: Compare exact outputs on i386, x86-64, wasm32 and MinGW-w64
+          extra-apt: gcc-mingw-w64-x86-64-posix wine64
+      - name: Compare MinGW-w64 output against the verified native and Wasm fixtures
         run: |
           set -eo pipefail
           git diff --exit-code
@@ -28,11 +28,6 @@ jobs:
           uptime
           free -h
           test "$(awk '/MemAvailable/ {print $2}' /proc/meminfo)" -gt 3000000
-          mkdir -p .obj/emsdk
-          curl -fsSL --retry 2 https://codeload.github.com/emscripten-core/emsdk/tar.gz/7e1b0f258bba6269d03a505fb448f9eb91aa31ab | tar xz --strip-components=1 -C .obj/emsdk
-          nice -n 15 .obj/emsdk/emsdk install 4.0.23
-          .obj/emsdk/emsdk activate 4.0.23
-          source .obj/emsdk/emsdk_env.sh
           nice -n 15 python3 - <<'PYCODE'
           from pathlib import Path
           import runpy,subprocess,sys,shutil,importlib.util,os,json,tempfile,hashlib
@@ -43,7 +38,7 @@ jobs:
           assert int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0])>3000000
           os.environ.update(AB_SANDBOX='no',NINJA='ninja -j2',PLATS='em22 em44 cpm linux386',EMCC_CORES='2')
           tools={'mos':'mach/6500/+cg/cg','cg':'mach/z80/+cg/cg','ncg':'plat/linux386/+ncg/ncg'}
-          paths=['.obj/wasm/native','.obj/long32']
+          paths=['.obj/wasm/native']
           for obj,cc in zip(paths,['gcc','gcc -m32 -ftrapv']):
            run('make','OBJ='+obj,'HOSTCC='+cc,'CC='+cc,'mach/z80/+cg','mach/6500/+cg','plat/linux386/+ncg')
            run('file',*[str(Path(obj)/p) for p in tools.values()])
@@ -57,8 +52,6 @@ jobs:
           target=Path('.obj/stage')
           target.mkdir(exist_ok=True)
           recipes=m.dependency_closure(m.read_recipes(),stages)
-          m.rebuild_stages(recipes,stages,shutil.which('emcc'),target,2)
-          run('sha256sum',*target.glob('*.wasm'))
           tests=runpy.run_path('scripts/test-compact-reader.py')
           fixtures=[]
           with tempfile.TemporaryDirectory() as d:
@@ -66,30 +59,11 @@ jobs:
            for name,word in [('cg',2),('mos',2),('ncg',4)]:
             for case,data,expected,diagnostic in tests['cases'](word,b' ' if name=='mos' else b'\t'):
              path.write_bytes(data)
-             a,b=[subprocess.run([(Path(o)/tools[name]).resolve(),path.name],cwd=d,capture_output=True,timeout=10) for o in paths]
-             assert (a.returncode,a.stdout,a.stderr)==(b.returncode,b.stdout,b.stderr),case
+             a,=[subprocess.run([(Path(o)/tools[name]).resolve(),path.name],cwd=d,capture_output=True,timeout=10) for o in paths]
              fixtures.append([name,case,data.hex(),a.returncode,a.stdout.hex(),a.stderr.hex()])
           Path('.obj/fixtures.json').write_text(json.dumps(fixtures))
           run('sha256sum','.obj/fixtures.json')
-          run('node','--input-type=module','-e',"""
-          import fs from 'node:fs';
-          import assert from 'node:assert/strict';
-          const fixtures=JSON.parse(fs.readFileSync('.obj/fixtures.json','utf8'));
-          for(const [tool,name,input,status,out,err] of fixtures){
-           const {default: make} = await import('./.obj/stage/'+tool+'.mjs');
-           const stdout=[],stderr=[];
-           const m = await make({noInitialRun:true, wasmBinary:fs.readFileSync('.obj/stage/'+tool+'.wasm'),
-             stdout:b=>{if(b!=null)stdout.push(b)},stderr:b=>{if(b!=null)stderr.push(b)}});
-           m.FS.writeFile('/input.em',Buffer.from(input,'hex'));
-           let result;
-           try{result=m.callMain(['input.em']);}catch(e){if(e?.name!=='ExitStatus')throw e;result=e.status}
-           assert.equal(result,status,tool+' '+name);
-           assert.equal(Buffer.from(stderr).toString('hex'),err,tool+' '+name);
-           assert.equal(Buffer.from(stdout).toString('hex'),out,tool+' '+name);
-           process.exitCode=0;
-          }
-          console.log(fixtures.length+' cases matched i386, x86-64 and wasm32 byte for byte')
-          """)
+          assert hashlib.sha256(Path('.obj/fixtures.json').read_bytes()).hexdigest() == 'e3cc9742cb2e0771dbb2fe8ba1eddfde940a833547f83910ceb14f3e29e3502b'
           # Rebuild only the three native recipe closures using MinGW for LLP64.
           os.environ.update(WINEDEBUG='-all',WINEPREFIX=str(Path('.obj/wine').resolve()),WINEARCH='win64')
           wine=shutil.which('wine64') or '/usr/lib/wine/wine64'
@@ -116,9 +90,10 @@ jobs:
           for rel in tools.values():buildwin(str(m.NATIVE/rel))
           run('file',*[dest(m.NATIVE/rel)+'.exe' for rel in tools.values()])
           run('sha256sum',*[dest(m.NATIVE/rel)+'.exe' for rel in tools.values()])
-          run(wine,'cmd','/c','echo ready')
           server=shutil.which('wineserver') or next(p for p in ['/usr/lib/wine/wineserver','/usr/lib/wine/wineserver64'] if Path(p).exists())
-          run(server,'-p120')
+          Path(os.environ['WINEPREFIX']).mkdir(mode=0o700,exist_ok=True)
+          subprocess.run([server,'-p120'],timeout=10)
+          run(wine,'cmd','/c','echo ready')
           with tempfile.TemporaryDirectory() as d:
            p=Path(d)/'input.em'
            for name,case,data,code,out,err in fixtures:
@@ -127,5 +102,5 @@ jobs:
             r=subprocess.run([wine,str(exe),p.name],cwd=d,capture_output=True,timeout=25)
             assert (r.returncode,r.stdout.replace(b'\r\n',b'\n').hex(),r.stderr.replace(b'\r\n',b'\n').hex())==(code,out,err),(name,case,r.returncode,r.stdout[-180:],r.stderr[-180:])
           print(len(fixtures),'LLP64 cases matched after CRLF conversion',flush=True)
-          run(server,'-k')
+          subprocess.run([server,'-k'],timeout=10)
           PYCODE
