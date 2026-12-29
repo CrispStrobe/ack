@@ -77,7 +77,10 @@ conditional_expression(arith* pval; int* is_uns)
         expression(&val1, is_uns)
         ':'
         assignment_expression(&val2, &u)
-            { if (*pval) *pval = val1; else { *pval = val2; *is_uns = u; } }
+            {
+                *pval = *pval ? val1 : val2;
+                *is_uns = *is_uns || u;
+            }
     ]?
     ;
 

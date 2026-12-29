@@ -13,7 +13,8 @@
 
 void ch3bin(arith *pval, int *pis_uns, int oper, arith val, int is_uns)
 {
-	if (is_uns) *pis_uns = 1;
+	/* Shifts keep the type of the promoted left operand. */
+	if (is_uns && oper != LEFT && oper != RIGHT) *pis_uns = 1;
 	switch (oper)	{
 	case '/':
 		if (val == 0) {
@@ -82,6 +83,7 @@ void ch3bin(arith *pval, int *pis_uns, int oper, arith val, int is_uns)
 			*pval = (unsigned arith) *pval > (unsigned arith) val;
 		}
 		else	*pval = (*pval > val);
+		*pis_uns = 0;
 		break;
 	case LESSEQ:
 		{	arith tmp = *pval; *pval = val; val = tmp; }
@@ -91,12 +93,15 @@ void ch3bin(arith *pval, int *pis_uns, int oper, arith val, int is_uns)
 			*pval = (unsigned arith) *pval >= (unsigned arith) val;
 		}
 		else	*pval = (*pval >= val);
+		*pis_uns = 0;
 		break;
 	case EQUAL:
 		*pval = (*pval == val);
+		*pis_uns = 0;
 		break;
 	case NOTEQUAL:
 		*pval = (*pval != val);
+		*pis_uns = 0;
 		break;
 	case '&':
 		*pval = *pval & val;
@@ -109,9 +114,11 @@ void ch3bin(arith *pval, int *pis_uns, int oper, arith val, int is_uns)
 		break;
 	case AND:
 		*pval = (*pval && val);
+		*pis_uns = 0;
 		break;
 	case OR:
 		*pval = (*pval || val);
+		*pis_uns = 0;
 		break;
 	case ',':
 		*pis_uns = is_uns;

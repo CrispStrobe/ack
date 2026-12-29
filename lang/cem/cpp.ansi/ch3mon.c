@@ -9,7 +9,6 @@
 #include	"Lpars.h"
 #include	"arith.h"
 
-/*ARGSUSED2*/
 void ch3mon(int oper, arith *pval, int *puns)
 {
 	switch (oper)	{
@@ -21,6 +20,7 @@ void ch3mon(int oper, arith *pval, int *puns)
 		break;
 	case '!':
 		*pval = !(*pval);
+		*puns = 0;
 		break;
 	}
 }

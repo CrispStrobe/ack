@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise #warning through cpp.ansi or a staged ACK driver."""
+"""Exercise #warning and #if through cpp.ansi or a staged ACK driver."""
 
 import argparse
 import os
@@ -29,6 +29,27 @@ CASES = [
     ("continued", "#warning board \\\ndefault chosen\n#error board missing\n", 1,
      [WARNING, '"probe.c", line 3: ' + ERROR]),
 ]
+
+# Use the result in another arithmetic operation to expose an incorrect
+# unsigned type even when the immediate value is the expected zero or one.
+CONDITIONS = [
+    ("shift-left", "(1 << 2U) - 5 < 0"),
+    ("shift-right", "(-8 >> 1U) == -4"),
+    ("shift-unsigned", "(1U >> 0) - 2 > 0"),
+    ("relational", "(-1 < 0U) - 1 < 0"),
+    ("inclusive", "(1U >= 0) - 2 < 0"),
+    ("equal", "(1U == 1) - 2 < 0"),
+    ("unequal", "(0 != 1U) - 2 < 0"),
+    ("not", "(!0U) - 2 < 0"),
+    ("and", "(1U && 1) - 2 < 0"),
+    ("or", "(0 || 1U) - 2 < 0"),
+    ("conditional-true", "(1 ? -1 : 0U) > 0"),
+    ("conditional-false", "(0 ? 0U : -1) > 0"),
+    ("conditional-test", "(1U ? -1 : 0) < 0"),
+]
+CASES.append(("expression-types", "".join(
+    f"#if !({condition})\n#error {name}\n#endif\n" for name, condition in CONDITIONS
+), 0, []))
 
 
 def check(tool, target, env):
@@ -96,7 +117,7 @@ def main():
         scope = ", ".join(targets)
     if failures:
         raise SystemExit("\n".join(failures))
-    print(f"#warning: {len(CASES)} cases passed per tool/target ({scope})")
+    print(f"cpp: {len(CASES)} cases including {len(CONDITIONS)} #if checks passed ({scope})")
 
 
 if __name__ == "__main__":
