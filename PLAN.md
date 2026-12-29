@@ -91,9 +91,12 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Check decimal integer and label conversion in `lang/fortran/comp/misc.c`
-    (`convci`) for overflow, including the signed minimum with unary minus.
-  - Audit `lang/{basic,occam}` and the remaining `util/{opt,led,LLgen}` paths.
+  - Completed: decimal integer and label conversion in `lang/fortran/comp`
+    (`convci`, `mkdecintcon`, signed minimum `-2147483648` via unary minus,
+    and NULL-label guards, verified in `scripts/test-fortran-bits.py`);
+    `lang/{basic,occam}` (including `basic.lex` literal overflow UB) and
+    `util/{int,cmisc,misc}` strict warnings and overflow/truncation guards.
+  - Remaining: audit `util/{opt,led,LLgen}` host-width conversion paths.
 
 ## P0 — Runtime and consumer gates
 
