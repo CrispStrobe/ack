@@ -403,7 +403,11 @@ void out_const(fp, cp)
 	    nice_printf (fp, "%ld", cp->Const.ci);	/* don't cast ci! */
 	    break;
 	case TYLONG:
-	    nice_printf (fp, Longfmt, cp->Const.ci);	/* don't cast ci! */
+	    /* A C89 target with 32-bit long reads 2147483648 as unsigned. */
+	    if (cp->Const.ci == -BIGGEST_LONG - 1L)
+		nice_printf(fp, "(-2147483647L - 1L)");
+	    else
+		nice_printf(fp, Longfmt, cp->Const.ci);
 	    break;
 	case TYREAL:
 	    nice_printf(fp, "%s", flconst(real_buf, cpd(0)));

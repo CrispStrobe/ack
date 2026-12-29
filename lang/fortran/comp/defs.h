@@ -776,6 +776,7 @@ Addrp builtin(), mktmp(), mktmp0(), mktmpn(), autovar();
 Addrp mkplace(), mkaddr(), putconst(), memversion();
 expptr mkprim(), mklhs(), mkexpr(int, expptr, expptr), mkconv(), mkfunct(), fixexpr(), fixtype();
 expptr errnode(), mkaddcon(), mkintcon(ftnint), putcxop();
+expptr mkbitcon(int, int, const char *);
 tagptr cpexpr(tagptr);
 ftnint lmin(), lmax(), iarrlen();
 char *dbconst(), *flconst();

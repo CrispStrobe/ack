@@ -21,6 +21,7 @@ arising out of or in connection with the use or performance of
 this software.
 ****************************************************************/
 
+#include <stdint.h>
 #include "defs.h"
 #include "output.h"
 #include "names.h"
@@ -107,35 +108,28 @@ expptr mkrealcon(t, d)
 }
 
 
-/* mkbitcon -- Make bit constant.  Reads the input string, which is
-   assumed to correctly specify a number in base 2^shift (where   shift
-   is the input parameter).   shift   may not exceed 4, i.e. only binary,
-   quad, octal and hex bases may be input.  Constants may not exceed 32
-   bits, or whatever the size of (struct Constblock).ci may be. */
-
-expptr mkbitcon(shift, leng, s)
-int shift;
-int leng;
-char *s;
+/* Binary, octal and hexadecimal literals are target INTEGER bit patterns.
+   The lexer checks the digits. Leading zeros do not consume precision. */
+expptr mkbitcon(int shift, int leng, const char *s)
 {
-	Constp p;
-	long x;
+	Constp p = mkconst(TYLONG);
+	uint32_t bits = 0;
 
-	p = mkconst(TYLONG);
-	x = 0;
-	while(--leng >= 0)
-		if(*s != ' ')
-			x = (x << shift) | hextoi(*s++);
-	/* mwm wanted to change the type to short for short constants,
-	 * but this is dangerous -- there is no syntax for long constants
-	 * with small values.
-	 */
-	p->Const.ci = x;
-	return( (expptr) p );
+	if (!leng)
+		err("empty bit constant");
+	while (leng-- > 0) {
+		if (bits > (UINT32_MAX >> shift)) {
+			err("bit constant exceeds 32 bits");
+			bits = 0;
+			break;
+		}
+		bits = (bits << shift) | hextoi(*s);
+		s++;
+	}
+	/* Convert without an out-of-range unsigned-to-signed cast on long32. */
+	p->Const.ci = bits <= INT32_MAX ? (ftnint)bits : -1L - (ftnint)(UINT32_MAX - bits);
+	return (expptr)p;
 }
-
-
-
 
 
 /* mkstrcon -- Make string constant.  Allocates storage and initializes

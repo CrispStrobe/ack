@@ -50,7 +50,7 @@ extern int can_include;	/* for netlib */
 
 ftnint convci();
 Addrp nextdata();
-expptr mklogcon(), mkaddcon(), mkrealcon(), mkstrcon(), mkbitcon();
+expptr mklogcon(), mkaddcon(), mkrealcon(), mkstrcon();
 expptr mkcxcon();
 struct Listblock *mklist();
 struct Listblock *mklist();

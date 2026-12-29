@@ -88,6 +88,9 @@ async function main() {
         {id: 'host-width-constants', source: '      PROGRAM W\n      INTEGER I,J\n      DOUBLE PRECISION D\n'
             + '      DATA I /2147483647/, J /-2147483647/\n      DATA D /1.2345678901234567D0/\n'
             + '      WRITE(*,*) I,J,D\n      END\n'},
+        {id: 'bit-constants', source: await source('../../fortran/bit-constants.f')},
+        {id: 'bit-overflow', rejected: true,
+            source: "      PROGRAM BAD\n      I=Z'100000000'\n      END\n"},
         {id: 'invalid-syntax', rejected: true, source: '      PROGRAM BAD\n      X = @\n      END\n'},
         {id: 'missing-include', rejected: true,
             source: "      PROGRAM BAD\n      INCLUDE 'missing.inc'\n      END\n"},

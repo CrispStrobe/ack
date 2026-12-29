@@ -101,6 +101,7 @@ def suite_commands(staging: Path, output: Path):
               for target in ("linux386", "linux68k", "linuxppc")],
         ],
         "fortran-warnings": [
+            ("Fortran bit constants", [py, "scripts/test-fortran-bits.py", str(staging / "lib/ack/f2c")]),
             ("Fortran frontend warning baseline", [py, "scripts/check-fortran-warnings.py",
                                                     "--database", str(staging.parent / "compile_commands.json")]),
         ],

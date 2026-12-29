@@ -1,0 +1,17 @@
+      PROGRAM BITS
+      INTEGER I,J,K,L,M,N
+      I = Z'FFFFFFFF'/2
+      J = Z'80000000'/2
+      K = O'37777777777'
+      L = B'10000000000000000000000000000000'
+      M = '0000FFFFFFFF'X
+      N = 16#7FFFFFFF
+      IF (I.NE.0) STOP 1
+      IF (J.NE.-1073741824) STOP 2
+      IF (K.NE.-1) STOP 3
+      IF (L.GE.0) STOP 4
+      IF (M.NE.-1) STOP 5
+      IF (N.NE.2147483647) STOP 6
+      IF (Z'FFFFFFFF'.GE.0) STOP 7
+      IF (N.LE.Z'80000000') STOP 8
+      END
