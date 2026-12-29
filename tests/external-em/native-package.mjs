@@ -67,9 +67,10 @@ async function pins(directory) {
     console.log('Package pin, profile refusal, changed files and recovery passed');
 }
 
-// Run the checked private executable, then leave another process holding
-// the stdout and stderr handles after the immediate child exits. The holder
-// expires on its own and exits earlier when the adapter closes its pipes.
+// After the checked interpreter exits, let a helper inherit both pipes.
+// POSIX exercises a proxy that already exited. On Windows keep the proxy
+// alive until cancellation and detach the holder from its process group.
+// Only the holder writes to stdout. It expires even if the pipes stay open.
 const proxy = `
     const {spawnSync, spawn} = require('node:child_process');
     const result = spawnSync(process.argv[1], process.argv.slice(2), {stdio: 'inherit', argv0: 'em_int'});
@@ -77,8 +78,9 @@ const proxy = `
     const holder = spawn(process.execPath, ['-e',
         "process.stdout.on('error', () => process.exit(0));" +
         "setInterval(() => process.stdout.write('held'), 100); setTimeout(() => process.exit(0), 8000);"
-    ], {cwd: process.env.HOLDER_DIR, stdio: ['ignore', 'inherit', 'inherit']});
-    holder.unref();
+    ], {cwd: process.env.HOLDER_DIR, stdio: ['ignore', 'inherit', 'inherit'],
+        detached: process.platform === 'win32'});
+    if (process.platform !== 'win32') holder.unref();
 `;
 
 async function inheritedPipes() {
@@ -86,7 +88,7 @@ async function inheritedPipes() {
     const runner = createNativeEmRunner(join(root, entry), {expectedManifestSha256: expected});
     try {
         for (const code of ['ABORTED', 'TIMEOUT']) {
-            let privateDir, exited = false, observed = false;
+            let privateDir, exited = false, observed = false, output = '';
             const controller = new AbortController();
             cp.spawn = (executable, args, options) => {
                 privateDir = dirname(executable);
@@ -101,8 +103,10 @@ async function inheritedPipes() {
             const start = Date.now();
             await assert.rejects(runner.run({artifact}, {
                 timeoutMs: 2000, signal: controller.signal,
-                onStdout() {
-                    if (!exited) return;
+                onStdout(bytes) {
+                    if (!windows && !exited) return;
+                    output += Buffer.from(bytes).toString();
+                    if (!output.includes('held')) return;
                     observed = true;
                     if (code === 'ABORTED') controller.abort();
                 }
