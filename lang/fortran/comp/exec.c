@@ -150,6 +150,8 @@ LOCAL poplab()
 exgoto(lab)
 struct Labelblock *lab;
 {
+	if (!lab)
+		return;
 	lab->labused = 1;
 	p1_goto (lab -> stateno);
 }
@@ -657,6 +659,8 @@ struct Labelblock *labelval;
 		err("noninteger assign variable");
 		return;
 		}
+	if (!labelval)
+		return;
 
 	/* If the label hasn't been defined, then we do things twice:
 	 * once for an executable stmt label, once for a format
@@ -728,6 +732,11 @@ expptr expr;
 struct Labelblock *neglab, *zerlab, *poslab;
 {
     int lm, lz, lp;
+
+    if (!neglab || !zerlab || !poslab) {
+        frexpr(expr);
+        return;
+    }
 
     lm = neglab->stateno;
     lz = zerlab->stateno;

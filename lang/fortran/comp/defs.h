@@ -503,6 +503,7 @@ struct Constblock
 	field vtype;
 	field vclass;
 	field vstg;		/* vstg = 1 when using Const.cds */
+	field vnegonly;		/* 1 if decimal literal is 2^31 pending unary minus */
 	expptr vleng;
 	union Constant Const;
 	};
@@ -764,8 +765,8 @@ int *ckalloc();
 char *varstr(), *nounder(), *addunder();
 char *copyn(), *copys();
 chainp hookup(), mkchain(char *, chainp), revchain();
-ftnint convci();
-char *convic();
+ftnint convci(int, const char *);
+char *convic(ftnint);
 char *setdoto();
 double convcd();
 Namep mkname();
@@ -775,7 +776,8 @@ expptr addrof(), call1(), call2(), call3(), call4();
 Addrp builtin(), mktmp(), mktmp0(), mktmpn(), autovar();
 Addrp mkplace(), mkaddr(), putconst(), memversion();
 expptr mkprim(), mklhs(), mkexpr(int, expptr, expptr), mkconv(), mkfunct(), fixexpr(), fixtype();
-expptr errnode(), mkaddcon(), mkintcon(ftnint), putcxop();
+expptr errnode(), mkaddcon(), mkintcon(ftnint), mkdecintcon(int, const char *), putcxop();
+void chkintcon(expptr);
 expptr mkbitcon(int, int, const char *);
 tagptr cpexpr(tagptr);
 ftnint lmin(), lmax(), iarrlen();

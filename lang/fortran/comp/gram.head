@@ -48,7 +48,6 @@ static chainp datastack;
 extern long laststfcn, thisstno;
 extern int can_include;	/* for netlib */
 
-ftnint convci();
 Addrp nextdata();
 expptr mklogcon(), mkaddcon(), mkrealcon(), mkstrcon();
 expptr mkcxcon();

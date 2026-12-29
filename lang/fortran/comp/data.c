@@ -37,6 +37,8 @@ expptr repp, valp;
 	Addrp p;
 	Addrp nextdata();
 
+	chkintcon(repp);
+	chkintcon(valp);
 	if (parstate < INDATA) {
 		frexpr(repp);
 		goto ret;

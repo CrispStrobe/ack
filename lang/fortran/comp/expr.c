@@ -75,6 +75,44 @@ expptr mkintcon(ftnint l)
 	return( (expptr) p );
 }
 
+/* Reject an unnegated 2^31 decimal literal before it leaves the parser. */
+void chkintcon(expptr e)
+{
+	if (e && e->tag == TCONST && e->constblock.vnegonly) {
+		err("integer constant overflow");
+		e->constblock.vnegonly = 0;
+		e->constblock.Const.ci = 0;
+	}
+}
+
+/* Parse a decimal integer literal into target 32-bit signed range.
+   2147483648 is marked vnegonly so unary minus produces -2147483648
+   without overflowing on 32-bit hosts while positive 2147483648 fails. */
+expptr mkdecintcon(int n, const char *s)
+{
+	const uint32_t max_mag = (uint32_t)BIGGEST_LONG + 1U;
+	uint32_t sum = 0;
+
+	if (n <= 0) {
+		err("integer constant overflow");
+		return mkintcon(0);
+	}
+	while (n-- > 0) {
+		unsigned int d = (unsigned int)(*s++ - '0');
+		if (sum > (max_mag - d) / 10U) {
+			err("integer constant overflow");
+			return mkintcon(0);
+		}
+		sum = sum * 10U + d;
+	}
+	if (sum == max_mag) {
+		Constp p = (Constp)mkintcon(-BIGGEST_LONG - 1L);
+		p->vnegonly = 1;
+		return (expptr)p;
+	}
+	return mkintcon((ftnint)sum);
+}
+
 
 
 
@@ -236,6 +274,7 @@ expptr p;
 		t -= 100;
 		charwarn = 0;
 		}
+	chkintcon(p);
 	if(t==TYUNKNOWN || t==TYERROR)
 		badtype("mkconv", t);
 	pt = p->headblock.vtype;
@@ -472,6 +511,7 @@ tagptr p;
 	switch(p->tag)
 	{
 	case TCONST:
+		chkintcon((expptr)p);
 		if(ONEOF(p->constblock.vtype,MSKINT|MSKLOGICAL|MSKADDR|
 		    MSKREAL) )
 			return( (expptr) p);
@@ -1680,10 +1720,13 @@ expptr mkexpr(int opcode, expptr lp, expptr rp)
 	int ltag, rtag;
 	long L;
 
+	if (opcode != OPNEG && opcode != OPNEG1)
+		chkintcon(lp);
 	ltype = lp->headblock.vtype;
 	ltag = lp->tag;
 	if(rp && opcode!=OPCALL && opcode!=OPCCALL)
 	{
+		chkintcon(rp);
 		rtype = rp->headblock.vtype;
 		rtag = rp->tag;
 	}
@@ -2186,8 +2229,13 @@ fold(e)
 			switch(ltype) {
 			    case TYSHORT:
 			    case TYLONG:
-				if ((L = lp->constblock.Const.ci) < 0)
-					lp->constblock.Const.ci = -L;
+				if ((L = lp->constblock.Const.ci) < 0) {
+					if (L == -BIGGEST_LONG - 1L) {
+						err("integer constant overflow");
+						lp->constblock.Const.ci = 0;
+					} else
+						lp->constblock.Const.ci = -L;
+				}
 				goto retlp;
 			    case TYREAL:
 			    case TYDREAL:
@@ -2402,6 +2450,15 @@ Constp p;
 	{
 	case TYSHORT:
 	case TYLONG:
+		if (p->vnegonly) {
+			p->vnegonly = 0;
+			break;
+		}
+		if (p->Const.ci == -BIGGEST_LONG - 1L) {
+			err("integer constant overflow");
+			p->Const.ci = 0;
+			break;
+		}
 		p->Const.ci = - p->Const.ci;
 		break;
 

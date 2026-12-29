@@ -69,6 +69,7 @@ lengspec:
 		{
 		expptr p;
 		p = $3;
+		chkintcon(p);
 		NO66("length specification *n");
 		if( ! ISICON(p) || p->constblock.Const.ci <= 0 )
 			{
@@ -194,9 +195,12 @@ val:	  value
 	;
 
 value:	  simple
+		{ chkintcon($1); $$ = $1; }
 	| addop simple
 		{ if( $1==OPMINUS && ISCONST($2) )
 			consnegop((Constp)$2);
+		  else
+			chkintcon($2);
 		  $$ = $2;
 		}
 	| complex_const

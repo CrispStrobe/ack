@@ -134,11 +134,18 @@ expptr index;
 int nlab;
 struct Labelblock *labs[];
 {
+	int i;
+
 	if(! ISINT(index->headblock.vtype) )
 	{
 		execerr("computed goto index must be integer", CNULL);
 		return;
 	}
+	for (i = 0; i < nlab; i++)
+		if (!labs[i]) {
+			frexpr(index);
+			return;
+		}
 
 	p1comp_goto (index, nlab, labs);
 }

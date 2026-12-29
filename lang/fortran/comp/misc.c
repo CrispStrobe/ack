@@ -21,6 +21,7 @@ arising out of or in connection with the use or performance of
 this software.
 ****************************************************************/
 
+#include <stdint.h>
 #include "defs.h"
 
 int oneof_stg (name, stg, mask)
@@ -268,37 +269,32 @@ char *s;
 
 
 
-/* convci -- Convert Fortran-string to integer; assumes that input is a
-   legal number, with no trailing blanks */
+/* convci -- Convert decimal Fortran integer/label digits to a positive
+   32-bit signed target value without host-width overflow. */
 
-ftnint convci(n, s)
-int n;
-char *s;
+ftnint convci(int n, const char *s)
 {
-	ftnint sum;
-	sum = 0;
-	while(n-- > 0)
-		sum = 10*sum + (*s++ - '0');
-	return(sum);
+	uint32_t sum = 0;
+
+	while (n-- > 0) {
+		unsigned int d = (unsigned int)(*s++ - '0');
+		if (sum > ((uint32_t)BIGGEST_LONG - d) / 10U) {
+			err("integer constant overflow");
+			return -1;
+		}
+		sum = sum * 10U + d;
+	}
+	return (ftnint)sum;
 }
 
 /* convic - Convert Integer constant to string */
 
-char *convic(n)
-ftnint n;
+char *convic(ftnint n)
 {
-	static char s[20];
-	char *t;
+	static char s[32];
 
-	s[19] = '\0';
-	t = s+19;
-
-	do	{
-		*--t = '0' + n%10;
-		n /= 10;
-	} while(n > 0);
-
-	return(t);
+	snprintf(s, sizeof(s), "%ld", (long)n);
+	return s;
 }
 
 
@@ -417,7 +413,7 @@ ftnint stateno;
 		else
 			lp->labtype = LABEXEC;
 	}
-	else
+	else if (stateno >= 0)
 		execerr("illegal label %s", convic(stateno));
 
 	return(lp);

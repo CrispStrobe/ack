@@ -398,6 +398,7 @@ void out_const(fp, cp)
     unsigned int k;
     int type = cp->vtype;
 
+    chkintcon((expptr)cp);
     switch (type) {
         case TYSHORT:
 	    nice_printf (fp, "%ld", cp->Const.ci);	/* don't cast ci! */
