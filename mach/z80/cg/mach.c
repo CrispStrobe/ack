@@ -30,9 +30,9 @@ void con_part(int sz, word w)
 
 void con_mult(word sz)
 {
-	if (argval != 4)
+	if (sz != 4)
 		fatal("bad icon/ucon size");
-	fprintf(codefile, ".data4\t%ld\n", atol(str));
+	fprintf(codefile, ".data4\t%ld\n", integer_value);
 }
 
 void con_float(void)
@@ -58,8 +58,11 @@ void prolog(full nlocals)
 	fprintf(codefile,"\tpush\tiy\n\tld\thl,0\n\tadd\thl,sp\n\tpush\thl\n\tpop\tiy\n");
 	switch (nlocals) {
 	case 8: fprintf(codefile,"\tpush\thl\n");
+		/* fall through */
 	case 6: fprintf(codefile,"\tpush\thl\n");
+		/* fall through */
 	case 4: fprintf(codefile,"\tpush\thl\n");
+		/* fall through */
 	case 2: fprintf(codefile,"\tpush\thl\n");
 	case 0: break;
 	default:

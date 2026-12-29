@@ -25,7 +25,7 @@ void con_mult(word sz)
 {
 	if (sz != 4)
 		fatal("bad icon/ucon size");
-	fprintf(codefile,".data4 %ld\n", atol(str));
+	fprintf(codefile,".data4 %ld\n", integer_value);
 }
 
 

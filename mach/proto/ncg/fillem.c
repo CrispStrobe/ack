@@ -114,27 +114,8 @@ static void xdumplab(void);
 static void part_flush(void);
 static string holstr(word);
 
-/* Own version of atol that continues computing on overflow.
-   We don't know that about the ANSI C one.
-*/
-static long our_atol(char *s) {
-  long total = 0;
-  unsigned digit;
-  int minus = 0;
-
-  while (*s == ' ' || *s == '\t') s++;
-  if (*s == '+') s++;
-  else if (*s == '-') {
-        s++;
-        minus = 1;
-  }
-  while ((digit = *s++ - '0') < 10) {
-        total *= 10;
-        total += digit;
-  }
-  return(minus ? -total : total);
-}
-
+/* Saved alongside str for repeated BSS and HOL initializers. */
+static long integer_value;
 
 #define sp_cstx sp_cst2
 
@@ -268,7 +249,7 @@ dopseudo(void) {
 	case sp_ilb1:
 	case sp_ilb2:
 		swtxt();
-		/* dummy = */stackupto(&fakestack[stackheight-1],maxply,true);
+		(void)stackupto(&fakestack[stackheight-1],maxply,true);
 		cleanregs();
 		strarg(savetab1);
 		newilb(argstr);
@@ -301,6 +282,7 @@ dopseudo(void) {
 	switch (opcode) {
 	case ps_hol:
 		sprintf(labstr,hol_fmt,++holno);
+		/* fall through */
 	case ps_bss:
 		getarg(cst_ptyp);
 		n = (full) argval;
@@ -535,6 +517,10 @@ static int table3(int i) {
 			input_error("bad constant size");
 		consiz = (word) argval;
 		getstring();
+		if (i != sp_fcon) {
+			integer_value = integer_initializer(str, strsiz, consiz, i == sp_ucon);
+			strsiz = (int)strlen(str);
+		}
 		argval = consiz;
 		break;
 	}
@@ -667,7 +653,7 @@ static long con(int t) {
 			part_flush();
 			con_mult((word)argval);
 		} else {
-			con_part((int)argval,(word)our_atol(str));
+			con_part((int)argval, integer_value);
 		}
 		return(argval);
 	case sp_fcon:

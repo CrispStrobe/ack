@@ -91,6 +91,8 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
+  - Codex on `hp6/decimal-initializers` — verify 32-bit constants in Z80,
+    6500 and i386 assembly and repeat the CG warning checks.
   - Check decimal `icon` and `ucon` initializers in both `fillem.c` readers.
     Compare `our_atol` and the target `con_mult` paths on long32, LP64,
     LLP64 and wasm32 at the signed and unsigned 32-bit limits.

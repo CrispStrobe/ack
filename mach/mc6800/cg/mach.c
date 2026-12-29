@@ -18,8 +18,6 @@ con_part(int sz, word w) {
 		}
 		part_word |= w;
 	} else {
-if (sz!=2)
-  fprintf(stderr,"con_part(%d,%04x)\n",sz,w);
 		assert(sz == 2);
 		part_word = w;
 	}
@@ -30,7 +28,7 @@ void con_mult(word sz)
 {
 	if (sz != 4)
 		fatal("bad icon/ucon size");
-	fprintf(codefile,".data4 %ld\n", atol(str));
+	fprintf(codefile,".data4 %ld\n", integer_value);
 }
 
 
@@ -91,7 +89,6 @@ void mes(word type)
 
 char    *segname[] = {
 	".sect .text",        /* 1:SEGTXT */
-/*	".sect .rom",        /* 2:SEGROM */
 	".sect .data",        /* 2:SEGROM */
 	".sect .data",        /* 3:SEGCON */
 	".sect .bss",          /* 4:SEGBSS */

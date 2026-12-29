@@ -133,8 +133,8 @@ void instance(int instno, token_p token) {
 				token->t_att[i].aw = 0;
 			return;
 		}
-		/* fall through */
 #endif
+		/* fall through */
 	case IN_DESCR:
 		token->t_token=inp->in_info[0];
 		for (i=0;i<TOKENSIZE;i++)
@@ -223,8 +223,8 @@ static void cinstance(int instno, token_p token, token_p tp, int regno) {
 				return;
 			}
 		}
-		/* fall through */
 #endif
+		/* fall through */
 	case IN_DESCR:
 		sh = stackheight;
 		stackheight = tp - fakestack + 1;
@@ -311,6 +311,7 @@ int distance(int cindex) {
 		break;
 	case DO_XXMATCH:
 		xsekt++;
+		/* fall through */
 	case DO_XMATCH:
 		xsekt++;
 		break;
@@ -512,11 +513,9 @@ static void rest_stack(int len) {
 #ifdef MAXSPLIT
 int split(token_p tp, int *ip, int ply, int toplevel) {
 	c2_p cp;
-	token_t savestack[MAXSAVE];
 	int ok;
 	int i;
 	int diff;
-	token_p stp;
 	int tpl;
 
 	for (cp=c2coercs;cp->c2_texpno>=0; cp++) {
@@ -574,6 +573,7 @@ unsigned stackupto(token_p limit, int ply, int toplevel) {
 	for (tp=fakestack;tp<=limit;limit--) {
 		for (cp=c1coercs;cp->c1_texpno>=0; cp++) {
 			if (match(tp,&machsets[cp->c1_texpno],cp->c1_expr)) {
+				rp = NULL;
 				if (cp->c1_prop>=0) {
 					for (rpp=reglist[cp->c1_prop];
 					       (rp = *rpp)!=0 &&
@@ -593,9 +593,10 @@ unsigned stackupto(token_p limit, int ply, int toplevel) {
 				tpl = tokpatlen;
 				tokpatlen = 1;
 				nareg = nallreg;
-				for (i=0;i<nareg;i++)
-					areg[i] = allreg[i];
-				if (cp->c1_prop>=0) {
+				if (nareg < 0 || nareg > MAXALLREG)
+					fatal("invalid allocated register count");
+				memcpy(areg, allreg, nareg * sizeof(*areg));
+				if (rp != NULL) {
 					nallreg=1; allreg[0] = rp-machregs;
 					chrefcount(allreg[0],1,false);
 				} else 
@@ -612,8 +613,7 @@ unsigned stackupto(token_p limit, int ply, int toplevel) {
 					*/
 				}
 				nallreg=nareg;
-				for (i=0;i<nareg;i++)
-					allreg[i] = areg[i];
+				memcpy(allreg, areg, nareg * sizeof(*areg));
 				goto contin;
 			}
 		}

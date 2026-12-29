@@ -69,6 +69,7 @@ prolog(full nlocals)
 #else
 	switch (nlocals) {
 	case 4: fputs("\tpush\tax\n", codefile);
+		/* fall through */
 	case 2: fputs("\tpush\tax\n", codefile);
 	case 0: break;
 	default:
@@ -112,6 +113,7 @@ f_regsave(void)
 	}
 	switch (lbytes) {
 	case 4: fputs("\tpush\tax\n", codefile);
+		/* fall through */
 	case 2: fputs("\tpush\tax\n", codefile);
 	case 0: break;
 	default:

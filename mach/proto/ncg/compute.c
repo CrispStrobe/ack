@@ -129,7 +129,10 @@ void compute(node_p node, result_t *presult) {
 	result_t leaf1,leaf2;
 	token_p tp;
 	int desc;
-	int i,tmpreg;
+	int tmpreg;
+#ifdef REGVARS
+	int i;
+#endif
 	glosym_p gp;
 
 	presult->e_typ = EV_UNDEF;

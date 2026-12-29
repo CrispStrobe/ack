@@ -38,8 +38,7 @@ con_part(int sz, word w)
 		part_flush();
 	if (sz == 1 || sz == 2) {
 		w &= (sz == 1 ? 0xFF : 0xFFFF);
-		w <<= 8 * part_size;
-		part_word |= w;
+		part_word = pack_word32(part_word, w, 8 * part_size);
 	} else {
 		assert(sz == 4);
 		part_word = w;

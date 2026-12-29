@@ -55,14 +55,9 @@ con_part(int sz, word w)
 		part_size++;
 	if (part_size == TEM_WSIZE)
 		part_flush();
-	if (sz == 1) {
-		w &= 0xFF;
-		w <<= 8 * (3 - part_size);
-		part_word |= w;
-	} else if (sz == 2) {
-		w &= 0xFFFF;
-		w <<= 8 * (2 - part_size);
-		part_word |= w;
+	if (sz < TEM_WSIZE) {
+		w &= (sz == 1 ? 0xFF : 0xFFFF);
+		part_word = pack_word32(part_word, w, 8 * (TEM_WSIZE - part_size - sz));
 	} else {
 		assert(sz == 4);
 		part_word = w;

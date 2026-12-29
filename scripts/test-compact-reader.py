@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check compact EM operand decoding in the Z80 CG and i386 NCG."""
+"""Check compact EM operand decoding in the Z80 and 6500 CG and i386 NCG."""
 import argparse
 from pathlib import Path
 import struct
@@ -11,7 +11,7 @@ import tempfile
 MAGIC = struct.pack("<H", 173)
 BSS, CON, END, EXA = 150, 151, 152, 153
 DLB1, DLB2, DNAM, CST2, CST4, DOFF = 242, 243, 244, 245, 246, 248
-SCON, ICON, CEND = 250, 251, 255
+SCON, ICON, UCON, CEND = 250, 251, 252, 255
 
 
 def number(value):
@@ -30,7 +30,57 @@ def offset(name, value):
     return bytes([DOFF, DNAM]) + number(len(name)) + name + number(value)
 
 
-def cases(word):
+def integer(tag, size, text):
+    return bytes([tag]) + number(size) + number(len(text)) + text
+
+
+def integer_cases(word, separator):
+    def data(*args):
+        return MAGIC + bytes([CON]) + integer(*args) + bytes([CEND])
+
+    for tag, text, value in (
+        (ICON, b"-2147483648", -2147483648),
+        (ICON, b"2147483647", 2147483647),
+        (UCON, b"2147483648", -2147483648),
+        (UCON, b"4294967295", -1),
+        # The C frontend uses I4 for unsigned long switch keys on EM22.
+        (ICON, b"4294967295", -1),
+        (ICON, b"+00019", 19),
+        (ICON, b"-0000", 0),
+    ):
+        expected = b".data4" + separator + str(value).encode()
+        yield f"{tag} {text!r}", data(tag, 4, text), [expected], None
+
+    repeated = block(8, integer(UCON, 4, b"4294967295"))
+    yield "repeat U4", repeated, [b".data4" + separator + b"-1"] * 2, None
+    if word == 4:
+        for tag, text, value in (
+            (UCON, b"18446744073709551615", b"18446744073709551615"),
+            (ICON, b"-9223372036854775808", b"-9223372036854775808"),
+            (ICON, b"+00019", b"19"),
+        ):
+            yield f"wide {text!r}", data(tag, 8, text), [b".data8\t" + value], None
+        packed = block(4, integer(UCON, 2, b"65535"))
+        yield "packed U2", packed, [b".data4\t-1"], None
+        values = (128, 2, 3, 254)
+        packed = b"".join(integer(UCON, 1, str(n).encode()) for n in values)
+        value = int.from_bytes(bytes(values), "little", signed=True)
+        yield "packed U1", MAGIC + bytes([CON]) + packed + bytes([CEND]), [
+            f".data4\t{value}".encode()
+        ], None
+
+    for size in (1, 2, 4, 8):
+        for tag, value in ((ICON, -(1 << (size * 8 - 1)) - 1), (UCON, 1 << (size * 8))):
+            source = data(tag, size, str(value).encode())
+            yield f"overflow {value}", source, None, b"integer initializer out of range"
+    for text in (b"", b"+", b"-", b"3bad", b"1\x002", b" 3", b"1\n"):
+        yield f"malformed {text!r}", data(ICON, 4, text), None, b"invalid integer initializer"
+    yield "negative U4", data(UCON, 4, b"-1"), None, b"invalid integer initializer"
+    yield "bad size", data(ICON, 3, b"123"), None, b"bad integer initializer size"
+
+
+def cases(word, separator=b"\t"):
+    yield from integer_cases(word, separator)
     for value in (-7, 0, 7, -32768, 32767, -(2**31), 2**31 - 1):
         data = block(2 * word, offset(b"base", value))
         line = f".data{word}\t_base{value:+d}".encode()
@@ -72,9 +122,9 @@ def cases(word):
         yield "oversized identifier", data, None, b"identifier too long"
 
 
-def check(tool, word, path):
+def check(tool, word, path, separator=b"\t"):
     count = 0
-    for name, data, expected, diagnostic in cases(word):
+    for name, data, expected, diagnostic in cases(word, separator):
         path.write_bytes(data)
         result = subprocess.run([tool, path], capture_output=True, timeout=10)
         lines = [line for line in result.stdout.splitlines() if line.startswith(b".data")]
@@ -96,4 +146,5 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "input.em"
         check(args.obj / "mach/z80/+cg/cg", 2, path)
+        check(args.obj / "mach/6500/+cg/cg", 2, path, b" ")
         check(args.obj / "plat/linux386/+ncg/ncg", 4, path)

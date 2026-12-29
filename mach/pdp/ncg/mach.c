@@ -34,15 +34,15 @@ con_part(sz,w) register sz; word w; {
 }
 
 con_mult(sz) word sz; {
-	long l, atol();
+	uint32_t l;
 
 	if (sz != 4)
 		fatal("bad icon/ucon size");
-	l = atol(str);
+	l = (uint32_t)integer_value;
 #ifdef ACK_ASS
-	fprintf(codefile,".data2 %d, %d !%s\n",(int)(l>>16),(int)l, str);
+	fprintf(codefile,".data2 %d, %d !%s\n",(int)(l >> 16), (int)(l & 0xffff), str);
 #else
-	fprintf(codefile,"\t%d;%d\n",(int)(l>>16),(int)l);
+	fprintf(codefile,"\t%d;%d\n",(int)(l >> 16), (int)(l & 0xffff));
 #endif
 }
 

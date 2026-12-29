@@ -32,15 +32,15 @@ void con_part(int sz, word w)
 }
 
 void con_mult(word sz)  {
-	long l;
+	uint32_t l;
 
 	if (sz != 4)
 		fatal("bad icon/ucon size");
-	l = atol(str);
+	l = (uint32_t)integer_value;
 #ifdef ACK_ASS
-	fprintf(codefile,".data2 0%o, 0%o !%s\n",(int)(l>>16),(int)l, str);
+	fprintf(codefile,".data2 0%o, 0%o !%s\n",(unsigned)(l >> 16), (unsigned)(l & 0xffff), str);
 #else
-	fprintf(codefile,"\t%o;%o\n",(int)(l>>16),(int)l);
+	fprintf(codefile,"\t%o;%o\n",(unsigned)(l >> 16), (unsigned)(l & 0xffff));
 #endif
 }
 

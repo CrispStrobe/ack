@@ -255,6 +255,7 @@ int distance(int cindex) {
 		break;
 	case DO_XXMATCH:
 		xsekt++;
+		/* fall through */
 	case DO_XMATCH:
 		xsekt++;
 		break;
@@ -443,6 +444,7 @@ unsigned stackupto(token_p limit,int ply,int toplevel)
 	for (tp=fakestack;tp<=limit;limit--) {
 		for (cp=c1coercs;cp< &c1coercs[NC1]; cp++) {
 			if (match(tp,&machsets[cp->c1_texpno],cp->c1_expr)) {
+				rp = NULL;
 				if (cp->c1_prop>=0) {
 					for (rpp=reglist[cp->c1_prop];
 					       (rp = *rpp)!=0 &&
@@ -462,9 +464,10 @@ unsigned stackupto(token_p limit,int ply,int toplevel)
 				tpl = tokpatlen;
 				tokpatlen = 1;
 				nareg = nallreg;
-				for (i=0;i<nareg;i++)
-					areg[i] = allreg[i];
-				if (cp->c1_prop>=0) {
+				if (nareg < 0 || nareg > MAXALLREG)
+					fatal("invalid allocated register count");
+				memcpy(areg, allreg, nareg * sizeof(*areg));
+				if (rp != NULL) {
 					nallreg=1; allreg[0] = rp-machregs;
 					chrefcount(allreg[0],1,false);
 				} else 
@@ -475,8 +478,7 @@ unsigned stackupto(token_p limit,int ply,int toplevel)
 				for (i=0;i<diff;i++)
 					fakestack[stackheight++] = savestack[i];
 				nallreg=nareg;
-				for (i=0;i<nareg;i++)
-					allreg[i] = areg[i];
+				memcpy(allreg, areg, nareg * sizeof(*areg));
 				goto contin;
 			}
 		}

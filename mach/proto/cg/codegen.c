@@ -253,6 +253,7 @@ unsigned int codegen(byte *codep, int ply, int toplevel, unsigned int costlimit,
 			case DO_XXMATCH:
 				DEBUG("XXMATCH")
 				;
+				/* fall through */
 			case DO_XMATCH:
 				DEBUG("XMATCH")
 				;
@@ -637,9 +638,10 @@ unsigned int codegen(byte *codep, int ply, int toplevel, unsigned int costlimit,
 					token2.t_token = -1;
 					for (i = 1; i < TOKENSIZE; i++)
 						token2.t_att[i].aw = 0;
-					if (npos2 == 1)
-						decision = pos2[0];
-					else
+					if (npos2 == 0)
+						fatal("No register candidates");
+					decision = pos2[0];
+					if (npos2 > 1)
 					{
 						SAVEST;
 						mincost = costlimit - totalcost + 1;

@@ -116,10 +116,13 @@ result_t undefres= {EV_UNDEF};
 
 result_t compute(node_p node)
 {
-	result_t leaf1,leaf2,result;
+	result_t leaf1 = undefres, leaf2 = undefres, result;
 	token_p tp;
 	int desc;
-	int i,tmpreg;
+	int tmpreg;
+#ifdef REGVARS
+	int i;
+#endif
 	glosym_p gp;
 
 	desc=opdesc[node->ex_operator];
