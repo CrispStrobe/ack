@@ -16,6 +16,10 @@ Every non-draft pull request runs:
     `plat/linuxarm/**`, `mach/proto/top/**`, or `util/ego/**`. Executes
     `mach/arm/tests/run.py` under `qemu-arm` with
     `ACK_ARM_TOP_VERIFY=1`, plus a bounded ARM random-C differential check.
+  - **Assembler and EGO** changes in the shared, MC6800 or Thumb
+    assembler, EGO or the two test scripts run section bounds checks
+    on the staged 16-bit and 32-bit assemblers and exercise the EGO
+    table generators with valid and malformed input.
   - **Shared NCG** checks register overlaps and invalidation regressions
     on ARM, then generates assembly for i386, m68k and PowerPC. Run
     `python3 scripts/ack-test.py --suite ncg` with these tools staged.

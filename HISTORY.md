@@ -10,6 +10,28 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — Native Windows EM monitor execution (SC02)
+
+The [first UCRT64 run](https://github.com/CrispStrobe/ack/actions/runs/52412430202)
+passed the file tests, then failed to create `int.mess`. UCRT rejects
+the POSIX group and other permission bits. At `1f58644cb` the interpreter
+uses UCRT read/write permissions on Windows. The EM range trap also
+keeps its own number when the CRT defines `ERANGE`.
+
+The [Windows x64 run](https://github.com/CrispStrobe/ack/actions/runs/52422650321)
+built `em_int.exe` with MSYS2 UCRT64 GCC 16.2.0. Its SHA-256 was
+`28f0ce9f406a2b01469beaf0314259f36383087bf0d5b072a6f921987e053d14`.
+Native binary file, EOF, descriptor and terminal controls passed.
+Both [EM22 and EM44 images](doc/audit/2026-12-28/windows-monitor-calls.json)
+passed the [monitor replay](doc/FULL-EM-RUNNER.md#qualify-the-windows-monitor)
+and exited silently with status 1 on the wrong clock. This run covers
+the source build. Extracted runner and quota checks remain in [PLAN.md](PLAN.md).
+
+A Linux Colab CPU build combining `c7d2bb0cf` and `1f58644cb` reproduced
+both images byte for byte and ran them successfully. The EM quick suite,
+32 budget checks, 47 line-stop checks, both assembler bounds suites,
+the EGO table tests and 93 LP64 archive checks passed.
+
 ## 2026-12-29 — EGO, assembler and C library audit (AUD-PR, HP-6, P1-9)
 
 [PR #536](https://github.com/CrispStrobe/ack/pull/536) enabled strict

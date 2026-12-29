@@ -152,12 +152,27 @@ monitor uses binary pipes and returns CPU time in 100 ticks per second.
 `EINVAL` for descriptor status flag requests and `ENOTTY` for
 recognized terminal requests.
 
-Compile [monitor-host.c](../tests/external-em/monitor-host.c) with the
-ACK driver for both `-mem22` and `-mem44`. Run each image with
-`em_int.exe -T123456 IMAGE windows`. The fixture expects exact binary
-pipe data, EOF, a closed descriptor error, a fixed wall clock, populated
-CPU time fields and the process error codes above. Windows execution is
-tracked in [PLAN.md](../PLAN.md).
+Use an ACK installation with both EM libraries to build
+[monitor-host.c](../tests/external-em/monitor-host.c). The replay script
+checks both images against the [audited hashes](audit/2026-12-28/windows-monitor-calls.json)
+before dispatch and again before execution.
+
+```sh
+python3 tests/external-em/monitor.py --prepare "$ACKDIR" > inputs.json
+gh workflow run win32-runtime-check.yml --json < inputs.json
+```
+
+With both images supplied, the [workflow](../.github/workflows/win32-runtime-check.yml)
+builds the UCRT64 interpreter and checks binary files, EOF, invalid
+descriptors and terminal errors. Dispatching without inputs selects the
+separate Win32 target tests.
+
+To replay the images locally from a Windows shell with input redirection,
+run `python3 tests/external-em/monitor.py --runner PATH/TO/em_int.exe < inputs.json`.
+For each image, the script runs `em_int.exe -T123456 IMAGE windows` and
+checks binary pipe data, EOF, a closed descriptor error, a fixed wall clock,
+CPU time fields and the process errors above. The guest must print
+`monitor controls passed` and exit 0. With `-T124456` it must exit 1 silently.
 
 ### Use guest files on Linux
 
