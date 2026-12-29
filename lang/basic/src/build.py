@@ -1,6 +1,7 @@
 from build.ab import simplerule, export, filenamesof
 from build.c import cprogram
 from build.utils import filenamesmatchingof
+from mach.strict import strict
 from util.LLgen.build import llgen
 
 lfiles = llgen(name="llgen", srcs=["./basic.g"])
@@ -45,6 +46,7 @@ cprogram(
         "modules/src/em_code+lib_k",
         "modules/src/em_mes",
     ],
+    cflags=["-DNORCSID"] + strict("-Wno-unused-parameter"),
 )
 
 

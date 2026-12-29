@@ -1566,24 +1566,27 @@ int readconstant(void)
 {
 	/* read HEX and OCTAL numbers */
 	char *c;
+	unsigned int uval = 0;
 	cptr++;
 	if ( *cptr == 'H' || *cptr=='h')
 	{
 		/* HEX */
 		cptr++;
 		c=cptr;
-		while (  isdigit(*cptr) || 
+		while (  isdigit((unsigned char)*cptr) || 
 			(*cptr>='a' && *cptr<='f' ) ||
 			(*cptr>='A' && *cptr<='F' ) ) cptr++;
-		(void) sscanf(c,"%x",&ival);
+		if (sscanf(c,"%x",&uval) == 1)
+			ival = (int)uval;
 	} else 
 	if ( *cptr == 'O' || *cptr == 'o')
 	{
 		/* OCTAL */
 		cptr++;
 		c=cptr;
-		while ( isdigit(*cptr) ) cptr++;
-		(void) sscanf(c,"%o",&ival);
+		while ( *cptr >= '0' && *cptr <= '7' ) cptr++;
+		if (sscanf(c,"%o",&uval) == 1)
+			ival = (int)uval;
 	} else error("H or O expected");
 	return(INTVALUE);
 }
@@ -1620,21 +1623,27 @@ double powr(double base,int exp)
 int number(void)
 {
 	long	i1;
+	unsigned long u1 = 0;
 	int overflow = 0;
 	register char *c;
 	static char	numbuf[256];
 	register char *d = numbuf;
 
 	dval = numbuf;
-	i1=0;
 	c=cptr;
 	while (*c == '0') c++;
-	while (isdigit(*c)){
-		i1= i1*10 + *c-'0';
-		if (i1 < 0) overflow = 1;
+	while (isdigit((unsigned char)*c)){
+		unsigned long dig = (unsigned long)(*c - '0');
+		if (!overflow) {
+			if (u1 > ((unsigned long)LONG_MAX - dig) / 10UL)
+				overflow = 1;
+			else
+				u1 = u1 * 10UL + dig;
+		}
 		if (d < &numbuf[255]) *d++ = *c;
 		c++;
 	}
+	i1 = (long)u1;
 	if (d == numbuf) *d++ = '0';
 	cptr=c;
 	{
@@ -1711,7 +1720,6 @@ int number(void)
 int scanstring(void)
 {
 	int i,length=0;
-	char firstchar = *cptr;
 	char buffer[CHUNKSIZE],*bufp = buffer;
 
 	/* generate label here */
@@ -1809,6 +1817,7 @@ static int yylex_raw(void)
 		case '!':
 			/* comment at end of line (GW-BASIC ' and ANSI Full BASIC / DEC !) */
 			while ( *cptr != '\n' && *cptr) cptr++;
+			/* FALLTHROUGH */
 		case '\n':
 			if (*cptr) cptr++;
 			return(EOLN);
@@ -1856,13 +1865,13 @@ static int yylex_raw(void)
 				while (*p == ' ' || *p == '\t' || *p == ':')
 					p++;
 				if (*p == '"' ||
-				    ((tolower((unsigned char)p[0]) == 't' &&
-				      tolower((unsigned char)p[1]) == 'a' &&
-				      tolower((unsigned char)p[2]) == 'b') ||
-				     (tolower((unsigned char)p[0]) == 's' &&
-				      tolower((unsigned char)p[1]) == 'p' &&
-				      tolower((unsigned char)p[2]) == 'c')) &&
-				    (p[3] == '(' || p[3] == ' ' || p[3] == '\t'))
+				    (((tolower((unsigned char)p[0]) == 't' &&
+				       tolower((unsigned char)p[1]) == 'a' &&
+				       tolower((unsigned char)p[2]) == 'b') ||
+				      (tolower((unsigned char)p[0]) == 's' &&
+				       tolower((unsigned char)p[1]) == 'p' &&
+				       tolower((unsigned char)p[2]) == 'c')) &&
+				     (p[3] == '(' || p[3] == ' ' || p[3] == '\t')))
 					return(NLSEP);
 			}
 			return(':');

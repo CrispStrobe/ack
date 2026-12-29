@@ -151,6 +151,11 @@
     #include "yylexp.h"
     #include "llmess.h"
     #include "basic.lex"
+
+    static int is_stmt_sep(int sym)
+    {
+        return sym == ':';
+    }
 }
 
 %lexical yylexp;
@@ -171,7 +176,7 @@ programline
 stmts
     : singlestmt
     [
-        %while (LLsymb == ':')
+        %while (is_stmt_sep(LLsymb))
         ':' singlestmt
     ]*
     ;
