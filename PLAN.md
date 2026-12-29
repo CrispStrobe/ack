@@ -91,6 +91,8 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
+  - Codex on `hp6/compact-reader` — compare CG and NCG compact EM offsets
+    and truncated operands on Z80 and i386 backends.
   - Audit the remaining `mach/proto/{ncg,cg}` files for strict warnings and
     host-width conversions on long32, LLP64 and wasm32.
 

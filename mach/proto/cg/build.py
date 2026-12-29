@@ -16,6 +16,7 @@ def build_cg(self, name, arch, cflags=[], deps: Targets = []):
         replaces=self,
         cflags=cflags,
         srcs=[
+            "mach/proto/compact.h",
             "mach/proto/cg/assert.h",
             "mach/proto/cg/codegen.h",
             "mach/proto/cg/data.h",

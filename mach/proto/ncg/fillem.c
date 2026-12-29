@@ -3,10 +3,12 @@ static char rcsid2[] = "$Id$";
 #endif
 
 #include <assert.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
 #include <string.h>
+#include "../compact.h"
 #include <em_spec.h>
 #include <em_pseu.h>
 #include <em_flag.h>
@@ -70,7 +72,7 @@ static int offtyp;
 static long argval;
 static int dlbval;
 static char *str,argstr[512],labstr[512];
-static unsigned int maxstrsiz;
+static int maxstrsiz;
 static int strsiz;
 static int holno=0;
 static int procno=0;
@@ -101,8 +103,6 @@ static int getarg(int);
 static int table1(void);
 static int table2(void);
 static int table3(int);
-static int get16(void);
-static long get32(void);
 static void getstring(void);
 static string strarg(int);
 static void bss(full, int, int);
@@ -141,10 +141,14 @@ static long our_atol(char *s) {
 void in_init(char *filename) {
 
 	emfile = stdin;
-	if (filename && (emfile=freopen(filename,"rb",stdin))==NULL)
-		error("Can't open %s",filename);
-	if (get16()!=sp_magic)
-		error("Bad format %s",filename ? filename : "standard-input");
+	if (filename && (emfile=freopen(filename,"rb",stdin))==NULL) {
+		perror(filename);
+		exit(EXIT_FAILURE);
+	}
+	if (operand_int(emfile, 2) != sp_magic) {
+		fprintf(stderr, "Bad format %s\n", filename ? filename : "standard-input");
+		exit(EXIT_FAILURE);
+	}
 	str = myalloc(maxstrsiz=256);
 }
 
@@ -287,9 +291,9 @@ dopseudo(void) {
 	case EOF:
 		swtxt();
 		in_finish();
+		tstoutput();
 		out_finish();
 		popstr(0);
-		tstoutput();
 		exit(0);
 	default:
 		error("Unknown opcode %d",savetab1);
@@ -454,14 +458,9 @@ dopseudo(void) {
 /* ----- input ----- */
 
 static int getarg(int typset) {
-	int t,argtyp;
+	int argtyp = table2();
 
-	argtyp = t = table2();
-	if (t == EOF)
-		fatal("unexpected EOF");
-	t -= sp_fspec;
-	t = 1 << t;
-	if ((typset & t) == 0)
+	if ((typset & ptyp(argtyp)) == 0)
 		error("bad argument type %d",argtyp);
 	return(argtyp);
 }
@@ -470,6 +469,8 @@ static int table1(void) {
 	int i;
 
 	i = get8();
+	if (i == EOF && ferror(emfile))
+		input_error("cannot read compact EM");
 	if (i < sp_fmnem+sp_nmnem && i >= sp_fmnem) {
 		opcode = i;
 		return(sp_fmnem);
@@ -486,9 +487,7 @@ static int table1(void) {
 }
 
 static int table2(void) {
-	int i;
-
-	i = get8();
+	int i = operand_byte(emfile);
 	if (i < sp_fcst0+sp_ncst0 && i >= sp_fcst0) {
 		argval = i - sp_zcst0;
 		return(sp_cstx);
@@ -501,22 +500,23 @@ static int table3(int i) {
 
 	switch(i) {
 	case sp_ilb1:
-		argval = get8();
+		argval = operand_byte(emfile);
 		break;
 	case sp_dlb1:
-		dlbval = get8();
+		dlbval = operand_byte(emfile);
 		break;
 	case sp_dlb2:
-		dlbval = get16();
+		dlbval = (int)operand_int(emfile, 2);
 		break;
 	case sp_cst2:
 		i = sp_cstx;
+		/* fall through */
 	case sp_ilb2:
-		argval = get16();
+		argval = operand_int(emfile, 2);
 		break;
 	case sp_cst4:
 		i = sp_cstx;
-		argval = get32();
+		argval = operand_int(emfile, 4);
 		break;
 	case sp_dnam:
 	case sp_pnam:
@@ -531,6 +531,8 @@ static int table3(int i) {
 	case sp_ucon:
 	case sp_fcon:
 		getarg(cst_ptyp);
+		if (argval <= 0)
+			input_error("bad constant size");
 		consiz = (word) argval;
 		getstring();
 		argval = consiz;
@@ -539,48 +541,25 @@ static int table3(int i) {
 	return(i);
 }
 
-static int get16(void) {
-	int l_byte, h_byte;
-
-	l_byte = get8();
-	h_byte = get8();
-	if ( h_byte>=128 ) h_byte -= 256 ;
-	return l_byte | (h_byte*256) ;
-}
-
-static long get32(void) {
-	long l;
-	int h_byte;
-
-	l = get8();
-	l |= ((unsigned) get8())*256 ;
-	l |= get8()*256L*256L ;
-	h_byte = get8() ;
-	if ( h_byte>=128 ) h_byte -= 256 ;
-	return l | (h_byte*256L*256*256L) ;
-}
-
 static void getstring(void) {
-	char *p;
-	int n;
-
 	getarg(cst_ptyp);
-	if (argval < 0)
-		fatal("string/identifier too long");
+	if (argval < 0 || argval >= INT_MAX)
+		input_error("string/identifier too long");
 	if (argval >= maxstrsiz) {
 		myfree(str);
-		str = myalloc((unsigned) argval + 1);
-		maxstrsiz = argval + 1;
+		maxstrsiz = (int)argval + 1;
+		str = myalloc(maxstrsiz);
 	}
-	strsiz = n = (int) argval;
-	p = str;
-	while (--n >= 0)
-		*p++ = get8();
-	*p++ = '\0';
+	strsiz = (int)argval;
+	if (fread(str, 1, (size_t)strsiz, emfile) != (size_t)strsiz)
+		input_error("unexpected EOF in compact EM");
+	str[strsiz] = '\0';
 }
 
-static string strarg(int t) {
+static void format_arg(int t) {
 	char *p;
+	size_t left;
+	int len;
 
 	switch (t) {
 	case sp_ilb1:
@@ -600,6 +579,9 @@ static string strarg(int t) {
 		break;
 	case sp_dnam:
 	case sp_pnam:
+		/* Allow for the machine-specific prefix and the terminator. */
+		if ((size_t)strsiz > sizeof(argstr) - 2)
+			input_error("identifier too long");
 #ifdef fmt_id
 		fmt_id(str,argstr);
 #else
@@ -610,28 +592,30 @@ static string strarg(int t) {
 #endif
 		break;
 	case sp_doff:
-		strarg(offtyp);
-		for (p = argstr; *p; p++)
-			;
-		if ((full) argval >= 0)
-			*p++ = '+';
-		else {
-			*p++ = '-';
-			argval = - (full) argval;
-		}
-		sprintf(p,off_fmt,(full)argval);
+		format_arg(offtyp);
+		p = argstr + strlen(argstr);
+		left = sizeof(argstr) - (p - argstr);
+		/* Preserve the signed operand for every copy of a BSS initializer.
+		 * Negating it would also overflow for the most negative offset. */
+		len = snprintf(p, left, (argval < 0 ? off_fmt : "+" off_fmt), (full)argval);
+		if (len < 0 || (size_t)len >= left)
+			input_error("identifier with offset too long");
 		break;
-	case sp_cend:
-		return("");
 	}
-	return(mystrcpy(argstr));
+}
+
+static string strarg(int t) {
+	if (t == sp_cend)
+		return "";
+	format_arg(t);
+	return mystrcpy(argstr);
 }
 
 static void bss(full n, int t, int b) {
-	long s = 0;
+	long s;
 
-	if (n % TEM_WSIZE)
-		fatal("bad BSS size");
+	if (n < 0 || n % TEM_WSIZE)
+		input_error("bad BSS size");
 	if (b==0
 #ifdef BSS_INIT
 	    || (t==sp_cstx && argval==BSS_INIT)
@@ -644,16 +628,18 @@ static void bss(full n, int t, int b) {
 	}
 	switchseg(SEGCON);
 	dumplab();
-	while (n > 0)
-		n -= (s = con(t));
-	if (s % TEM_WSIZE)
-		fatal("bad BSS initializer");
+	while (n > 0) {
+		s = con(t);
+		if (s <= 0 || n % s)
+			input_error("bad BSS initializer");
+		n -= s;
+	}
 }
 
 static long con(int t) {
 	int i;
 
-	strarg(t);
+	format_arg(t);
 	switch (t) {
 	case sp_ilb1:
 	case sp_ilb2:

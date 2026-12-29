@@ -20,6 +20,7 @@ def build_ncg(self, name, arch, cflags=[], deps: Targets = [], table=None):
         replaces=self,
         cflags=cflags,
         srcs=[
+            "mach/proto/compact.h",
             "mach/proto/ncg/codegen.c",
             "mach/proto/ncg/compute.c",
             "mach/proto/ncg/data.h",
