@@ -919,6 +919,7 @@ val_expr(struct expr** e;)
 
             default:
                 fatal("illegal option: %c", *--text);
+                break;
 
             case 'L': /* no fil/lin */
                 Lflag++;
@@ -934,10 +935,10 @@ val_expr(struct expr** e;)
                 break;
             case 'V': /* set object sizes and alignment requirements	*/
             {
-                arith size, align;
+                arith size;
                 char c;
 
-                while (c = *text++)
+                while ((c = *text++) != 0)
                 {
                     size = txt2int(&text);
                     switch (c)
@@ -1036,6 +1037,7 @@ val_expr(struct expr** e;)
             case BX:
                 if (prev_op == op)
                     break;
+                /* FALLTHROUGH */
             default:
                 strcpy(prev, tokenname(prev_op, 0));
 

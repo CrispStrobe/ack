@@ -427,8 +427,6 @@ void check_param(struct par_list **aform, struct expr *act, int *err)
  */
 {
 	struct par_list *form= *aform;
-	struct expr *left;
-	struct symbol *var;
 	static char NONCORR[]="actual and formal parameter don't correspond";
 
 	if (form==nil) {

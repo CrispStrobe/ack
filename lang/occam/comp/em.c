@@ -448,7 +448,7 @@ static void do_fil(struct ftree *f)
 {
 	if (Lflag) return;
 	if (f->lab==0) {
-		const char *name=f->file;
+		char *name=f->file;
 		if (file_prefix) {
 			size_t length=strlen(file_prefix);
 			while (length>1 && file_prefix[length-1]=='/') length--;
