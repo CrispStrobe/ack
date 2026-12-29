@@ -98,7 +98,7 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Audit `lang/{cem,m2,pc}` next.
+  - `lang/{cem,m2,pc}` audited with strict warnings (`cpp.ansi`, `cemcom.ansi`, `em_pc`, `em_m2`) and UB/host-width fixes; audit `lang/{basic,fortran,occam}` and remaining `util/{opt,led,LLgen}` paths next.
 
 ## P0 — Runtime and consumer gates
 
