@@ -37,6 +37,12 @@ working floating-point operations, or with another double representation,
 must be qualified separately for the integer/character subset. A successful
 integer fixture does not establish a floating-point contract.
 
+Binary, octal and hexadecimal constants are 32-bit signed integer bit
+patterns. For example, `B'1111'` is 15, `O'37777777777'` and `Z'FFFFFFFF'`
+are both −1, and `Z'80000000'/2` folds to −1073741824. Leading zeros are
+allowed. The translator rejects empty patterns and values that need more
+than 32 significant bits.
+
 The runtime is initialized when I/O is first used. Arithmetic-only programs
 do not link its 100-entry unit table. Normal return, `STOP`, `PAUSE` exit and
 signal termination invoke an optional cleanup callback; once I/O starts,
@@ -79,6 +85,12 @@ target/language pairs are exposed to its API.
 
 ## Repeatable tests
 
+Check signed constant folding and malformed literals with just the translator.
+
+```sh
+python3 scripts/test-fortran-bits.py .obj/staging/lib/ack/f2c
+```
+
 `scripts/test-fortran-runtime.py` requires an execution runner for every
 selected target, checks exact output, retains artifact hashes, and records
 the identities of compiler/runtime inputs. It includes an independent
@@ -89,22 +101,19 @@ python3 scripts/test-fortran-runtime.py --staging .obj/wasm/native/staging
 
 python3 scripts/test-fortran-runtime.py --staging .obj/wasm/native/staging \
   --target cpm --cpm-emu .obj/wasm/native/plat/cpm/emu/+emu/emu \
-  --target em22 --target emvm --emvm .obj/wasm/native/util/emvm/+emvm/emvm
+  --target em22 --em-int .obj/wasm/native/staging/lib/ack/em_int \
+  --target emvm --emvm .obj/wasm/native/util/emvm/+emvm/emvm
 
 python3 scripts/test-fortran-runtime.py --staging .obj/wasm/native/staging \
   --target stc89 --target stc15w --target stc12 --target stc15 \
   --emu8051-run /path/to/emu8051-run
 ```
 
-The fixtures cover 32-bit integer arithmetic, array initialization and
-indexing, `INTEGER*2` conversion, positive and negative integer powers,
-concatenation and substrings, internal formatted I/O, formatted and
-list-directed input, REAL/DOUBLE/COMPLEX arithmetic, and exclusive creation,
-rewind, old-file reopening, deletion and scratch-file cleanup. Numerical and
-filesystem fixtures run only on the Linux profile; CP/M gets the bounded
-integer/character fixtures, EM adds console input, and native i51 gets the
-integer profile. The wider Wasm matrix separately compares hosted and native
-final artifacts and records runner availability.
-
-Historical Occam and Algol 68 frontends still lack complete modern
-frontend/runtime/build routes. Restoring Fortran does not enable them.
+Every profile checks integer arithmetic, arrays, `INTEGER*2` conversion
+and integer powers. CP/M also runs the character tests. The small EM
+runner adds console input. Linux and the full EM interpreter (`em22`,
+`em24`, `em44`) also check bit constants, list-directed input, floating-point
+and complex arithmetic, and file operations including exclusive creation,
+rewind, reopening, deletion and scratch-file cleanup. The Wasm matrix
+separately compares hosted and native final artifacts and records runner
+availability.

@@ -15,8 +15,8 @@ owns cross-project dependencies.
   linking, emulator or OS execution, browser execution and physical boards
   where applicable.
 - Give code fixes a regression that fails before and passes after. Bind
-  evidence to the exact source and artifacts. Check the push-event C/C++ CI
-  on the tested PR head and the relevant runtime gates before integrating.
+  evidence to the exact source and artifacts. Check the C/C++ CI pull request
+  job on the exact PR head and the relevant runtime gates before integrating.
   Retarget dependent PRs before deleting a merged base. Refresh old PRs
   that predate a gate they rely on.
 - Keep routine CI to the build and smoke cases. Record larger corpus and
@@ -26,9 +26,9 @@ owns cross-project dependencies.
 
 ## Compiler correctness
 
-- [ ] **Q-2 — Promote the next differential failure.** Reproduce the first
-  failing seed using its `report.json` replay command. Check
-  the reduced C for undefined behavior, commit a standalone fixture and
+- [ ] **Q-2 — Promote the next distinct differential failure.** Reproduce
+  the first failing seed using its `report.json` replay command. Check the
+  reduced C for undefined behavior, commit a standalone fixture and
   expected output, then demonstrate failure before and success after the fix.
 
 ## Audit lanes
@@ -91,8 +91,9 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Audit `lang/{basic,fortran,occam}` and the remaining
-    `util/{opt,led,LLgen}` paths next.
+  - Check decimal integer and label conversion in `lang/fortran/comp/misc.c`
+    (`convci`) for overflow, including the signed minimum with unary minus.
+  - Audit `lang/{basic,occam}` and the remaining `util/{opt,led,LLgen}` paths.
 
 ## P0 — Runtime and consumer gates
 

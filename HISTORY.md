@@ -10,6 +10,37 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — Signed Fortran bit constants (HP-6)
+
+At `4ed6d5325` the Linux LP64 translator folded `Z'FFFFFFFF'/2` to
+2147483647 and `Z'80000000'/2` to 1073741824. It accepted the 33-bit
+`Z'100000000'`. [PR #539](https://github.com/CrispStrobe/ack/pull/539)
+checks significant width before shifting, interprets the 32-bit pattern
+before folding and emits the signed minimum as `(-2147483647L - 1L)`
+for C89 targets. The two quotients are now 0 and −1073741824.
+
+At `9891cffce` the [quick suite](https://github.com/CrispStrobe/ack/actions/runs/52506173192)
+passed the folding checks, five refusals and the warning check across 28
+translation units. The [Linux verification job](https://github.com/CrispStrobe/ack/actions/runs/52507833743)
+compared i386 and x86-64 translators. Both rejected all five malformed
+inputs and generated identical C for the [fixture](tests/fortran/bit-constants.f)
+(SHA-256 `92602a90fc59f3b93ac0ac2852190b5a3f6cef60430c0e363b026a831274b8c7`).
+The wasm32 translator passed nine native comparison cases under Node,
+including rejection of the 33-bit input. The checked EM interpreter
+passed all 40 Fortran runtime cases across EM22 and EM44 at `-O0` and
+`-O1`, including the new fixture on both targets.
+
+## 2026-12-29 — Linux m68k differential replay (Q-2)
+
+The [weekly run](https://github.com/CrispStrobe/ack/actions/runs/52094197565)
+at `dca0891d1` recorded two failures in 30,000 checks. Both were mixed
+seed 1168 on `linux68k`, covered by [PR #535](https://github.com/CrispStrobe/ack/pull/535).
+On a Linux CPU worker at `4ed6d5325`, the two archived replay commands
+passed under QEMU at `-O3` and `-O4`. The regenerated C matched the original
+SHA-256 `20fe7fbf5674bc217644aa68c0b36354d3b469fbf092198e6480dba6a9770923`.
+Mixed seeds 1240–1263 passed all 48 comparisons at the same levels.
+All 50 checks had usable references.
+
 ## 2026-12-29 — EM opcode input and MON 34 diagnostics
 
 At `cbc4206d3` both generators accepted an incomplete second row after
