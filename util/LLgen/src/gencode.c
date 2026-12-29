@@ -904,6 +904,10 @@ static void alternation(p_gram pp, int safety, int mustscan, int mustpop,
 			{
 				fputs("#endif\n", f);
 			}
+			else
+			{
+				fputs("/* fall through */\n", f);
+			}
 		}
 		if (!unsafe && (l->l_flag & DEF))
 		{
@@ -1265,6 +1269,10 @@ static void genswhead(p_term q, int rep_kind, int rep_count,
 		{
 			fputs("#endif /* ___NOCONFLICT___ */\n", f);
 		}
+		else
+		{
+			fputs("/* fall through */\n", f);
+		}
 	}
 	if (safeterm == 0 || (!onerror && safeterm <= SAFESCANDONE))
 	{
@@ -1292,7 +1300,7 @@ static void genswhead(p_term q, int rep_kind, int rep_count,
 			genpop(ispushed);
 		fputs(c_break, f);
 		fputs(c_close, f);
-		fprintf(f, "else if (LL_%d & 1) goto L_%d;}\n", nvar, hulp2);
+		fprintf(f, "else if (LL_%d & 1) goto L_%d;}\n/* fall through */\n", nvar, hulp2);
 	}
 	gencases(tokenlist, casecnt, compacted);
 	if (q->t_flags & RESOLVER)
