@@ -148,6 +148,7 @@ mode_definitions
             fputs("int tok_chk(int varno) {\n\tint r;\n", genc);
             fputs("\tchar *VAL;\n\n", genc);
             fputs("\tVAL = var[varno].value;\n", genc);
+            fputs("\t(void)VAL;\n", genc);
             fputs("\tswitch(varno) {\n", genc);
         }
     [

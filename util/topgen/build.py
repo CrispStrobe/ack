@@ -1,5 +1,6 @@
 from build.ab import Rule, Target, simplerule
 from build.c import hostcprogram
+from mach.strict import strict
 from util.LLgen.build import llgen
 
 llgen(
@@ -25,6 +26,7 @@ hostcprogram(
         "./token.h",
         "./tunable.h",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 

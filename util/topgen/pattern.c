@@ -49,12 +49,13 @@ void addpattern(char* str,int l,int np,int nr)
 	maxpat = pattable + 50;
     }
     if (current >= maxpat) {	/* Allocate some new space */
-	p = pattable;
+	size_t cur_off = (size_t) (current - pattable);
+	size_t max_off = (size_t) (maxpat - pattable);
 	pattable = (struct pattern *) realloc(
 		(char *) pattable,
-		(unsigned) (sizeof *pattable * (50 + (maxpat - pattable))));
-	current = pattable + (current - p);
-	maxpat = pattable + (maxpat - p) + 50;
+		sizeof *pattable * (50 + max_off));
+	current = pattable + cur_off;
+	maxpat = pattable + max_off + 50;
     }
     p = current++;
     p->p_constraint = str;
