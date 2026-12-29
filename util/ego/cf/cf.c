@@ -54,10 +54,7 @@ static cset cai_set; /* set of all procedures doing a CAI */
 
 /* These global variables are used by getbblocks and nextblock. */
 
-static bblock_p b, *bp; /* b is the current basic block, bp is
-                         * the address where the next block has
-                         * to be linked.
-                         */
+static bblock_p b; /* current basic block */
 static line_p lnp, *lp; /* lnp is the current line, lp is
                          * the address where the next line
                          * has to be linked.
@@ -76,14 +73,11 @@ static short state; /* We use a finite state machine with the
                      *  INIT:   initial state
                      */
 
-static void nextblock(void)
+/* Link the block and return the slot for the next one. Only the caller
+ * keeps a cursor, which can initially point at its local head. */
+static bblock_p* nextblock(bblock_p* bp)
 {
-	/* allocate a new basic block structure and
-	 * set b, bp and lp.
-	 */
-
 	b = *bp = freshblock();
-	bp = &b->b_next;
 	b->b_start = lnp;
 	b->b_succ = Lempty_set();
 	b->b_pred = Lempty_set();
@@ -94,6 +88,7 @@ static void nextblock(void)
 #ifdef TRACE
 	fprintf(stderr, "new basic block, id = %d\n", lastbid);
 #endif
+	return &b->b_next;
 }
 
 static short kind(line_p lnp)
@@ -140,6 +135,7 @@ static line_p doread_line(proc_p* p_out)
 static bool getbblocks(FILE* fp, short* kind_out, short* n_out, bblock_p* g_out, line_p* l_out)
 {
 	bblock_p head = (bblock_p)0;
+	bblock_p* bp = &head;
 	line_p headl = (line_p)0;
 
 	curproc = (proc_p)0;
@@ -150,7 +146,6 @@ static bool getbblocks(FILE* fp, short* kind_out, short* n_out, bblock_p* g_out,
 	curinp = fp;
 	lastbid = (block_id)0; /* block identier */
 	state = INIT; /* initial state */
-	bp = &head;
 
 	for (;;)
 	{
@@ -160,7 +155,7 @@ static bool getbblocks(FILE* fp, short* kind_out, short* n_out, bblock_p* g_out,
 		switch (state)
 		{
 			case LABEL0:
-				nextblock();
+				bp = nextblock(bp);
 			/* Fall through !! */
 			case LABEL:
 				lbmap[INSTRLAB(lnp)] = b;
@@ -205,7 +200,7 @@ static bool getbblocks(FILE* fp, short* kind_out, short* n_out, bblock_p* g_out,
 						break;
 					case JUMP:
 					case NORMAL:
-						nextblock();
+						bp = nextblock(bp);
 						break;
 				}
 				break;
