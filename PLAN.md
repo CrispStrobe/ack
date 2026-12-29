@@ -31,13 +31,6 @@ owns cross-project dependencies.
   the reduced C for undefined behavior, commit a standalone fixture and
   expected output, then demonstrate failure before and success after the fix.
 
-- [ ] **EM interpreter warnings — Verify switch input and monitor errors.**
-  Reject missing opcode fields in `mkswitch` and `mkiswitch`. Replace
-  the empty format string in `NoArgs` and compare both generated tables
-  byte for byte with the current output for `etc/ip_spec.t`. Check the
-  MON 34 calling convention and handle a failed `nice()` without
-  misreporting success or changing the guest stack layout.
-
 ## Audit lanes
 
 Use the [audit workflow](doc/AUDIT-WORKFLOW.md) for comparison, failure

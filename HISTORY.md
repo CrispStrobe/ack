@@ -10,6 +10,31 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — EM opcode input and MON 34 diagnostics
+
+At `cbc4206d3` both generators accepted an incomplete second row after
+`nop e- 94` and emitted the previous case again. [PR #538](https://github.com/CrispStrobe/ack/pull/538)
+added a shared line parser, bounded the mnemonic lookup in `mkiswitch`
+and removed the empty format string. At `289fa1412` the
+[interpreter checks](scripts/test-em-interpreter-build.py) rejected 18
+malformed rows in `mkswitch` and 19 in `mkiswitch`. Both 471-entry tables
+from [ip_spec.t](etc/ip_spec.t) matched the original bytes.
+
+| Generated table | SHA-256 |
+| --- | --- |
+| DoCases | `1b564569709fa52c2e2ec4b1fe5aca9749006c01b168a93541bb2f0579f7bb9d` |
+| PrCases | `2131bdff737abce633ce91209ecf70111ff0aa3179f6d87d2e31eb20dcd0c8a4` |
+
+The [monitor specification](doc/em/env.nr) and [library wrapper](plat/em/libsys/nice.e)
+give MON 34 one argument and no result. With [a test host call](tests/external-em/nice.c)
+the original POSIX interpreter logged success for both a failed call
+and a successful return of -1. The corrected trace distinguished the two.
+EM22 and EM44 both exited with the original stack sentinel of 7.
+
+A Linux CPU run on Kaggle with GCC 13.3 and UndefinedBehaviorSanitizer
+compared the original and corrected sources. The [Linux quick job](https://github.com/CrispStrobe/ack/actions/runs/52497381187)
+built the corrected interpreter and repeated the checks at `289fa1412`.
+
 ## 2026-12-29 — Standalone Windows x64 EM runner (SC02)
 
 At `9c01dce59` the adapter refused Windows package pins. The
