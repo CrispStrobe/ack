@@ -45,6 +45,6 @@ extern NORETURN void close_down_line_stop(unsigned long long events, unsigned lo
     const char* file, unsigned long frame, unsigned long next_pc, unsigned long local_distance,
     unsigned local_length);
 extern void incr_mess_id(void);
-extern FILE* fcreat_high(char* fn);
+extern FILE* fcreat_high(const char* fn);
 
 #endif /* ACK_EM_INT_IO_H */

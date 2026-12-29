@@ -72,7 +72,7 @@ int fd_limit = EM_FD_LIMIT; /* first non-available file descriptor */
 /**	Creates an unbuffered FILE with name "fn"  on the highest
  *  possible file descriptor.
  */
-FILE* fcreat_high(char* fn)
+FILE* fcreat_high(const char* fn)
 {
 	int fd;
 	FILE* fp;

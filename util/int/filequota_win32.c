@@ -213,8 +213,9 @@ int em_quota_open_file(const char *path, int flags, int mode)
 		creation = flags & EM_O_EXCL ? CREATE_NEW : flags & EM_O_TRUNC ? CREATE_ALWAYS : OPEN_ALWAYS;
 	else
 		creation = flags & EM_O_TRUNC ? TRUNCATE_EXISTING : OPEN_EXISTING;
-	handle = CreateFileA(path, permissions | FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-	    NULL, creation, (mode & _S_IWRITE) ? FILE_ATTRIBUTE_NORMAL : FILE_ATTRIBUTE_READONLY, NULL);
+	handle = CreateFileA(path, permissions | FILE_READ_ATTRIBUTES,
+	    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, creation,
+	    (mode & _S_IWRITE) ? FILE_ATTRIBUTE_NORMAL : FILE_ATTRIBUTE_READONLY, NULL);
 	if (handle == INVALID_HANDLE_VALUE) {
 		DWORD error = GetLastError();
 		errno = error == ERROR_FILE_EXISTS || error == ERROR_ALREADY_EXISTS ? EEXIST :
@@ -229,6 +230,8 @@ int em_quota_open_file(const char *path, int flags, int mode)
 		CloseHandle(handle);
 		return -1;
 	}
+	if (fd >= fd_limit)
+		invalid_path();
 	descriptors[fd].file = file;
 	descriptors[fd].flags = flags;
 	file->refs++;
@@ -262,6 +265,8 @@ void em_quota_closed(int fd)
 
 void em_quota_duplicated(int source, int target)
 {
+	if (target >= fd_limit)
+		invalid_path();
 	if (source == target)
 		return;
 	em_quota_closed(target);
