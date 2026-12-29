@@ -194,6 +194,7 @@ val:	  value
 	;
 
 value:	  simple
+	| signed_min
 	| addop simple
 		{ if( $1==OPMINUS && ISCONST($2) )
 			consnegop((Constp)$2);
@@ -311,8 +312,17 @@ labellist: label
 		{ if(nstars < MAXLABLIST)  labarray[nstars++] = $3; }
 	;
 
-label:	  SICON
-		{ $$ = execlab( convci(toklen, token) ); }
+label_number: SICON
+		{ $$ = convci(toklen, token);
+		  if (!valid_label($$)) {
+			err("statement label must be between 1 and 99999");
+			YYERROR;
+		  }
+		}
+	;
+
+label:	  label_number
+		{ $$ = execlab($1); }
 	;
 
 implicit:  SIMPLICIT in_dcl implist

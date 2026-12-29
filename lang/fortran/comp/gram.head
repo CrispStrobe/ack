@@ -48,7 +48,6 @@ static chainp datastack;
 extern long laststfcn, thisstno;
 extern int can_include;	/* for netlib */
 
-ftnint convci();
 Addrp nextdata();
 expptr mklogcon(), mkaddcon(), mkrealcon(), mkstrcon();
 expptr mkcxcon();
@@ -105,13 +104,13 @@ pop_datastack() {
 %type <labval> thislabel label assignlabel
 %type <tagval> other inelt
 %type <ival> type typespec typename dcl letter addop relop stop nameeq
-%type <lval> lengspec
+%type <lval> lengspec label_number
 %type <charpval> filename
 %type <chval> datavar datavarlist namelistlist funarglist funargs
 %type <chval> dospec dospecw
 %type <chval> callarglist arglist args exprlist inlist outlist out2 substring
 %type <namval> name arg call var
-%type <expval> lhs expr uexpr opt_expr fexpr unpar_fexpr
+%type <expval> lhs expr uexpr opt_expr fexpr unpar_fexpr signed_min
 %type <expval> ubound simple value callarg complex_const simple_const bit_const
 %type <extval> common comblock entryname progname
 %type <eqvval> equivlist
@@ -169,7 +168,7 @@ stat:	  thislabel  entry
 
 		  flline(); };
 	| error
-		{ flline();  needkwd = NO;  inioctl = NO;
+		{ flline();  needkwd = NO;  inioctl = NO;  intonly = NO;
 		  yyerrok; yyclearin; }
 	;
 

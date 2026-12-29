@@ -25,6 +25,7 @@ LINUX = {"linux386": "qemu-i386", "linux68k": "qemu-m68k",
 CASES = {
     "integer-core": (b"", b""),
     "bit-constants": (b"", b""),
+    "decimal-constants": (b"", b""),
     "integer-arrays": (b"", b""),
     "character": (b"", b"Fortran character and internal IO passed\n"),
     "input": (b"    21     3\n", b"Fortran input sum=  24\n"),
@@ -141,7 +142,7 @@ def main():
             if target != "cpm" and target not in I51:
                 cases += ["input"]
             if target in LINUX or target in ("em22", "em24", "em44"):
-                cases += ["bit-constants", "list-input", "arithmetic", "files"]
+                cases += ["bit-constants", "decimal-constants", "list-input", "arithmetic", "files"]
             for name in cases:
                 for negative in ([False, True] if name in ("integer-core", "integer-arrays") else [False]):
                     source = (FIXTURES / (name + ".f")).read_text()

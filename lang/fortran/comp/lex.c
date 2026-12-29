@@ -1330,6 +1330,10 @@ int havdot, havexp, havdbl;
 		    if (++nextch > lastch)
 			goto badchar;
 		    for (p = token; hextoi(*nextch) < radix;) {
+			if (p == token + MAXTOKENLEN - 1) {
+				err("numeric token too long");
+				return SUNKNOWN;
+			}
 			*p++ = *nextch++;
 			if (nextch > lastch)
 				break;
@@ -1376,6 +1380,19 @@ numconst:
 		}
 		else if( ! isdigit(* USC nextch) )
 			break;
+	}
+	if (!havdot && !havexp) {
+		int after_minus = n1 > sbuf && n1[-1] == '-';
+		while (n1 + 1 < nextch && *n1 == '0')
+			n1++;
+		/* Exponentiation binds more tightly than unary minus. */
+		if (after_minus && nextch - n1 == 10 && !strncmp(n1, "2147483648", 10)
+		    && !(nextch < lastch && nextch[0] == '*' && nextch[1] == '*'))
+			return SMINMAG;
+	}
+	if (nextch - n1 >= MAXTOKENLEN) {
+		err("numeric token too long");
+		return SUNKNOWN;
 	}
 	p = token;
 	i = n1;

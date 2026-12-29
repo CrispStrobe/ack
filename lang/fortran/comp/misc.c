@@ -268,18 +268,24 @@ char *s;
 
 
 
-/* convci -- Convert Fortran-string to integer; assumes that input is a
-   legal number, with no trailing blanks */
-
-ftnint convci(n, s)
-int n;
-char *s;
+/* The scanner supplies decimal digits. Return -1 on target overflow. */
+ftnint convci(int n, const char *s)
 {
-	ftnint sum;
-	sum = 0;
-	while(n-- > 0)
-		sum = 10*sum + (*s++ - '0');
-	return(sum);
+	ftnint sum = 0;
+
+	while (n-- > 0) {
+		int digit = *s++ - '0';
+		if (sum > (BIGGEST_LONG - digit) / 10)
+			return -1;
+		sum = 10 * sum + digit;
+	}
+	return sum;
+}
+
+/* Source labels occupy columns 1-5. Generated I/O labels start above them. */
+int valid_label(ftnint n)
+{
+	return n > 0 && n <= 99999;
 }
 
 /* convic - Convert Integer constant to string */

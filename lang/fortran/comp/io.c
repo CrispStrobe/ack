@@ -404,13 +404,13 @@ void endioctl(void)
 	ioerrlab = ioendlab = skiplab = jumplab = 0;
 
 	if(p = V(IOSEND))
-		if(ISICON(p))
+		if(ISICON(p) && valid_label(p->constblock.Const.ci))
 			execlab(ioendlab = p->constblock.Const.ci);
 		else
 			err("bad end= clause");
 
 	if(p = V(IOSERR))
-		if(ISICON(p))
+		if(ISICON(p) && valid_label(p->constblock.Const.ci))
 			execlab(ioerrlab = p->constblock.Const.ci);
 		else
 			err("bad err= clause");
@@ -992,7 +992,7 @@ startrw()
 				statstruct = NO;
 			fmtp = (Addrp) cpexpr(p);
 		}
-		else if( ISICON(p) )
+		else if(ISICON(p) && valid_label(p->constblock.Const.ci))
 		{
 			struct Labelblock *lp;
 			lp = mklabel(p->constblock.Const.ci);

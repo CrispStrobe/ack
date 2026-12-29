@@ -17,6 +17,7 @@ expr:	  uexpr
 	;
 
 uexpr:	  lhs
+	| signed_min
 	| simple_const
 	| expr addop expr   %prec SPLUS
 		{ $$ = mkexpr($2, $1, $3); }
@@ -91,10 +92,21 @@ simple:	  name
 	| simple_const
 	;
 
+/* Only unary minus may consume the extra magnitude. */
+signed_min: SMINUS SMINMAG
+		{ $$ = mkintcon(-BIGGEST_LONG - 1L); }
+	;
+
 simple_const:   STRUE	{ $$ = mklogcon(1); }
 	| SFALSE	{ $$ = mklogcon(0); }
 	| SHOLLERITH  { $$ = mkstrcon(toklen, token); }
-	| SICON	{ $$ = mkintcon( convci(toklen, token) ); }
+	| SICON	{ ftnint n = convci(toklen, token);
+		  if (n < 0) {
+			err("decimal integer exceeds signed 32-bit range");
+			YYERROR;
+		  }
+		  $$ = mkintcon(n);
+		}
 	| SRCON	{ $$ = mkrealcon(tyreal, token); }
 	| SDCON	{ $$ = mkrealcon(TYDREAL, token); }
 	| bit_const
@@ -121,6 +133,7 @@ fexpr:	  unpar_fexpr
 	;
 
 unpar_fexpr:	  lhs
+	| signed_min
 	| simple_const
 	| fexpr addop fexpr   %prec SPLUS
 		{ $$ = mkexpr($2, $1, $3); }

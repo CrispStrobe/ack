@@ -66,7 +66,7 @@ jobs:
         area ncg '^(tests/ncg/|mach/proto/ncg/|util/ncgg/|mach/(i386|m68020|powerpc)/ncg/)'
         area bounds '^(mach/(proto|mc6800|thumb)/as/|util/ego/|scripts/test-(assembler-bounds|ego-tables)\.py$)'
         area interpreter '^(util/int/|etc/ip_spec\.t$|tests/external-em/nice\.c$|scripts/test-em-interpreter-build\.py$)'
-        area fortran '^(lang/fortran/comp/|scripts/(check-fortran-warnings|test-fortran-bits)\.py$|tests/fortran/bit-constants\.f$)'
+        area fortran '^(lang/fortran/comp/|scripts/(check-fortran-warnings|test-fortran-integers)\.py$|tests/fortran/(bit|decimal)-constants\.f$)'
         area arm '^(mach/arm/|plat/linuxarm/|mach/proto/top/|util/ego/)'
         area avr '^(mach/avr/|plat/atmega328p/|tests/mach-avr/|tests/atmega328p/|mach/proto/mcg/)'
         area wasm '^(wasm/|tests/wasm/|scripts/generate-target-data-models\.py|scripts/target_data_model\.py)'

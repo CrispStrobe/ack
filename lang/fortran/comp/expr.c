@@ -2402,7 +2402,10 @@ Constp p;
 	{
 	case TYSHORT:
 	case TYLONG:
-		p->Const.ci = - p->Const.ci;
+		if (p->Const.ci == -BIGGEST_LONG - 1L)
+			err("integer negation exceeds signed 32-bit range");
+		else
+			p->Const.ci = -p->Const.ci;
 		break;
 
 	case TYCOMPLEX:
