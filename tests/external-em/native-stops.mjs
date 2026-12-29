@@ -6,7 +6,7 @@ import {image, mon, exit} from './native-image.mjs';
 
 const executable = process.argv[2];
 assert.ok(executable, 'Supply the native interpreter path');
-const runner = createNativeEmRunner(executable);
+const runner = createNativeEmRunner(executable, {expectedManifestSha256: process.argv[3]});
 
 const line = [0x95, 37]; // lin 37
 const loop = [0x3c, 0xfe]; // bra -2

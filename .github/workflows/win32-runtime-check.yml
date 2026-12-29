@@ -41,19 +41,50 @@ jobs:
           MONITOR_IMAGES: ${{ toJSON(inputs) }}
         run: |
           set -eu
+          mkdir -p .obj
           gcc -std=gnu99 -Ih -Imodules/src/em_hostio -iquote util/int \
             modules/src/em_hostio/hostio.c util/int/m_hostio.c \
-            tests/external-em/windows-hostio.c -o windows-hostio.exe
-          ./windows-hostio.exe
-          make PLATS=em22 AB_SANDBOX=no +em-interpreter
+            tests/external-em/windows-hostio.c -o .obj/windows-hostio.exe
+          .obj/windows-hostio.exe
+          cygpath -aw "$(command -v objdump)" > .obj/objdump.txt
+          nice -n 15 make PLATS=em22 AB_SANDBOX=no +em-interpreter
           printf '%s' "$MONITOR_IMAGES" | python3 tests/external-em/monitor.py \
             --runner .obj/staging/lib/ack/em_int.exe
-      - name: Check native EM replay, stop statuses and console recovery
+      - name: Package the UCRT64 interpreter and hide staging
         shell: pwsh
-        run: node tests/external-em/native-stops.mjs .obj/staging/lib/ack/em_int.exe
-      - name: Check native file quotas and recovery for EM22 and EM44
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tools = (Get-Content .obj/objdump.txt -Raw).Trim()
+          $dist = Join-Path $env:RUNNER_TEMP 'native-dist'
+          $archive = python scripts/package-native-em-runner.py --windows-build --objdump $tools --output $dist
+          # Identical input may refill an incomplete output directory.
+          python scripts/package-native-em-runner.py --windows-build --objdump $tools --output $dist
+          Move-Item .obj/staging .obj/hidden-staging
+          $work = Join-Path $env:RUNNER_TEMP 'Extracted EM runner'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          tar -xzf $archive -C $work
+          $root = Join-Path $work 'ack-em-runner'
+          $pin = (Get-FileHash -Algorithm SHA256 "$root/RUNNER.json").Hash.ToLowerInvariant()
+          Write-Host "RUNNER.json $pin"
+          Get-Content "$dist/*.sha256"
+          "ACK_EXTRACTED=$root" >> $env:GITHUB_ENV
+          "ACK_PIN=$pin" >> $env:GITHUB_ENV
+      - name: Check the extracted runner, file quotas, pins and inherited pipes
         shell: pwsh
-        run: node tests/external-em/native-quotas.mjs .obj/staging/lib/ack/em_int.exe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $exe = Join-Path $env:ACK_EXTRACTED 'bin/em_int.exe'
+          node tests/external-em/native-stops.mjs $exe $env:ACK_PIN
+          node tests/external-em/native-quotas.mjs $exe $env:ACK_PIN
+          node tests/external-em/native-package.mjs $env:ACK_EXTRACTED $env:ACK_PIN
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-em-runner-windows-x86_64
+          path: ${{ runner.temp }}/native-dist/*
+          if-no-files-found: error
+          compression-level: 0
 
   win32:
     if: inputs.em22 == '' && inputs.em44 == ''

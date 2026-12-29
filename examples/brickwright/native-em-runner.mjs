@@ -170,11 +170,17 @@ function decode(request, exitCode, signal, stdout, stderr, fileLimits) {
 }
 
 const digest = data => createHash('sha256').update(data).digest('hex');
-const entry = 'bin/em_int';
+const entry = windows ? 'bin/em_int.exe' : 'bin/em_int';
 
 async function packageFile(path, maxBytes) {
     // Refuse links and special files before reading (including FIFOs).
-    const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    // Windows lacks O_NOFOLLOW. Check the directory entry, then verify the
+    // bytes read from the handle against the pinned digest before use.
+    if (windows && !(await lstat(path)).isFile()) {
+        throw failure('PACKAGE_ERROR', 'Expected a regular native runner file');
+    }
+    const file = await open(path, windows ? constants.O_RDONLY :
+        constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     try {
         const stat = await file.stat();
         if (!stat.isFile() || stat.size > maxBytes) throw failure('PACKAGE_ERROR', 'Invalid native runner file');
@@ -187,7 +193,8 @@ async function packageFile(path, maxBytes) {
 async function verifiedInterpreter(executable, expected, model) {
     const root = dirname(dirname(executable));
     const host = process.platform === 'linux' && process.arch === 'x64' ? 'linux-x86_64' :
-        process.platform === 'darwin' && process.arch === 'arm64' ? 'darwin-arm64' : null;
+        process.platform === 'darwin' && process.arch === 'arm64' ? 'darwin-arm64' :
+        windows && process.arch === 'x64' ? 'windows-x86_64' : null;
     try {
         const raw = await packageFile(join(root, 'RUNNER.json'), 64 * 1024);
         if (digest(raw) !== expected) throw failure('PACKAGE_MISMATCH', 'Native runner manifest changed');
@@ -198,8 +205,18 @@ async function verifiedInterpreter(executable, expected, model) {
         const profile = manifest.runner;
         if (!host || manifest.host !== host || !supportsEmProfile(profile, model) ||
             profile.core !== 'em_int' || profile.entrypoint !== entry || executable !== join(root, entry) ||
-            profile.instructionBudgetOption !== '-n<decimal>') {
+            profile.instructionBudgetOption !== '-n<decimal>' ||
+            (windows && profile.stopStatusOption !== '--stop-status')) {
             throw failure('UNSUPPORTED_RUNNER_PROFILE', 'Incompatible native EM runner profile');
+        }
+        if (windows) {
+            for (const name of ['SOURCE.json', 'share/doc/ack/Copyright', 'share/doc/ack/SOURCE.txt']) {
+                const expectedFile = manifest.files?.[name];
+                const data = await packageFile(join(root, name), 64 * 1024);
+                if (expectedFile?.bytes !== data.length || expectedFile.sha256 !== digest(data)) {
+                    throw failure('PACKAGE_ERROR', 'Changed Windows runner file: ' + name);
+                }
+            }
         }
         const asset = manifest.files?.[entry];
         if (!Number.isSafeInteger(asset?.bytes) || asset.bytes <= 0) {
@@ -225,9 +242,6 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
     if (typeof fileLimits !== 'boolean') throw failure('INVALID_REQUEST', 'fileLimits must be a boolean');
     if (fileLimits && !windows && process.platform !== 'linux') {
         throw failure('UNSUPPORTED_OPTION', 'Native EM file limits require Linux or Windows');
-    }
-    if (windows && expectedManifestSha256 !== undefined) {
-        throw failure('UNSUPPORTED_RUNNER_PROFILE', 'No supported Windows runner package');
     }
     const path = resolve(interpreter);
     let active = null;
@@ -278,7 +292,7 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
             if (verified) {
                 // Run exactly the bytes checked above. Keep the executable
                 // outside the guest directory and its file quota.
-                executable = join(directory, 'em_int');
+                executable = join(directory, windows ? 'em_int.exe' : 'em_int');
                 await writeFile(executable, verified.bytes, {mode: 0o500, flag: 'wx'});
                 cwd = join(directory, 'work');
                 await mkdir(cwd);

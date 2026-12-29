@@ -9,7 +9,7 @@ import {createNativeEmRunner} from '../../examples/brickwright/native-em-runner.
 import {image, mon, exit} from './native-image.mjs';
 
 const windows = process.platform === 'win32';
-const runner = createNativeEmRunner(process.argv[2], {fileLimits: true});
+const runner = createNativeEmRunner(process.argv[2], {fileLimits: true, expectedManifestSha256: process.argv[3]});
 assert.equal(runner.sessionCapabilities.files, windows ? 'windows-quota-probe' : 'linux-quota-probe');
 const limit = 5 * 1024 * 1024;
 const half = 3 * 1024 * 1024;
