@@ -10,6 +10,46 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — Signed offsets in compact EM initializers (HP-6)
+
+At `10df80949`, both Z80 CG and i386 NCG emitted `_A-7` followed by
+`_A+7` for two copies of the same BSS initializer. For the minimum
+32-bit offset, Z80 emitted `_A--2147483648`. Both readers accepted
+truncated constants and turned missing bytes in a name into `0xff`.
+
+[PR #543](https://github.com/CrispStrobe/ack/pull/543) preserves the
+signed offset across repetitions and formats it without negating the
+minimum. CG and NCG read complete operands and reject initializers
+that cannot fill the requested block. NCG checks the identifier and
+offset against the output buffer. The
+[reader tests](scripts/test-compact-reader.py) include a block of
+3,000 pointers, partial operands and exact output buffer limits.
+
+Kaggle reproduced the failures with the `10df80949` machine sources.
+With the `59c997b13` reader changes, Linux x86-64 passed 25 Z80 CG and
+28 i386 NCG cases. These tests compare emitted assembly and diagnostics.
+
+| Linux tool | SHA-256 |
+| --- | --- |
+| Z80 CG | `2a8fa7437bff54259469b22aace28abaab89f9865c3db11aafa8734af4106482` |
+| i386 NCG | `9ed7f228464234d5778c35e94bd6e3f7e7123c6a03ac252c68c6a8712f2bd749` |
+
+The [PR quick job](https://github.com/CrispStrobe/ack/actions/runs/52547711079)
+passed the reader and shared register tests at `59c997b13`. The
+[first comparison](https://github.com/CrispStrobe/ack/actions/runs/52547835075)
+reproduced the sign change on the parent. Its malformed-header comparison
+used different filenames in the native and Wasm diagnostics. With the
+same filename on all hosts, the
+[repeat comparison](https://github.com/CrispStrobe/ack/actions/runs/52552559068)
+matched exit status, stdout and stderr for all 53 cases on Linux i386
+with overflow traps, Linux x86-64 and Emscripten 4.0.23 wasm32 under Node.
+
+| Comparison artifact | SHA-256 |
+| --- | --- |
+| Z80 CG wasm32 | `6402224efbc0f3b587f9b92c735ce5d040e7db0bbb857ee17d73af46a0fe2416` |
+| i386 NCG wasm32 | `3a76e366b93eee630246f1450810f378e571c1e1739e2bdd9091308737025d3f` |
+| Inputs and expected results | `e1a88b70625eb94dcd71773afe529694c27b66730810307e56643c07d21a5907` |
+
 ## 2026-12-29 — Generator error handling and register masks (HP-6)
 
 [PR #542](https://github.com/CrispStrobe/ack/pull/542) fixes pointer

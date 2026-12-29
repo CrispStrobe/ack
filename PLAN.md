@@ -91,10 +91,12 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Codex on `hp6/compact-reader` — compare CG and NCG compact EM offsets
-    and truncated operands on Z80 and i386 backends.
-  - Audit the remaining `mach/proto/{ncg,cg}` files for strict warnings and
-    host-width conversions on long32, LLP64 and wasm32.
+  - Check decimal `icon` and `ucon` initializers in both `fillem.c` readers.
+    Compare `our_atol` and the target `con_mult` paths on long32, LP64,
+    LLP64 and wasm32 at the signed and unsigned 32-bit limits.
+  - Audit the remaining `mach/proto/{ncg,cg}` files with strict warnings.
+    Remove the unused `dummy` assignment in CG's `dopseudo` while keeping
+    the `stackupto` call, then test both Z80 and 6500 tables.
 
 ## P0 — Runtime and consumer gates
 
