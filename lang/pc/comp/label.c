@@ -44,7 +44,7 @@ void chk_labels(int Slevel)
 			continue;
 		}
 		if( Slevel == 1 )	{
-			if( !df->lab_level )
+			if( !df->lab_level ) {
 				if( df->lab_next )
 				/* jump to undefined label */
 					error("jump to undefined label %s",
@@ -57,6 +57,7 @@ void chk_labels(int Slevel)
 					warning(
 					  "label %s declared but never defined",
 							df->df_idf->id_text);
+			}
 		}
 		else if( df->lab_level == Slevel )
 			df->lab_level = -1;

@@ -54,7 +54,7 @@ static void create_db_str(void)
 
 static void addc_db_str(int c)
 {
-	int df = db_str.currpos - db_str.base;
+	unsigned int df = (unsigned int)(db_str.currpos - db_str.base);
 	if (df >= db_str.sz - 1)
 	{
 		db_str.sz += INCR_SIZE;
@@ -255,7 +255,6 @@ void stb_addtp(char* s, struct type* tp)
 void stb_string(struct def* df, long kind)
 {
 	struct type* tp = df->df_type;
-	char buf[64];
 
 	create_db_str();
 	adds_db_str(df->df_idf->id_text);

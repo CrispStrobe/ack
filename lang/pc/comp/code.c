@@ -376,38 +376,6 @@ static void CodeCharArrParamValue(struct node *nd, struct type *tp)
 	FreePtr(tmp);
 }
 
-static void CodeStrAssignOld(struct node *left, struct node *right)
-{
-	struct desig dsl, dsr;
-	struct type *rtp = BaseType(right->nd_type);
-	arith cap = TurboStringCap(BaseType(left->nd_type));
-	arith dtmp = NewPtr(0);
-	arith stmp = NewPtr(0);
-
-	if (rtp->tp_fund != T_CHAR && right->nd_type->tp_fund != T_STRINGCONST)
-	{
-		dsr = InitDesig;
-		CodeExpr(right, &dsr, NO_LABEL);
-		if (dsr.dsg_kind != DSG_LOADED)
-			CodeAddress(&dsr);
-		CodeAddrToTmp(stmp);
-	}
-
-	dsl = InitDesig;
-	CodeDesig(left, &dsl);
-	CodeAddress(&dsl);
-	CodeAddrToTmp(dtmp);
-
-	PushStringArg(right, stmp);
-	C_loc(cap);
-	CodeAddrFromTmp(dtmp);
-	C_cal("_tasc");
-	C_asp(2 * pointer_size + 2 * int_size);
-
-	FreePtr(stmp);
-	FreePtr(dtmp);
-}
-
 extern void call_ini(int nonlocal);
 extern arith sfr_base;
 
@@ -4608,7 +4576,6 @@ static void CodeStd(struct node *nd)
 		struct node *snd = arg->nd_left;
 		struct node *ind = arg->nd_right->nd_left;
 		struct node *nnd = arg->nd_right->nd_right->nd_left;
-		arith stmp = NewPtr(0);
 
 		CodePExpr(nnd);
 		CodePExpr(ind);
@@ -4644,7 +4611,6 @@ static void CodeStd(struct node *nd)
 		/* str(v, s) */
 		struct node *vnd = arg->nd_left;
 		struct node *snd = arg->nd_right->nd_left;
-		arith stmp = NewPtr(0);
 
 		PushStringBase(snd);
 		CodePExpr(vnd);
@@ -5359,7 +5325,7 @@ static void CodeStd(struct node *nd)
 			C_lfr(int_size);
 			break;
 		}
-		/* fall through for integer PopCnt */
+		/* fall through */
 	case R_SWAP:
 	case R_SWAPENDIAN:
 	case R_NTOBE:

@@ -29,7 +29,7 @@
 #include	"error.h"
 #include	"progs.h"
 
-struct desig	InitDesig = {DSG_INIT, 0, 0, NULL, 0};
+struct desig	InitDesig = { .dsg_kind = DSG_INIT };
 struct withdesig *WithDesigs;
 
 

@@ -2341,7 +2341,7 @@ VariantPart(
                         errflag = 1;
                     }
                     else
-                        *sp++;
+                        sp++;
                 if (errflag && options['s'])
                     error("record variant part: each tagvalue must have a variant");
             }

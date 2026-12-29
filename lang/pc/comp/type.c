@@ -179,7 +179,8 @@ void InitTypes(void)
 
 static int fit(arith sz, int nbytes)
 {
-	return ((sz) + ((arith)0x80<<(((nbytes)-1)*8)) & ~full_mask[(nbytes)]) == 0;
+	return ((((unsigned arith)(sz) + ((unsigned arith)0x80 << (((nbytes) - 1) * 8)))
+	         & ~(unsigned arith)full_mask[(nbytes)]) == 0);
 }
 
 struct type *standard_type(int fund, int algn, arith size)
@@ -607,8 +608,8 @@ void ArraySizes(struct type *tp)
 		error("too many elements in array");
 	}
 
-	if( ((unsigned long)full_mask[(int) pointer_size] >> 1)/(diff + 1) <
-	    tp->arr_elsize ) {
+	if( ((unsigned long)full_mask[(int) pointer_size] >> 1)/(unsigned long)(diff + 1) <
+	    (unsigned long)tp->arr_elsize ) {
 		error("array too large");
 	}
 	tp->tp_psize = (diff + 1) * tp->arr_elsize;
@@ -664,7 +665,6 @@ void chk_forw_types(void)
 	/* check all forward references (in pointer types) */
 
 	struct def *df = CurrentScope->sc_def;
-	struct def *ldf = NULL;
 	struct type *tp;
 
 	while( df )	{
@@ -731,7 +731,6 @@ void chk_forw_types(void)
 		    else
 				df->df_kind = D_TYPE;
 		}
-		ldf = df;
 		df = df->df_nextinscope;
 	}
 }

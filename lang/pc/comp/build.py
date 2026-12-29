@@ -1,6 +1,7 @@
 from build.ab import export, simplerule
 from build.c import cprogram
 from glob import glob
+from mach.strict import strict
 from util.LLgen.build import llgen
 from util.cmisc.build import tabgen
 from os.path import *
@@ -109,6 +110,7 @@ cprogram(
         "modules/src/system",
         "lang/pc/include",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 export(name="all", items={"$(PLATDEP)/em_pc$(EXT)": ".+em_pc"})

@@ -50,7 +50,7 @@ void cstunary(struct node *expp)
 		*/
 
 		case '-':
-			o1 = -o1;
+			o1 = (arith)(-(unsigned arith)o1);
 			break;
 
 		case NOT:
@@ -116,7 +116,7 @@ void cstbin(struct node *expp)
 			else if (o1 < 0 && o2 < 0) {
 				if (mn - o1 > o2) overflow(expp);
 			}
-			o1 += o2;
+			o1 = (arith)((unsigned arith)o1 + (unsigned arith)o2);
 			break;
 
 		case '-':
@@ -126,7 +126,7 @@ void cstbin(struct node *expp)
 			else if (o1 < 0 && o2 >= 0) {
 				if (mn + o2 > o1) overflow(expp);
 			}
-			o1 -= o2;
+			o1 = (arith)((unsigned arith)o1 - (unsigned arith)o2);
 			break;
 
 		case '*':
@@ -134,7 +134,7 @@ void cstbin(struct node *expp)
 				if (mx / o1 < o2) overflow(expp);
 			}
 			else if (o1 < 0 && o2 < 0) {
-				if (o1 == mn || o2 == mn ||
+				if (o1 <= mn || o2 <= mn ||
 				    mx / (-o1) < (-o2)) overflow(expp);
 			}
 			else if (o1 > 0) {
@@ -143,13 +143,17 @@ void cstbin(struct node *expp)
 			else if (o2 > 0) {
 				if (mn / o2 > o1) overflow(expp);
 			}
-			o1 *= o2;
+			o1 = (arith)((unsigned arith)o1 * (unsigned arith)o2);
 			break;
 
 		case DIV:
 			if( o2 == 0 )	{
 				node_error(expp, "division by 0");
 				return;
+			}
+			else if( o1 == mach_long_sign && o2 == -1 ) {
+				overflow(expp);
+				o1 = mach_long_sign;
 			}
 			else o1 /= o2;
 			break;
@@ -191,18 +195,25 @@ void cstbin(struct node *expp)
 			break;
 
 		case SHL:
-			o1 = (arith) ((unsigned long) o1 << (unsigned) o2);
+			if (o2 < 0 || (unsigned arith)o2 >= sizeof(arith) * 8)
+				o1 = 0;
+			else
+				o1 = (arith)((unsigned arith)o1 << (unsigned int)o2);
 			break;
 
 		case SHR:
-			o1 = (arith) (((unsigned long) o1
-				& (unsigned long) full_mask[(int) expp->nd_type->tp_size])
-				>> (unsigned) o2);
+			if (o2 < 0 || (unsigned arith)o2 >= sizeof(arith) * 8)
+				o1 = 0;
+			else
+				o1 = (arith)(((unsigned arith)o1
+					& (unsigned arith)full_mask[(int) expp->nd_type->tp_size])
+					>> (unsigned int)o2);
 			break;
 
 		case POWOP:
 		{
-			arith r = 1, b = o1, e = o2;
+			unsigned arith r = 1, b = (unsigned arith)o1;
+			arith e = o2;
 			if (e < 0)
 				r = 0;
 			else
@@ -214,7 +225,7 @@ void cstbin(struct node *expp)
 					e >>= 1;
 				}
 			}
-			o1 = r;
+			o1 = (arith)r;
 			break;
 		}
 
@@ -660,7 +671,7 @@ void cstcall(struct node *expp, int req)
 			if (expr->nd_INT <= min_int) {
 				overflow(expr);
 			}
-			expp->nd_INT = - expr->nd_INT;
+			expp->nd_INT = (arith)(-(unsigned arith)expr->nd_INT);
 		}
 		else expp->nd_INT = expr->nd_INT;
 		CutSize(expp);
@@ -674,7 +685,7 @@ void cstcall(struct node *expp, int req)
 			break;
 		}
 		if (expr->nd_INT < 0) {
-			if ( expr->nd_INT == min_int ||
+			if ( expr->nd_INT <= min_int ||
 			    max_int / expr->nd_INT > expr->nd_INT) {
 				overflow(expr);
 			}
@@ -682,7 +693,7 @@ void cstcall(struct node *expp, int req)
 		else if (expr->nd_INT > 0 && max_int / expr->nd_INT < expr->nd_INT) {
 			overflow(expr);
 		}
-		expp->nd_INT = expr->nd_INT * expr->nd_INT;
+		expp->nd_INT = (arith)((unsigned arith)expr->nd_INT * (unsigned arith)expr->nd_INT);
 		CutSize(expp);
 		break;
 
@@ -709,9 +720,11 @@ void cstcall(struct node *expp, int req)
 	    {
 		double b = cf_val(expr), r = 1.0;
 		long e = (long)expr2->nd_INT;
+		unsigned long ue;
 		int neg = 0;
-		if (e < 0) { neg = 1; e = -e; }
-		while (e > 0) { if (e & 1L) r *= b; b *= b; e >>= 1; }
+		if (e < 0) { neg = 1; ue = -(unsigned long)e; }
+		else { ue = (unsigned long)e; }
+		while (ue > 0) { if (ue & 1UL) r *= b; b *= b; ue >>= 1; }
 		cf_set_real(expp, neg ? (1.0 / r) : r);
 		break;
 	    }
@@ -845,7 +858,7 @@ void cstcall(struct node *expp, int req)
 	    case R_SUCC:
 	    {
 		arith step = expr2 ? expr2->nd_INT : (arith)1;
-		expp->nd_INT = expr->nd_INT + step;
+		expp->nd_INT = (arith)((unsigned arith)expr->nd_INT + (unsigned arith)step);
 		if(	/* Check overflow of subranges or enumerations */
 			(expp->nd_type->tp_fund & T_SUBRANGE &&
 				expp->nd_INT > expp->nd_type->sub_ub
@@ -863,7 +876,7 @@ void cstcall(struct node *expp, int req)
 	    case R_PRED:
 	    {
 		arith step = expr2 ? expr2->nd_INT : (arith)1;
-		expp->nd_INT = expr->nd_INT - step;
+		expp->nd_INT = (arith)((unsigned arith)expr->nd_INT - (unsigned arith)step);
 		if(	/* Check with lowerbound of subranges or enumerations */
 			(expp->nd_type->tp_fund & T_SUBRANGE &&
 				expp->nd_INT < expp->nd_type->sub_lb
@@ -931,13 +944,13 @@ void InitCst(void)
 		full_mask[i] = bt;
 	}
 	mach_long_sign = (long) (1UL << (sizeof(long) * 8 - 1));
-	if( int_size > sizeof(long) )
+	if( (size_t)int_size > sizeof(long) )
 		fatal("sizeof (long) insufficient on this machine");
 
-	max_int = full_mask[int_size] & ~(1L << (int_size * 8 - 1));
+	max_int = full_mask[int_size] & ~(arith)(1UL << (int_size * 8 - 1));
 	min_int = - max_int;
-	if( long_size <= (arith) sizeof(long) )	{
-		max_long = full_mask[long_size] & ~(1L << (long_size * 8 - 1));
+	if( (size_t)long_size <= sizeof(long) )	{
+		max_long = full_mask[long_size] & ~(arith)(1UL << (long_size * 8 - 1));
 		min_long = - max_long;
 	}
 	else	{

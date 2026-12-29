@@ -199,7 +199,7 @@ void LexScan(void)
 void AddRequired(void)
 {
 	struct def *df;
-	static struct node maxintnode = { 0, 0, Value, 0, { INTEGER, 0 } };
+	static struct node maxintnode = { .nd_class = Value, .nd_token = { .tk_symb = INTEGER } };
 
 	/* PROCEDURES */
 
@@ -669,7 +669,7 @@ void AddRequired(void)
 	if( !options['s'] ) {
 		static struct real pireal_neg = { "-3.14159265358979323846", 0, 0 };
 		static struct real pireal = { "3.14159265358979323846", 0, 0 };
-		static struct node pinode = { 0, 0, Value, 0, { REAL, 0 } };
+		static struct node pinode = { .nd_class = Value, .nd_token = { .tk_symb = REAL } };
 		df = define(str2idf("maxlongint", 0), CurrentScope, D_CONST);
 		df->df_type = int_type;
 		df->con_const = &maxintnode;
@@ -684,7 +684,7 @@ void AddRequired(void)
 		df->con_const = &pinode;
 		df->df_flags |= D_SET;
 		{
-			static struct node lfnode = { 0, 0, Value, 0, { STRING, 0 } };
+			static struct node lfnode = { .nd_class = Value, .nd_token = { .tk_symb = STRING } };
 			lfnode.nd_type = char_type;
 			lfnode.nd_INT = '\n';
 			df = define(str2idf("lineending", 0), CurrentScope, D_CONST);
@@ -698,10 +698,10 @@ void AddRequired(void)
 		{
 			static struct real maxd_neg = { "-1.7976931348623157e+308", 0, 0 };
 			static struct real maxd = { "1.7976931348623157e+308", 0, 0 };
-			static struct node maxdnode = { 0, 0, Value, 0, { REAL, 0 } };
+			static struct node maxdnode = { .nd_class = Value, .nd_token = { .tk_symb = REAL } };
 			static struct real mind_neg = { "-2.2250738585072014e-308", 0, 0 };
 			static struct real mind = { "2.2250738585072014e-308", 0, 0 };
-			static struct node mindnode = { 0, 0, Value, 0, { REAL, 0 } };
+			static struct node mindnode = { .nd_class = Value, .nd_token = { .tk_symb = REAL } };
 			maxd.r_inverse = &maxd_neg;
 			maxd_neg.r_inverse = &maxd;
 			maxdnode.nd_type = real_type;
@@ -728,7 +728,7 @@ void AddRequired(void)
 			{
 				static struct real epsr_neg = { "-2.2204460492503131e-16", 0, 0 };
 				static struct real epsr = { "2.2204460492503131e-16", 0, 0 };
-				static struct node epsnode = { 0, 0, Value, 0, { REAL, 0 } };
+				static struct node epsnode = { .nd_class = Value, .nd_token = { .tk_symb = REAL } };
 				epsr.r_inverse = &epsr_neg;
 				epsr_neg.r_inverse = &epsr;
 				epsnode.nd_type = real_type;
@@ -756,7 +756,7 @@ void AddRequired(void)
 		}
 		{
 			/* Wave 12 constants: MaxChar, LastMode, Crt colors */
-			static struct node maxchnode = { 0, 0, Value, 0, { STRING, 0 } };
+			static struct node maxchnode = { .nd_class = Value, .nd_token = { .tk_symb = STRING } };
 			static const char *crt_names[] = {
 				"black", "blue", "green", "cyan", "red", "magenta", "brown", "lightgray",
 				"darkgray", "lightblue", "lightgreen", "lightcyan", "lightred",

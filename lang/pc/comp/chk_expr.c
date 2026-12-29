@@ -42,7 +42,9 @@ extern arith sfr_base;	/* (main.c: Turbo51's targets) */
  * is not turned into a call of its own (oop.c). */
 static int in_call_head;
 
+#ifdef DEBUG
 static int ChkValue(struct node *);
+#endif
 static int ChkUnOper(struct node *);
 static int ChkExCall(struct node *);
 static int ChkStandard(struct node *, struct node *);
@@ -179,6 +181,7 @@ int ChkLhs(struct node *expp)
 
 	/* assignment to function name */
 	if (class == Def && expp->nd_def->df_kind == D_FUNCTION)
+	{
 		if (expp->nd_def->prc_res)
 			expp->nd_type = ResultType(expp->nd_def->df_type);
 		else
@@ -186,6 +189,7 @@ int ChkLhs(struct node *expp)
 			Xerror(expp, "illegal assignment to function-name");
 			return 0;
 		}
+	}
 
 	return 1;
 }
