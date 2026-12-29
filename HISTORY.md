@@ -10,6 +10,40 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — EGO, assembler and C library audit (AUD-PR, HP-6, P1-9)
+
+[PR #536](https://github.com/CrispStrobe/ack/pull/536) enabled strict
+warnings for EGO, fixed conditional list linking and unsigned labels,
+and hardened assembler arithmetic, token decoding and branch selection.
+The C library clears the sign of `fabs(-0.0)` and handles uppercase
+`%F` in formatted input and output.
+
+At `d1d071047` the Z80 and Thumb assemblers accepted alignments of
+2^16 and 2^32 respectively. On the LP64 host the i386 assembler also
+accepted 2^32 for `.space` and `.seek`. The combined Z80 assembler and
+linker missed archive members starting with `.sect`. At `570cdb991`
+the bounds checks passed for Z80, MC6800, Thumb and i386 on Apple
+Silicon. The combined Z80 build resolved both directive orders and
+refused malformed archive headers, sizes and section lines.
+
+The EGO generators rejected incomplete and unmatched entries and
+preserved both generated tables byte for byte. The LP64 UBSan probe
+passed 93 compact-library checks, including labels 255, 40000 and
+65535 and every truncation of the one- and two-byte label operands.
+
+GCC 16 reproduced the [CI failure](https://github.com/CrispStrobe/ack/actions/runs/52411877386)
+in `getbblocks`. At `c7d2bb0cf` the list insertion pointer stays local.
+Ubuntu GCC 13 on a Colab CPU built EGO, Thumb, the EM quick tools and
+Linux ARM with strict warnings. Both table controls, the Thumb bounds
+test and the EM quick suite passed. The target kit recorded 63 EM44 and
+62 EM22 passes with six and seven skips respectively.
+
+At the same revision the [quick suite](https://github.com/CrispStrobe/ack/actions/runs/52421006713)
+passed the assembler and EGO regressions, native formatted I/O,
+Cortex-M and ARM code generation and optimizer checks. The
+[host-width checks](https://github.com/CrispStrobe/ack/actions/runs/52421006690)
+passed all 93 archive cases on Windows LLP64, Linux LP64 and Wasm32.
+
 ## 2026-12-29 — Switch dominators, Thumb stack offsets and EM assembly (Q-2, HP-6)
 
 [PR #535](https://github.com/CrispStrobe/ack/pull/535) fixed stale
