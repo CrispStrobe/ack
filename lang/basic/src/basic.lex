@@ -1564,30 +1564,21 @@ scan_ident:
 /* Parsing unsigned numbers */
 int readconstant(void)
 {
-	/* read HEX and OCTAL numbers */
-	char *c;
-	unsigned int uval = 0;
-	cptr++;
-	if ( *cptr == 'H' || *cptr=='h')
-	{
-		/* HEX */
-		cptr++;
-		c=cptr;
-		while (  isdigit((unsigned char)*cptr) || 
-			(*cptr>='a' && *cptr<='f' ) ||
-			(*cptr>='A' && *cptr<='F' ) ) cptr++;
-		if (sscanf(c,"%x",&uval) == 1)
-			ival = (int)uval;
-	} else 
-	if ( *cptr == 'O' || *cptr == 'o')
-	{
-		/* OCTAL */
-		cptr++;
-		c=cptr;
-		while ( *cptr >= '0' && *cptr <= '7' ) cptr++;
-		if (sscanf(c,"%o",&uval) == 1)
-			ival = (int)uval;
-	} else error("H or O expected");
+	/* yylex_raw has checked the prefix and first digit. */
+	int shift = (cptr[1] == 'H' || cptr[1] == 'h') ? 4 : 3;
+	uint32_t bits = 0;
+	int overflow = 0;
+	cptr += 2;
+	while (shift == 4 ? isxdigit((unsigned char)*cptr) : (*cptr >= '0' && *cptr <= '7')) {
+		int c = (unsigned char)*cptr++;
+		unsigned digit = isdigit(c) ? c - '0' : tolower(c) - 'a' + 10;
+		if (bits > (UINT32_MAX >> shift))
+			overflow = 1;
+		bits = (bits << shift) | digit;
+	}
+	if (overflow)
+		error("integer constant exceeds 32 bits");
+	ival = bits <= INT32_MAX ? (int)bits : -1 - (int)(UINT32_MAX - bits);
 	return(INTVALUE);
 }
 

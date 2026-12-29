@@ -11,7 +11,7 @@
       IF (K.NE.I) STOP 3
       IF (L.NE.-1073741824) STOP 4
       IF (N.NE.-4) STOP 5
-      IF (M.EQ.I) GOTO 99999
+      IF (+(-2147483648).EQ.I) GOTO 99999
       STOP 6
 99999 CONTINUE
       END
