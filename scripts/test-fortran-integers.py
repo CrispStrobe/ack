@@ -32,6 +32,10 @@ def refusals():
         yield f"I={literal}", "decimal integer exceeds signed 32-bit range"
     yield "I=1-2147483648", "syntax error"
     yield "I=-(-2147483648)", "integer negation exceeds signed 32-bit range"
+    yield "I=ABS(-2147483648)", "integer abs exceeds signed 32-bit range"
+    yield "I=(-2147483648)/(-1)", "integer negation exceeds signed 32-bit range"
+    yield "I=1/0", "attempted division by zero"
+    yield "I=MOD(1,0)", "attempted division by zero"
     for statement in ["GOTO 0", "ASSIGN 0 TO I", "DO 0 I=1,2", "GOTO 100000",
                       "GOTO 4294967297", "ASSIGN 18446744073709551617 TO I"]:
         yield statement, "statement label must be between 1 and 99999"

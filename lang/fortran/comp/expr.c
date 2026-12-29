@@ -2186,8 +2186,12 @@ fold(e)
 			switch(ltype) {
 			    case TYSHORT:
 			    case TYLONG:
-				if ((L = lp->constblock.Const.ci) < 0)
-					lp->constblock.Const.ci = -L;
+				if ((L = lp->constblock.Const.ci) < 0) {
+					if (L == -BIGGEST_LONG - 1L)
+						err("integer abs exceeds signed 32-bit range");
+					else
+						lp->constblock.Const.ci = -L;
+				}
 				goto retlp;
 			    case TYREAL:
 			    case TYDREAL:
@@ -2433,6 +2437,7 @@ conspower(p, ap, n)
 	union Constant *powp = &p->Const;
 	int type;
 	struct Constblock x, x0;
+	unsigned long un;
 
 	if (n == 1) {
 		memcpy((char *)powp, (char *)&ap->Const, sizeof(ap->Const));
@@ -2488,17 +2493,20 @@ conspower(p, ap, n)
 			err("0.0 ** negative number");
 			return;
 			}
-		n = -n;
+		un = 0UL - (unsigned long)n;
 		consbinop(OPSLASH, type, &x, p, &x0);
 	}
 	else
+	{
+		un = (unsigned long)n;
 		consbinop(OPSTAR, type, &x, p, &x0);
+	}
 
 	for( ; ; )
 	{
-		if(n & 01)
+		if(un & 1UL)
 			consbinop(OPSTAR, type, p, p, &x);
-		if(n >>= 1)
+		if(un >>= 1)
 			consbinop(OPSTAR, type, &x, &x, &x);
 		else
 			break;
@@ -2592,7 +2600,14 @@ consbinop(opcode, type, cpp, app, bpp)
 		{
 		case TYSHORT:
 		case TYLONG:
-			cp->ci = ap->ci / bp->ci;
+			if (bp->ci == 0) {
+				err("integer division by zero");
+				cp->ci = 0;
+			} else if (ap->ci == -BIGGEST_LONG - 1L && bp->ci == -1) {
+				err("integer division exceeds signed 32-bit range");
+				cp->ci = 0;
+			} else
+				cp->ci = ap->ci / bp->ci;
 			break;
 		case TYREAL:
 		case TYDREAL:
@@ -2608,7 +2623,13 @@ consbinop(opcode, type, cpp, app, bpp)
 	case OPMOD:
 		if( ISINT(type) )
 		{
-			cp->ci = ap->ci % bp->ci;
+			if (bp->ci == 0) {
+				err("integer mod by zero");
+				cp->ci = 0;
+			} else if (ap->ci == -BIGGEST_LONG - 1L && bp->ci == -1)
+				cp->ci = 0;
+			else
+				cp->ci = ap->ci % bp->ci;
 			break;
 		}
 		else
