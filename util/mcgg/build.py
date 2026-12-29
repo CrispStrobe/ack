@@ -2,6 +2,7 @@ from build.ab import simplerule, Targets, Rule, filenamesof, targetof
 from build.c import cprogram, cppfile, clibrary
 from build.yacc import bison, flex
 from glob import glob
+from mach.strict import strict
 
 bison(name="cggparser", src="./gram.y")
 flex(name="cgglexer", src="./scan.l")
@@ -21,6 +22,7 @@ clibrary(
         "mcgg.h": "./mcgg.h",
         "ircodes-dyn.h": filenamesof([targetof(".+ircodes")])[0],
     },
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 cprogram(
@@ -38,6 +40,7 @@ cprogram(
         "modules/src/data",
         "modules/src/system",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 

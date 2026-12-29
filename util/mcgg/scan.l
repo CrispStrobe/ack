@@ -3,13 +3,11 @@
 #include <stdint.h>
 #include "iburg.h"
 #include "cggparser.h"
-
-static int braces = 0;
-
 %}
 %option warn
 %option nodefault
 %option noyywrap
+%option noinput nounput
 %option yylineno
 %option debug
 

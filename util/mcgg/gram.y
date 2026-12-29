@@ -222,8 +222,6 @@ predicate_arg
 #include <ctype.h>
 
 int errcnt = 0;
-static char buf[BUFSIZ], *bp = buf;
-static int ppercent = 0;
 
 void yyerror(char *fmt, ...) {
 	va_list ap;

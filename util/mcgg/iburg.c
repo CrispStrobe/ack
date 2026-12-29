@@ -53,7 +53,6 @@ static void emitheader(void);
 static void emitinsndata(Rule rules);
 static void emitkids(Rule rules, int nrules);
 static void emitlabel(Nonterm start);
-static void emitleaf(Term p, int ntnumber);
 static void emitnts(Rule rules, int nrules);
 static void emitpredicatedefinitions(Rule rules);
 static void emitrecord(char* pre, Rule r, int cost);
@@ -70,9 +69,6 @@ extern int yy_flex_debug;
 
 int main(int argc, char* argv[])
 {
-	int c, i;
-	Nonterm p;
-
 	#if 0
 	extern int yydebug;
 	yydebug = 1;
@@ -149,13 +145,13 @@ int main(int argc, char* argv[])
 	/* Define some standard terms. */
 
 	{
-		const static struct terminfo reg = { "reg", NULL, "" };
-		const static struct terminfo REG = { "REG", NULL, NULL };
-		const static struct terminfo NOPI = { "NOP.I", NULL, NULL };
-		const static struct terminfo NOPF = { "NOP.F", NULL, NULL };
-		const static struct terminfo NOPL = { "NOP.L", NULL, NULL };
-		const static struct terminfo NOPD = { "NOP.D", NULL, NULL };
-		const static struct terminfo RET = { "RET", NULL, NULL };
+		static const struct terminfo reg = { "reg", NULL, "" };
+		static const struct terminfo REG = { "REG", NULL, NULL };
+		static const struct terminfo NOPI = { "NOP.I", NULL, NULL };
+		static const struct terminfo NOPF = { "NOP.F", NULL, NULL };
+		static const struct terminfo NOPL = { "NOP.L", NULL, NULL };
+		static const struct terminfo NOPD = { "NOP.D", NULL, NULL };
+		static const struct terminfo RET = { "RET", NULL, NULL };
 
 		nonterm("reg", true);
 
@@ -328,7 +324,7 @@ void addregattr(struct reg* reg, const char* id)
 	if (!p)
 		p = makeregattr(id);
 
-	reg->attrs |= 1<<(p->number);
+	reg->attrs |= 1U << (p->number);
 }
 
 void addregalias(struct reg* r1, struct reg* r2)
@@ -445,9 +441,9 @@ Tree tree(const struct terminfo* ti, Tree left, Tree right)
 		yyerror("inconsistent arity for terminal `%s'\n", ti->name);
 	t->op = p;
 	t->nterms = p->kind == TERM;
-	if (t->left = left)
+	if ((t->left = left) != NULL)
 		t->nterms += left->nterms;
-	if (t->right = right)
+	if ((t->right = right) != NULL)
 		t->nterms += right->nterms;
 
 	/* Special rules that have no output register attribute use "" as the
@@ -886,7 +882,7 @@ static void emitkids(Rule rules, int nrules)
 	      "%1%Passert(p, PANIC(\"NULL tree in %Pkids\\n\"));\n"
 	      "%1%Passert(kids, PANIC(\"NULL kids in %Pkids\\n\"));\n"
 	      "%1switch (eruleno) {\n");
-	for (i = 0; r = rc[i]; i++)
+	for (i = 0; (r = rc[i]) != NULL; i++)
 	{
 		for (; r; r = r->kids)
 			print("%1case %d: /* %R */\n", r->ern, r);
@@ -921,20 +917,6 @@ static void emitlabel(Nonterm start)
 	    "%1return ((struct %Pstate *)STATE_LABEL(p))->rule.%P%S ? STATE_LABEL(p) : 0;\n"
 	    "}\n\n",
 	    start);
-}
-
-/* closure - fill in cost & rule with results of chain rules w/p as rhs */
-static void closure(int cost[], Rule rule[], Nonterm p, int c)
-{
-	Rule r;
-
-	for (r = p->chain; r; r = r->chain)
-		if (c + r->cost < cost[r->lhs->number])
-		{
-			cost[r->lhs->number] = c + r->cost;
-			rule[r->lhs->number] = r;
-			closure(cost, rule, r->lhs, c + r->cost);
-		}
 }
 
 /* computents - fill in bp with burm_nts vector for tree t */
@@ -1179,7 +1161,7 @@ static void emit_input_regs(Tree node, int* index)
 	{
 		if (node->attr)
 		{
-			uint32_t attr = 1<<node->attr->number;
+			uint32_t attr = 1U << node->attr->number;
 			print("%1data->constrain_input_reg(%d, 0x%x /* %s */);\n",
 				*index, attr, node->attr->name);
 		}
@@ -1273,7 +1255,7 @@ static void emitinsndata(Rule rules)
 
 		if (r->attr)
 			print("%1data->constrain_output_reg(0x%x /* %s */);\n",
-				1<<r->attr->number, r->attr->name);
+				1U << r->attr->number, r->attr->name);
 
 		{
 			int index = 0;
@@ -1379,11 +1361,11 @@ static void emitinsndata(Rule rules)
 					if (!p)
 						yyerror("no such register attribute '%s'", c->left);
 
-					attrs |= 1<<(p->number);
+					attrs |= 1U << (p->number);
 				}
 			}
 
-			print("%2%d, /* corruption attrs */\n", attrs);
+			print("%20x%xU, /* corruption attrs */\n", attrs);
 		}
 
 		print("%1},\n");
