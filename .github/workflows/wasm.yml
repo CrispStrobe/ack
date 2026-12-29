@@ -1,4 +1,4 @@
-name: Combined HP-6 checks at d51302d9c
+name: Combined HP-6 checks at 88445b50b
 on:
   workflow_dispatch:
 permissions:
@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d51302d9cef43baa60d49b2843a5d0f09432de78
+          ref: 88445b50bd377f5e24eab9186a0d7f33c86852d7
           persist-credentials: false
       - uses: ./.github/actions/setup-linux-env
         with:
@@ -23,21 +23,24 @@ jobs:
       - name: Compare 32-bit and 64-bit Linux translators
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = d51302d9cef43baa60d49b2843a5d0f09432de78
+          test "$(git rev-parse HEAD)" = 88445b50bd377f5e24eab9186a0d7f33c86852d7
           uptime
           free -h
           test "$(awk '/MemAvailable/ {print $2}' /proc/meminfo)" -gt 3000000
-          nice -n 15 make OBJ=.obj/wasm/native HOSTCC=gcc CC=gcc lang/fortran/comp/+all lang/basic/src/+all
-          nice -n 15 make OBJ=.obj/long32 "HOSTCC=gcc -m32 -ftrapv" "CC=gcc -m32 -ftrapv" lang/fortran/comp/+all lang/basic/src/+all
+          nice -n 15 make OBJ=.obj/wasm/native HOSTCC=gcc CC=gcc lang/fortran/comp/+all lang/basic/src/+all util/opt/+all util/misc/+all
+          nice -n 15 make OBJ=.obj/long32 "HOSTCC=gcc -m32 -ftrapv" "CC=gcc -m32 -ftrapv" lang/fortran/comp/+all lang/basic/src/+all util/opt/+all util/misc/+all
           for name in wasm/native long32; do
             exe=.obj/$name/staging/lib/ack/f2c
             file "$exe"
+            nice -n 15 python3 scripts/test-em-opt-widths.py --staging .obj/$name/staging --output .obj/$name/checks
+            sha256sum .obj/$name/checks/*.m
             nice -n 15 python3 scripts/test-basic-integers.py .obj/$name/staging/lib/ack/em_bem
             sha256sum "$exe"
             nice -n 15 python3 scripts/test-fortran-integers.py "$exe"
             "$exe" -A < tests/fortran/decimal-constants.f > .obj/$name/decimal.c
           done
           file .obj/long32/staging/lib/ack/f2c | grep 'ELF 32-bit'
+          for file in .obj/long32/checks/*.m; do cmp "$file" ".obj/wasm/native/checks/$(basename "$file")"; done
           cmp .obj/wasm/native/decimal.c .obj/long32/decimal.c
           sha256sum .obj/long32/decimal.c
           nice -n 15 python3 - <<'PYCODE'
@@ -50,7 +53,7 @@ jobs:
               print(stmt[:36], result.returncode, result.stderr.splitlines()[1:2])
               assert result.returncode == 1 and diagnostic in result.stderr
           PYCODE
-      - name: Compare native and wasm32 f2c
+      - name: Compare native and wasm32 Fortran and EM optimizers
         if: success() || failure()
         run: |
           set -eo pipefail
@@ -69,35 +72,35 @@ jobs:
           m=importlib.util.module_from_spec(spec)
           spec.loader.exec_module(m)
           stages={'stage-f2c':('/ack/lib/ack/f2c','lang/fortran/comp/+f2c/f2c')}
+          for opt in ('em_opt','em_opt2'):
+              stages[opt]=('/ack/lib/ack/'+opt,'util/opt/+'+opt+'/'+opt)
           m.rebuild_stages(m.dependency_closure(m.read_recipes(),stages),stages,shutil.which("emcc"),Path('.obj/stage'),2)
           PY
           sha256sum .obj/stage/stage-f2c.wasm
           nice -n 15 node tests/wasm/fortran-host.mjs --native-f2c .obj/wasm/native/staging/lib/ack/f2c --package .obj/stage --output .obj/fsuite || { cat .obj/fsuite/qualification.json; exit 1; }
           jq '.cases[] | select(.id | test("decimal|label"))' .obj/fsuite/qualification.json
           cmp .obj/long32/decimal.c .obj/fsuite/decimal-constants/wasm.c
-      - name: Build EM profiles and check tabgen format limits
-        if: success() || failure()
-        run: |
-          set -eu
-          uptime
-          free -h
-          native=.obj/wasm/native
-          nice -n 15 make OBJ=$native HOSTCC=gcc CC=gcc +quick-tools lang/fortran/lib/+all_em44 lang/fortran/lib/+all_em22 lang/occam/lib/+all_em44 util/cmisc/+tabgen >.obj/build.log 2>&1 || { tail -60 .obj/build.log; exit 1; }
-          sha256sum $native/staging/lib/ack/{em_int,f2c,em_bem,em_encode,em_decode}
-          nice -n 15 python3 - <<'PY'
-          import subprocess
-          for n in [252,253,300]:
-              r=subprocess.run(['.obj/wasm/native/util/cmisc/+tabgen/tabgen','-F'+'x'*n+'%s'],capture_output=True)
-              print(n,r.returncode)
-              assert r.returncode==int(n>252)
-          PY
-      - name: Run Fortran, Occam and interpreter limits
-        if: success() || failure()
-        run: |
-          set -eu
-          st=.obj/wasm/native/staging
-          nice -n 15 python3 scripts/test-fortran-runtime.py --staging $st --target em22 --target em44 --em-int $st/lib/ack/em_int --output .obj/emcheck
-          jq '{status,sourceRevision,count:(.cells|length)}' .obj/emcheck/qualification.json
-          nice -n 15 python3 scripts/test-occam-runtime.py --staging $st --target em44 --em-int $st/lib/ack/em_int --output .obj/occam-check
-          nice -n 15 python3 scripts/test-em-int-budget.py --staging $st --output .obj/budget
-          nice -n 15 python3 scripts/test-em-int-lines.py --staging $st --output .obj/lines
+          sha256sum .obj/stage/em_opt*.wasm
+          nice -n 15 node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          for (const opt of ['em_opt','em_opt2']) {
+            const {default: make} = await import('./.obj/stage/'+opt+'.mjs');
+            for (const word of [4,2]) {
+              const dir = '.obj/wasm/native/checks/';
+              const bytes = [];
+              const instance = await make({
+                noInitialRun: true, wasmBinary: fs.readFileSync('.obj/stage/'+opt+'.wasm'),
+                stdout: b => { if (b != null) bytes.push(b); },
+                stderr: b => { if (b != null) process.stderr.write(Buffer.from([b])); },
+              });
+              instance.FS.writeFile('/input.k',fs.readFileSync(dir+'word'+word+'.k'));
+              let code;
+              try { code = instance.callMain(['/input.k']); }
+              catch (e) { if (e?.name !== 'ExitStatus') throw e; code = e.status; }
+              assert.equal(code,0);
+              assert.deepEqual(Buffer.from(bytes),fs.readFileSync(dir+opt+'-'+word+'.m'));
+              console.log(opt,word,bytes.length,'bytes match Linux');
+            }
+          }
+          JS
