@@ -192,24 +192,31 @@ static void close_files(void)
 #endif /* LOGGING */
 }
 
+#ifdef _WIN32
+int em_tag_status;
+#endif
+
 void close_down(int rc)
 {
-	/* all exits should go through here */
 	close_files();
+#ifdef _WIN32
+	/* MON exit can supply a full word, including a stop tag. */
+	if (em_tag_status)
+		rc = EM_EXIT_TAG | (rc & 0xff);
+#endif
 	exit(rc);
 }
 
-/* The instruction budget (-n) is exhausted. A program can exit with any
- * status, so a native interpreter ends by SIGXCPU instead, without a core
- * file. The Wasm build has no signals: it notifies its host through
- * Module.onInstructionLimit, then exits with INSTRUCTION_LIMIT_STATUS. */
-/* Stop the process the way an exhausted budget does: SIGXCPU natively, so no
- * guest exit status can be mistaken for it, and `status` in Wasm. */
+/* POSIX uses SIGXCPU, Windows replay uses a tagged process status,
+ * and Wasm notifies its host directly before exiting. */
 static NORETURN void stop_machine(int status)
 {
 	close_files();
 	fflush(NULL);
-#if !defined(__EMSCRIPTEN__) && defined(SIGXCPU)
+#ifdef _WIN32
+	if (em_tag_status)
+		exit(EM_STOP_TAG | status);
+#elif !defined(__EMSCRIPTEN__) && defined(SIGXCPU)
 	{
 		sigset_t set;
 #ifdef __linux__
@@ -232,10 +239,6 @@ static NORETURN void stop_machine(int status)
 	exit(status);
 }
 
-/* The instruction budget (-n) is exhausted. A program can exit with any
- * status, so a native interpreter ends by SIGXCPU instead, without a core
- * file. The Wasm build has no signals: it notifies its host through
- * Module.onInstructionLimit, then exits with INSTRUCTION_LIMIT_STATUS. */
 void close_down_file_quota(const char *code, const char *message)
 {
 	fprintf(stderr, "%s: %s: %s\n", prog_name, code, message);

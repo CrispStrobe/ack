@@ -1,4 +1,4 @@
-/* Node/POSIX adapter for trusted, single-process EM22 and EM44 programs.
+/* Native Node adapter for trusted, single-process EM22 and EM44 programs.
  * The guest retains host access even with a private working directory. */
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -13,8 +13,13 @@ function failure(code, message, details = {}) {
     return Object.assign(new Error(message), {code, ...details});
 }
 
-// util/int/io.c terminates both stops with SIGXCPU. Only decode the final
-// interpreter diagnostics on that signal, keeping guest stderr byte-exact.
+// Only strip a diagnostic when the process termination confirms a stop.
+// Windows --stop-status in util/int/io.c tags the low byte even on normal
+// exits, so an older interpreter rejecting the option cannot look successful.
+const windows = process.platform === 'win32';
+const exitTag = 0x1000;
+const stopTag = 0x2000;
+const quotaStatus = 125, budgetStatus = 152, lineStatus = 153;
 const budget = /em_int: instruction limit of (\d+) exceeded \((\d+) executed, next EM PC (\d+)\)\n$/;
 const stop = /^em_int: line stop: event (\d+), instructions (\d+), line (-?\d+), frame (\d+), next EM PC (\d+), file (.*)$/;
 const span = /^em_int: frame (locals|arguments): offset (-?\d+), length (\d+), hex ((?:[0-9a-f]{2}|\?\?)+|unavailable)$/;
@@ -99,15 +104,32 @@ function unknownClockOption({code, stdout, stderr}) {
 function decode(request, exitCode, signal, stdout, stderr, fileLimits) {
     let lineStop = null;
     let limit;
-    if (signal === 'SIGXCPU') {
+    let stopped = signal === 'SIGXCPU';
+    let reason;
+    if (windows && !signal) {
+        if (exitCode >= exitTag && exitCode <= exitTag + 255) {
+            exitCode -= exitTag;
+        } else if (exitCode === stopTag + budgetStatus || exitCode === stopTag + lineStatus ||
+                   (fileLimits && exitCode === stopTag + quotaStatus)) {
+            reason = exitCode - stopTag;
+            stopped = true;
+            exitCode = null;
+        } else if (exitCode === 1 && stderr.toString() === 'em_int: bad option: --stop-status\n') {
+            throw failure('UNSUPPORTED_OPTION', 'Windows replay requires em_int with --stop-status');
+        } else {
+            throw failure('HOST_ERROR', 'Unexpected Windows EM status ' + exitCode, {stdout, stderr});
+        }
+    }
+    if (stopped) {
         // Latin-1 keeps diagnostic indices aligned with byte offsets in stderr.
         const text = stderr.toString('latin1');
-        const quota = fileLimits && /em_int: (FILE_LIMIT|FILE_PATH): ([^\n]+)\n$/.exec(text);
+        const quota = fileLimits && (!windows || reason === quotaStatus) &&
+            /em_int: (FILE_LIMIT|FILE_PATH): ([^\n]+)\n$/.exec(text);
         if (quota) {
             if (stdout.length + quota.index > request.maxOutputBytes) throw outputLimit();
             throw failure(quota[1], quota[2], {stdout, stderr: stderr.subarray(0, quota.index)});
         }
-        limit = budget.exec(text);
+        limit = (!windows || reason === budgetStatus) && budget.exec(text);
         if (limit) {
             if (Number(limit[1]) !== request.instructionLimit || limit[1] !== limit[2]) {
                 throw failure('HOST_ERROR', 'Unexpected EM instruction limit');
@@ -115,7 +137,9 @@ function decode(request, exitCode, signal, stdout, stderr, fileLimits) {
             stderr = stderr.subarray(0, limit.index);
         } else {
             const index = text.lastIndexOf('em_int: line stop: event ');
-            if (index < 0) throw failure('HOST_ERROR', 'Missing EM stop diagnostic', {stdout, stderr});
+            if ((windows && reason !== lineStatus) || index < 0) {
+                throw failure('HOST_ERROR', 'Missing EM stop diagnostic', {stdout, stderr});
+            }
             lineStop = parseStop(text.slice(index), request.lineStop);
             stderr = stderr.subarray(0, index);
         }
@@ -188,7 +212,9 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
     if (fileLimits && process.platform !== 'linux') {
         throw failure('UNSUPPORTED_OPTION', 'Native EM file limits require Linux');
     }
-    if (process.platform === 'win32') throw failure('UNSUPPORTED_OPTION', 'Native replay requires POSIX signals');
+    if (windows && expectedManifestSha256 !== undefined) {
+        throw failure('UNSUPPORTED_RUNNER_PROFILE', 'No supported Windows runner package');
+    }
     const path = resolve(interpreter);
     let active = null;
     let disposed = false;
@@ -244,6 +270,7 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
             }
             if (error) throw error;
             const spawnOptions = {cwd, argv0: 'em_int', env: {LANG: 'C'}};
+            if (windows) spawnOptions.env.SystemRoot = process.env.SystemRoot;
             const query = async args => {
                 child = spawn(executable, args, {...spawnOptions, stdio: ['ignore', 'pipe', 'pipe']});
                 const reply = await readProbeReply(child, stopChild);
@@ -274,6 +301,7 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
             }
             if (error) throw error;
             const args = [
+                ...(windows ? ['--stop-status'] : []),
                 ...(fileLimits ? ['--file-limits'] : []),
                 ...(request.instructionLimit ? ['-n' + request.instructionLimit] : []),
                 ...lineStopArguments(request.lineStop),
@@ -283,7 +311,7 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
             child = spawn(executable, args, spawnOptions);
             const stdout = [], stderr = [];
             // Allow bounded space for the stop and two hex dumps on stderr.
-            // Charge guest bytes after stripping that suffix on SIGXCPU.
+            // Charge guest bytes after stripping a confirmed stop suffix.
             const reserve = fileLimits || request.lineStop || request.instructionLimit ? 2048 : 0;
             let outputBytes = 0;
             let stdoutBytes = 0;

@@ -48,6 +48,9 @@ jobs:
           make PLATS=em22 AB_SANDBOX=no +em-interpreter
           printf '%s' "$MONITOR_IMAGES" | python3 tests/external-em/monitor.py \
             --runner .obj/staging/lib/ack/em_int.exe
+      - name: Check native EM replay, stop statuses and console recovery
+        shell: pwsh
+        run: node tests/external-em/native-stops.mjs .obj/staging/lib/ack/em_int.exe
 
   win32:
     if: inputs.em22 == '' && inputs.em44 == ''

@@ -23,6 +23,12 @@ extern void message(char* fmt, ...);
 extern void init_ofiles(int firsttime);
 extern NORETURN void close_down(int rc);
 extern NORETURN void close_down_file_quota(const char *code, const char *message);
+#ifdef _WIN32
+/* --stop-status tags the low byte. See native-em-runner.mjs. */
+extern int em_tag_status;
+#define EM_EXIT_TAG 0x1000
+#define EM_STOP_TAG 0x2000
+#endif
 /* Status 152 (128 + SIGXCPU) where the interpreter cannot end by SIGXCPU. */
 #define INSTRUCTION_LIMIT_STATUS 152
 extern NORETURN void close_down_instruction_limit(unsigned long long executed, unsigned long next_pc);

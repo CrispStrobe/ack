@@ -262,6 +262,13 @@ int em_int_main(int argc, char* argv[])
 
 	for (i = 1; i < argc; i++)
 	{
+#ifdef _WIN32
+		if (strcmp(argv[i], "--stop-status") == 0)
+		{
+			em_tag_status = 1;
+			continue;
+		}
+#endif
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)
 		if (strcmp(argv[i], "--file-limits") == 0)
 		{

@@ -31,7 +31,7 @@ childProcess.spawn = (_executable, _args, options) => {
     };
     queueMicrotask(() => {
         child.emit('spawn');
-        if (!notify) close(7, null);
+        if (!notify) close(process.platform === 'win32' ? 0x1007 : 7, null);
     });
     return child;
 };
