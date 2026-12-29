@@ -1,4 +1,4 @@
-name: Fortran decimal verification at f16cf2b41
+name: Combined HP-6 checks at d51302d9c
 on:
   workflow_dispatch:
 permissions:
@@ -6,7 +6,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 10
     env:
       PLATS: em22 em44
       NINJA: ninja -j2
@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: f16cf2b4169b0867b8924fdab873b40f4357e0fd
+          ref: d51302d9cef43baa60d49b2843a5d0f09432de78
           persist-credentials: false
       - uses: ./.github/actions/setup-linux-env
         with:
@@ -23,15 +23,16 @@ jobs:
       - name: Compare 32-bit and 64-bit Linux translators
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = f16cf2b4169b0867b8924fdab873b40f4357e0fd
+          test "$(git rev-parse HEAD)" = d51302d9cef43baa60d49b2843a5d0f09432de78
           uptime
           free -h
           test "$(awk '/MemAvailable/ {print $2}' /proc/meminfo)" -gt 3000000
-          nice -n 15 make OBJ=.obj/wasm/native HOSTCC=gcc CC=gcc lang/fortran/comp/+all
-          nice -n 15 make OBJ=.obj/long32 "HOSTCC=gcc -m32 -ftrapv" "CC=gcc -m32 -ftrapv" lang/fortran/comp/+all
+          nice -n 15 make OBJ=.obj/wasm/native HOSTCC=gcc CC=gcc lang/fortran/comp/+all lang/basic/src/+all
+          nice -n 15 make OBJ=.obj/long32 "HOSTCC=gcc -m32 -ftrapv" "CC=gcc -m32 -ftrapv" lang/fortran/comp/+all lang/basic/src/+all
           for name in wasm/native long32; do
             exe=.obj/$name/staging/lib/ack/f2c
             file "$exe"
+            nice -n 15 python3 scripts/test-basic-integers.py .obj/$name/staging/lib/ack/em_bem
             sha256sum "$exe"
             nice -n 15 python3 scripts/test-fortran-integers.py "$exe"
             "$exe" -A < tests/fortran/decimal-constants.f > .obj/$name/decimal.c
@@ -50,6 +51,7 @@ jobs:
               assert result.returncode == 1 and diagnostic in result.stderr
           PYCODE
       - name: Compare native and wasm32 f2c
+        if: success() || failure()
         run: |
           set -eo pipefail
           uptime
@@ -73,3 +75,29 @@ jobs:
           nice -n 15 node tests/wasm/fortran-host.mjs --native-f2c .obj/wasm/native/staging/lib/ack/f2c --package .obj/stage --output .obj/fsuite || { cat .obj/fsuite/qualification.json; exit 1; }
           jq '.cases[] | select(.id | test("decimal|label"))' .obj/fsuite/qualification.json
           cmp .obj/long32/decimal.c .obj/fsuite/decimal-constants/wasm.c
+      - name: Build EM profiles and check tabgen format limits
+        if: success() || failure()
+        run: |
+          set -eu
+          uptime
+          free -h
+          native=.obj/wasm/native
+          nice -n 15 make OBJ=$native HOSTCC=gcc CC=gcc +quick-tools lang/fortran/lib/+all_em44 lang/fortran/lib/+all_em22 lang/occam/lib/+all_em44 util/cmisc/+tabgen >.obj/build.log 2>&1 || { tail -60 .obj/build.log; exit 1; }
+          sha256sum $native/staging/lib/ack/{em_int,f2c,em_bem,em_encode,em_decode}
+          nice -n 15 python3 - <<'PY'
+          import subprocess
+          for n in [252,253,300]:
+              r=subprocess.run(['.obj/wasm/native/util/cmisc/+tabgen/tabgen','-F'+'x'*n+'%s'],capture_output=True)
+              print(n,r.returncode)
+              assert r.returncode==int(n>252)
+          PY
+      - name: Run Fortran, Occam and interpreter limits
+        if: success() || failure()
+        run: |
+          set -eu
+          st=.obj/wasm/native/staging
+          nice -n 15 python3 scripts/test-fortran-runtime.py --staging $st --target em22 --target em44 --em-int $st/lib/ack/em_int --output .obj/emcheck
+          jq '{status,sourceRevision,count:(.cells|length)}' .obj/emcheck/qualification.json
+          nice -n 15 python3 scripts/test-occam-runtime.py --staging $st --target em44 --em-int $st/lib/ack/em_int --output .obj/occam-check
+          nice -n 15 python3 scripts/test-em-int-budget.py --staging $st --output .obj/budget
+          nice -n 15 python3 scripts/test-em-int-lines.py --staging $st --output .obj/lines
