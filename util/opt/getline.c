@@ -4,6 +4,7 @@
  *
  * Author: Hans van Staveren
  */
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "param.h"
@@ -59,24 +60,28 @@ short readshort(void)
 
 	l_byte = readbyte();
 	h_byte = readbyte();
-	if (h_byte >= 128)
-		h_byte -= 256;
-	return l_byte | (h_byte * 256);
+	if (l_byte == EOF || h_byte == EOF)
+		error("unexpected EOF");
+	return (short) (int16_t) (((uint16_t) (h_byte & 0xff) << 8) | (uint16_t) (l_byte & 0xff));
 }
 
 #ifdef LONGOFF
 static offset readoffset(void)
 {
-	long l;
-	int h_byte;
+	int b0, b1, b2, b3;
+	uint32_t u;
 
-	l = readbyte();
-	l |= ((unsigned) readbyte()) * 256;
-	l |= readbyte() * 256L * 256L;
-	h_byte = readbyte();
-	if (h_byte >= 128)
-		h_byte -= 256;
-	return l | (h_byte * 256L * 256 * 256L);
+	b0 = readbyte();
+	b1 = readbyte();
+	b2 = readbyte();
+	b3 = readbyte();
+	if (b0 == EOF || b1 == EOF || b2 == EOF || b3 == EOF)
+		error("unexpected EOF");
+	u = ((uint32_t) (b0 & 0xff))
+	    | ((uint32_t) (b1 & 0xff) << 8)
+	    | ((uint32_t) (b2 & 0xff) << 16)
+	    | ((uint32_t) (b3 & 0xff) << 24);
+	return (offset) (int32_t) u;
 }
 #endif
 

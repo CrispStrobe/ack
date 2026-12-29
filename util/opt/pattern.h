@@ -90,13 +90,15 @@ typedef struct exprnode *expr_p;
  * are kept during pattern matching.
  */
 
+#include <stdint.h>
+
 typedef struct eval eval_t;
 typedef struct eval *eval_p;
 
 struct eval {
 	short	e_typ;
 	union {
-		offset	e_con;
+		int64_t	e_con;
 		num_p	e_np;
 	} e_v;
 };

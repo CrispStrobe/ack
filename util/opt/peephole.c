@@ -171,10 +171,46 @@ static int optimize(void)
 	return madeopt;
 }
 
-static offset oabs(offset off)
+static uint64_t uabs_diff(int64_t a, int64_t b)
 {
+	return a >= b ? (uint64_t)a - (uint64_t)b : (uint64_t)b - (uint64_t)a;
+}
 
-	return (off >= 0 ? off : -off);
+static bool add64_ok(int64_t a, int64_t b, int64_t *out)
+{
+	if ((b > 0 && a > INT64_MAX - b) || (b < 0 && a < INT64_MIN - b))
+		return false;
+	*out = a + b;
+	return true;
+}
+
+static bool sub64_ok(int64_t a, int64_t b, int64_t *out)
+{
+	if ((b < 0 && a > INT64_MAX + b) || (b > 0 && a < INT64_MIN + b))
+		return false;
+	*out = a - b;
+	return true;
+}
+
+static bool mul64_ok(int64_t a, int64_t b, int64_t *out)
+{
+	if (a == 0 || b == 0)
+	{
+		*out = 0;
+		return true;
+	}
+	if (a > 0)
+	{
+		if (b > 0 ? a > INT64_MAX / b : b < INT64_MIN / a)
+			return false;
+	}
+	else
+	{
+		if (b > 0 ? a < INT64_MIN / b : b < INT64_MAX / a)
+			return false;
+	}
+	*out = a * b;
+	return true;
 }
 
 static line_p repline(eval_t ev, int patlen)
@@ -182,7 +218,8 @@ static line_p repline(eval_t ev, int patlen)
 	line_p lp;
 	iarg_p iap;
 	sym_p sp;
-	offset diff = 0, newdiff;
+	uint64_t best = 0, newdiff;
+	offset diff;
 
 	assert(ev.e_typ != EV_UNDEF);
 	switch (ev.e_typ)
@@ -201,7 +238,7 @@ static line_p repline(eval_t ev, int patlen)
 			else
 			{
 				lp = newline(OPOFFSET);
-				lp->l_a.la_offset = ev.e_v.e_con;
+				lp->l_a.la_offset = (offset) ev.e_v.e_con;
 			}
 			return (lp);
 		case EV_NUMLAB:
@@ -220,29 +257,22 @@ static line_p repline(eval_t ev, int patlen)
 			for (iap = &iargs[patlen - 1]; iap >= iargs; iap--)
 				if (iap->ia_ev.e_typ == ev.e_typ)
 				{
-					/*
-					 * Although lint complains, diff is not used
-					 * before set.
-					 *
-					 * The proof is left as an exercise to the
-					 * reader.
-					 */
-					newdiff = oabs(iap->ia_sp->s_value - ev.e_v.e_con);
-					if (sp == (sym_p) 0 || newdiff < diff)
+					newdiff = uabs_diff((int64_t) iap->ia_sp->s_value, ev.e_v.e_con);
+					if (sp == (sym_p) 0 || newdiff < best)
 					{
 						sp = iap->ia_sp;
-						diff = newdiff;
+						best = newdiff;
 					}
 				}
 			assert(sp != (sym_p ) 0);
-			if (diff == 0)
+			if (best == 0)
 			{
 				lp = newline(OPSYMBOL);
 				lp->l_a.la_sp = sp;
 			}
 			else
 			{
-				diff = ev.e_v.e_con - sp->s_value;
+				diff = (offset) (ev.e_v.e_con - (int64_t) sp->s_value);
 				if ((short) diff == diff)
 				{
 					lp = newline(OPSVAL);
@@ -262,17 +292,17 @@ static line_p repline(eval_t ev, int patlen)
 
 /* Fold only word-sized rotates with a count strictly inside the word.
  * LOC must carry the signed target-word value for subsequent peepholes. */
-static offset rotate(offset w, offset amount)
+static int64_t rotate(int64_t w, int64_t amount)
 {
 	unsigned int bits = 8 * wordsize;
 	uint32_t mask = UINT32_MAX >> (32 - bits);
 	uint32_t value = (uint32_t)w & mask;
 
-	assert(amount > 0 && amount < bits);
-	value = ((value << amount) | (value >> (bits - amount))) & mask;
+	assert(amount > 0 && amount < (int64_t)bits);
+	value = ((value << (unsigned)amount) | (value >> (bits - (unsigned)amount))) & mask;
 	if (value & (UINT32_C(1) << (bits - 1)))
-		return -1 - (offset)(mask ^ value);
-	return (offset)value;
+		return -1 - (int64_t)(mask ^ value);
+	return (int64_t)value;
 }
 
 eval_t undefres =
@@ -281,9 +311,7 @@ eval_t undefres =
 static eval_t compute(expr_p pexp)
 {
 	eval_t leaf1, leaf2, res;
-	int i;
 	sym_p sp;
-	offset mask;
 
 	switch (nparam[pexp->ex_operator])
 	{
@@ -314,7 +342,7 @@ static eval_t compute(expr_p pexp)
 			fatal("invalid peephole expression operator");
 			break;
 		case EX_CON:
-			res.e_v.e_con = (offset) pexp->ex_lnode;
+			res.e_v.e_con = (int64_t) pexp->ex_lnode;
 			break;
 		case EX_ARG:
 			return (iargs[pexp->ex_lnode - 1].ia_ev);
@@ -380,42 +408,57 @@ static eval_t compute(expr_p pexp)
 				return (undefres);
 			return (leaf2);
 		case EX_OR1:
-			res.e_v.e_con = leaf1.e_v.e_con | leaf2.e_v.e_con;
+			res.e_v.e_con = (int64_t) ((uint64_t) leaf1.e_v.e_con | (uint64_t) leaf2.e_v.e_con);
 			break;
 		case EX_XOR1:
-			res.e_v.e_con = leaf1.e_v.e_con ^ leaf2.e_v.e_con;
+			res.e_v.e_con = (int64_t) ((uint64_t) leaf1.e_v.e_con ^ (uint64_t) leaf2.e_v.e_con);
 			break;
 		case EX_AND1:
-			res.e_v.e_con = leaf1.e_v.e_con & leaf2.e_v.e_con;
+			res.e_v.e_con = (int64_t) ((uint64_t) leaf1.e_v.e_con & (uint64_t) leaf2.e_v.e_con);
 			break;
 		case EX_TIMES:
-			res.e_v.e_con = leaf1.e_v.e_con * leaf2.e_v.e_con;
+			if (!mul64_ok(leaf1.e_v.e_con, leaf2.e_v.e_con, &res.e_v.e_con))
+				return (undefres);
 			break;
 		case EX_DIVIDE:
+			if (leaf2.e_v.e_con == 0
+					|| (leaf1.e_v.e_con == INT64_MIN && leaf2.e_v.e_con == -1))
+				return (undefres);
 			res.e_v.e_con = leaf1.e_v.e_con / leaf2.e_v.e_con;
 			break;
 		case EX_MOD:
-			res.e_v.e_con = leaf1.e_v.e_con % leaf2.e_v.e_con;
+			if (leaf2.e_v.e_con == 0)
+				return (undefres);
+			if (leaf1.e_v.e_con == INT64_MIN && leaf2.e_v.e_con == -1)
+				res.e_v.e_con = 0;
+			else
+				res.e_v.e_con = leaf1.e_v.e_con % leaf2.e_v.e_con;
 			break;
 		case EX_LSHIFT:
-			res.e_v.e_con = (offset)((unsigned long)leaf1.e_v.e_con << leaf2.e_v.e_con);
+			if (leaf2.e_v.e_con < 0 || leaf2.e_v.e_con >= 64)
+				return (undefres);
+			res.e_v.e_con = (int64_t) ((uint64_t) leaf1.e_v.e_con << (unsigned) leaf2.e_v.e_con);
 			break;
 		case EX_RSHIFT:
+			if (leaf2.e_v.e_con < 0 || leaf2.e_v.e_con >= 64)
+				return (undefres);
 			/* Arithmetic right shift rounds negative values down. Shift a
 			 * nonnegative magnitude so the result is portable in C. */
 			if (leaf1.e_v.e_con < 0)
-				res.e_v.e_con = -1 - ((-1 - leaf1.e_v.e_con) >> leaf2.e_v.e_con);
+				res.e_v.e_con = -1 - ((-1 - leaf1.e_v.e_con) >> (unsigned) leaf2.e_v.e_con);
 			else
-				res.e_v.e_con = leaf1.e_v.e_con >> leaf2.e_v.e_con;
+				res.e_v.e_con = leaf1.e_v.e_con >> (unsigned) leaf2.e_v.e_con;
 			break;
 		case EX_UMINUS:
-			res.e_v.e_con = (offset)(0UL - (unsigned long)leaf1.e_v.e_con);
+			if (leaf1.e_v.e_con == INT64_MIN)
+				return (undefres);
+			res.e_v.e_con = -leaf1.e_v.e_con;
 			break;
 		case EX_NOT:
 			res.e_v.e_con = !leaf1.e_v.e_con;
 			break;
 		case EX_COMP:
-			res.e_v.e_con = ~leaf1.e_v.e_con;
+			res.e_v.e_con = (int64_t) (~(uint64_t) leaf1.e_v.e_con);
 			break;
 		case EX_PLUS:
 			if (leaf1.e_typ >= EV_FRAG)
@@ -426,7 +469,8 @@ static eval_t compute(expr_p pexp)
 			}
 			else
 				res.e_typ = leaf2.e_typ;
-			res.e_v.e_con = leaf1.e_v.e_con + leaf2.e_v.e_con;
+			if (!add64_ok(leaf1.e_v.e_con, leaf2.e_v.e_con, &res.e_v.e_con))
+				return (undefres);
 			break;
 		case EX_MINUS:
 			if (leaf1.e_typ >= EV_FRAG)
@@ -438,7 +482,8 @@ static eval_t compute(expr_p pexp)
 			}
 			else if (leaf2.e_typ >= EV_FRAG)
 				return (undefres);
-			res.e_v.e_con = leaf1.e_v.e_con - leaf2.e_v.e_con;
+			if (!sub64_ok(leaf1.e_v.e_con, leaf2.e_v.e_con, &res.e_v.e_con))
+				return (undefres);
 			break;
 		case EX_POINTERSIZE:
 			res.e_v.e_con = pointersize;
@@ -447,14 +492,14 @@ static eval_t compute(expr_p pexp)
 			res.e_v.e_con = wordsize;
 			break;
 		case EX_NOTREG:
-			res.e_v.e_con = !inreg(leaf1.e_v.e_con);
+			res.e_v.e_con = !inreg((offset) leaf1.e_v.e_con);
 			break;
 		case EX_DEFINED:
 			leaf1 = compute(&enodes[pexp->ex_lnode]);
 			res.e_v.e_con = leaf1.e_typ != EV_UNDEF;
 			break;
 		case EX_SAMESIGN:
-			res.e_v.e_con = (leaf1.e_v.e_con ^ leaf2.e_v.e_con) >= 0;
+			res.e_v.e_con = (((uint64_t) leaf1.e_v.e_con ^ (uint64_t) leaf2.e_v.e_con) >> 63) == 0;
 			break;
 		case EX_ROM:
 			if ((sp = iargs[pexp->ex_lnode - 1].ia_sp) != (sym_p) 0
@@ -470,17 +515,27 @@ static eval_t compute(expr_p pexp)
 			else
 				return (undefres);
 		case EX_SFIT:
-			mask = 0;
-			for (i = leaf2.e_v.e_con - 1; i < (int)(8 * sizeof(offset)); i++)
-				mask |= (offset) ((unsigned long) 1 << i);
-			res.e_v.e_con = (leaf1.e_v.e_con & mask) == 0
-					|| (leaf1.e_v.e_con & mask) == mask;
+			if (leaf2.e_v.e_con <= 0)
+				res.e_v.e_con = 0;
+			else if (leaf2.e_v.e_con >= 64)
+				res.e_v.e_con = 1;
+			else
+			{
+				uint64_t mask = ~UINT64_C(0) << (unsigned) (leaf2.e_v.e_con - 1);
+				uint64_t bits = (uint64_t) leaf1.e_v.e_con & mask;
+				res.e_v.e_con = (bits == 0 || bits == mask);
+			}
 			break;
 		case EX_UFIT:
-			mask = 0;
-			for (i = leaf2.e_v.e_con; i < (int)(8 * sizeof(offset)); i++)
-				mask |= (offset) ((unsigned long) 1 << i);
-			res.e_v.e_con = (leaf1.e_v.e_con & mask) == 0;
+			if (leaf2.e_v.e_con < 0)
+				res.e_v.e_con = 0;
+			else if (leaf2.e_v.e_con >= 64)
+				res.e_v.e_con = (leaf1.e_v.e_con >= 0);
+			else
+			{
+				uint64_t mask = ~UINT64_C(0) << (unsigned) leaf2.e_v.e_con;
+				res.e_v.e_con = (((uint64_t) leaf1.e_v.e_con & mask) == 0);
+			}
 			break;
 		case EX_ROTATE:
 			res.e_v.e_con = rotate(leaf1.e_v.e_con, leaf2.e_v.e_con);
@@ -803,11 +858,14 @@ static int repl_mul(line_p lp, line_p *b, line_p *e)
 			sz = (next->l_optyp & BMASK) - Z_OPMINI;
 			break;
 	}
-	if (ins == op_loc && sz != wordsize)
-		return 0;
-	if (ins == op_ldc && sz != 2 * wordsize)
-		return 0;
-	if (!repl_longmuls && sz != wordsize)
+	{
+		int lins = lp->l_instr & BMASK;
+		if (lins == op_loc && sz != wordsize)
+			return 0;
+		if (lins == op_ldc && sz != 2 * wordsize)
+			return 0;
+	}
+	if (sz <= 0 || (!repl_longmuls && sz != wordsize))
 		return 0;
 	switch (lp->l_optyp)
 	{
