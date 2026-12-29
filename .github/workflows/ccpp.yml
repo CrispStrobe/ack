@@ -65,6 +65,7 @@ jobs:
         }
         area ncg '^(tests/ncg/|mach/proto/ncg/|util/ncgg/|mach/(i386|m68020|powerpc)/ncg/)'
         area bounds '^(mach/(proto|mc6800|thumb)/as/|util/ego/|scripts/test-(assembler-bounds|ego-tables)\.py$)'
+        area interpreter '^(util/int/|etc/ip_spec\.t$|tests/external-em/nice\.c$|scripts/test-em-interpreter-build\.py$)'
         area fortran '^(lang/fortran/comp/|scripts/check-fortran-warnings\.py$)'
         area arm '^(mach/arm/|plat/linuxarm/|mach/proto/top/|util/ego/)'
         area avr '^(mach/avr/|plat/atmega328p/|tests/mach-avr/|tests/atmega328p/|mach/proto/mcg/)'
@@ -75,6 +76,7 @@ jobs:
     - name: Build tools and runtimes for selected checks
       id: build
       env:
+        INTERPRETER: ${{ steps.changed.outputs.interpreter }}
         ARM: ${{ steps.changed.outputs.arm }}
         NCG: ${{ steps.changed.outputs.ncg }}
         AVR: ${{ steps.changed.outputs.avr }}
@@ -89,12 +91,16 @@ jobs:
           done
         fi
         if [[ $AVR == true ]]; then targets+=(plat/atmega328p/+all); fi
+        if [[ $INTERPRETER == true ]]; then targets+=(util/int/+test-nice); fi
         make "${targets[@]}"
     - name: Local controls and EM quick suite
       run: |
         python3 scripts/ack-test.py --suite controls --suite quick
         python3 scripts/test-cpp-warning.py --cpp .obj/staging/lib/ack/cpp.ansi
         python3 scripts/test-pascal-array-bounds.py .obj/staging/lib/ack/em_pc
+    - name: Check interpreter tables and MON 34
+      if: steps.changed.outputs.interpreter == 'true'
+      run: python3 scripts/test-em-interpreter-build.py
     - name: Assembler section bounds and EGO input tables
       if: steps.changed.outputs.bounds == 'true'
       run: |

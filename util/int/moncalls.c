@@ -935,8 +935,17 @@ void moncall(void)
 		case 34: /* Nice */
 
 			incr = pop_int();
-			nice(incr);
-			LOG(("@m9 Nice: succeeded, incr = %d", incr));
+			/* MON 34 has no result word. A successful nice() can return -1. */
+			errno = 0;
+			rc = nice(incr);
+			if (rc == -1 && errno != 0)
+			{
+				LOG(("@m4 Nice: failed, incr = %d, errno = %d", incr, errno));
+			}
+			else
+			{
+				LOG(("@m9 Nice: succeeded, incr = %d", incr));
+			}
 			break;
 #endif
 

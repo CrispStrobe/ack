@@ -18,21 +18,20 @@ mkiswitch:
 	it to the appropriate routine with the operand as
 	argument.
 
-The first program reads an input file which holds the interpreter
-opcode table (as shown in the [IR-81] report appendix B),
-and creates an output file which contains an enormous switch
-file.  This switch has entries for each possible opcode.  It's
-possible to supply a third filename, which is the name of file
-where all functions will be stored.  This is necessary if a new
-function implementation is needed.
+Both generators read etc/ip_spec.t one line at a time. The interpreter
+build calls mkswitch with prefix Pr to write PrCases, and mkiswitch with
+prefix Do to write DoCases. The optional fourth argument to mkswitch
+names the file for function stubs.
 
-The first argument to mkswitch is the prefix to be used in the
-generated function names.  For the interpreter proper this prefix
-is  Do.
+Each nonempty line describes one range in an opcode table.
 
-The input file contains lines in the following format:
+	Mnemonic Flags [Count] First-number
 
-	Mnemonic Flags Count First-number
+Only mini (m) and short (s) rows have a Count. It must be positive.
+First-number is zero-based and the range must fit in one byte.
+For example, "loc mP 34 0" defines 34 entries starting at 0, while
+"nop e- 94" defines a single entry in the secondary table. A missing
+field is an error on that line, even when another line follows.
 
 The created switch file will contain a switch, with each case
 having one of the following formats (? is the opcode):

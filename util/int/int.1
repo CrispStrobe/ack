@@ -240,6 +240,10 @@ Is an abbreviation of \fBLOG\fP=\fI0\fP \fBLOGMASK\fP=\fIstring\fP.
 E.g., \fBL\fP=\fIm9\fP will log all monitor calls
 and \fBL\fP=\fIA\-Z9\fP will log all instructions (give a full trace).
 .PP
+On POSIX hosts without file limits, monitor call 34 (Nice) takes one word and returns no
+value or error word. With \fBL\fP=\fIm9\fP, the trace records whether
+the host call succeeded and includes the host error number on failure.
+.PP
 When the interpreter forks, the child continues logging on a new file named
 \fIint.log_1\fP, etc.
 In principle it reevaluates the interpreter arguments, now looking for

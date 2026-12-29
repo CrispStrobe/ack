@@ -2,8 +2,8 @@ from build.ab import export, simplerule
 from build.c import hostclibrary, hostcprogram
 from glob import glob
 
-hostcprogram(name="mkswitch", srcs=["./switch/mkswitch.c"])
-hostcprogram(name="mkiswitch", srcs=["./switch/mkiswitch.c"],
+hostcprogram(name="mkswitch", srcs=["./switch/mkswitch.c", "./switch/readspec.h"])
+hostcprogram(name="mkiswitch", srcs=["./switch/mkiswitch.c", "./switch/readspec.h"],
              deps=["modules/src/em_data", "h"])
 
 for name, tool, prefix in (("DoCases", "mkiswitch", "Do"),
@@ -25,6 +25,8 @@ hostclibrary(
 )
 
 hostcprogram(name="int", srcs=["./host/main.c"],
+             deps=[".+interpreter"], ldflags=["-lm"])
+hostcprogram(name="test-nice", srcs=["./host/main.c", "tests/external-em/nice.c"],
              deps=[".+interpreter"], ldflags=["-lm"])
 hostcprogram(name="em_a68s44", srcs=["./host/a68s44.c"],
              deps=[".+interpreter", "h"], ldflags=["-lm"])

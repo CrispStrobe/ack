@@ -11,8 +11,7 @@
 
 /* $Id$ */
 
-#include <stdlib.h>
-#include <stdio.h>
+#include "readspec.h"
 
 char *progname;
 
@@ -20,15 +19,6 @@ FILE	*ifp;			/* Input File Pointer */
 FILE	*ofp;			/* Output File Pointer */
 FILE	*ffp = 0;		/* Function File Pointer */
 char	*Prefix;		/* Prefix for function name */
-
-int in(char *flgs, char c)
-{
-	while (*flgs)
-		if (c == *flgs++)
-			return 1;
-	return 0;
-}
-
 
 void NoArgs(char *base,int first,char *mnem)
 {
@@ -145,8 +135,7 @@ void fatal(char *fmt, char *str)
 
 int main(int argc,char **argv)
 {
-	char	mnem[8];		/* Mnemonic */
-	char	flgs[8];		/* Flags */
+	struct opcode op = {0};
 	char	command[32];
 
 	progname = argv[0];
@@ -174,63 +163,13 @@ int main(int argc,char **argv)
 	}
 
 	/* Start reading the input file */
-	while (fscanf(ifp, "%7s %7s", mnem, flgs) >= 0) {
+	while (read_opcode(ifp, argv[2], &op)) {
 		int i;
-		char *p;
-		char *base;
-		int cnt, first;
+		char *mnem = op.mnem, *flgs = op.flags, *base = op.base;
+		int first = op.first, cnt = op.count;
 
-		/* check flags */
-		for (p = flgs; *p; p++) {
-			if (!in("-ms2u4eNPwo", *p)) {
-				fatal("bad flags ip_spec: %s\n", flgs);
-			}
-		}
-
-		if (	in(flgs, '-')
-		+	in(flgs, 'm')
-		+	in(flgs, 's')
-		+	in(flgs, '2')
-		+	in(flgs, 'u')
-		+	in(flgs, '4')
-		!=	1
-		) {
-			fatal("duplicate or missing opcode flag ip_spec: %s\n",
-					flgs);
-		}
-
-		if (	in(flgs, 'N')
-		+	in(flgs, 'P')
-		>	1
-		) {
-			fatal("duplicate restriction flags ip_spec: %s\n", flgs);
-		}
-
-		/* capitalize mnemonic */
-		for (p = mnem; *p; p++) {
+		for (char* p = mnem; *p; p++)
 			*p += ('A' - 'a');
-		}
-
-		/* scan rest of line */
-		if (	in(flgs, '-')
-		||	in(flgs, '2')
-		||	in(flgs, 'u')
-		||	in(flgs, '4')
-		) {
-			fscanf(ifp, " %d \n", &first);
-		}
-		else {
-			fscanf(ifp, " %d %d \n", &cnt, &first);
-		}
-
-		/* determine base */
-		if (in(flgs, 'e'))	/* Escaped (secondary) opcode */
-			base = "SEC_BASE";
-		else
-		if (in(flgs, '4'))	/* Escaped (tertiary) opcode */
-			base = "TERT_BASE";
-		else
-			base = "PRIM_BASE";
 
 		/* analyse the opcode */
 		if (in(flgs, '-')) {	/* No arguments */
