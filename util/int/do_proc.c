@@ -46,7 +46,7 @@ void DoCAL(long pi)
 	if (bytes)
 	{
 		ptr ceiling = LB - proctab[PI].pr_nloc;
-		if (SP > ceiling || bytes > ceiling - SP || !is_in_stack(SP, bytes))
+		if (SP > ceiling || bytes < 0 || (ptr)bytes > ceiling - SP || !is_in_stack(SP, bytes))
 			bytes = 0;
 	}
 	call_frame(arg_p(pi), RSB_CAL, bytes);

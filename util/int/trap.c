@@ -35,7 +35,7 @@ static char* trap_msg[] = {
 char* trap2text(int nr)
 {
 	if (/* trap number in predefined range */
-	    nr < sizeof(trap_msg) / sizeof(trap_msg[0]) && /* trap message not the empty string */
+	    nr >= 0 && (size_t)nr < sizeof(trap_msg) / sizeof(trap_msg[0]) && /* trap message not the empty string */
 	    trap_msg[nr][0])
 	{
 		return trap_msg[nr];

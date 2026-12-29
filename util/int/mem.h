@@ -46,7 +46,7 @@
 #define in_gda(p) ((p) < HB)
 #define in_stack(p) (SP <= (p) && (p) <= ML)
 
-#define is_in_data(a, n) ((a) <= HP && ((n) == 0 || (n) <= HP - (a)))
+#define is_in_data(a, n) ((a) <= HP && ((n) == 0 || ((n) > 0 && (ptr)(n) <= HP - (a))))
 #define ch_in_data(a, n)                                                                           \
 	{                                                                                              \
 		if (!is_in_data(a, n))                                                                     \
