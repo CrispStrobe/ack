@@ -17,42 +17,12 @@ jobs:
         with:
           ref: 59c997b13865763bc5b3d919123a95b8d5983468
           persist-credentials: false
-          fetch-depth: 2
       - uses: ./.github/actions/setup-linux-env
         with:
           extra-apt: gcc-multilib
-      - name: Reproduce repeated offsets and incomplete operands on the parent
-        run: |
-          set -eu
-          ulimit -c 0
-          test "$(git rev-parse HEAD^)" = 10df8094925a9ff44a5ef3d978f21782cb496ef8
-          uptime
-          free -h
-          test "$(awk '/MemAvailable/ {print $2}' /proc/meminfo)" -gt 3000000
-          git restore --source=HEAD^ -- mach/proto
-          nice -n 15 make OBJ=.obj/base mach/z80/+cg plat/linux386/+ncg
-          nice -n 15 python3 - <<'PYCODE'
-          import runpy, subprocess, tempfile
-          from pathlib import Path
-          tests = runpy.run_path("scripts/test-compact-reader.py")
-          with tempfile.TemporaryDirectory() as d:
-              path = Path(d)/'input.em'
-              for tool,word in [('mach/z80/+cg/cg',2),('plat/linux386/+ncg/ncg',4)]:
-                  for name,data,expected,diagnostic in tests['cases'](word):
-                      if name not in ('repeat -7','repeat -2147483648','identifier','short operand 3/4','one-byte label'): continue
-                      path.write_bytes(data)
-                      r = subprocess.run([Path('.obj/base')/tool,path],capture_output=True,timeout=10)
-                      print(tool,name,r.returncode,r.stdout[-150:],r.stderr[-80:])
-                      if name=='repeat -7':
-                          assert r.returncode==0 and b'_base-7' in r.stdout and b'_base+7' in r.stdout
-          PYCODE
-          git restore --source=HEAD -- mach/proto
-          git diff --exit-code
       - name: Compare exact outputs on i386, x86-64 and wasm32
-        if: success() || failure()
         run: |
           set -eo pipefail
-          git restore --source=HEAD -- mach/proto
           git diff --exit-code
           test "$(git rev-parse HEAD)" = 59c997b13865763bc5b3d919123a95b8d5983468
           uptime
@@ -95,7 +65,7 @@ jobs:
            for name,word in [('cg',2),('ncg',4)]:
             for case,data,expected,diagnostic in tests['cases'](word):
              path.write_bytes(data)
-             a,b=[subprocess.run([Path(o)/tools[name],path],capture_output=True,timeout=10) for o in paths]
+             a,b=[subprocess.run([(Path(o)/tools[name]).resolve(),path.name],cwd=d,capture_output=True,timeout=10) for o in paths]
              assert (a.returncode,a.stdout,a.stderr)==(b.returncode,b.stdout,b.stderr),case
              fixtures.append([name,case,data.hex(),a.returncode,a.stdout.hex(),a.stderr.hex()])
           Path('.obj/fixtures.json').write_text(json.dumps(fixtures))
@@ -111,7 +81,7 @@ jobs:
              stdout:b=>{if(b!=null)stdout.push(b)},stderr:b=>{if(b!=null)stderr.push(b)}});
            m.FS.writeFile('/input.em',Buffer.from(input,'hex'));
            let result;
-           try{result=m.callMain(['/input.em']);}catch(e){if(e?.name!=='ExitStatus')throw e;result=e.status}
+           try{result=m.callMain(['input.em']);}catch(e){if(e?.name!=='ExitStatus')throw e;result=e.status}
            assert.equal(result,status,tool+' '+name);
            assert.equal(Buffer.from(stderr).toString('hex'),err,tool+' '+name);
            assert.equal(Buffer.from(stdout).toString('hex'),out,tool+' '+name);
