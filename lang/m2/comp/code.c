@@ -756,8 +756,6 @@ static int needs_rangecheck(struct type* tpl, struct type* tpr)
 
 void RangeCheck(struct type* tpl, struct type* tpr)
 {
-	arith rlo, rhi;
-
 	if (options['R'])
 		return;
 

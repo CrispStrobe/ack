@@ -1,6 +1,7 @@
 from build.ab import export, simplerule
 from build.c import cprogram
 from glob import glob
+from mach.strict import strict
 from util.LLgen.build import llgen
 from util.cmisc.build import tabgen
 
@@ -71,6 +72,7 @@ cprogram(
         "modules/src/system",
         "lang/m2/include",
     ],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 export(

@@ -219,7 +219,8 @@ void InitTypes(void)
 
 int fit(arith sz, int nbytes)
 {
-	return ((sz) + ((arith)0x80<<(((nbytes)-1)*8)) & ~full_mask[(nbytes)]) == 0;
+	return ((((unsigned arith)(sz) + ((unsigned arith)0x80 << (((nbytes) - 1) * 8)))
+	         & ~(unsigned arith)full_mask[(nbytes)]) == 0);
 }
 
 static void u_small(struct type *tp, arith n)

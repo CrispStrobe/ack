@@ -580,42 +580,36 @@ again:
 						}
 						else
 						{
-							/* The upperbound will be the same as
-							   when computed with something like
-							   max(unsigned long) / base (when base
-							   is even). The problem is that
-							   unsigned long or unsigned arith is
-							   not accepted by all compilers
-							*/
-							arith ubound = max_int[sizeof(arith)] / (base >> 1);
+							unsigned arith ubound = (~(unsigned arith)0) / (unsigned arith)base;
+							unsigned arith val = 0;
 							np = &buf[0];
 							while (*np == '0')
 								np++;
-							tk->TOK_INT = 0;
 							while (*np)
 							{
-								int c;
+								unsigned arith c;
 
 								if (is_dig((unsigned char)*np))
 								{
-									c = *np++ - '0';
+									c = (unsigned arith)(*np++ - '0');
 								}
 								else
 								{
 									assert(is_hex(*np));
-									c = *np++ - 'A' + 10;
+									c = (unsigned arith)(*np++ - 'A' + 10);
 								}
-								if (tk->TOK_INT < 0 || tk->TOK_INT > ubound)
+								if (val > ubound)
 								{
 									ovfl++;
 								}
-								tk->TOK_INT = tk->TOK_INT * base;
-								if (tk->TOK_INT < 0 && tk->TOK_INT + c >= 0)
+								val = val * (unsigned arith)base;
+								if ((~(unsigned arith)0) - val < c)
 								{
 									ovfl++;
 								}
-								tk->TOK_INT += c;
+								val += c;
 							}
+							tk->TOK_INT = (arith)val;
 						}
 						toktype = card_type;
 						if (ch == 'C' && base == 8)
@@ -701,6 +695,9 @@ again:
 							break;
 						}
 						state = Real;
+						break;
+
+					case Real:
 						break;
 				}
 				if (state == Real)

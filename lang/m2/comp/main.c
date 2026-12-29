@@ -51,7 +51,7 @@ int		pass_1 = 1;
 struct def	 *Defined;
 extern int 	err_occurred;
 extern int	fp_used;		/* set if floating point used */
-static struct node	_emptystat = { Stat, 0, NULLTYPE, { ';' }};
+static struct node	_emptystat = { .nd_class = Stat, .nd_token = { .tk_symb = ';' } };
 struct node		*EmptyStatement = &_emptystat;
 
 
@@ -224,7 +224,7 @@ static void AddProcs(struct stdproc *p)
 static void AddStandards(void)
 {
 	struct def *df;
-	static t_token nilconst = { INTEGER, 0};
+	static t_token nilconst = { .tk_symb = INTEGER };
 
 	AddProcs(stdprocs);
 	EnterType("CHAR", char_type);

@@ -88,7 +88,7 @@ void cstunary(struct node **expp)
 		    o1 == min_int[(int)(right->nd_type->tp_size)]) {
 			overflow(exp);
 		}
-		o1 = -o1;
+		o1 = (arith)(-(unsigned arith)o1);
 		break;
 
 	case NOT:
@@ -142,14 +142,14 @@ void cstibin(struct node **expp)
 		}
 		else if (o1 < 0) {
 			if (o2 < 0) {
-				if (o1 == min_int[sz] || o2 == min_int[sz] ||
+				if (o1 <= min_int[sz] || o2 <= min_int[sz] ||
 			 	   max_int[sz] / (-o1) < (-o2)) overflow(exp);
 			}
 			else if (o2 > 0) {
 				if (min_int[sz] / o2 > o1) overflow(exp);
 			}
 		}
-		o1 *= o2;
+		o1 = (arith)((unsigned arith)o1 * (unsigned arith)o2);
 		break;
 
 	case DIV:
@@ -157,10 +157,16 @@ void cstibin(struct node **expp)
 			node_error(exp, "division by 0");
 			return;
 		}
-		if ((o1 < 0) != (o2 < 0)) {
-			if (o1 < 0) o1 = -o1;
-			else o2 = -o2;
-			o1 = -((o1+o2-1)/o2);
+		if (o1 == arith_sign && o2 == -1) {
+			overflow(exp);
+			o1 = arith_sign;
+		}
+		else if ((o1 < 0) != (o2 < 0)) {
+			unsigned arith u1 = (o1 < 0) ? -(unsigned arith)o1 : (unsigned arith)o1;
+			unsigned arith u2 = (o2 < 0) ? -(unsigned arith)o2 : (unsigned arith)o2;
+			unsigned arith q = u1 / u2;
+			if (u1 % u2 != 0) q++;
+			o1 = (arith)(-(unsigned arith)q);
 		}
 		else o1 /= o2;
 		break;
@@ -170,10 +176,13 @@ void cstibin(struct node **expp)
 			node_error(exp, "modulo by 0");
 			return;
 		}
-		{
+		if (o1 == arith_sign && o2 == -1) {
+			o1 = 0;
+		}
+		else {
 			arith m = o1 % o2;
 			if (m != 0 && (o1 < 0) != (o2 < 0))
-				o1 = m + o2;
+				o1 = (arith)((unsigned arith)m + (unsigned arith)o2);
 			else
 				o1 = m;
 		}
@@ -183,14 +192,14 @@ void cstibin(struct node **expp)
 		if (  (o1 > 0 && o2 > 0 && max_int[sz] - o1 < o2)
 		   || (o1 < 0 && o2 < 0 && min_int[sz] - o1 > o2)
 		   ) overflow(exp);
-		o1 += o2;
+		o1 = (arith)((unsigned arith)o1 + (unsigned arith)o2);
 		break;
 
 	case '-':
 		if (  (o1 >= 0 && o2 < 0 && max_int[sz] + o2 < o1)
 		   || (o1 < 0 && o2 >= 0 && min_int[sz] + o2 > o1)
 		   ) overflow(exp);
-		o1 -= o2;
+		o1 = (arith)((unsigned arith)o1 - (unsigned arith)o2);
 		break;
 
 	case '<':
@@ -346,7 +355,7 @@ void cstubin(struct node **expp)
 		tmp2 = o2;
 		divide(&tmp1, &tmp2);
 		if (! chk_bounds(o1, tmp1, T_CARDINAL)) overflow(exp);
-		o1 *= o2;
+		o1 = (arith)((unsigned arith)o1 * (unsigned arith)o2);
 		break;
 
 	case DIV:
@@ -362,10 +371,10 @@ void cstubin(struct node **expp)
 		break;
 
 	case '+':
-		if (! chk_bounds(o2, full_mask[sz] - o1, T_CARDINAL)) {
+		if (! chk_bounds(o2, (arith)((unsigned arith)full_mask[sz] - (unsigned arith)o1), T_CARDINAL)) {
 			overflow(exp);
 		}
-		o1 += o2;
+		o1 = (arith)((unsigned arith)o1 + (unsigned arith)o2);
 		break;
 
 	case '-':
@@ -373,12 +382,12 @@ void cstubin(struct node **expp)
 		   && !chk_bounds(o2, o1, T_CARDINAL)
 		   && (  exp->nd_type->tp_fund != T_INTORCARD
 	 	      || ( exp->nd_type = int_type
-			 , !chk_bounds(min_int[sz], o1 - o2, T_CARDINAL) ) )
+			 , !chk_bounds(min_int[sz], (arith)((unsigned arith)o1 - (unsigned arith)o2), T_CARDINAL) ) )
 		   ) {
 			node_warning(exp, W_ORDINARY,
 				"underflow in constant expression");
 		}
-		o1 -= o2;
+		o1 = (arith)((unsigned arith)o1 - (unsigned arith)o2);
 		break;
 
 	case '<':
@@ -430,7 +439,7 @@ void cstset(struct node **expp)
 	struct node *exp = *expp;
 	arith *set1, *set2, *set3;
 	unsigned int setsize;
-	int j;
+	unsigned int j;
 
 	assert(exp->nd_RIGHT->nd_class == Set);
 	assert(exp->nd_symb == IN || exp->nd_LEFT->nd_class == Set);
@@ -455,8 +464,8 @@ void cstset(struct node **expp)
 			for this, as i may be truncated.
 		*/
 		i = (exp->nd_INT >= 0 &&
-		     exp->nd_INT < setsize * wrd_bits &&
-		    (set2[i / wrd_bits] & (1 << (i % wrd_bits))));
+		     exp->nd_INT < (arith)(setsize * wrd_bits) &&
+		    (set2[i / wrd_bits] & (arith)(1UL << (i % wrd_bits))));
 		FreeSet(set2);
 		exp = getnode(Value);
 		exp->nd_symb = INTEGER;
@@ -469,14 +478,14 @@ void cstset(struct node **expp)
 	}
 
 	set1 = exp->nd_LEFT->nd_set;
-	*expp = getnode(Set);
-	(*expp)->nd_type = exp->nd_type;
-	(*expp)->nd_lineno = exp->nd_lineno;
 	switch(exp->nd_symb) {
 	case '+': /* Set union */
 	case '-': /* Set difference */
 	case '*': /* Set intersection */
 	case '/': /* Symmetric set difference */
+		*expp = getnode(Set);
+		(*expp)->nd_type = exp->nd_type;
+		(*expp)->nd_lineno = exp->nd_lineno;
 		(*expp)->nd_set = set3 = MkSet(exp->nd_type->set_sz);
 		for (j = 0; j < setsize; j++) {
 			switch(exp->nd_symb) {
@@ -529,7 +538,7 @@ void cstset(struct node **expp)
 		(*expp)->nd_symb = INTEGER;
 		(*expp)->nd_INT = j;
 		(*expp)->nd_type = bool_type;
-		(*expp)->nd_lineno = (*expp)->nd_lineno;
+		(*expp)->nd_lineno = exp->nd_lineno;
 		break;
 	default:
 		crash("(cstset)");
@@ -564,7 +573,7 @@ void cstcall(struct node **expp, int call)
 			    expr->nd_INT <= min_int[(int)(tp->tp_size)]) {
 				overflow(expr);
 			}
-			expr->nd_INT = - expr->nd_INT;
+			expr->nd_INT = (arith)(-(unsigned arith)expr->nd_INT);
 		}
 		CutSize(expr);
 		break;
@@ -648,14 +657,14 @@ void InitCst(void)
 		min_int[i] = - max_int[i];
 		if (! options['s']) min_int[i]--;
 	}
-	if ((int)long_size > sizeof(arith)) {
+	if ((size_t)long_size > sizeof(arith)) {
 		fatal("sizeof (arith) insufficient on this machine");
 	}
 
 	wrd_bits = 8 * (int) word_size;
 #else
 	if (options['s']) {
-		for (i = 0; i < sizeof(long); i++) min_int[i] = - max_int[i];
+		for (i = 0; i < (int)sizeof(long); i++) min_int[i] = - max_int[i];
 	}
 #endif
 }
