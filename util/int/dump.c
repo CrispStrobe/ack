@@ -58,7 +58,7 @@ void std_all(long sz, int rawfl)
 	LOG((" d2 ----------------------------------------------------------------"));
 
 	/* find a good start address */
-	addr = (sz && sz < ML - SP ? SP + sz : ML);
+	addr = (sz > 0 && (ptr)sz < ML - SP ? SP + (ptr)sz : ML);
 	/* find RSB backwards */
 	while (in_stack(addr) && !is_st_prot(addr))
 	{

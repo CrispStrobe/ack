@@ -285,9 +285,9 @@ static ptr rd_descr(int type, size count, ptr pos)
 			while ((fl_rep[fl_cnt] = rd_byte()))
 			{
 				fl_cnt++;
-				if (fl_cnt >= sizeof(fl_rep))
+				if (fl_cnt >= (int)sizeof(fl_rep))
 				{
-					fatal("Initialized float longer than %d chars", sizeof(fl_rep));
+					fatal("Initialized float longer than %d chars", (int)sizeof(fl_rep));
 				}
 			}
 #ifndef NOFLOAT

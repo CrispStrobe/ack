@@ -1,10 +1,19 @@
 from build.ab import export, simplerule
 from build.c import hostclibrary, hostcprogram
 from glob import glob
+from mach.strict import strict
 
-hostcprogram(name="mkswitch", srcs=["./switch/mkswitch.c", "./switch/readspec.h"])
-hostcprogram(name="mkiswitch", srcs=["./switch/mkiswitch.c", "./switch/readspec.h"],
-             deps=["modules/src/em_data", "h"])
+hostcprogram(
+    name="mkswitch",
+    srcs=["./switch/mkswitch.c", "./switch/readspec.h"],
+    cflags=strict("-Wno-unused-parameter"),
+)
+hostcprogram(
+    name="mkiswitch",
+    srcs=["./switch/mkiswitch.c", "./switch/readspec.h"],
+    deps=["modules/src/em_data", "h"],
+    cflags=strict("-Wno-unused-parameter"),
+)
 
 for name, tool, prefix in (("DoCases", "mkiswitch", "Do"),
                            ("PrCases", "mkswitch", "Pr")):
@@ -22,16 +31,20 @@ hostclibrary(
     srcs=(sorted(glob("util/int/*.c")) + sorted(glob("util/int/*.h"))
           + [".+DoCases", ".+PrCases", ".+warn_h", ".+warn_msg", ".+trap_msg"]),
     deps=["modules/src/em_data", "modules/src/em_hostio", "h"],
+    cflags=strict("-Wno-unused-parameter"),
 )
 
 hostcprogram(name="int", srcs=["./host/main.c"],
-             deps=[".+interpreter"], ldflags=["-lm"])
+             deps=[".+interpreter"], ldflags=["-lm"],
+             cflags=strict("-Wno-unused-parameter"))
 hostcprogram(name="test-nice", srcs=["./host/main.c", "tests/external-em/nice.c"],
-             deps=[".+interpreter"], ldflags=["-lm"])
+             deps=[".+interpreter"], ldflags=["-lm"],
+             cflags=strict("-Wno-unused-parameter"))
 hostcprogram(name="em_a68s44", srcs=["./host/a68s44.c"],
-             deps=[".+interpreter", "h"], ldflags=["-lm"])
+             deps=[".+interpreter", "h"], ldflags=["-lm"],
+             cflags=strict("-Wno-unused-parameter"))
 hostcprogram(name="em_a68s24", srcs=["./host/a68s44.c"],
-             cflags=["-DACK_A68_MODEL=24"],
+             cflags=["-DACK_A68_MODEL=24"] + strict("-Wno-unused-parameter"),
              deps=[".+interpreter", "h"], ldflags=["-lm"])
 
 export(name="all", items={"$(PLATDEP)/em_int$(EXT)": ".+int"})
