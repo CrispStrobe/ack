@@ -2,16 +2,55 @@ name: Check Win32 target runtime
 
 on:
   workflow_dispatch:
+    inputs:
+      em22:
+        description: Optional base64 EM22 monitor image from tests/external-em/monitor.py
+        type: string
+      em44:
+        description: Optional base64 EM44 monitor image from the same invocation
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: win32-runtime-check-${{ github.ref }}
+  group: win32-runtime-check-${{ github.ref }}-${{ (inputs.em22 || inputs.em44) && 'monitor' || 'target' }}
   cancel-in-progress: true
 
 jobs:
+  # The Windows SDK omits EM44. Replay the two pinned guest images with
+  # just the interpreter built here. The default dispatch still tests Win32.
+  monitor:
+    if: inputs.em22 != '' || inputs.em44 != ''
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+        with:
+          msystem: UCRT64
+          install: >-
+            make ninja diffutils mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-libconfig mingw-w64-ucrt-x86_64-pkg-config
+            mingw-w64-ucrt-x86_64-lua mingw-w64-ucrt-x86_64-python
+      - name: Check UCRT file operations and both EM monitor images
+        shell: msys2 {0}
+        env:
+          MONITOR_IMAGES: ${{ toJSON(inputs) }}
+        run: |
+          set -eu
+          gcc -std=gnu99 -Ih -Imodules/src/em_hostio -iquote util/int \
+            modules/src/em_hostio/hostio.c util/int/m_hostio.c \
+            tests/external-em/windows-hostio.c -o windows-hostio.exe
+          ./windows-hostio.exe
+          make PLATS=em22 AB_SANDBOX=no +em-interpreter
+          printf '%s' "$MONITOR_IMAGES" | python3 tests/external-em/monitor.py \
+            --runner .obj/staging/lib/ack/em_int.exe
+
   win32:
+    if: inputs.em22 == '' && inputs.em44 == ''
     runs-on: windows-latest
     timeout-minutes: 10
     steps:

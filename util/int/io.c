@@ -4,7 +4,12 @@
 
 /* $Id$ */
 
+#include <errno.h>
 #include <fcntl.h>
+#ifdef _WIN32
+#include <io.h>
+#include <sys/stat.h>
+#endif
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
@@ -72,11 +77,22 @@ FILE* fcreat_high(char* fn)
 	int fd;
 	FILE* fp;
 
-	if ((fd = creat(fn, 0644)) == -1)
+#ifdef _WIN32
+	/* UCRT rejects POSIX group and other permission bits. */
+	fd = _creat(fn, _S_IREAD | _S_IWRITE);
+#else
+	fd = creat(fn, 0644);
+#endif
+	if (fd == -1)
 		return NULL;
 	fd = highestfd(fd);
 	if ((fp = fdopen(fd, "w")) == NULL)
+	{
+		int saved_errno = errno;
+		close(fd);
+		errno = saved_errno;
 		return NULL;
+	}
 	setbuf(fp, (char*)0); /* unbuffered! */
 	fd_limit = fd;
 	return fp;
@@ -125,7 +141,7 @@ void init_ofiles(int firsttime)
 
 	/* Create messagefile */
 	if ((mess_fp = fcreat_high(em_file_quota_active() ? "/dev/null" : mess_file)) == NULL)
-		fatal("Cannot create messagefile '%s'", mess_file);
+		fatal("Cannot create messagefile '%s': %s", mess_file, strerror(errno));
 	init_wmsg();
 
 	mess_id = 1; /* ID of next child */
