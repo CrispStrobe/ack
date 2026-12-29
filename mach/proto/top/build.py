@@ -1,5 +1,6 @@
 from build.ab import Rule, Targets, filenamesof
 from build.c import clibrary, cprogram
+from mach.strict import strict
 from util.topgen.build import topgen
 
 
@@ -21,7 +22,7 @@ def build_top(self, name, arch, srcs: Targets = None, extra_cflags=None):
 
     cprogram(
         replaces=self,
-        cflags=[f"-Imach/{arch}/top"],
+        cflags=[f"-Imach/{arch}/top"] + strict("-Wno-unused-parameter"),
         deps=["modules/src/data"] + extra_deps,
         srcs=[
             "mach/proto/top/queue.c",

@@ -4,6 +4,8 @@
  *
  * Author: Hans van Staveren
  */
+#include <limits.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdbool.h>
@@ -101,9 +103,10 @@ string tostring(word n)
 	char buf[25];
 
 	if (n>=-20 && n<=20 && (n&1)==0) {
-		if (digstr[(n>>1)+10][0]==0)
-			sprintf(digstr[(n>>1)+10],WRD_FMT,n);
-		return(digstr[(n>>1)+10]);
+		int idx = ((int)n / 2) + 10;
+		if (digstr[idx][0]==0)
+			sprintf(digstr[idx],WRD_FMT,n);
+		return(digstr[idx]);
 	}
 	sprintf(buf,WRD_FMT,n);
 	return(mystrcpy(buf));
@@ -116,7 +119,6 @@ result_t compute(node_p node)
 	result_t leaf1,leaf2,result;
 	token_p tp;
 	int desc;
-	long mask,tmp;
 	int i,tmpreg;
 	glosym_p gp;
 
@@ -182,18 +184,26 @@ result_t compute(node_p node)
 		return(result);
 	case EX_SFIT:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
-		mask = 0xFFFFFFFFL;
-		for (i=0;i<leaf2.e_v.e_con-1;i++)
-			mask &= ~(1UL<<i);
-		tmp = leaf1.e_v.e_con&mask;
-		result.e_v.e_con = tmp==0||tmp==mask;
+		if (leaf2.e_v.e_con <= 0)
+			result.e_v.e_con = 0;
+		else if (leaf2.e_v.e_con >= 64)
+			result.e_v.e_con = 1;
+		else {
+			uint64_t mask = ~UINT64_C(0) << (unsigned)(leaf2.e_v.e_con - 1);
+			uint64_t bits = (uint64_t)(int64_t)leaf1.e_v.e_con & mask;
+			result.e_v.e_con = (bits == 0 || bits == mask);
+		}
 		return(result);
 	case EX_UFIT:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
-		mask = 0xFFFFFFFFL;
-		for (i=0;i<leaf2.e_v.e_con;i++)
-			mask &= ~(1UL<<i);
-		result.e_v.e_con = (leaf1.e_v.e_con&mask)==0;
+		if (leaf2.e_v.e_con < 0)
+			result.e_v.e_con = 0;
+		else if (leaf2.e_v.e_con >= 64)
+			result.e_v.e_con = (leaf1.e_v.e_con >= 0);
+		else {
+			uint64_t mask = ~UINT64_C(0) << (unsigned)leaf2.e_v.e_con;
+			result.e_v.e_con = (((uint64_t)(int64_t)leaf1.e_v.e_con & mask) == 0);
+		}
 		return(result);
 	case EX_ROM:
 		assert(node->ex_rnode>=0 &&node->ex_rnode<MAXROM);
@@ -210,9 +220,11 @@ result_t compute(node_p node)
 	case EX_LOWW:
 		result.e_v.e_con = saveemp[node->ex_lnode].em_u.em_loper&0xFFFF;
 		return(result);
-	case EX_HIGHW:
-		result.e_v.e_con = saveemp[node->ex_lnode].em_u.em_loper>>16;
+	case EX_HIGHW: {
+		word v = saveemp[node->ex_lnode].em_u.em_loper;
+		result.e_v.e_con = v < 0 ? -1 - ((-1 - v) >> 16) : v >> 16;
 		return(result);
+	}
 	case EX_NCPEQ:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
 		result.e_v.e_con = leaf1.e_v.e_con==leaf2.e_v.e_con;
@@ -265,7 +277,7 @@ result_t compute(node_p node)
 		return(leaf1);
 	case EX_PLUS:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
-		result.e_v.e_con=leaf1.e_v.e_con+leaf2.e_v.e_con;
+		result.e_v.e_con = (word)((unsigned long)leaf1.e_v.e_con + (unsigned long)leaf2.e_v.e_con);
 		return(result);
 	case EX_CAT:
 	assert(leaf1.e_typ == EV_STR && leaf2.e_typ == EV_STR);
@@ -274,27 +286,42 @@ result_t compute(node_p node)
 		return(result);
 	case EX_MINUS:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
-		result.e_v.e_con = leaf1.e_v.e_con - leaf2.e_v.e_con;
+		result.e_v.e_con = (word)((unsigned long)leaf1.e_v.e_con - (unsigned long)leaf2.e_v.e_con);
 		return(result);
 	case EX_TIMES:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
-		result.e_v.e_con = leaf1.e_v.e_con * leaf2.e_v.e_con;
+		result.e_v.e_con = (word)((unsigned long)leaf1.e_v.e_con * (unsigned long)leaf2.e_v.e_con);
 		return(result);
 	case EX_DIVIDE:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
+		if (leaf2.e_v.e_con == 0
+		    || (leaf1.e_v.e_con == LONG_MIN && leaf2.e_v.e_con == -1))
+			return(undefres);
 		result.e_v.e_con = leaf1.e_v.e_con / leaf2.e_v.e_con;
 		return(result);
 	case EX_MOD:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
-		result.e_v.e_con = leaf1.e_v.e_con % leaf2.e_v.e_con;
+		if (leaf2.e_v.e_con == 0)
+			return(undefres);
+		if (leaf1.e_v.e_con == LONG_MIN && leaf2.e_v.e_con == -1)
+			result.e_v.e_con = 0;
+		else
+			result.e_v.e_con = leaf1.e_v.e_con % leaf2.e_v.e_con;
 		return(result);
 	case EX_LSHIFT:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
-		result.e_v.e_con = (long)((unsigned long)leaf1.e_v.e_con << leaf2.e_v.e_con);
+		if (leaf2.e_v.e_con < 0 || leaf2.e_v.e_con >= (word)(8 * sizeof(unsigned long)))
+			return(undefres);
+		result.e_v.e_con = (word)((unsigned long)leaf1.e_v.e_con << (unsigned)leaf2.e_v.e_con);
 		return(result);
 	case EX_RSHIFT:
 	assert(leaf1.e_typ == EV_INT && leaf2.e_typ == EV_INT);
-		result.e_v.e_con = leaf1.e_v.e_con >> leaf2.e_v.e_con;
+		if (leaf2.e_v.e_con < 0 || leaf2.e_v.e_con >= (word)(8 * sizeof(unsigned long)))
+			return(undefres);
+		if (leaf1.e_v.e_con < 0)
+			result.e_v.e_con = -1L - ((-1L - leaf1.e_v.e_con) >> (unsigned)leaf2.e_v.e_con);
+		else
+			result.e_v.e_con = leaf1.e_v.e_con >> (unsigned)leaf2.e_v.e_con;
 		return(result);
 	case EX_NOT:
 	assert(leaf1.e_typ == EV_INT);
@@ -302,7 +329,7 @@ result_t compute(node_p node)
 		return(result);
 	case EX_COMP:
 	assert(leaf1.e_typ == EV_INT);
-		result.e_v.e_con = ~leaf1.e_v.e_con;
+		result.e_v.e_con = (word)(~(unsigned long)leaf1.e_v.e_con);
 		return(result);
 	case EX_COST:
 		if (node->ex_rnode==0)
@@ -354,7 +381,7 @@ result_t compute(node_p node)
 #endif
 	case EX_UMINUS:
 	assert(leaf1.e_typ == EV_INT);
-		result.e_v.e_con = -leaf1.e_v.e_con;
+		result.e_v.e_con = (word)(0UL - (unsigned long)leaf1.e_v.e_con);
 		return(result);
 	}
 }

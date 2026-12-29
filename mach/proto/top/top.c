@@ -583,7 +583,8 @@ static instr_p read_instr(void)
 	}
 	ungetc(c,inp);
 	*p = '\0';
-	junk_state = ip->state = JUNK;
+	ip->state = JUNK;
+	junk_state = (JUNK != 0);
 	return ip;
 }
 
