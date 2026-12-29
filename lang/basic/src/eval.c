@@ -456,8 +456,6 @@ void save_address(void)
 
 void assign(int type,int lt)
 {
-	extern int e1,e2;
-
 	conversion(lt,type);
 	C_lae_dnam("dummy3",(arith)0); /* Statement added by us */
 	C_loi((arith)BEMPTRSIZE);
