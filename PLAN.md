@@ -91,9 +91,19 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Check decimal integer and label conversion in `lang/fortran/comp/misc.c`
-    (`convci`) for overflow, including the signed minimum with unary minus.
-  - Audit `lang/{basic,occam}` and the remaining `util/{opt,led,LLgen}` paths.
+  - Completed: decimal integer, constant-folding, and label conversion in
+    `lang/fortran/comp` (PR #540 plus `ABS`/`conspower`/`consbinop` INT32_MIN
+    and `convic` guards); `lang/{basic,occam}` (`basic.lex` literal overflow
+    UB + strict warnings); `util/{int,cmisc,misc,LLgen}` (strict warnings,
+    volatile `longjmp`, `tabgen` truncation, `LLgen` `nc_nfollow`);
+    `util/opt` (fixed-width overflow-checked `int64_t` peephole expression
+    evaluator, bounded shift patterns, `getline` unsigned byte readers, and
+    `repl_mul` opcode/width guards); and `util/led` (negative ranlib offset
+    guards).
+  - Next: add cross-width `em_opt` peephole boundary tests (long32/long64/wasm32)
+    and audit remaining generator tools (`util/{ncgg,cgg,mcgg,topgen}`,
+    `util/opt/+mktab`, `mach/proto/{cg,ncg,top}`) for host-width conversions
+    and strict warnings.
 
 ## P0 — Runtime and consumer gates
 
