@@ -1,5 +1,6 @@
 from build.ab import simplerule
 from build.c import clibrary
+from mach.strict import strict
 
 genfiles = ["flag.c", "mnem.c", "mnem.h", "pseu.c", "pseu.h", "spec.h"]
 
@@ -24,4 +25,5 @@ clibrary(
         "em_pseu.h": ".+em_pseu_h",
     },
     deps=["h"],
+    cflags=strict("-Wno-unused-parameter"),
 )
