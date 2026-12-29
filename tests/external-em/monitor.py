@@ -44,6 +44,9 @@ def prepare(stage, work):
 def replay(runner, work, inputs):
     images = {key: base64.b64decode(inputs[key], validate=True) for key in MODELS}
     verify(images)
+    # The EM22 guest has a small stack. Keep the workflow image payloads
+    # and unrelated runner environment out of the guest.
+    env = {"SystemRoot": os.environ["SystemRoot"]} if os.name == "nt" else {}
     print("interpreter", hashlib.sha256(runner.read_bytes()).hexdigest())
     for model in MODELS:
         image = work / (model + ".eout")
@@ -52,7 +55,7 @@ def replay(runner, work, inputs):
             command = [runner, "-T" + clock, image.name]
             if os.name == "nt":
                 command.append("windows")
-            result = subprocess.run(command, cwd=work, capture_output=True, timeout=15)
+            result = subprocess.run(command, cwd=work, env=env, capture_output=True, timeout=15)
             if result.returncode != status or result.stdout != output or result.stderr:
                 raise RuntimeError(f"{model} clock {clock}: {result}")
         print(model, hashlib.sha256(images[model]).hexdigest(), "monitor and clock refusal passed")

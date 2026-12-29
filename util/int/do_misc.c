@@ -4,7 +4,6 @@
 
 /* $Id$ */
 
-#include <em_abs.h>
 #include "logging.h"
 #include "global.h"
 #include "log.h"
@@ -24,6 +23,8 @@
 #include "linfil.h"
 #include "switch.h"
 #include "whatever.h"
+/* The host CRT may define ERANGE. Use the EM trap number below. */
+#include <em_abs.h>
 
 extern int running; /* from main.c */
 

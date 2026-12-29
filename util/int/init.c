@@ -44,7 +44,9 @@
  *	once and for all in the "rd_header" routine.				*
  ****************************************************************/
 
+#ifndef environ
 extern char** environ;
+#endif
 
 static size alignedstrlen(char* s);
 static ptr storestring(ptr addr, char* s);
