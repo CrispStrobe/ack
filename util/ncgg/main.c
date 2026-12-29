@@ -28,12 +28,18 @@ int main(int argc, char** argv)
 				verbose++;
 				break;
 			case 'o':
+				if (argc < 3)
+				{
+					fprintf(stderr, "-o requires an output directory\n");
+					return EXIT_FAILURE;
+				}
 				outputdir = argv[2];
 				argv++;
 				argc--;
 				break;
 			default:
-				error("Unknown flag -%c", argv[1][1]);
+				fprintf(stderr, "Unknown flag -%c\n", argv[1][1]);
+				return EXIT_FAILURE;
 		}
 		argc--;
 		argv++;
@@ -42,8 +48,8 @@ int main(int argc, char** argv)
 	{
 		if (freopen(argv[1], "r", stdin) == NULL)
 		{
-			error("Can't open %s", argv[1]);
-			exit(-1);
+			perror(argv[1]);
+			return EXIT_FAILURE;
 		}
 		filename = argv[1];
 	}
@@ -52,7 +58,10 @@ int main(int argc, char** argv)
 		filename = "";
 	}
 	else
-		error("Usage: %s [-c] [-d] [-v] [table]", argv[0]);
+	{
+		fprintf(stderr, "Usage: ncgg [-c] [-d] [-v] [-o directory] [table]\n");
+		return EXIT_FAILURE;
+	}
 	initemhash();
 	enterkeyw();
 	initnodes();

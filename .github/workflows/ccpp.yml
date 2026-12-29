@@ -66,6 +66,7 @@ jobs:
         area ncg '^(tests/ncg/|mach/proto/ncg/|util/ncgg/|mach/(i386|m68020|powerpc)/ncg/)'
         area bounds '^(mach/(proto|mc6800|thumb)/as/|util/ego/|scripts/test-(assembler-bounds|ego-tables)\.py$)'
         area interpreter '^(util/int/|etc/ip_spec\.t$|tests/external-em/nice\.c$|scripts/test-em-interpreter-build\.py$)'
+        area generators '^(util/(ncgg|mcgg)/|util/opt/(mktab\.y|scan\.l)|scripts/test-generator-bounds\.py$)'
         area optimizer '^(util/opt/|scripts/test-em-opt-widths\.py$)'
         area basic '^(lang/basic/src/|scripts/test-basic-integers\.py$)'
         area fortran '^(lang/fortran/comp/|scripts/(check-fortran-warnings|test-fortran-integers)\.py$|tests/fortran/(bit|decimal)-constants\.f$)'
@@ -78,6 +79,7 @@ jobs:
     - name: Build tools and runtimes for selected checks
       id: build
       env:
+        GENERATORS: ${{ steps.changed.outputs.generators }}
         INTERPRETER: ${{ steps.changed.outputs.interpreter }}
         ARM: ${{ steps.changed.outputs.arm }}
         NCG: ${{ steps.changed.outputs.ncg }}
@@ -93,6 +95,7 @@ jobs:
           done
         fi
         if [[ $AVR == true ]]; then targets+=(plat/atmega328p/+all); fi
+        if [[ $GENERATORS == true ]]; then targets+=(util/ncgg/+ncgg util/mcgg/+mcgg util/opt/+mktab); fi
         if [[ $INTERPRETER == true ]]; then targets+=(util/int/+test-nice); fi
         make "${targets[@]}"
     - name: Local controls and EM quick suite
@@ -114,6 +117,9 @@ jobs:
     - name: Shared register regressions
       if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changed.outputs.ncg == 'true' }}
       run: python3 scripts/ack-test.py --suite ncg
+    - name: Check generator input and output limits
+      if: steps.changed.outputs.generators == 'true'
+      run: python3 scripts/test-generator-bounds.py
     - name: Check compact EM optimizer widths
       if: steps.changed.outputs.optimizer == 'true'
       run: python3 scripts/test-em-opt-widths.py --staging .obj/staging

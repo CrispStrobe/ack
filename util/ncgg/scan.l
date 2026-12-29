@@ -30,16 +30,18 @@ extern char *filename;
 %}
 
 %%
-"/*"                    { char c;
-                          c = input(); if (c=='\n') lineno++;
-                          do {
-                                while (c!='*') {
-                                        c = input();
-					if (c=='\n') lineno++;
-				}
-                                c = input();
-				if (c=='\n') lineno++;
-                          } while (c!='/');
+"/*"                    {
+                            int c, prev = 0;
+                            while ((c = input()) != 0 && c != EOF) {
+                                if (c == '\n') lineno++;
+                                if (prev == '*' && c == '/') break;
+                                prev = c;
+                            }
+                            if (c == 0 || c == EOF) {
+                                error("unterminated comment");
+                                errorexit();
+                                exit(EXIT_FAILURE);
+                            }
                         }
 ^\#(line)?[ \t]*[0-9]+[ \t]+\".*\".*$	{
 			  int ind,ind2;

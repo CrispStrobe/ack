@@ -4,7 +4,6 @@
  */
 /* #define CODEDEBUG 	*/ /* print readable code */
 
-#include <errno.h>
 #include <stdlib.h>
 #include <assert.h>
 #include <stdio.h>
@@ -93,23 +92,31 @@ void opnfile(FILE **f, char *s)
 {
 
 	if ((*f = fopen(s, "w")) == NULL)
-		fatal("Can't create %s", s);
+	{
+		perror(s);
+		errorexit();
+		exit(EXIT_FAILURE);
+	}
 }
 
 void unlfile(FILE *f, char *s)
 {
-	if (f)
-		fclose(f);
+	if (!f)
+		return;
+	fclose(f);
 	if (remove(s) < 0)
 		error("%s incorrect, must be removed!!", s);
 }
 
 void initio(void)
 {
-	char* oldcwd = mygetcwd();
-
+	/* The input is already open. Keep creation, debug output and error
+	 * cleanup in the same directory for the rest of this process. */
 	if (chdir(outputdir) != 0)
-		perror("output directory inaccessible");
+	{
+		perror(outputdir);
+		exit(EXIT_FAILURE);
+	}
 
 	opnfile(&ctable, c_file);
 	opnfile(&htable, h_file);
@@ -120,10 +127,6 @@ void initio(void)
 	patbyte(0);
 	if (tabledebug)
 		lineset = (short*)myalloc(SZOFSET(MAXSOURCELINES) * sizeof(short));
-
-	if (chdir(oldcwd) != 0)
-		perror("failed to restore working directory");
-	free(oldcwd);
 }
 
 void finishcode(void)

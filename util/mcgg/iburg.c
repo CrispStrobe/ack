@@ -307,6 +307,8 @@ struct regattr* makeregattr(const char* id)
 	struct regattr* p = smap_get(&registerattrs, id);
 	static int number = 0;
 
+	if (number >= 32)
+		yyerror("too many register attributes (maximum 32 including built-ins)");
 	if (p)
 		yyerror("redefinition of '%s'", id);
 	p = calloc(1, sizeof(*p));

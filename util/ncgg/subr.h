@@ -37,6 +37,5 @@ extern char* myalloc(int n);
 extern int chkincl(int value, int lwb, int upb);
 extern int subset(short* sp1, short* sp2, int setsize);
 extern int vilength(struct varinfo* vip);
-extern char* mygetcwd(void);
 
 #endif /* SUBR_H_ */

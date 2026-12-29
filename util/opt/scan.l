@@ -12,14 +12,19 @@ extern int mlookup(char* name);
 extern void yyerror(const char *);
 
 #include <errno.h>
-#include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 #include "bison.h"
 
 %}
 %option noinput nounput
 %%
-\"[^"]*\"	{ snprintf(patid, sizeof(patid), "%s", yytext); return(STRING); }
+\"[^"]*\"	{ if ((size_t)yyleng >= sizeof(patid))
+			yyerror("pattern identifier too long");
+		  else
+			memcpy(patid, yytext, (size_t)yyleng + 1);
+		  return(STRING);
+		}
 notreg		return(NOTREG);
 sfit		return(SFIT);
 ufit		return(UFIT);
@@ -63,7 +68,10 @@ rom		return(ROM);
 [0-9]+		{ unsigned long ul;
 		  errno = 0;
 		  ul = strtoul(yytext, NULL, 10);
-		  if (errno != 0 || ul > 32767UL) yyerror("Number too big");
+		  if (errno != 0 || ul > 32767UL) {
+			yyerror("Number too big");
+			ul = 0;
+		  }
 		  yylval.y_int = (int) ul;
 		  return(NUMBER);
 		}
