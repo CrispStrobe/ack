@@ -91,14 +91,12 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Codex on `hp6/decimal-initializers` — verify 32-bit constants in Z80,
-    6500 and i386 assembly and repeat the CG warning checks.
-  - Check decimal `icon` and `ucon` initializers in both `fillem.c` readers.
-    Compare `our_atol` and the target `con_mult` paths on long32, LP64,
-    LLP64 and wasm32 at the signed and unsigned 32-bit limits.
-  - Audit the remaining `mach/proto/{ncg,cg}` files with strict warnings.
-    Remove the unused `dummy` assignment in CG's `dopseudo` while keeping
-    the `stackupto` call, then test both Z80 and 6500 tables.
+  - Check the narrow integer initializer path in `util/ass/assci.c`.
+    Compare `myatol` with CG and NCG on EM22 and EM44, including unsigned
+    switch keys, malformed input and leading zeros. Preserve EM44W rules.
+  - Check `mach/proto/ncg/gencode.c` address formatting with long symbols
+    and nonzero offsets. Verify exact output or a diagnostic on long32,
+    LP64, LLP64 and wasm32.
 
 ## P0 — Runtime and consumer gates
 

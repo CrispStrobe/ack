@@ -70,6 +70,34 @@ of a file offset.
   32-bit products. The [optimizer suite](../scripts/test-ego-strength-reduction.py)
   checks instruction selection and guest behavior separately.
 
+## Compact EM integer initializers
+
+CG and NCG read `ICON` and `UCON` as decimal strings with an explicit
+byte count. The declared size is 1, 2, 4 or 8 bytes. Individual targets
+can impose narrower limits. For a field of *n* bits the readers accept
+nonnegative values through 2ⁿ − 1. `ICON` also accepts negative values
+down to −2ⁿ⁻¹. The C frontend uses positive `ICON` values for unsigned
+switch keys, including `4294967295I4` on EM22.
+
+The [reader](../mach/proto/compact.h) checks every digit before assembly.
+A leading plus and leading zeros are valid. A bare sign, embedded NUL,
+trailing text, negative `UCON` or out-of-range magnitude is an error.
+Word values with bit 31 set can print as negative assembly operands.
+For example, `4294967295U4` and `-1I4` both produce four `ff` bytes.
+Eight-byte initializers reach the target emitter as decimal text.
+
+Run the [reader checks](../scripts/test-compact-reader.py) on the Z80 and
+6500 CG backends and the Linux i386 NCG backend from the repository root.
+
+```sh
+make mach/z80/+cg mach/6500/+cg plat/linux386/+ncg
+python3 scripts/test-compact-reader.py
+```
+
+The tests feed compact EM directly to each generator and check the emitted
+data directives, exit status and diagnostics. Pass `--obj DIR` to test a
+build made with `OBJ=DIR`.
+
 ## Object-size totals
 
 `asize` reports the sum of classic object section sizes, including

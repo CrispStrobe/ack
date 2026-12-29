@@ -10,6 +10,57 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-29 — Decimal initializers and packed words (HP-6)
+
+At `73e98fcff`, Linux x86-64 Z80 and 6500 CG emitted `9223372036854775807`
+for the four-byte initializer `18446744073709551617`. The i386 NCG
+emitted `1`. All three accepted `3bad` as 3 and a lone minus as zero.
+[PR #544](https://github.com/CrispStrobe/ack/pull/544) validates the full
+[decimal payload](doc/HOST-WIDTHS.md#compact-em-integer-initializers)
+and shifts packed bytes in an unsigned 32-bit carrier. It also makes
+register selection, register saves and intentional fallthrough explicit.
+
+Kaggle built the `03337d71c` machine tree
+(`b7fcbdcd0be7517debdca479d12c35f6bc519916`). The
+[reader suite](scripts/test-compact-reader.py) passed 50 Z80 CG, 50
+6500 CG and 58 i386 NCG cases. The three assemblers produced the same
+data bytes, `00000080ffffffffffffffff0000008013000000`, for the signed
+minimum, unsigned maximum, positive all-ones ICON switch key, unsigned
+high bit and `+00019`. Separate byte and halfword checks verified target
+order on linux386, linuxarm, linux68k, linux68000, linuxppc, rpi and minix68k.
+
+The optimized GCC warning sweep covered 204 compilations of shared CG
+and NCG sources across 13 configurations. It used `-DNORCSID -Wall
+-Wextra -Wformat=2 -Wno-unused-parameter -Werror` with the generated
+build recipes. All passed. This sweep excluded generated table sources.
+
+| Linux x86-64 tool | SHA-256 |
+| --- | --- |
+| 6500 CG | `791ac8a724e245630b345d8288bb959b6b9677b41a723b627dca60a67989032c` |
+| Z80 CG | `ee63bbd2040ac9a6df14b2ad6b21653f842ce3f28f2b66dba14aeab09cf2e4a8` |
+| i386 NCG | `f5a9d19a517eaaca33bb0f50e6f40ce149418ad476b6f9f86405b63c4fc9c184` |
+
+The [PR quick job](https://github.com/CrispStrobe/ack/actions/runs/52602322116)
+passed at `03337d71c`, including the shared register, ARM and reader suites.
+The [host comparison](https://github.com/CrispStrobe/ack/actions/runs/52602401008)
+matched exit status, stdout and stderr byte for byte on all 158 cases
+under Linux i386 with overflow traps, Linux x86-64 and Emscripten 4.0.23
+wasm32 under Node. Wine setup failed after that comparison.
+The [LLP64 retry](https://github.com/CrispStrobe/ack/actions/runs/52604831913)
+verified the same fixture digest and ran all three MinGW-w64 executables
+under Wine. All 158 cases matched after CRLF conversion. Native Windows
+execution remains unverified for this revision.
+
+| Comparison artifact | SHA-256 |
+| --- | --- |
+| Inputs and expected results | `e3cc9742cb2e0771dbb2fe8ba1eddfde940a833547f83910ceb14f3e29e3502b` |
+| 6500 CG wasm32 | `7317f05bc190ec18af6c7912de401db4451f8a8b5da8984e1ab7bc72c1b2a28f` |
+| Z80 CG wasm32 | `9e4d1bb0004ceed0a7002d0caea647fc3148e1a82c2417b06bad45e68fa15796` |
+| i386 NCG wasm32 | `6b792788fd1dbc4514f66b85612c4f1956b607e7472a53250813478965391feb` |
+| 6500 CG PE32+ | `3574568e7e31ade4bc1f33acd163f14e3715a7ce5eab1b32bf1c22bbeaf3d619` |
+| Z80 CG PE32+ | `df0cc17ab9c90f27b48519ed93062d2331459986acfe13453ee1802a290ff793` |
+| i386 NCG PE32+ | `785be1e26273005a7a2050c7a25c892fff4d65f9342e99fe87db890096a83eda` |
+
 ## 2026-12-29 — Signed offsets in compact EM initializers (HP-6)
 
 At `10df80949`, both Z80 CG and i386 NCG emitted `_A-7` followed by
