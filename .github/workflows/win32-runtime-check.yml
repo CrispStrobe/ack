@@ -51,6 +51,9 @@ jobs:
       - name: Check native EM replay, stop statuses and console recovery
         shell: pwsh
         run: node tests/external-em/native-stops.mjs .obj/staging/lib/ack/em_int.exe
+      - name: Check native file quotas and recovery for EM22 and EM44
+        shell: pwsh
+        run: node tests/external-em/native-quotas.mjs .obj/staging/lib/ack/em_int.exe
 
   win32:
     if: inputs.em22 == '' && inputs.em44 == ''

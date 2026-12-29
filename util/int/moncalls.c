@@ -114,6 +114,15 @@ EM_ASYNC_JS(int, circuit_read, (char *bytes, int length), {
 #define INPUT 0
 #define OUTPUT 1
 
+static int open_file(const char *path, int flags, int mode)
+{
+#ifdef _WIN32
+	if (em_file_quota_active())
+		return em_quota_open_file(path, flags, mode);
+#endif
+	return em_open(path, flags, mode);
+}
+
 #define DUPMASK 0x40
 
 #define INT2SIZE max(wsize, 2L)
@@ -460,6 +469,10 @@ void moncall(void)
 				n = write(fd, buf[0], nbytes);
 			if (n == -1)
 				goto write_error;
+#ifdef _WIN32
+			if (em_file_quota_active())
+				em_quota_written(fd);
+#endif
 
 			push_unsp(n);
 			push_int(0);
@@ -481,7 +494,7 @@ void moncall(void)
 				break;
 			}
 			if (!savestr(0, dsp1) || !em_file_quota_fd_room(1) || !em_file_quota_open(buf[0], flag) ||
-			    (fd = em_open(buf[0], flag, 0)) == -1)
+			    (fd = open_file(buf[0], flag, 0)) == -1)
 			{
 				push_err();
 				LOG(
@@ -509,6 +522,10 @@ void moncall(void)
 			else
 			{
 				push_int(0);
+#ifdef _WIN32
+				if (em_file_quota_active())
+					em_quota_closed(fd);
+#endif
 				LOG(("@m9 Close: succeeded"));
 			}
 			break;
@@ -537,7 +554,7 @@ void moncall(void)
 			flag = pop_int();
 			if (!savestr(0, dsp1) || !em_file_quota_fd_room(1) || !em_file_quota_open(buf[0], EM_O_CREAT) ||
 #ifdef _WIN32
-			    (fd = em_open(buf[0], 1 | EM_O_CREAT | EM_O_TRUNC, flag)) == -1)
+			    (fd = open_file(buf[0], 1 | EM_O_CREAT | EM_O_TRUNC, flag)) == -1)
 #else
 			    (fd = creat(buf[0], flag)) == -1)
 #endif
@@ -582,6 +599,10 @@ void moncall(void)
 			else
 			{
 				push_int(0);
+#ifdef _WIN32
+				if (em_file_quota_active())
+					em_quota_removed(buf[0]);
+#endif
 				LOG(("@m9 Unlink: succeeded, dsp1 = %lu", dsp1));
 			}
 			break;
@@ -1045,6 +1066,10 @@ void moncall(void)
 			{
 				push_int(fdnew);
 				push_int(0);
+#ifdef _WIN32
+				if (em_file_quota_active())
+					em_quota_duplicated(fd & ~DUPMASK, fdnew);
+#endif
 				LOG(("@m9 Dup/Dup2: succeeded, fdnew = %d", fdnew));
 			}
 			break;
@@ -1052,7 +1077,7 @@ void moncall(void)
 		case 42: /* Pipe */
 
 #ifdef _WIN32
-			if (_pipe(pfds, 4096, _O_BINARY) == -1)
+			if (!em_file_quota_fd_room(2) || _pipe(pfds, 4096, _O_BINARY) == -1)
 #else
 			if (!em_file_quota_fd_room(2) || pipe(pfds) == -1)
 #endif
@@ -1189,7 +1214,7 @@ void moncall(void)
 			flag = pop_int();
 			mode = pop_int();
 			if (!savestr(0, dsp1) || !em_file_quota_fd_room(1) || !em_file_quota_open(buf[0], flag) ||
-			    (fd = em_open(buf[0], flag, mode)) == -1) {
+			    (fd = open_file(buf[0], flag, mode)) == -1) {
 				push_err();
 			} else {
 				push_int(fd);

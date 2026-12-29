@@ -113,7 +113,7 @@ try {
     assert.equal(native.sessionCapabilities.stdin, 'buffered-eof');
 
     const boundedRunner = () => createNativeEmRunner(interpreter, {fileLimits: true});
-    if (process.platform === 'linux') {
+    if (process.platform === 'linux' || process.platform === 'win32') {
         const bounded = boundedRunner();
         try {
             const input = Uint8Array.of(0, 255, 65);

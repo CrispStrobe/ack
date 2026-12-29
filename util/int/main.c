@@ -210,7 +210,7 @@ int em_int_main(int argc, char* argv[])
 	int must_tally = 0;
 	/* Preserve the count across longjmp from a guest trap handler. */
 	static unsigned long long insn_count;
-#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+#ifdef EM_HAS_FILE_QUOTA
 	int use_file_quota = 0;
 #endif
 #ifdef __EMSCRIPTEN__
@@ -248,7 +248,7 @@ int em_int_main(int argc, char* argv[])
 	}
 #endif
 
-#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+#ifdef EM_HAS_FILE_QUOTA
 	if (argc == 2 && strcmp(argv[1], "--file-limits") == 0)
 	{
 		em_file_quota_report();
@@ -269,7 +269,7 @@ int em_int_main(int argc, char* argv[])
 			continue;
 		}
 #endif
-#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+#ifdef EM_HAS_FILE_QUOTA
 		if (strcmp(argv[i], "--file-limits") == 0)
 		{
 			use_file_quota = 1;
@@ -401,7 +401,7 @@ int em_int_main(int argc, char* argv[])
 	init_log();
 #endif /* LOGGING */
 
-#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+#ifdef EM_HAS_FILE_QUOTA
 	if (use_file_quota)
 	{
 		if (argc <= i || strcmp(mess_file, "int.mess") != 0 || must_tally)

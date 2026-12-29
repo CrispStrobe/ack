@@ -2,26 +2,12 @@
  * Run with node tests/external-em/native-stops.mjs PATH/TO/em_int[.exe]. */
 import assert from 'node:assert/strict';
 import {createNativeEmRunner} from '../../examples/brickwright/native-em-runner.mjs';
+import {image, mon, exit} from './native-image.mjs';
 
 const executable = process.argv[2];
 assert.ok(executable, 'Supply the native interpreter path');
 const runner = createNativeEmRunner(executable);
 
-// Same load layout as exit_image() in scripts/package-native-em-runner.py,
-// with one local word for byte I/O and a variable text segment.
-function image(width, text) {
-    const header = Buffer.alloc(16 + 8 * width);
-    [0xead, 1, 0, 3, width, width].forEach((value, i) => header.writeUInt16LE(value, 2 * i));
-    [text.length, 2, 1, 0, 0, 8].forEach((value, i) => header.writeUIntLE(value, 16 + width * i, width));
-    const data = Buffer.alloc(3 + 4 * width);
-    data.set([3, 1]);
-    data[3 + width] = 8 / width - 1;
-    data[3 + 2 * width] = width;
-    return Buffer.concat([header, Buffer.from(text), data]);
-}
-
-const mon = [0xfe, 0x59];
-const exit = value => [0x97, value >> 8, value & 255, 1, ...mon]; // loc value, loc 1, mon
 const line = [0x95, 37]; // lin 37
 const loop = [0x3c, 0xfe]; // bra -2
 // Read one byte into LB-1, write the returned count to fd, discard both

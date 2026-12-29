@@ -49,10 +49,24 @@ function parseStop(text, request) {
     return result;
 }
 
-// Linux util/int/filequota.c enforces limits during execution. Recheck
+// Validate before writing any input. The interpreter checks the same rules
+// on guest paths. Windows device names also match with an extension.
+function checkWindowsFiles(names) {
+    const seen = new Set(['int.core', 'int.mess', 'program.out']);
+    for (const name of names) {
+        const key = name.toLowerCase();
+        if (seen.has(key) || key.endsWith('.') || /^(con|nul|prn|aux|com[0-9]|lpt[0-9])(\.|$)/.test(key)) {
+            throw failure('FILE_PATH', 'Invalid or duplicate Windows guest filename');
+        }
+        seen.add(key);
+    }
+}
+
+// The interpreter enforces limits during execution. Recheck
 // the complete directory before allocating any returned file contents.
 async function snapshot(cwd) {
     const names = (await readdir(cwd)).filter(name => name !== 'program.out').sort();
+    if (windows) checkWindowsFiles(names);
     if (names.length > EM_LIMITS.files) throw failure('FILE_LIMIT', 'Too many guest files');
     let remaining = EM_LIMITS.fileBytes + EM_LIMITS.maximumOutputBytes;
     for (const name of names) {
@@ -92,7 +106,7 @@ function supportsFileLimits({code, stdout, stderr}) {
     if (code === 0 && !stderr && stdout === `ack-em-file-limits 1 ${EM_LIMITS.files} ${bytes}\n`) return true;
     // The original Linux quota implementation required an image even for
     // this invocation. Its usage error is distinct from an unknown flag.
-    return code === 1 && !stdout &&
+    return !windows && code === 1 && !stdout &&
         stderr === 'em_int: bad option: --file-limits requires an image and the default diagnostics\n';
 }
 
@@ -209,8 +223,8 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
         throw failure('INVALID_REQUEST', 'expectedManifestSha256 must be a lowercase SHA-256 digest');
     }
     if (typeof fileLimits !== 'boolean') throw failure('INVALID_REQUEST', 'fileLimits must be a boolean');
-    if (fileLimits && process.platform !== 'linux') {
-        throw failure('UNSUPPORTED_OPTION', 'Native EM file limits require Linux');
+    if (fileLimits && !windows && process.platform !== 'linux') {
+        throw failure('UNSUPPORTED_OPTION', 'Native EM file limits require Linux or Windows');
     }
     if (windows && expectedManifestSha256 !== undefined) {
         throw failure('UNSUPPORTED_RUNNER_PROFILE', 'No supported Windows runner package');
@@ -229,6 +243,7 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
         if (guest && !fileLimits && Object.keys(request.files).length) {
             throw failure('UNSUPPORTED_OPTION', 'Native file transport requires fileLimits');
         }
+        if (guest && windows) checkWindowsFiles(Object.keys(request.files));
         if (guest && Object.hasOwn(request.files, 'int.core')) throw failure('FILE_PATH', 'int.core is reserved');
         if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > EM_LIMITS.maximumTimeoutMs ||
             (onProgress != null && typeof onProgress !== 'function') ||
@@ -364,7 +379,7 @@ export function createNativeEmRunner(interpreter, {fileLimits = false, expectedM
     }
     return {
         sessionCapabilities: Object.freeze({...EM_SESSION_CAPABILITIES,
-            files: fileLimits ? 'linux-quota-probe' : 'disabled'}),
+            files: !fileLimits ? 'disabled' : windows ? 'windows-quota-probe' : 'linux-quota-probe'}),
         run(input, options = {}) {
             return execute(input, options);
         },

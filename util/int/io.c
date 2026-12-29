@@ -67,7 +67,7 @@ extern long inr; /* from log.c */
 
 static int highestfd(int fd);
 
-int fd_limit = 100; /* first non-available file descriptor */
+int fd_limit = EM_FD_LIMIT; /* first non-available file descriptor */
 
 /**	Creates an unbuffered FILE with name "fn"  on the highest
  *  possible file descriptor.
@@ -113,7 +113,7 @@ static int highestfd(int fd)
 	{
 		return fd;
 	}
-	if (newfd > 99)
+	if (newfd >= EM_FD_LIMIT)
 	{
 		/* for systems with an unlimited supply of file descriptors */
 		close(newfd);
@@ -140,14 +140,22 @@ void init_ofiles(int firsttime)
 	}
 
 	/* Create messagefile */
-	if ((mess_fp = fcreat_high(em_file_quota_active() ? "/dev/null" : mess_file)) == NULL)
+#ifdef _WIN32
+	const char *discard = "NUL";
+#else
+	const char *discard = "/dev/null";
+#endif
+	if ((mess_fp = fcreat_high(em_file_quota_active() ? discard : mess_file)) == NULL)
 		fatal("Cannot create messagefile '%s': %s", mess_file, strerror(errno));
 	init_wmsg();
 
 	mess_id = 1; /* ID of next child */
 
 #ifdef LOGGING
-	open_log(firsttime);
+	if (em_file_quota_active())
+		must_log = 0;
+	else
+		open_log(firsttime);
 #endif /* LOGGING */
 }
 

@@ -1,4 +1,33 @@
 /* Logical guest-file quotas for a caller-owned, flat working directory. */
+#include "filequota.h"
+
+#ifdef EM_HAS_FILE_QUOTA
+#include <stdio.h>
+#include <string.h>
+
+/* No image or directory access for the standalone capability query. */
+void em_file_quota_report(void)
+{
+	printf("ack-em-file-limits 1 %d %d\n", EM_FILE_COUNT, EM_FILE_BYTES);
+}
+
+static int alphanumeric(unsigned char c)
+{
+	return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+}
+
+int em_flat_name(const char *path)
+{
+	size_t i;
+	if (!alphanumeric(path[0]) && path[0] != '_')
+		return 0;
+	for (i = 1; path[i]; i++)
+		if (i >= 64 || (!alphanumeric(path[i]) && !strchr("_.-", path[i])))
+			return 0;
+	return 1;
+}
+#endif
+
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)
 #include <dirent.h>
 #include <errno.h>
@@ -9,16 +38,7 @@
 #include <unistd.h>
 
 #include "em_mon.h"
-#include "filequota.h"
 #include "int_io.h"
-
-enum { FILE_COUNT = 128, FILE_BYTES = 5 * 1024 * 1024 };
-
-/* No image or directory access for the standalone capability query. */
-void em_file_quota_report(void)
-{
-	printf("ack-em-file-limits 1 %d %d\n", FILE_COUNT, FILE_BYTES);
-}
 
 static int enabled;
 static struct stat load_image;
@@ -26,8 +46,8 @@ static struct stat console[3];
 extern int fd_limit;
 
 struct usage {
-	dev_t devices[FILE_COUNT];
-	ino_t inodes[FILE_COUNT];
+	dev_t devices[EM_FILE_COUNT];
+	ino_t inodes[EM_FILE_COUNT];
 	unsigned count;
 	off_t bytes;
 };
@@ -45,30 +65,14 @@ static int is_console(const struct stat *file)
 	return 0;
 }
 
-static int alphanumeric(unsigned char c)
-{
-	return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
-}
-
-static int flat_name(const char *path)
-{
-	size_t i;
-	if (!alphanumeric(path[0]) && path[0] != '_')
-		return 0;
-	for (i = 1; path[i]; i++)
-		if (i >= 64 || (!alphanumeric(path[i]) && !strchr("_.-", path[i])))
-			return 0;
-	return 1;
-}
-
 static void add_file(struct usage *usage, const struct stat *file)
 {
 	for (unsigned i = 0; i < usage->count; i++)
 		if (usage->devices[i] == file->st_dev && usage->inodes[i] == file->st_ino)
 			return;
-	if (usage->count == FILE_COUNT)
+	if (usage->count == EM_FILE_COUNT)
 		close_down_file_quota("FILE_LIMIT", "EM working directory exceeds 128 files");
-	if (file->st_size < 0 || file->st_size > FILE_BYTES - usage->bytes)
+	if (file->st_size < 0 || file->st_size > EM_FILE_BYTES - usage->bytes)
 		close_down_file_quota("FILE_LIMIT", "EM working directory exceeds its storage limit");
 	usage->devices[usage->count] = file->st_dev;
 	usage->inodes[usage->count++] = file->st_ino;
@@ -94,7 +98,7 @@ static struct usage measure(void)
 		const char *name = entry->d_name;
 		if (!strcmp(name, ".") || !strcmp(name, ".."))
 			continue;
-		if (!flat_name(name) || !strcmp(name, "int.mess") || !strcmp(name, "int.core") ||
+		if (!em_flat_name(name) || !strcmp(name, "int.mess") || !strcmp(name, "int.core") ||
 		    lstat(name, &file) < 0 || !S_ISREG(file.st_mode) || file.st_nlink != 1 ||
 		    is_console(&file))
 			close_down_file_quota("FILE_PATH", "Invalid entry in the EM working directory");
@@ -150,7 +154,7 @@ int em_file_quota_fd_room(int needed)
 
 int em_file_quota_path(const char *path)
 {
-	if (enabled && (!flat_name(path) || !strcmp(path, "int.mess") || !strcmp(path, "int.core")))
+	if (enabled && (!em_flat_name(path) || !strcmp(path, "int.mess") || !strcmp(path, "int.core")))
 		close_down_file_quota("FILE_PATH", "Invalid EM guest filename");
 	return 1;
 }
@@ -163,7 +167,7 @@ int em_file_quota_open(const char *path, int flags)
 		close_down_file_quota("FILE_PATH", "The loaded EM image is read-only");
 	if (flags & EM_O_CREAT) {
 		struct stat file;
-		if (lstat(path, &file) < 0 && errno == ENOENT && measure().count == FILE_COUNT)
+		if (lstat(path, &file) < 0 && errno == ENOENT && measure().count == EM_FILE_COUNT)
 			close_down_file_quota("FILE_LIMIT", "EM working directory exceeds 128 files");
 	}
 	return 1;
@@ -193,10 +197,10 @@ void em_file_quota_write(int fd, int length)
 	if (position < 0)
 		return;
 	/* Check the extent without overflowing off_t on a large seek. */
-	if (position > FILE_BYTES || length > FILE_BYTES - position)
+	if (position > EM_FILE_BYTES || length > EM_FILE_BYTES - position)
 		close_down_file_quota("FILE_LIMIT", "EM working directory exceeds its storage limit");
 	if (position + length > file.st_size &&
-	    position + length - file.st_size > FILE_BYTES - measure().bytes)
+	    position + length - file.st_size > EM_FILE_BYTES - measure().bytes)
 		close_down_file_quota("FILE_LIMIT", "EM working directory exceeds its storage limit");
 }
 #endif
