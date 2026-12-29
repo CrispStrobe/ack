@@ -28,12 +28,17 @@ def refusals():
         yield f"I={literal}", "bit constant exceeds 32 bits"
     yield "I=Z''", "empty bit constant"
     for literal in ["2147483648", "+2147483648", "-2147483649", "18446744073709551617",
-                    "-2147483648**0"]:
+                    "-2147483648**0", "-(2147483648)", "99999999999999999999"]:
         yield f"I={literal}", "decimal integer exceeds signed 32-bit range"
+    for statement in ["DATA I /2147483648/", "PARAMETER (K=2147483648)"]:
+        yield statement, "decimal integer exceeds signed 32-bit range"
+    yield "I=ABS(-2147483648)", "integer constant overflow"
     yield "I=1-2147483648", "syntax error"
     yield "I=-(-2147483648)", "integer negation exceeds signed 32-bit range"
     for statement in ["GOTO 0", "ASSIGN 0 TO I", "DO 0 I=1,2", "GOTO 100000",
-                      "GOTO 4294967297", "ASSIGN 18446744073709551617 TO I"]:
+                      "GOTO 4294967297", "ASSIGN 18446744073709551617 TO I",
+                      "GOTO 2147483648", "GOTO 99999999999999999999", "ASSIGN 4294967306 TO I",
+                      "GOTO (0,1),I", "IF (I) 0,1,1"]:
         yield statement, "statement label must be between 1 and 99999"
     yield "READ(5,*,END=0) I", "bad end= clause"
     yield "WRITE(6,*,ERR=100001) I", "bad err= clause"

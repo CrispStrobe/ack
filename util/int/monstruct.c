@@ -113,10 +113,12 @@ int ltchars2mem(ptr addr, struct ltchars* ltcharsb)
 
 /******** EM memory to system ********/
 
+#if defined(WANT_SGTTY) || defined(BSD_X)
 static unsigned long mem_ldfld(ptr addr, size offset, size length)
 {
 	return mem_ldu(addr + offset, length);
 }
+#endif
 
 #ifdef WANT_SGTTY
 /* FIXME: see the related fixme in sysidf.h. --- dtrg */

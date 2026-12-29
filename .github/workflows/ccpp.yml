@@ -66,6 +66,7 @@ jobs:
         area ncg '^(tests/ncg/|mach/proto/ncg/|util/ncgg/|mach/(i386|m68020|powerpc)/ncg/)'
         area bounds '^(mach/(proto|mc6800|thumb)/as/|util/ego/|scripts/test-(assembler-bounds|ego-tables)\.py$)'
         area interpreter '^(util/int/|etc/ip_spec\.t$|tests/external-em/nice\.c$|scripts/test-em-interpreter-build\.py$)'
+        area basic '^(lang/basic/src/|scripts/test-basic-integers\.py$)'
         area fortran '^(lang/fortran/comp/|scripts/(check-fortran-warnings|test-fortran-integers)\.py$|tests/fortran/(bit|decimal)-constants\.f$)'
         area arm '^(mach/arm/|plat/linuxarm/|mach/proto/top/|util/ego/)'
         area avr '^(mach/avr/|plat/atmega328p/|tests/mach-avr/|tests/atmega328p/|mach/proto/mcg/)'
@@ -112,6 +113,9 @@ jobs:
     - name: Shared register regressions
       if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changed.outputs.ncg == 'true' }}
       run: python3 scripts/ack-test.py --suite ncg
+    - name: Check BASIC integer literals
+      if: steps.changed.outputs.basic == 'true'
+      run: python3 scripts/test-basic-integers.py .obj/staging/lib/ack/em_bem
     - name: Check Fortran frontend diagnostics
       if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.changed.outputs.fortran == 'true' }}
       run: python3 scripts/ack-test.py --suite fortran-warnings

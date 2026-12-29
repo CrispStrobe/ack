@@ -97,7 +97,7 @@
 
 #define arg_gto(p) ((p >= HB) ? (wtrap(WGTOSTACK, EBADGTO), p) : p)
 
-#define arg_lin(u) ((u > NLINE) ? (trap(EBADLIN), u) : u)
+#define arg_lin(u) ((NLINE < 0 || (u) > (unsigned long)NLINE) ? (trap(EBADLIN), (u)) : (u))
 
 /* Allocates the "text" variable that will hold the text
  * segment.

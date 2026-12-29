@@ -66,10 +66,10 @@ void newHP(ptr ap)
 	{
 		wtrap(WHPODD, EHEAP);
 	}
-	if (maxheap)
+	if (maxheap > 0)
 	{
 		/* more than allowed on command line */
-		if (p - HB > maxheap)
+		if (p - HB > (ptr)maxheap)
 		{
 			warning(WEHEAP);
 			trap(EHEAP);

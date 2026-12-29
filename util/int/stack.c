@@ -94,10 +94,10 @@ void newSP(ptr ap)
 		{
 			wtrap(WSPINHEAP, ESTACK);
 		}
-		if (maxstack)
+		if (maxstack > 0)
 		{
 			/* more than allowed on command line */
-			if (ML - p > maxstack)
+			if (ML - p > (ptr)maxstack)
 			{
 				warning(WESTACK);
 				trap(ESTACK);

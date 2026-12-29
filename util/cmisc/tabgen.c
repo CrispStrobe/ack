@@ -14,10 +14,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifndef NORCSID
-static char* RcsId = "$Id$";
-#endif
-
 #define MAXBUF 256
 #define MAXTAB 10000
 #define COMCOM '-'
@@ -139,7 +135,7 @@ void option_F(char* form)
 	if (!cp || cp[1] != 's' || strchr(cp + 1, '%'))
 		goto bad;
 	len = snprintf(OutputForm, sizeof(OutputForm), "%s\n", form);
-	if (len < 0 && len >= sizeof(OutputForm))
+	if (len < 0 || (size_t)len >= sizeof(OutputForm))
 		goto bad;
 	return;
 

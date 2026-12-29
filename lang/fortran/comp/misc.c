@@ -290,21 +290,12 @@ int valid_label(ftnint n)
 
 /* convic - Convert Integer constant to string */
 
-char *convic(n)
-ftnint n;
+char *convic(ftnint n)
 {
-	static char s[20];
-	char *t;
+	static char s[32];
 
-	s[19] = '\0';
-	t = s+19;
-
-	do	{
-		*--t = '0' + n%10;
-		n /= 10;
-	} while(n > 0);
-
-	return(t);
+	snprintf(s, sizeof(s), "%ld", (long)n);
+	return s;
 }
 
 

@@ -147,7 +147,7 @@ static void subscript(struct expr *e, enum addr_val av)
  * the address of e->left[e->right->left FOR e->right->right].
  */
 {
-	char *des;
+	char *des = nil;
 	struct expr *left;
 	struct expr *index;
 	int lsiz, offset;

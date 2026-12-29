@@ -2186,8 +2186,13 @@ fold(e)
 			switch(ltype) {
 			    case TYSHORT:
 			    case TYLONG:
-				if ((L = lp->constblock.Const.ci) < 0)
-					lp->constblock.Const.ci = -L;
+				if ((L = lp->constblock.Const.ci) < 0) {
+					if (L == -BIGGEST_LONG - 1L) {
+						err("integer constant overflow");
+						lp->constblock.Const.ci = 0;
+					} else
+						lp->constblock.Const.ci = -L;
+				}
 				goto retlp;
 			    case TYREAL:
 			    case TYDREAL:

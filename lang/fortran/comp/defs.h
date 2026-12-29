@@ -766,7 +766,7 @@ char *copyn(), *copys();
 chainp hookup(), mkchain(char *, chainp), revchain();
 ftnint convci(int, const char *);
 int valid_label(ftnint);
-char *convic();
+char *convic(ftnint);
 char *setdoto();
 double convcd();
 Namep mkname();

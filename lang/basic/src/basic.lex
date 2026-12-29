@@ -1564,27 +1564,21 @@ scan_ident:
 /* Parsing unsigned numbers */
 int readconstant(void)
 {
-	/* read HEX and OCTAL numbers */
-	char *c;
-	cptr++;
-	if ( *cptr == 'H' || *cptr=='h')
-	{
-		/* HEX */
-		cptr++;
-		c=cptr;
-		while (  isdigit(*cptr) || 
-			(*cptr>='a' && *cptr<='f' ) ||
-			(*cptr>='A' && *cptr<='F' ) ) cptr++;
-		(void) sscanf(c,"%x",&ival);
-	} else 
-	if ( *cptr == 'O' || *cptr == 'o')
-	{
-		/* OCTAL */
-		cptr++;
-		c=cptr;
-		while ( isdigit(*cptr) ) cptr++;
-		(void) sscanf(c,"%o",&ival);
-	} else error("H or O expected");
+	/* yylex_raw has checked the prefix and first digit. */
+	int shift = (cptr[1] == 'H' || cptr[1] == 'h') ? 4 : 3;
+	uint32_t bits = 0;
+	int overflow = 0;
+	cptr += 2;
+	while (shift == 4 ? isxdigit((unsigned char)*cptr) : (*cptr >= '0' && *cptr <= '7')) {
+		int c = (unsigned char)*cptr++;
+		unsigned digit = isdigit(c) ? c - '0' : tolower(c) - 'a' + 10;
+		if (bits > (UINT32_MAX >> shift))
+			overflow = 1;
+		bits = (bits << shift) | digit;
+	}
+	if (overflow)
+		error("integer constant exceeds 32 bits");
+	ival = bits <= INT32_MAX ? (int)bits : -1 - (int)(UINT32_MAX - bits);
 	return(INTVALUE);
 }
 
@@ -1620,21 +1614,27 @@ double powr(double base,int exp)
 int number(void)
 {
 	long	i1;
+	unsigned long u1 = 0;
 	int overflow = 0;
 	register char *c;
 	static char	numbuf[256];
 	register char *d = numbuf;
 
 	dval = numbuf;
-	i1=0;
 	c=cptr;
 	while (*c == '0') c++;
-	while (isdigit(*c)){
-		i1= i1*10 + *c-'0';
-		if (i1 < 0) overflow = 1;
+	while (isdigit((unsigned char)*c)){
+		unsigned long dig = (unsigned long)(*c - '0');
+		if (!overflow) {
+			if (u1 > ((unsigned long)LONG_MAX - dig) / 10UL)
+				overflow = 1;
+			else
+				u1 = u1 * 10UL + dig;
+		}
 		if (d < &numbuf[255]) *d++ = *c;
 		c++;
 	}
+	i1 = (long)u1;
 	if (d == numbuf) *d++ = '0';
 	cptr=c;
 	{
@@ -1711,7 +1711,6 @@ int number(void)
 int scanstring(void)
 {
 	int i,length=0;
-	char firstchar = *cptr;
 	char buffer[CHUNKSIZE],*bufp = buffer;
 
 	/* generate label here */
@@ -1809,6 +1808,7 @@ static int yylex_raw(void)
 		case '!':
 			/* comment at end of line (GW-BASIC ' and ANSI Full BASIC / DEC !) */
 			while ( *cptr != '\n' && *cptr) cptr++;
+			/* FALLTHROUGH */
 		case '\n':
 			if (*cptr) cptr++;
 			return(EOLN);
@@ -1856,13 +1856,13 @@ static int yylex_raw(void)
 				while (*p == ' ' || *p == '\t' || *p == ':')
 					p++;
 				if (*p == '"' ||
-				    ((tolower((unsigned char)p[0]) == 't' &&
-				      tolower((unsigned char)p[1]) == 'a' &&
-				      tolower((unsigned char)p[2]) == 'b') ||
-				     (tolower((unsigned char)p[0]) == 's' &&
-				      tolower((unsigned char)p[1]) == 'p' &&
-				      tolower((unsigned char)p[2]) == 'c')) &&
-				    (p[3] == '(' || p[3] == ' ' || p[3] == '\t'))
+				    (((tolower((unsigned char)p[0]) == 't' &&
+				       tolower((unsigned char)p[1]) == 'a' &&
+				       tolower((unsigned char)p[2]) == 'b') ||
+				      (tolower((unsigned char)p[0]) == 's' &&
+				       tolower((unsigned char)p[1]) == 'p' &&
+				       tolower((unsigned char)p[2]) == 'c')) &&
+				     (p[3] == '(' || p[3] == ' ' || p[3] == '\t')))
 					return(NLSEP);
 			}
 			return(':');

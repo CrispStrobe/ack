@@ -205,9 +205,9 @@ static void check_requirements(char* name)
 int em_int_main(int argc, char* argv[])
 {
 	int i;
-	int nosetjmp = 1;
+	volatile int nosetjmp = 1;
 	int must_disassemble = 0;
-	int must_tally = 0;
+	volatile int must_tally = 0;
 	/* Preserve the count across longjmp from a guest trap handler. */
 	static unsigned long long insn_count;
 #ifdef EM_HAS_FILE_QUOTA
@@ -333,7 +333,7 @@ int em_int_main(int argc, char* argv[])
 				{
 					const char* text = argv[i] + 2;
 					const char* colon = strchr(text, ':');
-					unsigned long long distance, length;
+					unsigned long long distance = 0, length = 0;
 
 					if (!colon || !parse_decimal(text, colon, &distance) ||
 					    !parse_count(colon + 1, &length) || distance > 0xffffffffUL ||
@@ -349,7 +349,7 @@ int em_int_main(int argc, char* argv[])
 					const char* text = argv[i] + 2;
 					const char* colon = strchr(text, ':');
 					const char* end = colon ? strchr(colon + 1, ':') : NULL;
-					unsigned long long offset, length, extent;
+					unsigned long long offset = 0, length = 0, extent = 0;
 					if (!end || !parse_decimal(text, colon, &offset) ||
 					    !parse_decimal(colon + 1, end, &length) || !parse_count(end + 1, &extent) ||
 					    line_arguments.length || length == 0 || length > FRAME_LOCALS_MAX_BYTES ||

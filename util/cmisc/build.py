@@ -1,7 +1,12 @@
 from build.ab import Rule, Target, simplerule
 from build.c import hostcprogram
+from mach.strict import strict
 
-hostcprogram(name="tabgen", srcs=["./tabgen.c"])
+hostcprogram(
+    name="tabgen",
+    srcs=["./tabgen.c"],
+    cflags=strict("-Wno-unused-parameter"),
+)
 
 
 @Rule
