@@ -528,14 +528,14 @@ void th_multiple(int load, int rn, int mask, int bad)
 
 void th_push(int mask, int bad)
 {
-	if (bad || (mask & ~((1 << 8) - 1 | (1 << 14))))
+	if (bad || (mask & ~(((1 << 8) - 1) | (1 << 14))))
 		serror("thumb: push takes {r0-r7, lr}");
 	th_emit16(0xb400 | (mask & 0xff) | ((mask & (1 << 14)) ? 0x100 : 0));
 }
 
 void th_pop(int mask, int bad)
 {
-	if (bad || (mask & ~((1 << 8) - 1 | (1 << 15))))
+	if (bad || (mask & ~(((1 << 8) - 1) | (1 << 15))))
 		serror("thumb: pop takes {r0-r7, pc}");
 	th_emit16(0xbc00 | (mask & 0xff) | ((mask & (1 << 15)) ? 0x100 : 0));
 }

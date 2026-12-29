@@ -2,6 +2,7 @@ from build.ab import Rule, Targets, simplerule
 from build.utils import collectattrs
 from build.c import cprogram, clibrary, cppfile
 from build.yacc import bison
+from mach.strict import strict
 
 
 @Rule
@@ -50,4 +51,5 @@ def build_as(self, name, arch, deps: Targets = []):
             ["h", "modules/src/object", "modules/src/flt_arith",
              "modules/src/system", archlib] + deps
         ),
+        cflags=["-DNORCSID"] + strict("-Wno-unused-parameter"),
     )

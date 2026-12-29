@@ -36,7 +36,6 @@ word_t eval_hl(expr_t* expr, int token)
 void emit_hl(word_t in)
 {
 	word_t reg;
-	int type;
 
 	switch (hl_token) {
 	case OP_HI:  /* hi16[expr] */

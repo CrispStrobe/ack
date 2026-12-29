@@ -96,7 +96,7 @@ instruction
 			{	emit2($1);}
 	|	OP_EXT SIZE DREG
 			{	checksize($2, ($1 & 0400) ? 4 : (2|4));
-				emit2($1 | $2+0100 | $3);
+				emit2($1 | ($2+0100) | $3);
 			}
 	|	OP_RANGE sizedef ea ',' reg
 			{	T_EMIT2(0300 | ($2<<3) | mrg_2,0,0,0);
@@ -105,7 +105,7 @@ instruction
 			}
 	|	TRAPCC SIZE imm
 			{	checksize($2, 2|4);
-				T_EMIT2($1 | ($2>>6)+1,0,0,0);
+				T_EMIT2($1 | (($2>>6)+1),0,0,0);
 				ea_2($2, 0);
 			}
 	|	TRAPCC	{	emit2($1 | 4);}
@@ -301,6 +301,8 @@ notimmreg1
 					break;
 				case DBL_INDEX:
 					serror("bad indexing");
+					ffew_2 |= 063;
+					break;
 				case PRE_INDEX:
 					ffew_2 |= 063; break;
 				case POST_INDEX:
@@ -657,7 +659,7 @@ mm_op1	:   /* Coprocessor instructions; syntax may be changed (please).
 			}
 	|	CPTRAPCC cp_cond SIZE imm
 			{	checksize($3,2|4);
-				T_EMIT2($1 | co_id | ($3>>6)+1,0,0,0);
+				T_EMIT2($1 | co_id | (($3>>6)+1),0,0,0);
 				T_EMIT2($2,0,0,0);
 				ea_2($3, 0);
 			}

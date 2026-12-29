@@ -260,7 +260,7 @@ void cmp(int sz)
 
 void move(int sz)
 {
-	int opc;
+	int opc = 0;
 
 	if (mrg_1 > 074 || mrg_2 > 074) {
 		move_special(sz);
@@ -430,8 +430,10 @@ void ea707172(int sz)
 	switch (sz) {
 	case SIZE_B:
 		badoperand();
+		/* FALLTHROUGH */
 	case SIZE_W:
 		mrg_2 = 070;
+		/* FALLTHROUGH */
 	case SIZE_L:
 		return;
 	case SIZE_NON:

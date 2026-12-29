@@ -160,7 +160,7 @@ definitionsfp:close()
 local tokensfp = io.open(args[2], "wb")
 for _, word in ipairs(orderedwords) do
 	local value = words[word]
-	tokensfp:write("0, OP_", value, ", 0, \"", word, "\",\n")
+	tokensfp:write("{0, OP_", value, ", 0, \"", word, "\"},\n")
 end
 tokensfp:close()
 
