@@ -93,8 +93,7 @@ static void praddr(address_t ad) {
 	else {
 		fputs(ad.ea_str, codefile);
 		if (ad.ea_off<0) {
-			putc('-', codefile);
-			fprintf(codefile,WRD_FMT,-ad.ea_off);		
+			fprintf(codefile,WRD_FMT,ad.ea_off);
 		}
 		else if(ad.ea_off>0) {
 			putc('+',codefile);

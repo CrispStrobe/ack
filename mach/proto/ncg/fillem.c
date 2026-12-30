@@ -157,6 +157,7 @@ void fillemlines(void) {
 		switch(t=table1()) {
 		default:
 			error("unknown instruction byte");
+			/* fall through */
 		case sp_ilb1:
 		case sp_ilb2:
 #ifdef USE_TES

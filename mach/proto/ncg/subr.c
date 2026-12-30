@@ -568,7 +568,7 @@ unsigned stackupto(token_p limit, int ply, int toplevel) {
 	c1_p cp;
 	token_p tp;
 	unsigned totalcost=0;
-	struct reginfo *rp,**rpp;
+	struct reginfo *rp = 0, **rpp;
 
 	for (tp=fakestack;tp<=limit;limit--) {
 		for (cp=c1coercs;cp->c1_texpno>=0; cp++) {

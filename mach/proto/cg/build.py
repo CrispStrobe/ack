@@ -1,5 +1,6 @@
 from build.ab import Rule, simplerule, Targets
 from build.c import cprogram
+from mach.strict import strict
 from util.cgg.build import cgg
 
 
@@ -14,7 +15,9 @@ def build_cg(self, name, arch, cflags=[], deps: Targets = []):
 
     cprogram(
         replaces=self,
-        cflags=cflags,
+        cflags=cflags
+        + ["-DNORCSID"]
+        + strict("-Wno-unused-parameter", "-Wno-missing-field-initializers"),
         srcs=[
             "mach/proto/compact.h",
             "mach/proto/cg/assert.h",

@@ -232,7 +232,7 @@ void compute(node_p node, result_t *presult) {
 		gp = lookglo(leaf2.e_v.e_addr.ea_str);
 		if (gp == (glosym_p) 0)
 			return;
-		if ((gp->gl_rom[MAXROM]&(1<<node->ex_rnode))==0)
+		if (((unsigned long)gp->gl_rom[MAXROM] & (1UL << node->ex_rnode)) == 0)
 			return;
 		presult->e_typ = EV_INT;
 		presult->e_v.e_con = gp->gl_rom[node->ex_rnode];

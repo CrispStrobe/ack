@@ -9,7 +9,7 @@ short	em_ptyp[] = {
 	cst_ptyp,		/* PAR_F */
 	cst_ptyp,		/* PAR_L */
 	arg_ptyp,		/* PAR_G */
-	cst_ptyp|ptyp(sp_cend),	/* PAR_W */
+	(short)(cst_ptyp|ptyp(sp_cend)), /* PAR_W */
 	cst_ptyp,		/* PAR_S */
 	cst_ptyp,		/* PAR_Z */
 	cst_ptyp,		/* PAR_O */

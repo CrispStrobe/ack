@@ -92,7 +92,7 @@ byte *trypat(byte *bp, int len)
 
 byte *nextem(int toplevel) {
 	int i;
-	short hash[3];
+	unsigned short hash[3];
 	byte *bp;
 	byte *cp;
 	int index;
@@ -107,17 +107,17 @@ byte *nextem(int toplevel) {
 		}
 		fillemlines();
 	}
-	hash[0] = emp[0].em_instr;
-	hash[1] = (hash[0]<<4) ^ emp[1].em_instr;
-	hash[2] = (hash[1]<<4) ^ emp[2].em_instr;
+	hash[0] = (unsigned short)(emp[0].em_instr & BMASK);
+	hash[1] = (unsigned short)((hash[0]<<4) ^ (emp[1].em_instr & BMASK));
+	hash[2] = (unsigned short)((hash[1]<<4) ^ (emp[2].em_instr & BMASK));
 	for (i=2;i>=0;i--) {
 		index = pathash[hash[i]&BMASK];
 		while (index != 0) {
 			bp = &pattern[index];
-			if ( bp[PO_HASH] == (hash[i]>>8))
+			if ((bp[PO_HASH]&BMASK) == (hash[i]>>8))
 				if ((cp=trypat(&bp[PO_MATCH],i+1)) != 0)
 					return(cp);
-			index = (bp[PO_NEXT]&BMASK) | (bp[PO_NEXT+1]<<8);
+			index = (bp[PO_NEXT]&BMASK) | ((bp[PO_NEXT+1]&BMASK)<<8);
 		}
 	}
 	return(0);

@@ -392,7 +392,7 @@ avr_ldst(int store, int ptr, int mode, int rd)
 void
 avr_ldd(int store, int ptr, int rd, expr_t q)
 {
-	int n, base;
+	int n, base = 0;
 
 	if (ptr != 1 && ptr != 2)
 		serror("avr: ldd/std needs Y or Z");

@@ -85,8 +85,8 @@ void misc_instr_reg(quad op, int cc, int rd, int ra, int rb)
 
 void misc_instr_lit(quad op, int cc, int rd, int ra, quad value)
 {
-    if (value < 0x1f)
-        serror("only constants from 0..31 can be used here");
+	if (value < 0x1f)
+		serror("only constants from 0..31 can be used here");
 
 	emit2(op | (rd<<0));
 	emit2(B16(00000000,01000000) | (ra<<11) | (cc<<7) | (value<<0));
@@ -98,7 +98,7 @@ void misc_instr_lit(quad op, int cc, int rd, int ra, quad value)
 void branch_instr(int bl, int cc, struct expr_t* expr)
 {
 	quad pc = DOTVAL;
-	quad type = expr->typ & S_TYP;
+	int type = expr->typ & S_TYP;
 	int d;
 
 	/* Sanity checking. */
@@ -161,7 +161,7 @@ void branch_instr(int bl, int cc, struct expr_t* expr)
 
 void stack_instr(quad opcode, int loreg, int hireg, int extrareg)
 {
-    int b;
+    int b = 0;
     int m;
 
     switch (loreg)
@@ -337,7 +337,7 @@ void mem_address_instr(quad opcode, int rd, struct expr_t* expr)
 {
 	static const char sizes[] = {4, 4, 2, 2, 1, 1, 2, 2};
 	int size = sizes[opcode];
-	quad type = expr->typ & S_TYP;
+	int type = expr->typ & S_TYP;
 	int d, scaledd;
 
 	/* Sanity checking. */
@@ -381,7 +381,7 @@ void mem_address_instr(quad opcode, int rd, struct expr_t* expr)
 
 static void branch_addcmp_common(quad opcode, int bits, struct expr_t* expr)
 {
-	quad type = expr->typ & S_TYP;
+	int type = expr->typ & S_TYP;
 	int d;
 
 	if ((pass>0) && (type != DOTTYP))
@@ -403,8 +403,8 @@ static void branch_addcmp_common(quad opcode, int bits, struct expr_t* expr)
 
 void branch_addcmp_reg_reg_instr(int cc, int rd, int ra, int rs, struct expr_t* expr)
 {
-    if ((rd >= 0x10) || (ra >= 0x10) || (rs >= 0x10))
-        serror("can only use r0-r15 in this instruction");
+	if ((rd >= 0x10) || (ra >= 0x10) || (rs >= 0x10))
+		serror("can only use r0-r15 in this instruction");
 
 	emit2(B16(10000000,00000000) | (cc<<8) | (ra<<4) | (rd<<0));
 	branch_addcmp_common(B16(00000000,00000000) | (rs<<10), 10, expr);
@@ -412,21 +412,21 @@ void branch_addcmp_reg_reg_instr(int cc, int rd, int ra, int rs, struct expr_t* 
 
 void branch_addcmp_lit_reg_instr(int cc, int rd, long va, int rs, struct expr_t* expr)
 {
-    if ((rd >= 0x10) || (rs >= 0x10))
-        serror("can only use r0-r15 in this instruction");
+	if ((rd >= 0x10) || (rs >= 0x10))
+		serror("can only use r0-r15 in this instruction");
 
 	if (!fitx(va, 4))
 		serror("value too big to encode into instruction");
-    va = maskx(va, 4);
+	va = maskx(va, 4);
 
-    emit2(B16(10000000,00000000) | (cc<<8) | (va<<4) | (rd<<0));
-    branch_addcmp_common(B16(01000000,00000000) | (rs<<10), 10, expr);
+	emit2(B16(10000000,00000000) | (cc<<8) | (va<<4) | (rd<<0));
+	branch_addcmp_common(B16(01000000,00000000) | (rs<<10), 10, expr);
 }
 
 void branch_addcmp_reg_lit_instr(int cc, int rd, int ra, long vs, struct expr_t* expr)
 {
-    if ((rd >= 0x10) || (ra >= 0x10))
-        serror("can only use r0-r15 in this instruction");
+	if ((rd >= 0x10) || (ra >= 0x10))
+		serror("can only use r0-r15 in this instruction");
 
 	if (!fitx(vs, 6))
 		serror("value too big to encode into instruction");
@@ -438,8 +438,8 @@ void branch_addcmp_reg_lit_instr(int cc, int rd, int ra, long vs, struct expr_t*
 
 void branch_addcmp_lit_lit_instr(int cc, int rd, long va, long vs, struct expr_t* expr)
 {
-    if (rd >= 0x10)
-        serror("can only use r0-r15 in this instruction");
+	if (rd >= 0x10)
+		serror("can only use r0-r15 in this instruction");
 
 	if (!fitx(va, 4) || !fitx(vs, 6))
 		serror("value too big to encode into instruction");
@@ -454,8 +454,8 @@ void branch_addcmp_lit_lit_instr(int cc, int rd, long va, long vs, struct expr_t
 
 void lea_stack_instr(int rd, long va, int rs)
 {
-    if (rs != 25)
-        serror("source register must be sp");
+	if (rs != 25)
+		serror("source register must be sp");
 
 	va /= 4;
 	if (!fitx(va, 6))
@@ -493,7 +493,7 @@ void lea_address_instr(int rd, struct expr_t* expr)
 
 void fltcnv_instr(quad opcode, int cc, int rd, int ra, quad shift)
 {
-	fitx(shift, 6);
+	fit(fitx(shift, 6));
 
 	emit2(opcode | (rd<<0));
 	emit2(B16(00000000,01000000) | (ra<<11) | (cc<<7) | shift);

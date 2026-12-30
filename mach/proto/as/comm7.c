@@ -274,7 +274,7 @@ void emit1(int arg)
 		case PASS_1:
 			if (DOTSCT == NULL)
 				nosect();
-			/* no break */
+			/* FALLTHROUGH */
 		case PASS_2:
 			DOTSCT->s_zero = 0;
 			break;

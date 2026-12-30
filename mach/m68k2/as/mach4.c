@@ -100,7 +100,7 @@ _operation
 					);
 			}
 	|	OP_EXT sizedef DREG
-			{	checksize($2, 2|4); emit2(044000 | $2+0100 | $3);}
+			{	checksize($2, 2|4); emit2(044000 | ($2+0100) | $3);}
 	|	SWAP DREG
 			{	emit2(044100 | $2);}
 	|	STOP imm

@@ -152,6 +152,7 @@ void fillemlines(void) {
 		switch(t=table1()) {
 		default:
 			error("unknown instruction byte");
+			/* fall through */
 		case sp_ilb1:
 		case sp_ilb2:
 		case sp_fpseu:
@@ -222,7 +223,7 @@ void dopseudo(void) {
 	long save;
 	word romcont[MAXROM+1];
 	int nromwords;
-	int rombit,rommask;
+	unsigned rombit,rommask;
 
 	if (nextispseu==0 || nemlines>0)
 		error("No table entry for %d",emlines[0].em_instr);

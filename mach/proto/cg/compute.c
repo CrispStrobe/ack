@@ -216,7 +216,7 @@ result_t compute(node_p node)
 		gp = lookglo(leaf2.e_v.e_str);
 		if (gp == (glosym_p) 0)
 			return(undefres);
-		if ((gp->gl_rom[MAXROM]&(1<<node->ex_rnode))==0)
+		if (((unsigned long)gp->gl_rom[MAXROM] & (1UL << node->ex_rnode)) == 0)
 			return(undefres);
 		result.e_v.e_con = gp->gl_rom[node->ex_rnode];
 		return(result);

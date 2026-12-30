@@ -90,7 +90,7 @@ unsigned int codegen(byte *codep, int ply, int toplevel, unsigned int costlimit,
 	int propno;
 	int exactmatch;
 	int j;
-	int decision;
+	int decision = 0;
 	int stringno;
 	result_t result;
 	cost_t cost;

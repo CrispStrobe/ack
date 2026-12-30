@@ -91,6 +91,8 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
+  - Codex on `review/hp6-em-readers` (#545) — verify narrow EM constants
+    and NCG symbol offsets against the integrated strict build.
   - Check the narrow integer initializer path in `util/ass/assci.c`.
     Compare `myatol` with CG and NCG on EM22 and EM44, including unsigned
     switch keys, malformed input and leading zeros. Preserve EM44W rules.
