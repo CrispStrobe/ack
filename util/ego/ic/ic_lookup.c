@@ -83,7 +83,7 @@ static unsigned hash(const char* string)
 	unsigned i, sum;
 
 	for (sum = i = 0, p = string; *p; i += 3)
-		sum ^= (*p++) << (i & 07);
+		sum ^= ((unsigned)(unsigned char)(*p++)) << (i & 07);
 	return (sum);
 }
 
