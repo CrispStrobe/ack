@@ -209,13 +209,13 @@ static int table2(void)
 /* Read argument of instruction */
 static int getarg(int typset)
 {
-	int t, argtyp;
+	int argtyp = table2();
 
-	argtyp = t = table2();
-	t -= sp_fspec;
-	t = 1 << t;
-	if ((typset & t) == 0)
+	if (argtyp < sp_fspec || argtyp >= sp_fspec + sp_nspec || (typset & ptyp(argtyp)) == 0)
+	{
 		error("bad argument type %d", argtyp);
+		ertrap();
+	}
 	return (argtyp);
 }
 
@@ -972,9 +972,12 @@ static void extbss(cons_t n)
 		error("BSS/HOL incompatible sizes");
 	sv_tabval = tabval;
 	sv_argval = argval;
-	getarg(sp_cst2);
+	getarg(cst_ptyp);
 	if (argval < 0 || argval > 1)
+	{
 		error("illegal last argument");
+		ertrap();
+	}
 	if (wide_mode && argval == 0 && n % wordsize)
 		fatal("EM44W uninitialized BSS/HOL size must be a word multiple");
 	databytes += n;

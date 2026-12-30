@@ -403,8 +403,10 @@ void dopseudo(void) {
 static int getarg(int typset) {
 	int argtyp = table2();
 
-	if ((typset & ptyp(argtyp)) == 0)
-		error("bad argument type %d",argtyp);
+	if (argtyp < sp_fspec || argtyp >= sp_fspec + sp_nspec || (typset & ptyp(argtyp)) == 0) {
+		fprintf(stderr, "Error: bad argument type %d\n", argtyp);
+		exit(EXIT_FAILURE);
+	}
 	return(argtyp);
 }
 
@@ -556,6 +558,8 @@ static void bss(full n, int t, int b)
 
 	if (n < 0 || n % TEM_WSIZE)
 		input_error("bad BSS size");
+	if (b != 0 && b != 1)
+		input_error("bad BSS initialization flag");
 	if (b==0
 #ifdef BSS_INIT
 	    || (t==sp_cstx && argval==BSS_INIT)
