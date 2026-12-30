@@ -10,6 +10,36 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-30 — Strict builds, EM assembler decimals and NCG symbol offsets
+
+[PR #545](https://github.com/CrispStrobe/ack/pull/545) enables strict
+build flags for the shared assembler and code generators and the
+EM data and input libraries. It fixes the i86 `aam`, `aad` and `clts`
+encodings, checks the VideoCore IV floating-point conversion shift and
+uses unsigned pattern hashing and byte copies for saved code generator
+state.
+
+On the previous Mac build, EM22 and EM44 `em_ass` silently assembled
+both `1badI4` and `18446744073709551617I4` as `1`. The loader now shares
+decimal validation with CG and NCG and writes the declared bytes
+directly. Narrow `ICON` retains positive switch keys through the
+unsigned maximum for the field. EM44W retains its signed `ICON` bounds.
+The old NCG address formatter aborted on a 499-byte symbol with a
+nonzero offset in the Kaggle regression. The new formatter allocates
+space for the symbol, offset and terminator.
+
+Linux x86-64 Kaggle built the integrated machine tree
+`3d4bb669a8a94dfa12a317f2fa19994568ae59b1` with `ACK_WERROR=1`.
+The Z80 and 6500 CG readers passed 50 cases each, i386 NCG passed 58 and
+`em_ass` passed 76. The CG and NCG arithmetic and address tests passed
+with UBSan. The [PR check at `351226d60`](https://github.com/CrispStrobe/ack/actions/runs/52696252002)
+passed the tightened load-file assertions, i86 opcode byte checks and
+shared register regressions. The first
+[host comparison](https://github.com/CrispStrobe/ack/actions/runs/52696353482)
+passed all assembler cases on x86-64 and reached the expected EM44W
+host-width refusal on i386. The remaining cross-host checks are in
+[PLAN.md](PLAN.md#release-and-host-qualification).
+
 ## 2026-12-29 — Decimal initializers and packed words (HP-6)
 
 At `73e98fcff`, Linux x86-64 Z80 and 6500 CG emitted `9223372036854775807`

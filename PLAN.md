@@ -91,14 +91,18 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Codex on `review/hp6-em-readers` (#545) — verify narrow EM constants
-    and NCG symbol offsets against the integrated strict build.
-  - Check the narrow integer initializer path in `util/ass/assci.c`.
-    Compare `myatol` with CG and NCG on EM22 and EM44, including unsigned
-    switch keys, malformed input and leading zeros. Preserve EM44W rules.
-  - Check `mach/proto/ncg/gencode.c` address formatting with long symbols
-    and nonzero offsets. Verify exact output or a diagnostic on long32,
-    LP64, LLP64 and wasm32.
+  - Compare `em_ass` EM22 and EM44 load images and diagnostics on Linux
+    x86-64, Linux i386, Windows x64 and wasm32. Verify valid and invalid
+    EM44W literals on LP64, and the explicit unsupported-host diagnostic
+    on long32 hosts. Run the NCG symbol and offset harness on the same hosts.
+  - Check initialized BSS and HOL size accounting in `util/ass/assci.c`.
+    Use short compact files with repeat descriptors to test the largest
+    representable EM22 and EM44 data sizes and one byte beyond each.
+    Verify header counts, alignment and refusal before writing an image.
+  - Validate compact operand tags before shifting the type mask. Start
+    with the BSS/HOL initialization flag in `em_ass`. Test both valid flags,
+    a symbol tag, a reserved tag and a missing operand. Check the same
+    refusal cases in Z80 CG and i386 NCG where their grammars match.
 
 ## P0 — Runtime and consumer gates
 

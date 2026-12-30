@@ -79,24 +79,44 @@ nonnegative values through 2ⁿ − 1. `ICON` also accepts negative values
 down to −2ⁿ⁻¹. The C frontend uses positive `ICON` values for unsigned
 switch keys, including `4294967295I4` on EM22.
 
-The [reader](../mach/proto/compact.h) checks every digit before assembly.
+CG, NCG and [em_ass](../util/ass/assci.c) use the same
+[decimal parser](../h/em_initializer.h) to check every digit.
 A leading plus and leading zeros are valid. A bare sign, embedded NUL,
 trailing text, negative `UCON` or out-of-range magnitude is an error.
 Word values with bit 31 set can print as negative assembly operands.
 For example, `4294967295U4` and `-1I4` both produce four `ff` bytes.
-Eight-byte initializers reach the target emitter as decimal text.
+The [code generators](../mach/proto/compact.h) pass eight-byte
+initializers to target emitters as decimal text.
 
-Run the [reader checks](../scripts/test-compact-reader.py) on the Z80 and
-6500 CG backends and the Linux i386 NCG backend from the repository root.
+For EM22 and EM44, `em_ass` accepts the same one-, two- and four-byte
+bit patterns and writes the low byte first. Eight-byte `ICON` values
+must fit a signed 64-bit integer. In EM44W, every `ICON` must fit the
+signed range for its declared width. Use `4294967295U4` for an unsigned
+all-ones word in EM44W.
+
+Run the [reader checks](../scripts/test-compact-reader.py) from the
+repository root.
 
 ```sh
-make mach/z80/+cg mach/6500/+cg plat/linux386/+ncg
+make mach/z80/+cg mach/6500/+cg plat/linux386/+ncg util/ass/+ass
 python3 scripts/test-compact-reader.py
 ```
 
-The tests feed compact EM directly to each generator and check the emitted
-data directives, exit status and diagnostics. Pass `--obj DIR` to test a
-build made with `OBJ=DIR`.
+The tests feed compact EM directly to the Z80 and 6500 CG backends,
+the Linux i386 NCG backend and `em_ass`. They check assembly directives,
+load-file descriptors and payloads, exit status and diagnostics. Pass
+`--obj DIR` to test a build made with `OBJ=DIR`.
+
+## NCG symbol offsets
+
+[NCG](../mach/proto/ncg/gencode.c) allocates space for the complete
+symbol and formatted offset when replacing an EM operand. A zero offset
+leaves the name unchanged. Positive offsets use `name+7`, negative
+offsets use `name -7` and an empty address becomes `0`.
+
+Run `python3 scripts/test-codegen-compute.py` to check a 499-byte
+symbol at both limits of the host `long` and exercise CG and NCG
+arithmetic. The test uses the host C compiler with UBSan by default.
 
 ## Object-size totals
 
