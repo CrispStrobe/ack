@@ -70,7 +70,7 @@ jobs:
            out=path.with_suffix('.out')
            out.unlink(missing_ok=True)
            r=subprocess.run([*cmd,*(['--wide'] if wide else []),'-o',out.name,path.name],cwd=d,capture_output=True,timeout=20)
-           return [r.returncode, out.read_bytes().hex() if out.exists() else '',r.stderr.replace(b'\r\n',b'\n').split(b'line 2:')[-1].strip().hex()]
+           return [r.returncode, out.read_bytes().hex() if out.exists() else '',r.stderr.replace(b'\r\n',b'\n').split(b'Fatal error:')[-1].strip().hex()]
           with tempfile.TemporaryDirectory() as d:
            for word in (2,4):
             for data,wide,expected,diag in tests['assembler_cases'](word):
@@ -95,7 +95,7 @@ jobs:
            let result;
            try{result=m.callMain([...(wide?['--wide']:[]),'-o','input.out','input.em']);}catch(e){if(e?.name!=='ExitStatus')throw e;result=e.status}
            assert.equal(result,status,input);
-           assert.equal(Buffer.from(Buffer.from(stderr).toString().split('line 2:').at(-1).trim()).toString('hex'),err,input);
+           assert.equal(Buffer.from(Buffer.from(stderr).toString().split('Fatal error:').at(-1).trim()).toString('hex'),err,input);
            const bytes=m.FS.analyzePath('/input.out').exists?Buffer.from(m.FS.readFile('/input.out')).toString('hex'):'';
            assert.equal(bytes,out,input);
            process.exitCode=0;
