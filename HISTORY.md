@@ -10,6 +10,36 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-30 — Combined compact EM readers and signed operands (HP-6)
+
+The quick jobs passed on the four incoming heads
+[#546 at 1b16cceee](https://github.com/CrispStrobe/ack/actions/runs/52704072914),
+[#547 at 929d22f26](https://github.com/CrispStrobe/ack/actions/runs/52702645386),
+[#548 at ded71e560](https://github.com/CrispStrobe/ack/actions/runs/52714983636) and
+[#549 at 20953c613](https://github.com/CrispStrobe/ack/actions/runs/52716060619).
+The [assembler comparison](https://github.com/CrispStrobe/ack/actions/runs/52704436482)
+at `1b16cceee` matched all 163 narrow cases on Linux x86-64, Linux i386
+and Windows x64. Both long32 hosts refused EM44W as expected.
+
+The [#549 host checks](https://github.com/CrispStrobe/ack/actions/runs/52716060618)
+failed on data label 40000 on Linux, Windows and wasm32. The combined
+tree `ac3ca8db2` reproduced this on Apple Silicon. EGO stores instruction
+labels in a signed short but converts data labels to names. `4671bd095`
+keeps the signed limit on instruction labels, tests data label 65535
+through EGO and updates two archive diagnostics for the stricter reader.
+All 93 archive checks passed on Apple Silicon with ASan and UBSan and
+on wasm32 under Node. Hosted rechecks remain pending.
+
+At `1fe12453e` the local Apple Silicon build passed 51 EGO I/O cases,
+93 read_em cases, both optimizer width and refusal suites, and 401
+compact reader cases. The latter also passed on the sanitized #546
+binaries. The 18 new assembler checks cover signed CST2 and CST4 bounds,
+sign extension and every incomplete payload length. The #546 wasm32
+assembler identified below matched all 181 narrow cases including load
+bytes and normalized diagnostics and refused both EM44W inputs.
+The narrow comparison SHA-256 was
+`9ddebb5054328e158b15033d69f880b90eeb88b76042795c8b9250aaad327285`.
+
 ## 2026-12-30 — Compact BSS and HOL audit (HP-6)
 
 At `9b8f05505`, short initialized BSS fixtures one byte above the largest
@@ -36,8 +66,7 @@ status, load bytes and diagnostic text after stripping executable names
 for all 163 narrow cases. Both EM44W cases gave the expected wasm32
 host-width refusal. The `ass.wasm` SHA-256 was
 `13626372642faf4c277368bf769ab884924363df2c47db791d2bff8ecdb30b6e`.
-PR #546 remains open. The follow-up still needs the exact PR job and
-long32 and LLP64 native-binary checks in the [plan](PLAN.md#release-and-host-qualification).
+The combined audit above records the subsequent PR and native host checks.
 
 ## 2026-12-30 — Strict builds, EM assembler decimals and NCG symbol offsets
 

@@ -33,9 +33,6 @@ owns cross-project dependencies.
 
 ## Audit lanes
 
-- Claimed by Codex on `review/hp6-combined` — AUD-PR for #546–549. Verify
-  the combined compact reader suite and investigate the #549 host probes.
-
 Use the [audit workflow](doc/AUDIT-WORKFLOW.md) for comparison, failure
 controls and receipts. Claim one target or profile at a time.
 
@@ -94,15 +91,12 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Finish the [PR #546 audit](HISTORY.md#2026-12-30--compact-bss-and-hol-audit-hp-6).
-    Include the zero-length BSS/HOL flag fix from `review/hp6-bss-hol`
-    (`1b16cceee`) and require the C/C++ CI quick job on the updated PR head.
-    Replay the load image boundaries and flag refusals on Linux i386 and
-    Windows x64 LLP64. The Apple Silicon and wasm32 results cover the
-    follow-up tree.
-  - Audit compact signed decoding and text/file offset arithmetic in
-    `util/ass`. Check `get16` and `get32` at the signed bounds and EOF,
-    then distinguish target text size from host file positions in
+  - Verify the #549 follow-up in `4671bd095` on Windows LLP64 and Linux
+    LP64 with the host-width jobs and run quick CI on the combined tree.
+    Check all 93 archive cases, including unsigned labels 40000 and 65535.
+  - Replay the 18 new signed operand and EOF checks from `1fe12453e` on
+    i386 and Windows x64. Audit text and file offset arithmetic in
+    `util/ass`. Distinguish target text size from host file positions in
     `textbytes`, `textoff`, `dataoff` and `FOFFSET`. Preserve valid load
     images and verify refusal before output for unrepresentable offsets.
 
