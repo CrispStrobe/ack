@@ -29,6 +29,7 @@ int errors; /* Number of errors */
 extern char *C_error;
 extern int C_out(struct e_instr *);
 
+static void verror(const char *, va_list);
 void error(const char *, ...);
 void fatal(const char *, ...);
 
@@ -45,9 +46,13 @@ int main(int argc, char **argv)
 		filename = 0;
 	if (!EM_open(filename))
 	{
-		fatal(EM_error);
+		fatal("%s", EM_error ? EM_error : "EM_open failed");
 	}
 	EM_getinstr(p);
+	if (p->em_type == EM_FATAL)
+	{
+		fatal("%s", EM_error ? EM_error : "fatal error");
+	}
 	C_init((arith) EM_wordsize, (arith) EM_pointersize);
 	if (argc >= 3)
 	{
@@ -63,15 +68,15 @@ int main(int argc, char **argv)
 	{
 		if (p->em_type == EM_FATAL)
 		{
-			fatal("%s", EM_error);
+			fatal("%s", EM_error ? EM_error : "fatal error");
 		}
 		if (EM_error)
 		{
 			error("%s", EM_error);
 		}
-		if (p->em_type != EM_ERROR && !C_out(p))
+		else if (p->em_type != EM_ERROR && !C_out(p))
 		{
-			error("%s", C_error);
+			error("%s", C_error ? C_error : "output error");
 		}
 		EM_getinstr(p);
 	}
@@ -80,15 +85,20 @@ int main(int argc, char **argv)
 	exit(errors ? EXIT_FAILURE : EXIT_SUCCESS);
 }
 
+static void verror(const char *s, va_list ap)
+{
+	fprintf(stderr, "%s, line %u: ", filename ? filename : "standard input",
+			EM_lineno);
+	vfprintf(stderr, s, ap);
+	fprintf(stderr, "\n");
+}
+
 /* VARARGS */
 void error(const char *s, ...)
 {
 	va_list ap;
 	va_start(ap, s);
-	fprintf(stderr, "%s, line %d: ", filename ? filename : "standard input",
-			EM_lineno);
-	vfprintf(stderr, s, ap);
-	fprintf(stderr, "\n");
+	verror(s, ap);
 	errors++;
 	va_end(ap);
 }
@@ -100,6 +110,7 @@ void fatal(const char *s, ...)
 	va_start(ap, s);
 	if (C_busy())
 		C_close();
-	error(s, ap);
+	verror(s, ap);
+	va_end(ap);
 	exit(EXIT_FAILURE);
 }

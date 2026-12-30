@@ -322,7 +322,7 @@ static void EM_dopseudo(struct e_instr *p)
 
 static void EM_docon(struct e_instr *p)
 {
-	checkarg(&(p->em_arg), val_ptyp);
+	if (! checkarg(&(p->em_arg), val_ptyp)) return;
 	switch(p->em_argtype) {
 		case ilb_ptyp:
 			C_ilb(p->em_ilb);
