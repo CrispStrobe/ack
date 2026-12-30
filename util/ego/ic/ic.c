@@ -75,6 +75,9 @@ int main(int argc, char* argv[])
 	 *  - ddump: the names of all data blocks
 	 */
 
+	if (argc < 9)
+		error("too few arguments");
+
 	/* The input file names */
 
 	const char* pdump_out = argv[1];
@@ -227,14 +230,16 @@ static void process_lines(FILE* fout)
 				lastline = lnp;
 				break;
 			case END_INSTR:
+				if (curproc == (proc_p)0 || lastline == (line_p)0)
+					error("END outside procedure");
 				curproc->p_nrformals = mespar;
 				mespar = UNKNOWN_SIZE;
-				assert(lastline != (line_p)0);
 				lastline->l_next = lnp;
 				putlines(firstline, fout);
 				/* write and delete code */
 				firstline = (line_p)0;
 				lastline = (line_p)0;
+				curproc = (proc_p)0;
 				cleaninstrlabs();
 				/* scope of instruction labels ends here,
 				 * so forget about them.
@@ -254,6 +259,7 @@ static int readline(short* instr_out, line_p* lnp_out)
 {
 	line_p lnp;
 	short n;
+	int tok;
 
 	/* Read one line. If it is a normal EM instruction without
 	 * operand, we can allocate a line struct for it here.
@@ -263,7 +269,8 @@ static int readline(short* instr_out, line_p* lnp_out)
 
 	VA((short*)instr_out);
 	VA((short*)lnp_out);
-	switch (table1())
+	tok = table1();
+	switch (tok)
 	{
 		/* table1 sets string, tabval or tabval2 and
 		 * returns an indication of what was read.
@@ -320,6 +327,8 @@ static int readline(short* instr_out, line_p* lnp_out)
 			if (n == ps_pro)
 				return PRO_INSTR;
 			return NORMAL;
+		default:
+			error("illegal EM opcode or byte: %d", tok);
 	}
 	UNREACHABLE_CODE;
 }
@@ -482,7 +491,10 @@ static line_p inpseudo(short n)
 		case ps_con:
 			if (lastline == (line_p)0 || !is_datalabel(lastline))
 			{
-				assert(lastline != (line_p)0);
+				if (lastline == (line_p)0)
+				{
+					error("datablock without label");
+				}
 				nlast = INSTR(lastline);
 				if (n == nlast && (n == ps_rom || n == ps_con))
 				{
@@ -552,6 +564,8 @@ static line_p inpseudo(short n)
 			curproc = getproc(DEFINING);
 			/* This is a real defining occurrence of a proc */
 			curproc->p_localbytes = get_off();
+			if (curproc->p_localbytes < 0)
+				error("negative local frame size");
 			curproc->p_flags1 |= PF_BODYSEEN;
 			/* Record the fact that we came accross
 			 * the body of this procedure.
@@ -561,6 +575,8 @@ static line_p inpseudo(short n)
 			lnp->l_instr = (byte)ps_pro;
 			return lnp;
 		case ps_end:
+			if (curproc == (proc_p)0)
+				error("END without PRO");
 			curproc->p_nrlabels = labelcount;
 			lnp = newline(OPNO);
 			get_off();
@@ -580,6 +596,11 @@ static line_p inpseudo(short n)
 				{
 					offset module_ws = aoff(ARG(lnp), 1);
 					offset module_ps = aoff(ARG(lnp), 2);
+					if ((module_ws != 1 && module_ws != 2 && module_ws != 4 && module_ws != 8)
+					    || (module_ps != 1 && module_ps != 2 && module_ps != 4 && module_ps != 8))
+					{
+						error("illegal EM word/pointer size: %ld/%ld", (long)module_ws, (long)module_ps);
+					}
 					if (descr_ws && (module_ws != descr_ws || module_ps != descr_ps))
 					{
 						fprintf(stderr, "%s: EM model mismatch: module %ld/%ld, descriptor %d/%d\n",
