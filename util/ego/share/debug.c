@@ -35,8 +35,8 @@ NORETURN void error(const char* s, ...)
 	fprintf(stderr, ": ");
 	vfprintf(stderr, s, ap);
 	fprintf(stderr, "\n");
-	abort();
-	exit(-1);
+	va_end(ap);
+	exit(EXIT_FAILURE);
 }
 
 #ifdef TRACE

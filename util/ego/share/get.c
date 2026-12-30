@@ -49,29 +49,44 @@ lab_id freshlabel(void)
 
 #define getmark() getbyte()
 
+static int getbyte_checked(void)
+{
+	int c = getc(curinp);
+
+	if (c == EOF)
+		error("unexpected EOF in intermediate file");
+	return c;
+}
+
 short getshort(void)
 {
-	int l_byte, h_byte;
+	int l_byte = getc(curinp);
+	int h_byte;
+	unsigned int u;
 
-	l_byte = getbyte();
-	h_byte = getbyte();
-	if (h_byte >= 128)
-		h_byte -= 256;
-	return l_byte | (h_byte * 256);
+	if (l_byte == EOF)
+		return -1;
+	h_byte = getc(curinp);
+	if (h_byte == EOF)
+		return -1;
+	u = (unsigned int)l_byte | ((unsigned int)h_byte << 8);
+	return (short)(u >= 0x8000U ? (int)u - 0x10000 : (int)u);
 }
 
 offset getoff(void)
 {
-	long l;
-	int h_byte;
+	int b0 = getbyte_checked();
+	int b1 = getbyte_checked();
+	int b2 = getbyte_checked();
+	int b3 = getbyte_checked();
+	uint32_t u = (uint32_t)b0
+	           | ((uint32_t)b1 << 8)
+	           | ((uint32_t)b2 << 16)
+	           | ((uint32_t)b3 << 24);
 
-	l = getbyte();
-	l |= ((unsigned)getbyte()) * 256;
-	l |= getbyte() * 256L * 256L;
-	h_byte = getbyte();
-	if (h_byte >= 128)
-		h_byte -= 256;
-	return l | (h_byte * 256L * 256 * 256L);
+	if (u >= 0x80000000U)
+		return -(offset)(0x7FFFFFFFU - (u - 0x80000000U)) - 1;
+	return (offset)u;
 }
 
 static int getint(void)
@@ -293,14 +308,15 @@ dblock_p getdtable(const char* dname)
 
 /* getbblocks */
 
-static void argstring(short length, argb_p abp)
+static void argstring(offset length, argb_p abp)
 {
-
+	if (length < 0)
+		error("negative string length in intermediate file");
 	while (length--)
 	{
 		if (abp->ab_index == NARGBYTES)
 			abp = abp->ab_next = newargb();
-		abp->ab_contents[abp->ab_index++] = getbyte();
+		abp->ab_contents[abp->ab_index++] = (char)getbyte_checked();
 	}
 }
 
@@ -310,9 +326,9 @@ static arg_p readargs(void)
 	 * for them. Return a pointer to the head of the list.
 	 */
 
-	arg_p head, arg, *ap;
+	arg_p head = (arg_p)0, arg, *ap;
 	byte t;
-	short length;
+	offset length;
 
 	ap = &head;
 	for (;;)
@@ -320,7 +336,7 @@ static arg_p readargs(void)
 		/* every argument list is terminated by an
 		 * ARGCEND byte in Intermediate Code.
 		 */
-		t = getbyte();
+		t = (byte)getbyte_checked();
 		if (t == (byte)ARGCEND)
 		{
 			return head;
@@ -347,16 +363,15 @@ static arg_p readargs(void)
 				/* Read a procedure identifier (p_id) */
 				break;
 			case ARGSTRING:
-				length = getshort();
+				length = getoff();
 				argstring(length, &arg->a_a.a_string);
 				break;
 			case ARGICN:
 			case ARGUCN:
 			case ARGFCN:
-				length = getshort();
-				arg->a_a.a_con.ac_length = length;
+				arg->a_a.a_con.ac_length = getshort();
 				/* size of the constant */
-				argstring(getshort(), &arg->a_a.a_con.ac_con);
+				argstring(getoff(), &arg->a_a.a_con.ac_con);
 				break;
 			default:
 				fatal("invalid compact EM argument type");

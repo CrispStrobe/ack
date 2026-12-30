@@ -14,7 +14,7 @@
 /* TEMPORARY: */
 #define LONGOFF
 
-#define IDL 256 /* maximum identifier length */
+#define IDL 512 /* maximum identifier length */
 #define DYNAMIC 1
 #define NARGBYTES 14
 #define BMASK 0377

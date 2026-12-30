@@ -129,6 +129,29 @@ static int makedmap(dblock_p dbl)
 	return cnt;
 }
 
+static int read_dump_entry(FILE* f, int* id_out, char* str, size_t maxlen)
+{
+	int c;
+	size_t n = 0;
+
+	if (fscanf(f, "%d", id_out) != 1)
+		return 0;
+	do
+	{
+		c = getc(f);
+	} while (c == ' ' || c == '\t');
+	if (c == EOF || c == '\n')
+		error("malformed name dump entry");
+	while (c != EOF && c != '\n' && c != ' ' && c != '\t')
+	{
+		if (n < maxlen)
+			str[n++] = (char)c;
+		c = getc(f);
+	}
+	str[n] = '\0';
+	return 1;
+}
+
 static void getdnames(FILE* dumpd)
 {
 	/* Read the names of the datalabels from
@@ -139,11 +162,10 @@ static void getdnames(FILE* dumpd)
 	int id;
 
 	dnames = (char**)newmap(dlength);
-	for (;;)
+	while (read_dump_entry(dumpd, &id, str, IDL))
 	{
-		if (fscanf(dumpd, "%d	%s", &id, str) == EOF)
-			return;
-		assert(id <= dlength);
+		if (id <= 0 || id > dlength)
+			error("data block id out of range: %d", id);
 		dnames[id] = (char*)newcore(strlen(str) + 1);
 		strcpy(dnames[id], str);
 	}
@@ -159,11 +181,10 @@ static void getpnames(FILE* dumpp)
 	int id;
 
 	pnames = (char**)newmap(plength);
-	for (;;)
+	while (read_dump_entry(dumpp, &id, str, IDL))
 	{
-		if (fscanf(dumpp, "%d	%s", &id, str) == EOF)
-			return;
-		assert(id <= plength);
+		if (id <= 0 || id > plength)
+			error("procedure id out of range: %d", id);
 		pnames[id] = (char*)newcore(strlen(str) + 1);
 		strcpy(pnames[id], str);
 	}

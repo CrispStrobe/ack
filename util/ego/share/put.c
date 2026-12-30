@@ -72,36 +72,41 @@ static void putargs(arg_p ap)
 static void putstr(argb_p abp)
 {
 	argb_p tbp;
-	int length;
+	offset length;
 
 	length = 0;
 	tbp = abp;
 	while (tbp != (argb_p)0)
 	{
+		if (tbp->ab_index < 0 || length > INT32_MAX - tbp->ab_index)
+			error("string too long for intermediate code");
 		length += tbp->ab_index;
 		tbp = tbp->ab_next;
 	}
-	outshort(length);
+	outoff(length);
 	while (abp != (argb_p)0)
 	{
-		for (length = 0; length < abp->ab_index; length++)
-			outbyte((byte)abp->ab_contents[length]);
+		int i;
+		for (i = 0; i < abp->ab_index; i++)
+			outbyte((byte)abp->ab_contents[i]);
 		abp = abp->ab_next;
 	}
 }
 
 void outoff(offset off)
 {
+	uint32_t u = (uint32_t)off;
 
-	outshort((short)(off & 0177777L));
-	outshort((short)(off >> 16));
+	outshort((short)(u & 0xFFFFU));
+	outshort((short)(u >> 16));
 }
 
 void outshort(short i)
 {
+	uint16_t u = (uint16_t)i;
 
-	outbyte((byte)(i & BMASK));
-	outbyte((byte)(i >> 8));
+	outbyte((byte)(u & 0xFFU));
+	outbyte((byte)(u >> 8));
 }
 
 static void outint(int i)
