@@ -53,6 +53,13 @@ def sections(assembler, work, bits):
     check(assembler, work, ".align -1", "illegal alignment")
 
 
+def i86_opcodes(assembler, work):
+    obj = check(assembler, work, "aam\naad\nclts")
+    _, _, offset, length, _ = struct.unpack_from("<5I", obj, 20)
+    if obj[offset:offset + length] != bytes.fromhex("d4 0a d5 0a 0f 06"):
+        raise RuntimeError("incorrect i86 bytes for aam, aad or clts")
+
+
 def archives(assembler, work):
     def member(data, size=None):
         n = len(data) if size is None else size
@@ -71,9 +78,12 @@ def main():
     parser.add_argument("assembler", type=Path)
     parser.add_argument("bits", type=int, choices=(16, 31, 32))
     parser.add_argument("--asld", action="store_true")
+    parser.add_argument("--i86", action="store_true", help="also check i86 two-byte opcodes")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as work:
         sections(args.assembler.resolve(), Path(work), args.bits)
+        if args.i86:
+            i86_opcodes(args.assembler.resolve(), Path(work))
         if args.asld:
             archives(args.assembler.resolve(), Path(work))
     print(f"{args.assembler} passed")

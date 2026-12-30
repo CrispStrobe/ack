@@ -2,6 +2,7 @@
 #ifndef ACK_PROTO_COMPACT_H
 #define ACK_PROTO_COMPACT_H
 
+#include <em_initializer.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -55,46 +56,28 @@ static inline long pack_word32(long current, long value, unsigned shift)
 	return signed_word32((uint32_t)current | ((uint32_t)value << shift));
 }
 
-/* Compact integer strings have an explicit length. Even an embedded NUL
- * must be checked. The C frontend uses positive ICON bit patterns for
- * unsigned switch keys, so allow the full nonnegative storage range. */
 static long integer_initializer(char *text, int length, long size, bool is_unsigned)
 {
-	uint64_t magnitude = 0, limit;
-	int pos = 0, first;
-	bool negative = length && text[0] == '-';
-
+	uint64_t bits;
 	if (size != 1 && size != 2 && size != 4 && size != 8)
 		input_error("bad integer initializer size");
-	if (negative || (length && text[0] == '+'))
-		pos++;
-	if (pos == length || (negative && is_unsigned))
-		input_error("invalid integer initializer");
-
-	limit = UINT64_MAX >> (64 - 8 * size);
-	if (negative)
-		limit = (limit >> 1) + 1;
-	while (pos + 1 < length && text[pos] == '0')
-		pos++;
-	first = pos;
-	for (; pos < length; pos++) {
-		unsigned digit = (unsigned char)text[pos] - '0';
-		if (digit > 9)
-			input_error("invalid integer initializer");
-		if (magnitude > (limit - digit) / 10)
-			input_error("integer initializer out of range");
-		magnitude = magnitude * 10 + digit;
-	}
+	enum em_decimal_status status = em_decimal(text, length, (int)size, is_unsigned, false, &bits);
+	if (status != EM_DECIMAL_OK)
+		input_error(status == EM_DECIMAL_RANGE ? "integer initializer out of range"
+		                                      : "invalid integer initializer");
 
 	/* Multiword emitters can use the spelling directly. A leading zero
 	 * would select octal in the assembler. Eight-byte constants travel
 	 * only as text and must never pass through a host long. */
-	int prefix = negative ? 1 : 0;
+	int prefix = text[0] == '-';
+	int first = prefix || text[0] == '+';
+	while (first + 1 < length && text[first] == '0')
+		first++;
 	if (first > prefix)
 		memmove(text + prefix, text + first, (size_t)(length - first) + 1);
 	if (size == 8)
 		return 0;
-	return signed_word32((uint32_t)(negative ? 0 - magnitude : magnitude));
+	return signed_word32((uint32_t)bits);
 }
 
 #endif

@@ -37,6 +37,7 @@ clibrary(
             "em_abs.h",
             "em_ego.h",
             "em_flag.h",
+            "em_initializer.h",
             "em_mes.h",
             "em_mon.h",
             "em_ptyp.h",

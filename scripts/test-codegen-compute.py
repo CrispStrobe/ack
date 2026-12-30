@@ -163,10 +163,40 @@ static void check_undef(const char *label, result_t r)
 	}
 }
 
+#ifdef TEST_NCG
+int Debug;
+
+NORETURN void error(const char *s, ...)
+{
+	fatal(s);
+}
+
+static void check_addresses(void)
+{
+	char name[500], expected[540];
+	memset(name, 'x', sizeof(name) - 1);
+	name[sizeof(name) - 1] = 0;
+	address_t ad = { name, LONG_MIN };
+	snprintf(expected, sizeof(expected), "%s %ld", name, LONG_MIN);
+	assert(strcmp(ad2str(ad), expected) == 0);
+	ad.ea_off = LONG_MAX;
+	snprintf(expected, sizeof(expected), "%s+%ld", name, LONG_MAX);
+	assert(strcmp(ad2str(ad), expected) == 0);
+	ad.ea_off = 0;
+	assert(strcmp(ad2str(ad), name) == 0);
+	ad.ea_str = NULL;
+	assert(strcmp(ad2str(ad), "0") == 0);
+}
+#endif
+
 int main(void)
 {
 	const word word_bits = (word)(8 * sizeof(unsigned long));
 	result_t r;
+
+#ifdef TEST_NCG
+	check_addresses();
+#endif
 
 	/* EX_CON 32-bit sign-extended assembly */
 	enodes[0].ex_operator = EX_CON;
@@ -318,6 +348,8 @@ def test_compute_unit(cc, sanitize):
                 str(harness),
                 "-o", str(exe),
             ]
+            if kind == "ncg":
+                cmd.append(str(ROOT / "mach/proto/ncg/gencode.c"))
             subprocess.run(cmd, check=True, timeout=60)
             subprocess.run([str(exe)], check=True, timeout=15)
             print(f"{cc} mach/proto/{kind}/compute.c width checks passed")
@@ -368,12 +400,12 @@ bigs
             if "-2147483648" not in text:
                 raise SystemExit(f"{plat}/ncg output missing -2147483648 offset/constant")
 
-            # Truncated compact EM after magic + sp_cst4 tag must fail cleanly (no crash/UB).
+            # Truncated compact EM after a LOC and partial sp_cst4 operand must fail cleanly (no crash/UB).
             trunc = work / f"{plat}_trunc.k"
-            trunc.write_bytes(kbytes[:2] + bytes([0xfe, 0x01]))
+            trunc.write_bytes(kbytes[:2] + bytes([69, 246, 1]))
             res = subprocess.run([str(ncg), str(trunc), str(work / f"{plat}_trunc.s")],
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)
-            if res.returncode <= 0:
+            if res.returncode != 1 or b"unexpected EOF in compact EM" not in res.stderr:
                 raise SystemExit(f"{plat}/ncg failed to reject truncated EM cleanly: rc={res.returncode}")
             tested += 1
             print(f"{plat}/ncg compact EM boundary and EOF checks passed")

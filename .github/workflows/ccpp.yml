@@ -64,7 +64,9 @@ jobs:
           if echo "$files" | grep -Eq "$2"; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"
         }
         area ncg '^(tests/ncg/|mach/proto/ncg/|util/ncgg/|mach/(i386|m68020|powerpc)/ncg/)'
-        area reader '^(mach/proto/(compact\.h$|n?cg/fillem\.c$)|mach/((z80|6500)/cg|i386/ncg)/mach\.c$|scripts/test-compact-reader\.py$)'
+        area i86 '^(mach/i86/as/|scripts/test-assembler-bounds\.py$)'
+        area compute '^(mach/proto/n?cg/(compute|gencode)\.c$|scripts/test-codegen-compute\.py$)'
+        area reader '^(util/ass/|h/em_initializer\.h$|mach/proto/(compact\.h$|n?cg/fillem\.c$)|mach/((z80|6500)/cg|i386/ncg)/mach\.c$|scripts/test-compact-reader\.py$)'
         area bounds '^(mach/(proto|mc6800|thumb)/as/|util/ego/|scripts/test-(assembler-bounds|ego-tables)\.py$)'
         area interpreter '^(util/int/|etc/ip_spec\.t$|tests/external-em/nice\.c$|scripts/test-em-interpreter-build\.py$)'
         area generators '^(util/(ncgg|mcgg)/|util/opt/(mktab\.y|scan\.l)|scripts/test-generator-bounds\.py$)'
@@ -80,6 +82,7 @@ jobs:
     - name: Build tools and runtimes for selected checks
       id: build
       env:
+        I86: ${{ steps.changed.outputs.i86 }}
         READER: ${{ steps.changed.outputs.reader }}
         GENERATORS: ${{ steps.changed.outputs.generators }}
         INTERPRETER: ${{ steps.changed.outputs.interpreter }}
@@ -97,7 +100,8 @@ jobs:
           done
         fi
         if [[ $AVR == true ]]; then targets+=(plat/atmega328p/+all); fi
-        if [[ $READER == true ]]; then targets+=(mach/z80/+cg mach/6500/+cg plat/linux386/+ncg); fi
+        if [[ $I86 == true ]]; then targets+=(plat/pc86/+as); fi
+        if [[ $READER == true ]]; then targets+=(mach/z80/+cg mach/6500/+cg plat/linux386/+ncg util/ass/+ass); fi
         if [[ $GENERATORS == true ]]; then targets+=(util/ncgg/+ncgg util/mcgg/+mcgg util/opt/+mktab); fi
         if [[ $INTERPRETER == true ]]; then targets+=(util/int/+test-nice); fi
         make "${targets[@]}"
@@ -115,6 +119,9 @@ jobs:
         python3 scripts/test-assembler-bounds.py .obj/plat/e6800/+as/as 16
         python3 scripts/test-assembler-bounds.py .obj/mach/thumb/+as/as 32
         python3 scripts/test-ego-tables.py
+    - name: Check i86 instruction bytes and section bounds
+      if: steps.changed.outputs.i86 == 'true'
+      run: python3 scripts/test-assembler-bounds.py .obj/plat/pc86/+as/as 16 --i86
     - name: MC6800 byte-half relocations
       run: sh mach/mc6800/tests/run-link-test.sh
     - name: Shared register regressions
@@ -123,6 +130,9 @@ jobs:
     - name: Check generator input and output limits
       if: steps.changed.outputs.generators == 'true'
       run: python3 scripts/test-generator-bounds.py
+    - name: Check code generator arithmetic and address formatting
+      if: steps.changed.outputs.compute == 'true'
+      run: python3 scripts/test-codegen-compute.py
     - name: Check compact EM reader boundaries
       if: steps.changed.outputs.reader == 'true'
       run: python3 scripts/test-compact-reader.py

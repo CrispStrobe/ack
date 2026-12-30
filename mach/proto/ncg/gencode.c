@@ -3,6 +3,8 @@ static char rcsid[] = "$Id$";
 #endif
 
 #include <assert.h>
+#include <limits.h>
+#include <string.h>
 #include <stdio.h>
 #include <stdbool.h>
 #include <unistd.h> /* isatty */
@@ -72,18 +74,22 @@ void genstr(int stringno) {
 }
 
 string ad2str(address_t ad) {
-	static char buf[100];
+	const char *symbol = ad.ea_str ? ad.ea_str : "";
+	char suffix[2 + sizeof(long) * CHAR_BIT] = "";
+	if (ad.ea_off != 0)
+		snprintf(suffix, sizeof(suffix), "%c%ld", ad.ea_off > 0 ? '+' : ' ', ad.ea_off);
+	else if (!*symbol)
+		symbol = "0";
 
-	if (ad.ea_str==0)
-		ad.ea_str="";
-	if ((long)ad.ea_off==(long)0) {
-		if(ad.ea_str[0]==0)
-			return(mystrcpy("0")); /* don't return empty string */
-		else
-			return(mystrcpy(ad.ea_str));
-	}
-	sprintf(buf,"%s%c%ld",ad.ea_str,ad.ea_off>=0 ? '+' : ' ',(long)ad.ea_off);
-	return(mystrcpy(buf));
+	size_t length = strlen(symbol);
+	size_t extra = strlen(suffix);
+	/* salloc adds one byte for the terminator in an int. */
+	if (length >= INT_MAX - extra)
+		fatal("address too long");
+	string result = salloc((int)(length + extra));
+	memcpy(result, symbol, length);
+	memcpy(result + length, suffix, extra + 1);
+	return result;
 }
 
 static void praddr(address_t ad) {

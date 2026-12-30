@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check compact EM operand decoding in the Z80 and 6500 CG and i386 NCG."""
+"""Check compact EM operand decoding in CG, NCG and em_ass."""
 import argparse
 from pathlib import Path
 import struct
@@ -9,9 +9,10 @@ import tempfile
 
 # h/em_table. Use raw input so an encoder cannot normalize boundary cases.
 MAGIC = struct.pack("<H", 173)
-BSS, CON, END, EXA = 150, 151, 152, 153
+LOC, RET = 69, 88
+BSS, CON, END, EXA, EXP, MES, PRO = 150, 151, 152, 153, 155, 159, 160
 DLB1, DLB2, DNAM, CST2, CST4, DOFF = 242, 243, 244, 245, 246, 248
-SCON, ICON, UCON, CEND = 250, 251, 252, 255
+PNAM, SCON, ICON, UCON, CEND = 249, 250, 251, 252, 255
 
 
 def number(value):
@@ -139,6 +140,66 @@ def check(tool, word, path, separator=b"\t"):
     print(f"{tool}: {count} compact EM cases passed")
 
 
+def assembler_cases(word):
+    # MES 2 declares the word and pointer widths. Supply a minimal entry
+    # procedure so the assembler can write a complete load file.
+    entry = bytes([PNAM]) + number(8) + b"_m_a_i_n"
+    program = (bytes([EXP]) + entry + bytes([PRO]) + entry + number(0)
+               + bytes([LOC]) + number(0) + bytes([RET]) + number(word) + bytes([END]) + number(0))
+
+    def source(tag, size, text, wide=False):
+        mes = bytes([MES]) + number(2) + number(word) + number(8 if wide else word) + bytes([CEND])
+        return MAGIC + mes + bytes([CON]) + integer(tag, size, text) + bytes([CEND]) + program
+
+    for size in (1, 2, 4):
+        minimum = -(1 << (size * 8 - 1))
+        maximum = (1 << (size * 8)) - 1
+        for tag, text in ((ICON, str(minimum).encode()), (ICON, str(maximum).encode()),
+                          (UCON, str(maximum).encode()), (ICON, b"+00019"), (ICON, b"-0000")):
+            payload = (int(text) & maximum).to_bytes(size, "little")
+            descriptor = bytes([6 if tag == ICON else 7, size])
+            yield source(tag, size, text), False, descriptor + payload, None
+        for tag, value in ((ICON, minimum - 1), (UCON, maximum + 1), (ICON, maximum + 1)):
+            yield source(tag, size, str(value).encode()), False, None, b"integer initializer out of range"
+
+    for text in (b"", b"+", b"-", b"3bad", b"1\x002", b" 3", b"1\n"):
+        yield source(ICON, 4, text), False, None, b"invalid integer initializer"
+    yield source(UCON, 4, b"-1"), False, None, b"invalid integer initializer"
+    yield source(ICON, 4, b"18446744073709551617"), False, None, b"integer initializer out of range"
+    for size in (0, -1, 3):
+        yield source(ICON, size, b"1"), False, None, b"illegal object size"
+    yield source(ICON, 8, b"9223372036854775808"), False, None, b"64-bit integer initializer out of range"
+    if word == 4:
+        yield source(ICON, 4, b"4294967295", True), True, None, b"EM44W integer initializer out of range"
+        yield source(UCON, 4, b"4294967295", True), True, b"\x07\x04" + bytes([255]) * 4, None
+
+
+def check_assembler(tool, path):
+    output = path.with_suffix(".out")
+    count = 0
+    for word in (2, 4):
+        for data, wide, expected, diagnostic in assembler_cases(word):
+            path.write_bytes(data)
+            output.unlink(missing_ok=True)
+            args = ["--wide"] if wide else []
+            result = subprocess.run([tool, *args, "-o", output, path], capture_output=True, timeout=10)
+            if diagnostic:
+                ok = result.returncode > 0 and diagnostic in result.stderr
+            else:
+                # Skip the header, padded text and the initial absolute area
+                # (one zero word and its repeat descriptor, emitted by chkstart).
+                image = output.read_bytes() if result.returncode == 0 else b""
+                ptr = 8 if wide else word
+                text = int.from_bytes(image[16:16 + ptr], "little")
+                start = 16 + 8 * ptr + text + 2 + word + 1 + ptr
+                ok = image.startswith(expected, start)
+            if not ok:
+                raise SystemExit(f"{tool} word {word} input {data!r}: exit {result.returncode}, "
+                                 f"expected {diagnostic or expected!r}, error {result.stderr[-180:]!r}")
+            count += 1
+    print(f"{tool}: {count} EM22, EM44 and EM44W assembler cases passed")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--obj", type=Path, default=Path(".obj"))
@@ -148,3 +209,4 @@ if __name__ == "__main__":
         check(args.obj / "mach/z80/+cg/cg", 2, path)
         check(args.obj / "mach/6500/+cg/cg", 2, path, b" ")
         check(args.obj / "plat/linux386/+ncg/ncg", 4, path)
+        check_assembler(args.obj / "util/ass/+ass/ass", path)

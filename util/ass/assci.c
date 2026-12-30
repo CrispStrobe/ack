@@ -12,6 +12,7 @@
 #include "assci.h"
 #include "asscm.h"
 #include "assrl.h"
+#include <em_initializer.h>
 #include <em_mes.h>
 #include <em_pseu.h>
 #include <em_ptyp.h>
@@ -62,7 +63,6 @@ static void extglob(glob_t*, cons_t);
 static void extpro(proc_t*);
 static void extstring(void);
 static void extxcon(int);
-static long myatol(char*);
 static void extvcon(int);
 
 static int table3(int i)
@@ -125,7 +125,8 @@ static int table3(int i)
 			consiz = argval;
 			if (wide_mode && (consiz <= 0 || consiz > 8 || (i == sp_fcon && consiz != 4 && consiz != 8)))
 				fatal("EM44W unsupported typed initializer size");
-			if (consiz < wordsize ? wordsize % consiz != 0 : consiz % wordsize != 0)
+			if (consiz <= 0 || wordsize <= 0
+			    || (consiz < wordsize ? wordsize % consiz != 0 : consiz % wordsize != 0))
 			{
 				fatal("illegal object size");
 			}
@@ -1089,120 +1090,41 @@ static void extxcon(int header)
 	return;
 }
 
-/* Added atol() that ignores overflow. --Ceriel */
-static long myatol(char* s)
-{
-	long total = 0;
-	unsigned digit;
-	int minus = 0;
-
-	while (*s == ' ' || *s == '\t')
-		s++;
-	if (*s == '+')
-		s++;
-	else if (*s == '-')
-	{
-		s++;
-		minus = 1;
-	}
-	while ((digit = *s++ - '0') < 10)
-	{
-		total *= 10;
-		total += digit;
-	}
-	return (minus ? -total : total);
-}
-
-/*
- * Parse an exact integer in a 64-bit carrier. The historical narrow
- * initializer path retains its existing conversion rules. The length is
- * explicit: compact EM strings may contain a zero byte or other trailing data.
- */
-static bool parse_wide_initializer(int header, uint64_t* result)
-{
-	uint64_t value = 0;
-	uint64_t limit;
-	int pos = 0;
-	bool negative = false;
-
-	if (strlngth == 0)
-	{
-		error("Invalid 64-bit integer initializer");
-		return false;
-	}
-	if (string[pos] == '+' || string[pos] == '-')
-	{
-		negative = string[pos] == '-';
-		pos++;
-	}
-	if (pos == strlngth || (negative && header == DATA_UCON))
-	{
-		error("Invalid 64-bit integer initializer");
-		return false;
-	}
-	limit = header == DATA_UCON ? UINT64_MAX
-	    : negative ? (UINT64_C(1) << 63) : (uint64_t)INT64_MAX;
-	for (; pos < strlngth; pos++)
-	{
-		unsigned int digit = (unsigned char)string[pos] - '0';
-
-		if (digit > 9)
-		{
-			error("Invalid 64-bit integer initializer");
-			return false;
-		}
-		if (value > (limit - digit) / 10)
-		{
-			error("64-bit integer initializer out of range");
-			return false;
-		}
-		value = value * 10 + digit;
-	}
-	*result = negative ? UINT64_C(0) - value : value;
-	return true;
-}
-
 static void extvcon(int header)
 {
-	/*
-	 * generate data for a constant initialized by a string.
-	 */
+	uint64_t value;
+	bool wide = consiz == 8 || wide_mode;
 
-	if (consiz == 8 || wide_mode)
+	if (!wide && consiz > 4)
+		fatal("Size of initializer exceeds loader capability");
+
+	/* Preserve the 64-bit loader's signed ICON range and diagnostics.
+	 * Narrow ICONs can carry all the bits of an unsigned switch key. */
+	enum em_decimal_status status = em_decimal(
+	    string, strlngth, wide ? 8 : (int)consiz, header == DATA_UCON, wide, &value);
+	if (status == EM_DECIMAL_INVALID)
+		fatal(wide ? "Invalid 64-bit integer initializer" : "invalid integer initializer");
+	if (status == EM_DECIMAL_RANGE)
+		fatal(wide ? "64-bit integer initializer out of range" : "integer initializer out of range");
+
+	if (consiz < 8)
 	{
-		uint64_t value;
-		int i;
-
-		if (!parse_wide_initializer(header, &value))
-			return;
-		if (consiz < 8)
+		if (wide_mode)
 		{
 			uint64_t limit = UINT64_C(1) << (8 * consiz - (header == DATA_ICON));
 			/* Signed values below zero are represented modulo 2^64. */
 			if (value >= limit && (header == DATA_UCON || value < UINT64_C(0) - limit))
 				fatal("EM44W integer initializer out of range for declared size");
-			set_mode(header);
 		}
-
-		/*
-		 * Existing byte descriptors preserve the image format and work in
-		 * older loaders.  Eight-byte values do not change words or pointers.
-		 */
-		for (i = 0; i < consiz; i++)
-		{
-			if (consiz == 8)
-				set_mode(DATA_BYTES);
-			ext8((int)(value & UINT64_C(255)));
-			value >>= 8;
-		}
-		return;
+		set_mode(header);
 	}
 
-	set_mode(header);
-	if (consiz > 4)
+	/* Eight-byte values use byte descriptors for older loaders. */
+	for (int i = 0; i < consiz; i++)
 	{
-		error("Size of initializer exceeds loader capability");
+		if (consiz == 8)
+			set_mode(DATA_BYTES);
+		ext8((int)(value & UINT64_C(255)));
+		value >>= 8;
 	}
-	extarb((int)consiz, myatol(string));
-	return;
 }
