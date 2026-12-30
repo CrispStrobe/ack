@@ -10,6 +10,35 @@ preserves the original task wording, claims and historical measurements.
 Older receipt counts remain tied to their original source, package and fixture
 matrix.
 
+## 2026-12-30 — Compact BSS and HOL audit (HP-6)
+
+At `9b8f05505`, short initialized BSS fixtures one byte above the largest
+aligned sizes for EM22 and EM44 both produced a load image with `SZDATA = 0`.
+[PR #546](https://github.com/CrispStrobe/ack/pull/546) at `a06b480d0`
+refused both before creating a load file, while the ordinary initialized
+BSS control assembled on both revisions. The
+[exact PR quick job](https://github.com/CrispStrobe/ack/actions/runs/52700481567)
+passed 355 compact reader cases and the shared register suite on Linux x86-64.
+Zero-length BSS and HOL still accepted flag `2`, a reserved tag and a
+symbol and wrote an image on Apple Silicon.
+
+Local follow-up `1b16cceee` (tree `f461562b75a687f2b08c28682b789b4ff3ea17d8`)
+reads and validates the flag before skipping an empty block. The new
+zero-length flag `2` case fails on the original PR head and passes with
+the fix. On Apple Silicon, `scripts/test-compact-reader.py` passed 383
+cases under ASan and UBSan with Clang 17. Deprecation and sign-compare
+diagnostics remained warnings in the local build. The `tests/wide-model/loadfile.py`
+replay ran byte-identical EM22, EM24 and EM44 images in `em_int` and passed
+19 refusal cases and the EM44W format checks.
+
+The Emscripten 6.0.2 wasm32 build under Node 26 matched the Apple Silicon
+status, load bytes and diagnostic text after stripping executable names
+for all 163 narrow cases. Both EM44W cases gave the expected wasm32
+host-width refusal. The `ass.wasm` SHA-256 was
+`13626372642faf4c277368bf769ab884924363df2c47db791d2bff8ecdb30b6e`.
+PR #546 remains open. The follow-up still needs the exact PR job and
+long32 and LLP64 native-binary checks in the [plan](PLAN.md#release-and-host-qualification).
+
 ## 2026-12-30 — Strict builds, EM assembler decimals and NCG symbol offsets
 
 [PR #545](https://github.com/CrispStrobe/ack/pull/545) enables strict
@@ -37,8 +66,18 @@ passed the tightened load-file assertions, i86 opcode byte checks and
 shared register regressions. The first
 [host comparison](https://github.com/CrispStrobe/ack/actions/runs/52696353482)
 passed all assembler cases on x86-64 and reached the expected EM44W
-host-width refusal on i386. The remaining cross-host checks are in
-[PLAN.md](PLAN.md#release-and-host-qualification).
+host-width refusal on i386. The
+[completed comparison](https://github.com/CrispStrobe/ack/actions/runs/52697979232)
+checked out `351226d60` and matched all 74 narrow assembler cases across
+Linux x86-64, Linux i386 with overflow traps, Emscripten 4.0.23 under
+Node and MinGW-w64 x64 under Wine. It compared exit status, load image
+bytes and diagnostic bodies. In the two EM44W cases, x86-64 accepted the
+valid unsigned literal and refused the out-of-range signed literal. The
+other three profiles gave the expected 64-bit `long` requirement. The
+NCG address and arithmetic harness passed on all four profiles.
+The fixture JSON SHA-256 was
+`5dab47a250518cabddcf1704a2ef7ef9ba260e0358f8e504ea35594be1154c36`.
+The LLP64 receipt covers MinGW-w64 under Wine.
 
 ## 2026-12-29 — Decimal initializers and packed words (HP-6)
 

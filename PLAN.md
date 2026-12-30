@@ -91,18 +91,17 @@ controls and receipts. Claim one target or profile at a time.
   affected width, then verify exact output and refusal on long32, long64
   and wasm32 where applicable. Use the
   [host portability plan](doc/HOST-PORTABILITY-PLAN.md).
-  - Compare `em_ass` EM22 and EM44 load images and diagnostics on Linux
-    x86-64, Linux i386, Windows x64 and wasm32. Verify valid and invalid
-    EM44W literals on LP64, and the explicit unsupported-host diagnostic
-    on long32 hosts. Run the NCG symbol and offset harness on the same hosts.
-  - Check initialized BSS and HOL size accounting in `util/ass/assci.c`.
-    Use short compact files with repeat descriptors to test the largest
-    representable EM22 and EM44 data sizes and one byte beyond each.
-    Verify header counts, alignment and refusal before writing an image.
-  - Validate compact operand tags before shifting the type mask. Start
-    with the BSS/HOL initialization flag in `em_ass`. Test both valid flags,
-    a symbol tag, a reserved tag and a missing operand. Check the same
-    refusal cases in Z80 CG and i386 NCG where their grammars match.
+  - Finish the [PR #546 audit](HISTORY.md#2026-12-30--compact-bss-and-hol-audit-hp-6).
+    Include the zero-length BSS/HOL flag fix from `review/hp6-bss-hol`
+    (`1b16cceee`) and require the C/C++ CI quick job on the updated PR head.
+    Replay the load image boundaries and flag refusals on Linux i386 and
+    Windows x64 LLP64. The Apple Silicon and wasm32 results cover the
+    follow-up tree.
+  - Audit compact signed decoding and text/file offset arithmetic in
+    `util/ass`. Check `get16` and `get32` at the signed bounds and EOF,
+    then distinguish target text size from host file positions in
+    `textbytes`, `textoff`, `dataoff` and `FOFFSET`. Preserve valid load
+    images and verify refusal before output for unrepresentable offsets.
 
 ## P0 — Runtime and consumer gates
 
