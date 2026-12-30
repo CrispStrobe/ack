@@ -121,7 +121,8 @@ static unsigned read_label(int token)
 	if (low == EOF || high == EOF)
 		error("unexpected end of EM label");
 	val = (unsigned)low | ((unsigned)high << 8);
-	if (val > 32767U)
+	/* Instruction labels go into signed tabval. Data labels become names. */
+	if (token == sp_ilb2 && val > 32767U)
 		error("illegal EM label: %u", val);
 	return val;
 }

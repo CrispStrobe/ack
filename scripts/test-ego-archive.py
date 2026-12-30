@@ -189,13 +189,13 @@ def main():
                 (work / "bad.ma").write_bytes(ARCHIVE + header(size=size))
                 error = ("negative archive member size" if size < 0 else
                          "archive member exceeds host file offsets" if size == 2**31 - 1 and args.model != "lp64" else
-                         "truncated archive member" if size else "wrong magic number: -1")
+                         "truncated archive member" if size else "unexpected EOF in EM input")
                 run(f"member-size-{size}", "traverse", ["bad.ma"], error=error)
             for payload, error in (
                 (MAGIC + bytes((159, 122)), "unterminated archive message"),
                 (MAGIC + bytes((159, 122, 251, 124, 119)), "negative string length in archive message"),
                 (MAGIC + bytes((159, 122, 251, 124, 245)) + struct.pack("<h", 32767), "unexpected end of EM string"),
-                (MAGIC + bytes((159, 128, 249, 119)), "negative EM identifier length"),
+                (MAGIC + bytes((159, 128, 249, 119)), "illegal EM identifier length"),
                 (MAGIC + bytes((159, 128, 249, 125)) + b"ab", "unexpected end of EM identifier"),
             ):
                 (work / "bad.ma").write_bytes(archive([("bad.m", payload)]))

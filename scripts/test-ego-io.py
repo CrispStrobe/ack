@@ -111,8 +111,11 @@ def check_long_string_and_symbols(staging, work, env):
     sym_b = sym_prefix + "_beta"
     assert len(sym_a) > 256 and len(sym_b) > 256
 
+    data_label = raw_u16(SP_DLB2, 65535)
     compact_in = (
         mes2(4, 4)
+        + bytes([PS_EXA]) + data_label + data_label
+        + bytes([PS_CON]) + cst0(7) + bytes([SP_CEND])
         + bytes([PS_EXA]) + ident(SP_DNAM, sym_a)
         + ident(SP_DNAM, sym_a)
         + bytes([PS_CON, SP_SCON]) + cst4(len(payload)) + payload + bytes([SP_CEND])
@@ -144,6 +147,8 @@ def check_long_string_and_symbols(staging, work, env):
         )
 
     out_bytes = out_path.read_bytes()
+    if data_label not in out_bytes:
+        raise SystemExit("long_roundtrip: unsigned data label 65535 lost")
     expected_scon = bytes([SP_SCON]) + cst4(len(payload)) + payload
     if expected_scon not in out_bytes:
         raise SystemExit(
@@ -186,7 +191,7 @@ def malformed_cases():
         ("trunc_ilb2", hdr + pro_f() + bytes([SP_ILB2, 0x01]), "unexpected end of EM label"),
         ("oob_ilb2", hdr + pro_f() + raw_u16(SP_ILB2, 0xFFFF), "illegal EM label"),
         ("trunc_dlb1", hdr + bytes([SP_DLB1]), "unexpected end of EM label"),
-        ("oob_dlb2", hdr + raw_u16(SP_DLB2, 0xFFFF), "illegal EM label"),
+        ("trunc_dlb2", hdr + bytes([SP_DLB2, 0xFF]), "unexpected end of EM label"),
         ("empty_ident", hdr + bytes([PS_EXA]) + ident(SP_DNAM, b""), "illegal EM identifier length"),
         ("neg_ident_len", hdr + bytes([PS_EXA, SP_DNAM]) + cst2(-1), "illegal EM identifier length"),
         ("trunc_ident", hdr + bytes([PS_EXA, SP_DNAM]) + cst2(8) + b"abc", "unexpected end of EM identifier"),
