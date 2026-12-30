@@ -64,6 +64,7 @@ static void extpro(proc_t*);
 static void extstring(void);
 static void extxcon(int);
 static void extvcon(int);
+static void add_databytes(uint64_t);
 
 static int table3(int i)
 {
@@ -414,7 +415,8 @@ static void inpseudo(int instr_no)
 			break;
 		case ps_hol:
 			chkstart();
-			typealign(HOLBSS);
+			align(wordsize);
+			memtype = HOLBSS;
 			holsize = getint();
 			holbase = databytes;
 			extbss(holsize);
@@ -430,10 +432,8 @@ static void inpseudo(int instr_no)
 			{
 				if (valtype != sp_scon)
 					sizealign(objsize);
+				add_databytes((uint64_t)objsize);
 				putval();
-				databytes += objsize;
-				if (wide_mode)
-					check_wide_image_size();
 			}
 			break;
 		case ps_end:
@@ -582,8 +582,8 @@ static void inpseudo(int instr_no)
 		fatal("Missing size specification");
 	if (wide_mode)
 		check_wide_image_size();
-	else if (databytes > maxadr)
-		error("Maximum data area size exceeded");
+	else if (databytes > max_data_size())
+		fatal("Maximum data area size exceeded");
 }
 
 /*
@@ -628,7 +628,7 @@ static void compact_line(void)
 			chkstart();
 			align(wordsize);
 			curglosym = glo2lookup(string, DEFINING);
-			curglosym->g_val.g_addr = databytes;
+			curglosym->g_val.g_addr = (cons_t)databytes;
 			lastglosym = curglosym;
 			setline();
 			line_num++;
@@ -893,6 +893,26 @@ static void putval(void)
 	}
 }
 
+uint64_t max_data_size(void)
+{
+	return ptrsize == 2 ? (uint64_t)UINT16_MAX : (uint64_t)UINT32_MAX;
+}
+
+static void add_databytes(uint64_t delta)
+{
+	uint64_t limit = max_data_size();
+
+	if (delta > limit || databytes > limit - delta)
+	{
+		if (wide_mode)
+			fatal("EM44W text plus initialized and uninitialized data exceeds 32-bit size limit");
+		fatal("Maximum data area size exceeded");
+	}
+	databytes += delta;
+	if (wide_mode)
+		check_wide_image_size();
+}
+
 static void chkstart(void)
 {
 	static int absout = 0;
@@ -904,13 +924,14 @@ static void chkstart(void)
 		fatal("missing size specification");
 	set_mode(DATA_CONST);
 	extconst((cons_t)0);
-	databytes = wordsize;
+	databytes = 0;
+	add_databytes((uint64_t)wordsize);
 	set_mode(DATA_REP);
 	if (wordsize < absolute_size)
 	{
 		int factor = absolute_size / wordsize - 1;
 		extadr((cons_t)factor);
-		databytes += factor * wordsize;
+		add_databytes((uint64_t)factor * (uint64_t)wordsize);
 	}
 	absout++;
 	memtype = HOLBSS;
@@ -931,11 +952,11 @@ static void sizealign(cons_t size)
 
 void align(int size)
 {
-	while (databytes % size)
+	while (databytes % (uint64_t)size)
 	{
+		add_databytes(1);
 		set_mode(DATA_BYTES);
 		ext8(0);
-		databytes++;
 	}
 }
 
@@ -961,15 +982,22 @@ static void extbss(cons_t n)
 		}
 		return;
 	}
-	set_mode(DATA_NUL); /* flush descriptor */
 	objsize = valsize();
 	if (objsize == 0)
 	{
+		if (valtype == sp_scon)
+		{
+			error("BSS/HOL incompatible sizes");
+			ertrap();
+		}
 		werror("Unexpected end-of-line");
 		return;
 	}
 	if (n % objsize != 0)
+	{
 		error("BSS/HOL incompatible sizes");
+		ertrap();
+	}
 	sv_tabval = tabval;
 	sv_argval = argval;
 	getarg(cst_ptyp);
@@ -980,32 +1008,39 @@ static void extbss(cons_t n)
 	}
 	if (wide_mode && argval == 0 && n % wordsize)
 		fatal("EM44W uninitialized BSS/HOL size must be a word multiple");
-	databytes += n;
-	if (wide_mode)
-		check_wide_image_size();
 	if (argval == 1)
 	{
+		if (valtype != sp_scon)
+			sizealign(objsize);
+		/* Flush after any alignment padding so DATA_REP only repeats putval(). */
+		set_mode(DATA_NUL);
+		add_databytes((uint64_t)n);
 		tabval = sv_tabval;
 		argval = sv_argval;
 		putval();
 		amount = n / objsize;
+		if (amount > 1 && valtype == sp_scon && strlngth > MAXBYTE)
+			fatal("BSS/HOL string initializer too long to repeat");
 		if (amount > 1)
 		{
 			set_mode(DATA_REP);
-			extadr(amount - 1);
+			extadr((uint64_t)(amount - 1));
 		}
 	}
 	else
 	{
-		n = (n + wordsize - 1) / wordsize;
-		while (n > MAXBYTE)
+		uint64_t words = ((uint64_t)n + (uint64_t)wordsize - 1) / (uint64_t)wordsize;
+		align(wordsize);
+		set_mode(DATA_NUL); /* flush descriptor */
+		add_databytes(words * (uint64_t)wordsize);
+		while (words > MAXBYTE)
 		{
 			set_mode(DATA_BSS);
 			ext8(MAXBYTE);
-			n -= MAXBYTE;
+			words -= MAXBYTE;
 		}
 		set_mode(DATA_BSS);
-		ext8((int)n);
+		ext8((int)words);
 	}
 }
 
@@ -1033,9 +1068,10 @@ static void extglob(glob_t* agbp, cons_t off)
 	set_mode(DATA_DPTR);
 	if (gbp->g_status & DEF)
 	{
-		if (wide_mode && (uint64_t)(gbp->g_val.g_addr + off) > UINT32_MAX)
+		uint64_t addr = (uint64_t)gbp->g_val.g_addr + (uint64_t)off;
+		if (wide_mode && addr > UINT32_MAX)
 			fatal("EM44W data initializer address outside 32-bit image offsets");
-		extadr(gbp->g_val.g_addr + off);
+		extadr(addr);
 	}
 	else
 	{

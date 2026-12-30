@@ -145,8 +145,17 @@ void copyout(void)
 		/* A late relocation refusal must not leave a partial output file. */
 		image = tmpfil();
 	}
-	else if (!(image = fopen(eout, "wb")))
-		fatal("can't create e.out");
+	else
+	{
+		uint64_t limit = max_data_size();
+		if (databytes > limit)
+			fatal("Maximum data area size exceeded");
+		if ((uint64_t)datablocks > limit || (uint64_t)procnum > limit
+		    || (uint64_t)textbytes + (uint64_t)remtext > limit)
+			fatal("Header count exceeds image address width");
+		if (!(image = fopen(eout, "wb")))
+			fatal("can't create e.out");
+	}
 	ifile = image;
 
 	rewind_tmpfil(tfile);
@@ -165,7 +174,7 @@ void copyout(void)
 	xputa((cons_t)procnum, ifile);
 	xputa((cons_t)searchproc(MAIN, xprocs, oursize->n_xproc)->p_num, ifile);
 	xputa((cons_t)sourcelines, ifile);
-	xputa((cons_t)databytes, ifile);
+	xputa(databytes, ifile);
 	xputa((cons_t)0, ifile);
 	xputa((cons_t)0, ifile);
 
