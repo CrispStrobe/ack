@@ -33,6 +33,9 @@ owns cross-project dependencies.
 
 ## Audit lanes
 
+- Claimed by Codex on `review/hp6-combined` — AUD-PR for #546–549. Verify
+  the combined compact reader suite and investigate the #549 host probes.
+
 Use the [audit workflow](doc/AUDIT-WORKFLOW.md) for comparison, failure
 controls and receipts. Claim one target or profile at a time.
 
