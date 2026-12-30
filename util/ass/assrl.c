@@ -4,6 +4,7 @@
  *
  */
 
+#include <limits.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -92,6 +93,7 @@ void copyout(void)
 {
 	int i;
 	int remtext;
+	uint64_t padded_text;
 	FILE* output;
 	FILE* image;
 
@@ -135,11 +137,14 @@ void copyout(void)
 	remtext = textbytes % wordsize;
 	if (remtext != 0)
 		remtext = wordsize - remtext;
+	padded_text = (uint64_t)textbytes + remtext;
+	if (padded_text > LONG_MAX)
+		fatal("Padded code size exceeds host file offset range");
 
 	if (wide_mode)
 	{
 		check_wide_image_size();
-		if (16 + 8 * (uint64_t)ptrsize + (uint64_t)textbytes + remtext + (uint64_t)dataoff
+		if (16 + 8 * (uint64_t)ptrsize + padded_text + (uint64_t)dataoff
 		    + 2 * (uint64_t)ptrsize * procnum > UINT32_MAX)
 			fatal("EM44W serialized loadfile exceeds 32-bit size limit");
 		/* A late relocation refusal must not leave a partial output file. */
@@ -151,7 +156,7 @@ void copyout(void)
 		if (databytes > limit)
 			fatal("Maximum data area size exceeded");
 		if ((uint64_t)datablocks > limit || (uint64_t)procnum > limit
-		    || (uint64_t)textbytes + (uint64_t)remtext > limit)
+		    || padded_text > limit)
 			fatal("Header count exceeds image address width");
 		if (!(image = fopen(eout, "wb")))
 			fatal("can't create e.out");
@@ -169,7 +174,7 @@ void copyout(void)
 	xput16(ptrsize, ifile);
 	xput16(0, ifile);
 	xput16(0, ifile);
-	xputa(textbytes + remtext, ifile);
+	xputa(padded_text, ifile);
 	xputa((cons_t)datablocks, ifile);
 	xputa((cons_t)procnum, ifile);
 	xputa((cons_t)searchproc(MAIN, xprocs, oursize->n_xproc)->p_num, ifile);

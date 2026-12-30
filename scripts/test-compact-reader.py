@@ -460,9 +460,29 @@ def check_assembler(tool, path):
     print(f"{tool}: {count} EM22, EM44 and EM44W assembler cases passed")
 
 
+def check_assembler_offsets(probe, work):
+    cases = {
+        "text-size": b"Code size exceeds host file offset range",
+        "text-offset": b"Text file exceeds host file offset range",
+        "data-offset": b"Data file exceeds host file offset range",
+        "padding": b"Padded code size exceeds host file offset range",
+        "archive-eof": None,
+    }
+    for case, diagnostic in cases.items():
+        result = subprocess.run([probe, case], cwd=work, capture_output=True, timeout=10)
+        if diagnostic:
+            ok = result.returncode == 1 and diagnostic in result.stderr
+        else:
+            ok = result.returncode == 0 and not result.stderr
+        if not ok or (work / "overflow.out").exists():
+            raise SystemExit(f"{probe} {case}: exit {result.returncode}, error {result.stderr!r}")
+    print(f"{probe}: {len(cases)} assembler offset cases passed")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--obj", type=Path, default=Path(".obj"))
+    parser.add_argument("--offset-probe", type=Path)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "input.em"
@@ -470,3 +490,5 @@ if __name__ == "__main__":
         check(args.obj / "mach/6500/+cg/cg", 2, path, b" ")
         check(args.obj / "plat/linux386/+ncg/ncg", 4, path)
         check_assembler(args.obj / "util/ass/+ass/ass", path)
+        if args.offset_probe is not None:
+            check_assembler_offsets(args.offset_probe.resolve(), path.parent)

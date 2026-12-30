@@ -171,7 +171,6 @@ static void argument(char* arg)
 		error("can't open %s", arg);
 		return;
 	}
-	inpoff = 2;
 	if ((w = getu16()) == sp_magic)
 		read_compact();
 	else if (w == ARMAG || w == AALMAG)

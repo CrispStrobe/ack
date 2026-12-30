@@ -4,6 +4,7 @@
  *
  */
 
+#include <limits.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include "ass00.h"
@@ -48,6 +49,8 @@ void pass_4(void)
 		{
 			min_l = oplength(*(lnp->opoff));
 		}
+		if (min_l > INT_MAX - prog_size)
+			fatal("Procedure exceeds assembler code size limit");
 		prog_size += min_l;
 	}
 }

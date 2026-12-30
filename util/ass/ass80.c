@@ -4,6 +4,7 @@
  *
  */
 
+#include <limits.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include "ass00.h"
@@ -132,6 +133,8 @@ void xputarb(int l, cons_t w, FILE* f)
 
 void put8(int n)
 {
+	if (textoff == LONG_MAX)
+		fatal("Text file exceeds host file offset range");
 	xputc(n, tfile);
 	textoff++;
 }
@@ -142,6 +145,8 @@ void put16(int n)
 	 * note reversed order of bytes.
 	 * this is done for faster interpretation.
 	 */
+	if (textoff > LONG_MAX - 2)
+		fatal("Text file exceeds host file offset range");
 	xputc(n >> 8, tfile);
 	xputc(n & 0377, tfile);
 	textoff += 2;
@@ -163,10 +168,14 @@ int xget8(void)
 	/*
 	 * Read one byte from ifile.
 	 */
+	int nextc;
 	if (libeof && inpoff >= libeof)
 		return EOF;
-	inpoff++;
-	return fgetc(ifile);
+	nextc = fgetc(ifile);
+	/* Only archive members use this position. Their size bounds the count. */
+	if (libeof && nextc != EOF)
+		inpoff++;
+	return nextc;
 }
 
 unsigned int get8(void)
@@ -226,6 +235,8 @@ void ext8(int b)
 	 */
 	if (wide_mode && (uint64_t)dataoff >= UINT32_MAX)
 		fatal("EM44W serialized loadfile exceeds 32-bit size limit");
+	if (dataoff == LONG_MAX)
+		fatal("Data file exceeds host file offset range");
 	++dataoff;
 	xputc(b, dfile);
 }

@@ -19,34 +19,45 @@ simplerule(
     commands=["$[ins] $[outs]"],
 )
 
+assembler_sources = [
+    "./ass00.c",
+    "./ass30.c",
+    "./ass40.c",
+    "./ass50.c",
+    "./ass60.c",
+    "./ass70.c",
+    "./ass80.c",
+    "./assci.c",
+    "./asscm.c",
+    "./assda.c",
+    "./assrl.c",
+    "./ass00.h",
+    "./assci.h",
+    "./asscm.h",
+    "./assex.h",
+    "./assrl.h",
+    ".+asstb",
+]
+
+assembler_deps = [
+    "h",
+    "modules/src/em_data",
+    "modules/src/data",
+    "modules/src/system",
+]
+
 cprogram(
     name="ass",
-    srcs=[
-        "./ass00.c",
-        "./ass30.c",
-        "./ass40.c",
-        "./ass50.c",
-        "./ass60.c",
-        "./ass70.c",
-        "./ass80.c",
-        "./assci.c",
-        "./asscm.c",
-        "./assda.c",
-        "./assrl.c",
-        "./ass00.h",
-        "./assci.h",
-        "./asscm.h",
-        "./assex.h",
-        "./assrl.h",
-        ".+asstb",
-    ],
-    deps=[
-        "h",
-        "modules/src/em_data",
-        "modules/src/data",
-        "modules/src/system",
-    ],
+    srcs=assembler_sources,
+    deps=assembler_deps,
     cflags=strict("-Wno-unused-parameter"),
+)
+
+cprogram(
+    name="test-offsets",
+    srcs=assembler_sources + ["tests/host/em-ass-offsets.c"],
+    deps=assembler_deps,
+    cflags=strict("-Wno-unused-parameter", "-Dmain=em_ass_main"),
 )
 
 export(

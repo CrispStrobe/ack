@@ -5,6 +5,7 @@
  */
 
 #include <stddef.h>
+#include <limits.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include "ass00.h"
@@ -93,6 +94,8 @@ void pass_3(void)
 					fatal("Invalid operand");
 
 				determine_props(lnp, &min_l, &max_l);
+				if (max_l > INT_MAX - max_bytes)
+					fatal("Procedure exceeds assembler code size limit");
 				min_bytes += min_l;
 				max_bytes += max_l;
 				break;

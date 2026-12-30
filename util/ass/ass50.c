@@ -4,6 +4,7 @@
  *
  */
 
+#include <limits.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include "ass00.h"
@@ -22,13 +23,18 @@ static void patchcase(void);
 void pass_5(void)
 {
 	line_t* lnp;
-	cons_t off1;
+	cons_t off1, end_offset;
 	char defined;
 	int afterlength, partype;
 	int inslength, ope;
 	char* op_curr;
 
 	pass = 5;
+	if (prog_size > LONG_MAX - textbytes)
+		fatal("Code size exceeds host file offset range");
+	end_offset = textbytes + prog_size;
+	if (!wide_mode && end_offset > maxadr)
+		fatal("Maximum code area size exceeded");
 	afterlength = 0;
 	for (lnp = pstate.s_fline; lnp; lnp = lnp->l_next, line_num++)
 	{
@@ -70,7 +76,7 @@ void pass_5(void)
 		{ /* must be external */
 			text_reloc(
 			    (lnp->type1 == GLOSYM ? lnp->ad.ad_gp : lnp->ad.ad_df.df_gp),
-			    (FOFFSET)(textbytes + afterlength - inslength), op_curr - opchoice);
+			    textoff, op_curr - opchoice);
 			xputarb(inslength, off1, tfile);
 			textoff += inslength;
 		}
@@ -82,11 +88,9 @@ void pass_5(void)
 	line_num--;
 
 	patchcase();
-	textbytes += prog_size;
+	textbytes = end_offset;
 	if (wide_mode)
 		check_wide_image_size();
-	else if (textbytes > maxadr)
-		fatal("Maximum code area size exceeded");
 
 } /* end pass_5 */
 
