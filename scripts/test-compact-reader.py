@@ -297,6 +297,20 @@ def assembler_bss_cases(word):
         yield (f"{pseudo_name} missing flag",
                module(bss_op(pseudo, word, init_w, b""), with_program=False),
                None, b"end of file on input")
+        for flag in (0, 1):
+            yield (f"zero {pseudo_name} flag {flag}", module(bss_op(pseudo, 0, init_w, number(flag))),
+                   (8, 2, None), None)
+        yield (f"zero {pseudo_name} empty string",
+               module(bss_op(pseudo, 0, bytes([SCON]) + number(0), number(1))), (8, 2, None), None)
+        yield (f"zero {pseudo_name} flag 2", module(bss_op(pseudo, 0, init_w, number(2))),
+               None, b"illegal last argument")
+        yield (f"zero {pseudo_name} flag reserved", module(bss_op(pseudo, 0, init_w, bytes([RESERVED]))),
+               None, b"bad argument type")
+        yield (f"zero {pseudo_name} flag dnam",
+               module(bss_op(pseudo, 0, init_w, bytes([DNAM]) + number(3) + b"sym")),
+               None, b"bad argument type")
+        yield (f"zero {pseudo_name} missing flag", module(bss_op(pseudo, 0, init_w, b""), with_program=False),
+               None, b"end of file on input")
 
     # Size accounting, repeat descriptors, alignment, and boundary refusals.
     # end_module() aligns databytes to wordsize, so the largest representable

@@ -972,31 +972,13 @@ static void extbss(cons_t n)
 	cons_t sv_argval;
 	int sv_tabval;
 
-	if (n <= 0)
-	{
-		if (n < 0)
-			werror("negative bss/hol size");
-		if (table2() == sp_cend || table2() == sp_cend)
-		{
-			werror("Unexpected end-of-line");
-		}
-		return;
-	}
+	if (n < 0)
+		werror("negative bss/hol size");
 	objsize = valsize();
-	if (objsize == 0)
+	if (valtype == sp_cend)
 	{
-		if (valtype == sp_scon)
-		{
-			error("BSS/HOL incompatible sizes");
-			ertrap();
-		}
 		werror("Unexpected end-of-line");
 		return;
-	}
-	if (n % objsize != 0)
-	{
-		error("BSS/HOL incompatible sizes");
-		ertrap();
 	}
 	sv_tabval = tabval;
 	sv_argval = argval;
@@ -1004,6 +986,13 @@ static void extbss(cons_t n)
 	if (argval < 0 || argval > 1)
 	{
 		error("illegal last argument");
+		ertrap();
+	}
+	if (n <= 0)
+		return;
+	if (objsize == 0 || n % objsize != 0)
+	{
+		error("BSS/HOL incompatible sizes");
 		ertrap();
 	}
 	if (wide_mode && argval == 0 && n % wordsize)
