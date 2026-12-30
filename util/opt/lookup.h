@@ -7,7 +7,7 @@
 
 #include "types.h"
 
-#define IDL	100
+#define IDL	512
 
 struct sym {
 	sym_p	s_next;

@@ -30,9 +30,6 @@ NORETURN void error(char *s, ...)
 	fprintf(stderr, "\n");
 
 	va_end(ap);
-#ifndef NDEBUG
-	abort();
-#endif
 	exit(EXIT_FAILURE);
 }
 
