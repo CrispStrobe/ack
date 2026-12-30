@@ -70,7 +70,9 @@ jobs:
         area bounds '^(mach/(proto|mc6800|thumb)/as/|util/ego/|scripts/test-(assembler-bounds|ego-tables)\.py$)'
         area interpreter '^(util/int/|etc/ip_spec\.t$|tests/external-em/nice\.c$|scripts/test-em-interpreter-build\.py$)'
         area generators '^(util/(ncgg|mcgg)/|util/opt/(mktab\.y|scan\.l)|scripts/test-generator-bounds\.py$)'
-        area optimizer '^(util/opt/|scripts/test-em-opt-widths\.py$)'
+        area ego_io '^(util/ego/|scripts/test-ego-io\.py$)'
+        area read_em '^(modules/src/(read_em|em_code)/|util/misc/convert\.c$|scripts/test-read-em\.py$)'
+        area optimizer '^(modules/src/em_code/|util/opt/|scripts/test-em-opt-widths\.py$)'
         area basic '^(lang/basic/src/|scripts/test-basic-integers\.py$)'
         area fortran '^(lang/fortran/comp/|scripts/(check-fortran-warnings|test-fortran-integers)\.py$|tests/fortran/(bit|decimal)-constants\.f$)'
         area arm '^(mach/arm/|plat/linuxarm/|mach/proto/top/|util/ego/)'
@@ -136,6 +138,12 @@ jobs:
     - name: Check compact EM reader boundaries
       if: steps.changed.outputs.reader == 'true'
       run: python3 scripts/test-compact-reader.py
+    - name: Check EGO compact input and output
+      if: steps.changed.outputs.ego_io == 'true'
+      run: python3 scripts/test-ego-io.py --staging .obj/staging
+    - name: Check textual and compact EM conversion
+      if: steps.changed.outputs.read_em == 'true'
+      run: python3 scripts/test-read-em.py --staging .obj/staging
     - name: Check compact EM optimizer widths
       if: steps.changed.outputs.optimizer == 'true'
       run: python3 scripts/test-em-opt-widths.py --staging .obj/staging

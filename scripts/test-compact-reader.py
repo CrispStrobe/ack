@@ -231,12 +231,28 @@ def assembler_cases(word):
     program = (bytes([EXP]) + entry + bytes([PRO]) + entry + number(0)
                + bytes([LOC]) + number(0) + bytes([RET]) + number(word) + bytes([END]) + number(0))
 
-    def wrap(body, wide=False):
+    def header(wide=False):
         mes = bytes([MES]) + number(2) + number(word) + number(8 if wide else word) + bytes([CEND])
-        return MAGIC + mes + body + program
+        return MAGIC + mes
+
+    def wrap(body, wide=False):
+        return header(wide) + body + program
 
     def source(tag, size, text, wide=False):
         return wrap(bytes([CON]) + integer(tag, size, text) + bytes([CEND]), wide)
+
+    # Force each wire width, including sign extension from CST2 to EM44.
+    for tag, width in ((CST2, 2), (CST4, 4)):
+        limit = 1 << (8 * width - 1)
+        if width <= word:
+            for value in (-limit, limit - 1):
+                operand = bytes([tag]) + value.to_bytes(width, "little", signed=True)
+                data = wrap(bytes([CON]) + operand + bytes([CEND]))
+                expected = bytes([3, 1]) + value.to_bytes(word, "little", signed=True)
+                yield data, False, expected, None
+        prefix = header() + bytes([CON, tag])
+        for length in range(width):
+            yield prefix + bytes([255]) * length, False, None, b"end of file on input"
 
     for size in (1, 2, 4):
         minimum = -(1 << (size * 8 - 1))
