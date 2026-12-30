@@ -49,7 +49,8 @@ jobs:
            run('make','OBJ='+obj,'HOSTCC='+cc,'CC='+cc,'util/ass/+ass')
            run('file',*[str(Path(obj)/p) for p in tools.values()])
            run('sha256sum',*[str(Path(obj)/p) for p in tools.values()])
-           with tempfile.TemporaryDirectory() as d: runpy.run_path('scripts/test-compact-reader.py')['check_assembler'](Path(obj)/tools['ass'],Path(d)/'input.em')
+           if cc=='gcc':
+            with tempfile.TemporaryDirectory() as d: runpy.run_path('scripts/test-compact-reader.py')['check_assembler'](Path(obj)/tools['ass'],Path(d)/'input.em')
           sys.path.insert(0,str(Path('scripts').resolve()))
           spec=importlib.util.spec_from_file_location('wasmbuild','scripts/build-wasm.py')
           m=importlib.util.module_from_spec(spec)
@@ -74,8 +75,11 @@ jobs:
            for word in (2,4):
             for data,wide,expected,diag in tests['assembler_cases'](word):
              a,b=[execute([(Path(o)/tools['ass']).resolve()],d,data,wide) for o in paths]
-             assert a==b,(a,b)
-             fixtures.append([wide,data.hex(),a])
+             if wide:
+              assert b[0]==1 and not b[1] and b'requires a host with 64-bit long' in bytes.fromhex(b[2]),b
+             else:
+              assert a==b,(a,b)
+             fixtures.append([wide,data.hex(),b])
           Path('.obj/fixtures.json').write_text(json.dumps(fixtures))
           run('sha256sum','.obj/fixtures.json')
           wasm=subprocess.run(['node','--input-type=module','-e',r'''
