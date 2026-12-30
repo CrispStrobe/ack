@@ -94,6 +94,9 @@ controls and receipts. Claim one target or profile at a time.
   - Verify the #549 follow-up in `4671bd095` on Windows LLP64 and Linux
     LP64 with the host-width jobs and run quick CI on the combined tree.
     Check all 93 archive cases, including unsigned labels 40000 and 65535.
+  - Codex on `review/hp6-combined` is checking text and file offsets in
+    `util/ass`. Reproduce overflow with counters set near their limits and
+    compare valid load images before and after the fix.
   - Replay the 18 new signed operand and EOF checks from `1fe12453e` on
     i386 and Windows x64. Audit text and file offset arithmetic in
     `util/ass`. Distinguish target text size from host file positions in
