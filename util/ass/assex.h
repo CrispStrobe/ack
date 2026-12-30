@@ -71,14 +71,14 @@ extern int pass;
 extern int line_num;
 extern int nerrors;
 extern cons_t textbytes;
-extern cons_t databytes;
+extern uint64_t databytes;
 extern FOFFSET dataoff;
 extern FOFFSET textoff;
 extern FOFFSET lastoff;
 extern int datamode;
 extern int datablocks;
 extern relc_t* lastheader;
-extern cons_t holbase;
+extern uint64_t holbase;
 extern cons_t holsize;
 extern int unresolved;
 extern int sourcelines;
@@ -191,6 +191,7 @@ extern void extarb(int size, long value);
  */
 extern void extadr(uint64_t a);
 extern void check_wide_image_size(void);
+extern uint64_t max_data_size(void);
 
 /* Returns the opcode length in bytes */
 extern int oplength(int);
