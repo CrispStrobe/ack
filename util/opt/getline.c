@@ -48,6 +48,15 @@ extern void process(void);
 /* Forward declarations */
 static int table2(void);
 
+static int readbyte_checked(void)
+{
+	int c = readbyte();
+
+	if (c == EOF)
+		error("unexpected EOF");
+	return c;
+}
+
 static void tstinpro(void)
 {
 	if (prodepth == 0)
@@ -137,23 +146,22 @@ static offset getoff(void)
 
 static void make_string(int n)
 {
-	sprintf(string, ".%u", n);
+	if (n < 0)
+		error("illegal data label %d", n);
+	sprintf(string, ".%u", (unsigned) n);
 }
 
 static void inident(void)
 {
 	int n;
 	char *p = string;
-	int c;
 
 	n = getint();
+	if (n < 0 || n > IDL)
+		error("identifier too long");
 	while (n--)
-	{
-		c = readbyte();
-		if (p < &string[IDL])
-			*p++ = c;
-	}
-	*p++ = 0;
+		*p++ = (char) readbyte_checked();
+	*p = 0;
 }
 
 static int table3(int n)
@@ -161,13 +169,15 @@ static int table3(int n)
 	switch (n)
 	{
 		case sp_ilb1:
-			tabval = readbyte();
+			tabval = (short) readbyte_checked();
 			return (ILBX);
 		case sp_ilb2:
 			tabval = readshort();
+			if (tabval < 0)
+				error("illegal instruction label %d", tabval);
 			return (ILBX);
 		case sp_dlb1:
-			make_string(readbyte());
+			make_string(readbyte_checked());
 			return (DLBX);
 		case sp_dlb2:
 			make_string(readshort());
@@ -234,7 +244,7 @@ static int table2(void)
 {
 	int n;
 
-	n = readbyte();
+	n = readbyte_checked();
 	if ((n < sp_fcst0 + sp_ncst0) && (n >= sp_fcst0))
 	{
 		tabval = n - sp_zcst0;
@@ -245,11 +255,13 @@ static int table2(void)
 
 static void argstring(offset length, argb_p abp)
 {
+	if (length < 0)
+		error("negative string length");
 	while (length--)
 	{
 		if (abp->ab_index == NARGBYTES)
 			abp = abp->ab_next = newargb();
-		abp->ab_contents[abp->ab_index++] = readbyte();
+		abp->ab_contents[abp->ab_index++] = (char) readbyte_checked();
 	}
 }
 
@@ -323,11 +335,15 @@ static line_p arglist(int n)
 			case sp_fcon:
 				*app = ap = newarg(ARGFCN);
 				casecon: length = getint();
+				if (length <= 0)
+					error("bad constant size");
 				ap->a_a.a_con.ac_length = (short) length;
 				argstring(getoff(), &ap->a_a.a_con.ac_con);
 				app = &ap->a_next;
 				break;
 			case sp_cend:
+				if (n != 0)
+					error("too few parameters");
 				moretocome = false;
 		}
 		if (n && (--n) == 0)
@@ -374,6 +390,13 @@ static int inpseudo(short n)
 		case ps_bss:
 		case ps_hol:
 			lnp = arglist(3);
+			if (aoff(lnp->l_a.la_arg, 0) < 0)
+				error("bad BSS size");
+			{
+				offset flag = aoff(lnp->l_a.la_arg, 2);
+				if (flag != 0 && flag != 1)
+					error("bad BSS initialization flag");
+			}
 			break;
 		case ps_rom:
 		case ps_con:
@@ -389,14 +412,26 @@ static int inpseudo(short n)
 		case ps_exc:
 			n1 = getint();
 			n2 = getint();
+			if (n1 < 0 || n2 < 0)
+				error("bad EXC count");
 			if (n1 != 0 && n2 != 0)
 			{
 				tail = curpro.lastline;
+				if (!tail)
+					error("EXC out of range");
 				while (--n2)
+				{
 					tail = tail->l_next;
+					if (!tail)
+						error("EXC out of range");
+				}
 				head = tail;
 				while (n1--)
+				{
 					head = head->l_next;
+					if (!head)
+						error("EXC out of range");
+				}
 				lnp = tail->l_next;
 				tail->l_next = head->l_next;
 				head->l_next = curpro.lastline;
@@ -410,13 +445,15 @@ static int inpseudo(short n)
 			{
 				case ms_err:
 					draininput();
-					exit(-1);
+					exit(EXIT_FAILURE);
 				case ms_opt:
 					nflag = true;
 					break;
 				case ms_emx:
 					wordsize = aoff(lnp->l_a.la_arg, 1);
 					pointersize = aoff(lnp->l_a.la_arg, 2);
+					if (wordsize <= 0 || pointersize <= 0)
+						error("bad word or pointer size");
 #ifndef LONGOFF
 					if (wordsize>2)
 					error("This optimizer cannot handle wordsize>2");
@@ -494,6 +531,8 @@ static int inpseudo(short n)
 						error("inconsistency in number of bytes for locals");
 					curpro.localbytes = tabval2;
 					break;
+				default:
+					error("bad argument of END");
 			}
 			process();
 			curpro.symbol = (sym_p) 0;

@@ -6,6 +6,7 @@
  */
 #include "warnings.h"
 #include <assert.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include "param.h"
 #include "types.h"
@@ -256,20 +257,22 @@ static void putargs(arg_p ap)
 static void putstr(argb_p abp)
 {
 	argb_p tbp;
-	int length;
+	uint64_t length = 0;
 
-	length = 0;
 	tbp = abp;
 	while (tbp != (argb_p) 0)
 	{
-		length += tbp->ab_index;
+		if ((uint64_t) tbp->ab_index > (uint64_t) INT32_MAX - length)
+			error("string too long");
+		length += (uint64_t) tbp->ab_index;
 		tbp = tbp->ab_next;
 	}
-	outint(length);
+	outoff((offset) length);
 	while (abp != (argb_p) 0)
 	{
-		for (length = 0; length < abp->ab_index; length++)
-			outbyte((byte ) abp->ab_contents[length]);
+		int i;
+		for (i = 0; i < abp->ab_index; i++)
+			outbyte((byte) abp->ab_contents[i]);
 		abp = abp->ab_next;
 	}
 }
@@ -330,15 +333,19 @@ void outinst(int m)
 void outoff(offset off)
 {
 #ifdef LONGOFF
-	if ((short) off == off)
+	if (off >= INT16_MIN && off <= INT16_MAX)
 #endif
 		outint((short) off);
 #ifdef LONGOFF
 	else
 	{
+		uint32_t u;
+		if (off < INT32_MIN || (off > 0 && (uint64_t) off > UINT32_MAX))
+			error("offset out of 32-bit range");
+		u = (uint32_t) off;
 		outbyte((byte) sp_cst4);
-		outshort((short) (off & 0177777L));
-		outshort((short) (off >> 16));
+		outshort((short) (u & 0xffffU));
+		outshort((short) (u >> 16));
 	}
 #endif
 }
@@ -357,8 +364,9 @@ void outint(short i)
 
 void outshort(short i)
 {
-	outbyte((byte) (i&BMASK));
-	outbyte((byte ) (i >> 8));
+	uint16_t u = (uint16_t) i;
+	outbyte((byte) (u & BMASK));
+	outbyte((byte) (u >> 8));
 }
 
 static void numlab(num_p np)

@@ -830,7 +830,7 @@ static int repl_mul(line_p lp, line_p *b, line_p *e)
 	line_p next = lp->l_next;
 	int ins;
 	int sz;
-	unsigned long n;
+	uint64_t n;
 	int n0, n1;
 	int virgin = 1;
 	int retval = 0;
@@ -865,26 +865,26 @@ static int repl_mul(line_p lp, line_p *b, line_p *e)
 		if (lins == op_ldc && sz != 2 * wordsize)
 			return 0;
 	}
-	if (sz <= 0 || (!repl_longmuls && sz != wordsize))
+	if (sz <= 0 || sz > 8 || (!repl_longmuls && sz != wordsize))
 		return 0;
 	switch (lp->l_optyp)
 	{
 		case OPSHORT:
-			n = (long) lp->l_a.la_short;
+			n = (uint64_t) (int64_t) lp->l_a.la_short;
 			break;
 #ifdef LONGOFF
 		case OPOFFSET:
-			n = lp->l_a.la_offset;
+			n = (uint64_t) (int64_t) lp->l_a.la_offset;
 			break;
 #endif
 		default:
-			n = (long) ((lp->l_optyp & BMASK) - Z_OPMINI);
+			n = (uint64_t) (int64_t) ((lp->l_optyp & BMASK) - Z_OPMINI);
 			break;
 	}
 
-	/* Only the sz bytes of the operand count: n is wider on 64-bit hosts. */
-	if (sz < (int) sizeof(n))
-		n &= (1UL << (8 * sz)) - 1;
+	/* Mask to sz bytes identically on 32-bit and 64-bit hosts. */
+	if (sz < 8)
+		n &= (UINT64_C(1) << (8 * sz)) - 1;
 
 #define newinstr(res, opcode, val)	(*(res) = newline((short)(val)+Z_OPMINI), (*(res))->l_instr = (opcode))
 
