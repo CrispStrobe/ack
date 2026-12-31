@@ -74,14 +74,16 @@ void init_pp(void)
 	clock = time(NULL);
 	tp = localtime(&clock);
 
-	/* __DATE__ */
-	sprintf(dbuf, "\"%s %2d %d\"", months[tp->tm_mon],
-			tp->tm_mday, tp->tm_year+1900);
-	/* if (tp->tm_mday < 10) dbuf[5] = ' ';	*/	/* hack */
+	/* __DATE__ and __TIME__ */
+	if (tp) {
+		sprintf(dbuf, "\"%s %2d %d\"", months[tp->tm_mon],
+				tp->tm_mday, tp->tm_year+1900);
+		sprintf(tbuf, "\"%02d:%02d:%02d\"", tp->tm_hour, tp->tm_min, tp->tm_sec);
+	} else {
+		strcpy(dbuf, "\"Jan  1 1970\"");
+		strcpy(tbuf, "\"00:00:00\"");
+	}
 	macro_def(str2idf("__DATE__", 0), dbuf, -1, strlen(dbuf), NOUNDEF);
-
-	/* __TIME__ */
-	sprintf(tbuf, "\"%02d:%02d:%02d\"", tp->tm_hour, tp->tm_min, tp->tm_sec);
 	macro_def(str2idf("__TIME__", 0), tbuf, -1, strlen(tbuf), NOUNDEF);
 
 	/* __LINE__	*/

@@ -25,7 +25,7 @@
 
 char _obuf[OBUFSIZE];
 #ifdef DOBITS
-char bits[128];
+char bits[256];
 #endif
 extern int InputLevel;
 
@@ -56,13 +56,21 @@ void do_pragma(void)
 	int c = GetChar();
 	int delim = 0;
 
-	while (c != '\n')
+	if (!cur_line)
+		fatal("out of memory");
+
+	while (c != '\n' && c != EOI)
 	{
-		if (c_ptr + 1 - cur_line == size)
+		if (c_ptr + 2 - cur_line >= size)
 		{
-			cur_line = realloc(cur_line, (unsigned)(size + ITEXTSIZE));
-			c_ptr = cur_line + size - 1;
+			size_t used = (size_t)(c_ptr - cur_line);
+			char* grown;
 			size += ITEXTSIZE;
+			grown = realloc(cur_line, (size_t)size);
+			if (!grown)
+				fatal("out of memory");
+			cur_line = grown;
+			c_ptr = cur_line + used;
 		}
 		if (delim)
 		{
@@ -74,7 +82,7 @@ void do_pragma(void)
 			{
 				*c_ptr++ = c;
 				c = GetChar();
-				if (c == '\n')
+				if (c == '\n' || c == EOI)
 					break;
 			}
 		}
@@ -90,28 +98,34 @@ void do_pragma(void)
 				if (c == '*')
 				{
 					skipcomment();
+					c = GetChar();
 					continue;
 				}
 				else if (c == '/')
 				{
 					skiplinecomment();
+					c = GetChar();
 					continue;
 				}
 				*c_ptr++ = '/';
+				if (c == '\n' || c == EOI)
+					break;
 			}
 		}
 		*c_ptr++ = c;
 		c = GetChar();
 	}
 	*c_ptr = '\0';
-	if (!pragma_nr)
 	{
-		pragma_tab = (struct prag_info*)malloc(sizeof(struct prag_info));
-	}
-	else
-	{
-		pragma_tab = (struct prag_info*)realloc(
-		    (char*)pragma_tab, (unsigned)(sizeof(struct prag_info) * (pragma_nr + 1)));
+		struct prag_info* grown;
+		if (!pragma_nr)
+			grown = (struct prag_info*)malloc(sizeof(struct prag_info));
+		else
+			grown = (struct prag_info*)realloc(
+			    (char*)pragma_tab, sizeof(struct prag_info) * (size_t)(pragma_nr + 1));
+		if (!grown)
+			fatal("out of memory");
+		pragma_tab = grown;
 	}
 	if (delim)
 	{
@@ -142,10 +156,8 @@ void preprocess(char *fn)
 	}                                                                                              \
 	*op++ = (ch);
 #define newline()                                                                                  \
-	op--;                                                                                          \
-	while (op >= _obuf && (*op == ' ' || *op == '\t'))                                             \
+	while (op > _obuf && (op[-1] == ' ' || op[-1] == '\t'))                                        \
 		op--;                                                                                      \
-	op++;                                                                                          \
 	echo('\n')
 /* A line directive; the file name has no length limit (it can come from
    #line), so it is echoed, not formatted into a buffer, and it is quoted
@@ -181,10 +193,8 @@ void preprocess(char *fn)
 		lineno = LineNumber;                                                                       \
 		if (!options['P'])                                                                         \
 		{                                                                                          \
-			op--;                                                                                  \
-			while (op >= _obuf && (class(*op) == STSKIP || *op == '\n'))                           \
+			while (op > _obuf && (class(op[-1]) == STSKIP || op[-1] == '\n'))                      \
 				op--;                                                                              \
-			op++;                                                                                  \
 			newline();                                                                             \
 			line_dir(LineNumber);                                                                  \
 		}                                                                                          \
@@ -435,7 +445,7 @@ void preprocess(char *fn)
 					int NoExpandNext = 0;
 
 #define tstmac(bx)                                                                                 \
-	if (!(bits[c] & bx))                                                                           \
+	if (!(bits[(unsigned char)c] & bx))                                                            \
 	goto nomac
 #define cpy *tg++ = c
 #define load                                                                                       \

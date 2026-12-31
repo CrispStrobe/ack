@@ -53,7 +53,9 @@ int main(int argc, char *argv[])
 
 	init_idf();
 
-	inctable = (char **) malloc(10 * sizeof(char *));
+	inctable = (char **) calloc(10, sizeof(char *));
+	if (!inctable)
+		fatal("out of memory");
 	inc_max = 10;
 	inc_total = 3;
 	inctable[0] = ".";
