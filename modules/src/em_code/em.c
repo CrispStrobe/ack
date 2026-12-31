@@ -237,12 +237,17 @@ void C_pt_scon(char *x, arith y)
 	char *p;
 
 	C_putbyte('\'');
-	p = bts2str(x, (int) y, xbuf);
-	while (*p) {
-		if (*p == '\'') {
-			C_putbyte('\\');
+	while (y > 0) {
+		int chunk = y > 255 ? 255 : (int) y;
+		p = bts2str(x, chunk, xbuf);
+		while (*p) {
+			if (*p == '\'') {
+				C_putbyte('\\');
+			}
+			C_putbyte(*p++);
 		}
-		C_putbyte(*p++);
+		x += chunk;
+		y -= chunk;
 	}
 	C_putbyte('\'');
 }

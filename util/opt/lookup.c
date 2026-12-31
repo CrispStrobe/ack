@@ -20,19 +20,20 @@ unsigned hash(char *string)
 	unsigned i, sum;
 
 	for (sum = i = 0, p = string; *p; i += 3)
-		sum ^= (*p++) << (i & 07);
+		sum ^= ((unsigned char) (*p++)) << (i & 07);
 	return (sum);
 }
 
 sym_p symlookup(char *name, int status, int flags)
 {
 	sym_p *spp, sp;
+	size_t len;
 	int i;
 	static short genfrag = 32767;
 
 	spp = &symhash[hash(name) % NSYMHASH];
 	while (*spp != (sym_p) 0)
-		if (strncmp((*spp)->s_name, name, IDL) == 0)
+		if (strcmp((*spp)->s_name, name) == 0)
 		{
 			sp = *spp;
 			if ((sp->s_flags ^ flags) & SYMPRO)
@@ -52,13 +53,14 @@ sym_p symlookup(char *name, int status, int flags)
 	 * symbol not found, enter in table
 	 */
 
-	i = strlen(name) + 1;
+	len = strlen(name);
+	if (len > IDL)
+		error("identifier too long");
+	i = (int) len + 1;
 	if (i & 1)
 		i++;
-	if (i > IDL)
-		i = IDL;
 	*spp = sp = newsym(i);
-	strncpy(sp->s_name, name, i);
+	memcpy(sp->s_name, name, len + 1);
 	sp->s_flags = flags;
 	if (status == DEFINING)
 		sp->s_flags |= SYMDEF;
