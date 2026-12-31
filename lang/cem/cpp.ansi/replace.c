@@ -6,6 +6,7 @@
 /*  M A C R O   R E P L A C E M E N T */
 
 #include	<assert.h>
+#include	<limits.h>
 #include	<stdlib.h>
 #include	<stdio.h>
 #include	<string.h>
@@ -35,6 +36,7 @@ static void macro_func(struct idf *);
 static void macro2buffer(struct repl *, struct idf *, struct args *);
 static char *stringify( struct repl *, char *, struct args *);
 static void stash(struct repl *, int ch, int );
+static void freeargs(struct args *);
 
 int replace(struct idf *idf)
 {
@@ -49,10 +51,16 @@ int replace(struct idf *idf)
 		return 0;
 	repl = new_repl();
 	repl->r_ptr = repl->r_text = malloc((unsigned)(repl->r_size = LAPBUF));
+	if (!repl->r_text)
+		fatal("out of memory");
 	repl->r_args = new_args();
 	repl->r_idf = idf;
-	if (!expand_macro(repl, idf))
+	if (!expand_macro(repl, idf)) {
+		free(repl->r_text);
+		freeargs(repl->r_args);
+		free_repl(repl);
 		return 0;
+	}
 	InputLevel++;
 	InsertText(repl->r_text, (int)(repl->r_ptr - repl->r_text));
 	idf->id_macro->mc_flag |= NOREPLACE;
@@ -211,6 +219,8 @@ static void newarg(struct args *args)
 {
 	args->a_expptr = args->a_expbuf = malloc((unsigned)(args->a_expsize = ARGBUF));
 	args->a_rawptr = args->a_rawbuf = malloc((unsigned)(args->a_rawsize = ARGBUF));
+	if (!args->a_expbuf || !args->a_rawbuf)
+		fatal("out of memory");
 }
 
 static void getactuals(struct repl *repl, struct idf *idf)
@@ -225,12 +235,15 @@ static void getactuals(struct repl *repl, struct idf *idf)
 	int ch;
 
 	argcnt = 0;
-	newarg(args);
 	if ((ch = GetChar()) != ')') {
 		UnGetChar();
+		newarg(args);
 		while ((ch = actual(repl)) != ')' ) {
 			if (ch != ',') {
 				error("illegal macro call");
+				free(args->a_expbuf);
+				free(args->a_rawbuf);
+				args->a_expbuf = args->a_rawbuf = NULL;
 				return;
 			}
 			stash(repl, '\0', 1);
@@ -601,14 +614,19 @@ static void macro2buffer(
 
 		do {
 		    add2repl(repl, *ptr);
-		    if (*ptr == '\\')
+		    if (*ptr == '\\') {
+			    if (ptr[1] == '\0') {
+				    error("unterminated string");
+				    return;
+			    }
 			    add2repl(repl, *++ptr);
-		    if (*ptr == '\0') {
-			    error("unterminated string");
-			    return;
 		    }
 		    ptr++;
-		} while (*ptr != delim || *ptr == '\0');
+		} while (*ptr != delim && *ptr != '\0');
+		if (*ptr == '\0') {
+			error("unterminated string");
+			return;
+		}
 		add2repl(repl, *ptr++);
 	    } else if (*ptr == '#' && (func || *(ptr+1) == '#')) {
 		if (*++ptr == '#') {
@@ -617,23 +635,20 @@ static void macro2buffer(
 		    ptr++;
 
 			/* trim the actual replacement list */
-		    --repl->r_ptr;
-		    while (repl->r_ptr >= repl->r_text
-			    &&  is_wsp(*repl->r_ptr))
+		    while (repl->r_ptr > repl->r_text
+			    && is_wsp(repl->r_ptr[-1]))
 			--repl->r_ptr;
 
 		    /*	## occurred at the beginning of the replacement list.
 		    */
-		    if (repl->r_ptr < repl->r_text) {
+		    if (repl->r_ptr == repl->r_text) {
 			    err = 1;
 			    break;
 		    }
 
-		    if (repl->r_ptr >= repl->r_text
-			    && *repl->r_ptr == TOKSEP)
+		    if (repl->r_ptr[-1] == TOKSEP)
 			--repl->r_ptr;
 
-		    ++repl->r_ptr;
 		    tmpindex = repl->r_ptr - repl->r_text;
 		    /* tmpindex can be 0 */
 
@@ -648,7 +663,7 @@ static void macro2buffer(
 			char *p;
 
 			assert(n > 0);
-			p = args->a_rawvec[n-1];
+			p = (n > 0 && n <= NPARAMS) ? args->a_rawvec[n-1] : NULL;
 			if (p) {	/* else macro argument missing */
 			    while (is_wsp(*p)) p++;
 			    if (*p == NOEXPM) p++;
@@ -692,7 +707,9 @@ static void macro2buffer(
 		*/
 		for (p = ptr; (*p & FORMALP) == 0 && is_wsp(*p); p++)
 			/* EMPTY */;
-		if (*p == '#' && p[1] == '#')
+		if (n <= 0 || n > NPARAMS)
+			q = NULL;
+		else if (*p == '#' && p[1] == '#')
 			q = args->a_rawvec[n-1];
 		else
 			q = args->a_expvec[n-1];
@@ -741,7 +758,7 @@ static char *stringify(
 		char *p;
 
 		assert(n != 0);
-		p = args->a_rawvec[n-1];
+		p = (n > 0 && n <= NPARAMS) ? args->a_rawvec[n-1] : NULL;
 		add2repl(repl, '"');
 
 		if (p) {
@@ -768,9 +785,8 @@ static char *stringify(
 			}
 
 			/* trim spaces in the replacement list */
-			for (--repl->r_ptr; is_wsp(*repl->r_ptr); repl->r_ptr--)
-				/* EMPTY */;
-			++repl->r_ptr;		/* oops, one to far */
+			while (repl->r_ptr > repl->r_text && is_wsp(repl->r_ptr[-1]))
+				repl->r_ptr--;
 		}
 
 		add2repl(repl, '"');
@@ -787,7 +803,14 @@ void add2repl(struct repl *repl, int ch)
  
 	assert(index < repl->r_size);
 	if (index + 2 >= repl->r_size) {
-		repl->r_text = realloc(repl->r_text, (unsigned)(repl->r_size <<= 1));
+		char *grown;
+		if (repl->r_size > INT_MAX / 2)
+			fatal("out of memory");
+		repl->r_size <<= 1;
+		grown = realloc(repl->r_text, (size_t)repl->r_size);
+		if (!grown)
+			fatal("out of memory");
+		repl->r_text = grown;
 		repl->r_ptr = repl->r_text + index;
 	}
 	*repl->r_ptr++ = ch;
@@ -808,8 +831,14 @@ static void stash(struct repl *repl, int ch, int stashraw)
 	if (stashraw >= 0) {
 		assert(index < args->a_expsize);
 		if (index + 1 >= args->a_expsize) {
-			args->a_expbuf = realloc(args->a_expbuf,
-						    (unsigned)(args->a_expsize <<= 1));
+			char *grown;
+			if (args->a_expsize > INT_MAX / 2)
+				fatal("out of memory");
+			args->a_expsize <<= 1;
+			grown = realloc(args->a_expbuf, (size_t)args->a_expsize);
+			if (!grown)
+				fatal("out of memory");
+			args->a_expbuf = grown;
 			args->a_expptr = args->a_expbuf + index;
 		}
 		*args->a_expptr++ = ch;
@@ -819,8 +848,14 @@ static void stash(struct repl *repl, int ch, int stashraw)
 		index = args->a_rawptr - args->a_rawbuf;
 		assert(index < args->a_rawsize);
 		if (index + 1 >= args->a_rawsize) {
-			args->a_rawbuf = realloc(args->a_rawbuf,
-						    (unsigned)(args->a_rawsize <<= 1));
+			char *grown;
+			if (args->a_rawsize > INT_MAX / 2)
+				fatal("out of memory");
+			args->a_rawsize <<= 1;
+			grown = realloc(args->a_rawbuf, (size_t)args->a_rawsize);
+			if (!grown)
+				fatal("out of memory");
+			args->a_rawbuf = grown;
 			args->a_rawptr = args->a_rawbuf + index;
 		}
 		*args->a_rawptr++ = ch;

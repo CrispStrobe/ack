@@ -90,9 +90,15 @@ export(name="all", items={"$(PLATDEP)/cpp.ansi$(EXT)": ".+cpp.ansi"})
 
 test(
     name="test",
-    ins=["./longpath.sh", ".+cpp.ansi", "scripts/test-cpp-warning.py"],
+    ins=[
+        "./longpath.sh",
+        ".+cpp.ansi",
+        "scripts/test-cpp-warning.py",
+        "scripts/test-cpp-hardening.py",
+    ],
     commands=[
         "sh $[ins[0]] $[ins[1]]",
         "$(PYTHON) $[ins[2]] --cpp $[ins[1]]",
+        "$(PYTHON) $[ins[3]] --cpp $[ins[1]]",
     ],
 )

@@ -225,7 +225,7 @@ again: /* rescan the input after an error or replacement	*/
 			int NoExpandNext = 0;
 
 #define tstmac(bx)                                                                                 \
-	if (!(bits[ch] & bx))                                                                          \
+	if (!(bits[(unsigned char)ch] & bx))                                                           \
 	goto nomac
 #define cpy *tg++ = ch
 #define load                                                                                       \
@@ -306,16 +306,19 @@ again: /* rescan the input after an error or replacement	*/
 				ptok->tk_val = (arith)0;
 				return ptok->tk_symb = INTEGER;
 			}
-			ptok->tk_str = malloc((unsigned)(tg - buf));
+			ptok->tk_str = malloc((size_t)(tg - buf));
+			if (!ptok->tk_str)
+				fatal("out of memory");
 			strcpy(ptok->tk_str, buf);
 			return IDENTIFIER;
 		}
 		case STNUM: /* a numeric constant	*/
 		{ /* it may only be an integer constant */
 			int base = 10, vch;
-			arith val = 0;
+			unsigned arith uval = 0;
+			unsigned arith max_u = ~(unsigned arith)0;
+			arith val;
 			int ovfl = 0;
-			arith ubound = max_arith / (base / 2);
 
 			/* Since the preprocessor only knows integers and has
 			 * nothing to do with ellipsis we just return when the
@@ -340,14 +343,12 @@ again: /* rescan the input after an error or replacement	*/
 			}
 			while ((vch = val_in_base(ch, base)) >= 0)
 			{
-				if (val < 0 || val > ubound)
+				if (uval > (max_u - (unsigned arith)vch) / (unsigned arith)base)
 					ovfl++;
-				val *= base;
-				if (val < 0 && val + vch >= 0)
-					ovfl++;
-				val += vch;
+				uval = uval * (unsigned arith)base + (unsigned arith)vch;
 				ch = GetChar();
 			}
+			val = (arith)uval;
 			ptok->tk_unsigned = 0;
 			if (ch == 'u' || ch == 'U')
 			{
@@ -466,6 +467,11 @@ static arith char_constant(char* nm)
 				LineNumber++;
 				break;
 			}
+			if (ch == EOI)
+			{
+				error("end-of-file inside %s constant", nm);
+				break;
+			}
 			if (ch == '\\')
 				ch = quoted(GetChar());
 			if (size < (int)sizeof(arith) && size < (int)sizeof(val))
@@ -485,10 +491,12 @@ static arith char_constant(char* nm)
 static char* string_token(char* nm, int stop_char)
 {
 	int ch;
-	int str_size;
-	char* str = malloc((unsigned)(str_size = ISTRSIZE));
-	int pos = 0;
+	size_t str_size = ISTRSIZE;
+	char* str = malloc(str_size);
+	size_t pos = 0;
 
+	if (!str)
+		fatal("out of memory");
 	ch = GetChar();
 	while (ch != stop_char)
 	{
@@ -507,12 +515,23 @@ static char* string_token(char* nm, int stop_char)
 			ch = quoted(GetChar());
 		str[pos++] = ch;
 		if (pos == str_size)
-			str = realloc(str, (unsigned)(str_size <<= 1));
+		{
+			char* grown;
+			if (str_size > SIZE_MAX / 2)
+				fatal("out of memory");
+			str_size <<= 1;
+			grown = realloc(str, str_size);
+			if (!grown)
+				fatal("out of memory");
+			str = grown;
+		}
 		ch = GetChar();
 	}
 	str[pos++] = '\0'; /* for filenames etc. */
-	str = realloc(str, (unsigned)pos);
-	return str;
+	{
+		char* shrunk = realloc(str, pos);
+		return shrunk ? shrunk : str;
+	}
 }
 
 static int quoted(int ch)
@@ -548,7 +567,7 @@ static int quoted(int ch)
 				break;
 			case 'x': /* quoted hex */
 			{
-				int hex = 0;
+				unsigned int hex = 0;
 				int vch;
 
 				for (;;)
@@ -556,10 +575,10 @@ static int quoted(int ch)
 					ch = GetChar();
 					if (vch = val_in_base(ch, 16), vch == -1)
 						break;
-					hex = hex * 16 + vch;
+					hex = (hex << 4) | (unsigned int)vch;
 				}
 				UnGetChar();
-				ch = hex;
+				ch = (int)(hex & 0377U);
 			}
 		}
 	}
@@ -583,7 +602,7 @@ static int val_in_base(int ch, int base)
 	switch (base)
 	{
 		case 8:
-			return (is_dig(ch) && ch < '9') ? ch - '0' : -1;
+			return (is_dig(ch) && ch < '8') ? ch - '0' : -1;
 		case 10:
 			return is_dig(ch) ? ch - '0' : -1;
 		case 16:

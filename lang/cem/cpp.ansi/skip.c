@@ -74,13 +74,14 @@ int SkipToNewLine(void)
 	int garbage = 0;
 	int delim = 0;
 
-	while ((ch = GetChar()) != '\n')
+	while ((ch = GetChar()) != '\n' && ch != EOI)
 	{
 		if (delim)
 		{
 			if (ch == '\\')
 			{
-				if (GetChar() == '\n')
+				int next = GetChar();
+				if (next == '\n' || next == EOI)
 					break;
 			}
 			else if (ch == delim)

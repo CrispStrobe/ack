@@ -368,6 +368,8 @@ static void do_include(void)
 	inctable[0] = WorkingDir;
 	if (filenm)
 	{
+		if (nestcount + 1 >= (int)(sizeof(svnestlevel) / sizeof(svnestlevel[0])))
+			fatal("too many nested #include files");
 		if (!InsertFile(filenm, &inctable[tok == FILESPECIFIER], &result))
 		{
 			if (do_preprocess)
@@ -431,7 +433,7 @@ static void do_define(void)
 
 static void push_if(void)
 {
-	if (nestlevel >= IFDEPTH)
+	if (nestlevel >= IFDEPTH - 1)
 		fatal("too many nested #if/#ifdef/#ifndef");
 	else
 		ifstack[++nestlevel] = 0;
@@ -616,6 +618,8 @@ static int getparams(char* buf[], char parbuf[])
 			error("#define: bad formal parameter");
 			return -1;
 		}
+		if (pbuf >= &buf[NPARAMS - 1])
+			fatal("too many formal parameters");
 		*pbuf = ptr; /* name of the formal	*/
 		*ptr++ = c;
 		if (ptr >= &parbuf[PARBUFSIZE])
@@ -754,6 +758,8 @@ static char* get_text(char* formals[], int* length)
 	c = GetChar();
 
 	repl->r_ptr = repl->r_text = malloc((unsigned)(repl->r_size = ITEXTSIZE));
+	if (!repl->r_text)
+		fatal("out of memory");
 	*repl->r_ptr = '\0';
 	while ((c != EOI) && (class(c) != STNL))
 	{
@@ -777,7 +783,15 @@ static char* get_text(char* formals[], int* length)
 			{
 				add2repl(repl, c);
 				if (c == '\\')
-					add2repl(repl, GetChar());
+				{
+					int next = GetChar();
+					if (next == EOI || class(next) == STNL)
+					{
+						c = next;
+						break;
+					}
+					add2repl(repl, next);
+				}
 				c = GetChar();
 			} while (c != delim && c != EOI && class(c) != STNL);
 			if (c != delim)

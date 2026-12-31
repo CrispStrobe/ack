@@ -5,6 +5,7 @@
 /* $Id$ */
 /* USER-OPTION HANDLING */
 
+#include    <limits.h>
 #include    <stdlib.h>
 #include    <string.h>
 #include	"alloc.h"
@@ -15,7 +16,7 @@
 #include	"idf.h"
 #include	"error.h"
 
-char	options[128];			/* one for every char	*/
+char	options[256];			/* one for every char	*/
 int	inc_pos = 1;			/* place where next -I goes */
 int	inc_max;
 int	inc_total;
@@ -84,6 +85,8 @@ void do_option(char *text)
 			error("malformed option -D%s", text);
 			break;
 		}
+		if (!mactext)
+			fatal("out of memory");
 		macro_def(str2idf(name, 0), mactext, -1, (int)maclen, NOFLAG);
 		break;
 	}
@@ -93,9 +96,16 @@ void do_option(char *text)
 			char *new = text;
 
 			if (++inc_total > inc_max) {
-				inctable = (char **)
-				  realloc((char *)inctable,
-					  (unsigned)((inc_max+=10)*sizeof(char *)));
+				int old_max = inc_max;
+				char **grown;
+				inc_max += 10;
+				grown = (char **)realloc((char *)inctable,
+					  (size_t)inc_max * sizeof(char *));
+				if (!grown)
+					fatal("out of memory");
+				for (i = old_max; i < inc_max; i++)
+					grown[i] = 0;
+				inctable = grown;
 			}
 
 			for(i = inc_pos++; i < inc_total; i++) {
@@ -138,7 +148,11 @@ static int txt2int(char **tp)
 	int ch;
 	
 	while (ch = **tp, ch >= '0' && ch <= '9')	{
-		val = val * 10 + ch - '0';
+		int digit = ch - '0';
+		if (val > (INT_MAX - digit) / 10)
+			val = INT_MAX;
+		else
+			val = val * 10 + digit;
 		(*tp)++;
 	}
 	return val;
