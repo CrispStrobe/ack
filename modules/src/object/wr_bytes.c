@@ -19,18 +19,23 @@ extern void wr_fatal(void);
  */
 void wr_bytes(FILE* fd, const char *buf, long cnt)
 {
-
     size_t written_bytes;
-    while (cnt)
+
+    if (cnt < 0) {
+        wr_fatal();
+        return;
+    }
+    while (cnt > 0)
     {
-        int n = cnt >= maxchunk ? maxchunk : cnt;
+        size_t n = cnt >= maxchunk ? (size_t)maxchunk : (size_t)cnt;
 
         written_bytes = fwrite(buf, n, 1, fd);
         if (written_bytes != 1)
         {
             wr_fatal();
+            return;
         }
         buf += n;
-        cnt -= n;
+        cnt -= (long)n;
     }
 }

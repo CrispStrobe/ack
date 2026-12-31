@@ -21,13 +21,20 @@ void
 rd_bytes(FILE* fd, char *string, long cnt)
 {
     size_t read_bytes;
-    while (cnt) {
-        size_t n = cnt >= maxchunk ? maxchunk : cnt;
+
+    if (cnt < 0) {
+        rd_fatal();
+        return;
+    }
+    while (cnt > 0) {
+        size_t n = cnt >= maxchunk ? (size_t)maxchunk : (size_t)cnt;
 
         read_bytes = fread(string, 1, n, fd);
-        if (read_bytes != n)
+        if (read_bytes != n) {
             rd_fatal();
+            return;
+        }
         string += n;
-        cnt -= n;
+        cnt -= (long)n;
     }
 }

@@ -250,6 +250,10 @@ wr_ohead(const struct outhead *head)
 void
 wr_sect(const struct outsect *sect, unsigned int cnt)
 {
+	if (cnt > MAXSECT || offcnt < 0 || offcnt > MAXSECT - (int)cnt) {
+		wr_fatal();
+		return;
+	}
 	{	unsigned int i = cnt;
 
 		while (i--) {
@@ -292,6 +296,11 @@ wr_outsect(int sectno)
 {
 	struct fil *ptr = &__parts[PARTEMIT + SECTCNT - 1];
 
+	if (sectno < 0 || sectno >= MAXSECT) {
+		wr_fatal();
+		return;
+	}
+
 	/* Switching to a section of the shared part: the part must be moved
 	 * there unless it is already in it -- also when the section before
 	 * has a part of its own (0 or 1). Comparing with sectionnr alone
@@ -303,7 +312,7 @@ wr_outsect(int sectno)
 		if (currpos != ptr->currpos)
 		{
 			fseek(ptr->fd, ptr->currpos, SEEK_SET);
-			currpos -> ptr->currpos;
+			currpos = ptr->currpos;
 		}
 #endif
 		wr_bytes(ptr->fd, ptr->pbegin, (long)(ptr->pnow - ptr->pbegin));

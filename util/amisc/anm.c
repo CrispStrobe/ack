@@ -99,6 +99,7 @@ int main(int argc, char** argv)
 		if ((fd = fopen(filename, "rb")) == NULL)
 		{
 			fprintf(stderr, "anm: cannot open %s\n", filename);
+			status = EXIT_FAILURE;
 			continue;
 		}
 		if (!process(fd))
@@ -114,10 +115,13 @@ static bool process(FILE* fd)
 	struct ar_hdr archive_header;
 	static char buf[sizeof(archive_header.ar_name) + 1];
 
+	read_error = 0;
 	if (narg > 1)
 		printf("\n%s:\n", filename);
 
 	magic = rd_unsigned2(fd);
+	if (read_error)
+		return false;
 	switch (magic)
 	{
 		case O_MAGIC:
@@ -158,9 +162,9 @@ static bool process(FILE* fd)
 			break;
 		default:
 			fprintf(stderr, "anm: %s -- bad format\n", filename);
-			break;
+			return false;
 	}
-	return true;
+	return read_error == 0;
 }
 
 static void do_file(FILE* fd)

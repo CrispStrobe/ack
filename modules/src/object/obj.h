@@ -15,11 +15,11 @@
 
 #define uget2(c)    (Xchar((c)[0]) | (Xchar((c)[1])<<8))
 #define get2(c)     ((int16_t) uget2(c))
-#define put2(i, c)  (((c)[0] = i), ((c)[1] = i>>8))
+#define put2(i, c)  (((c)[0] = (char)(uint32_t)(i)), ((c)[1] = (char)((uint32_t)(i)>>8)))
 
 #define uget4(c)    (uget2(c) | (uget2((c)+2)<<16))
 #define get4(c)     ((int32_t) uget4(c))
-#define put4(i, c)  (put2(i, c), put2((i)>>16, (c)+2))
+#define put4(i, c)  (put2(i, c), put2((uint32_t)(i)>>16, (c)+2))
 
 /* Compute the full extent before any addition in the host seek type.
  * The header fields are at most 32 bits, but their sum can be larger. */

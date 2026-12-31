@@ -53,12 +53,26 @@ OUTREAD(int p, char* b, long n)
 {
 	long l = outseek[p];
 
-	if (l < 0 || (currpos != l && fseek(outfile, l, SEEK_SET) != 0)) {
+	if (n < 0 || l < 0 || l > LONG_MAX - n || (currpos != l && fseek(outfile, l, SEEK_SET) != 0)) {
 		currpos = -1; /* Force the next read to seek again. */
 		rd_fatal();
 		return false;
 	}
-	rd_bytes(outfile, b, n);
+	if (n > 0) {
+		long rem = n;
+		char *dst = b;
+
+		while (rem > 0) {
+			size_t chunk = rem >= INT_MAX ? (size_t)INT_MAX : (size_t)rem;
+			if (fread(dst, 1, chunk, outfile) != chunk) {
+				currpos = -1;
+				rd_fatal();
+				return false;
+			}
+			dst += chunk;
+			rem -= (long)chunk;
+		}
+	}
 	l += n;
 	currpos = l;
 	outseek[p] = l;
@@ -119,8 +133,8 @@ read_head(struct outhead* head, bool allow_wide)
 	{
 		char *c = (char *) head + (SZ_HEAD-4);
 
-		head->oh_nchar = get4(c);
-		c -= 4; head->oh_nemit = get4(c);
+		head->oh_nchar = uget4(c);
+		c -= 4; head->oh_nemit = uget4(c);
 		c -= 2; head->oh_nname = uget2(c);
 		c -= 2; head->oh_nrelo = uget2(c);
 		c -= 2; head->oh_nsect = uget2(c);
@@ -130,6 +144,12 @@ read_head(struct outhead* head, bool allow_wide)
 	}
 	if (BADMAGIC(*head))
 		return; /* Leave the magic for the caller, without computing seeks. */
+	if (head->oh_nsect > MAXSECT) {
+		fputs("object has too many sections\n", stderr);
+		head->oh_magic = 0;
+		rd_fatal();
+		return;
+	}
 	{
 		bool wide = HAS_WIDE_MARKER(*head);
 		if (wide && !allow_wide) {
@@ -182,28 +202,42 @@ rd_rew_relos(struct outhead* head)
 void
 rd_sect(struct outsect* sect, unsigned int cnt)
 {
-	char *c = (char *) sect + cnt * SZ_SECT;
+	char *c;
 
+	if (cnt > MAXSECT || offcnt < 0 || offcnt > MAXSECT - (int)cnt) {
+		rd_fatal();
+		return;
+	}
+	c = (char *) sect + (size_t)cnt * SZ_SECT;
 	if (!OUTREAD(PARTEMIT, (char *) sect, (long)cnt * SZ_SECT))
 		return;
 	sect += cnt;
-	offcnt += cnt;
+	offcnt += (int)cnt;
 	while (cnt--) {
 		sect--;
 
-		c -= 4; sect->os_lign = get4(c);
-		c -= 4; sect->os_flen = get4(c);
-		c -= 4; sect->os_foff = get4(c);
-		c -= 4; sect->os_size = get4(c);
-		c -= 4; sect->os_base = get4(c);
+		c -= 4; sect->os_lign = uget4(c);
+		c -= 4; sect->os_flen = uget4(c);
+		c -= 4; sect->os_foff = uget4(c);
+		c -= 4; sect->os_size = uget4(c);
+		c -= 4; sect->os_base = uget4(c);
 
-		offset[--offcnt] = sect->os_foff + rd_base;
+		if ((uint64_t)sect->os_foff > (uint64_t)(LONG_MAX - rd_base)) {
+			offset[--offcnt] = -1;
+			rd_fatal();
+			return;
+		}
+		offset[--offcnt] = (long)sect->os_foff + rd_base;
 	}
 }
 
 void
 rd_outsect(int sectno)
 {
+	if (sectno < 0 || sectno >= MAXSECT) {
+		rd_fatal();
+		return;
+	}
 	OUTSECT(sectno);
 	sectionnr = sectno;
 }
@@ -214,6 +248,10 @@ rd_outsect(int sectno)
 void
 rd_emit(char* emit, long cnt)
 {
+	if (sectionnr < 0 || sectionnr >= MAXSECT) {
+		rd_fatal();
+		return;
+	}
 	if (OUTREAD(PARTEMIT, emit, cnt))
 		offset[sectionnr] += cnt;
 }
@@ -230,7 +268,7 @@ rd_relo(struct outrelo* relo, unsigned int cnt)
 		relo += cnt;
 		while (cnt--) {
 			relo--;
-			c -= 4; relo->or_addr = get4(c);
+			c -= 4; relo->or_addr = uget4(c);
 			c -= 2; relo->or_nami = uget2(c);
 			c -= 2; relo->or_sect = uget2(c);
 			c -= 2; relo->or_type = uget2(c);
@@ -265,7 +303,7 @@ rd_name(struct outname* name, unsigned int cnt)
 		name += cnt;
 		while (cnt--) {
 			name--;
-			c -= 4; name->on_valu = get4(c);
+			c -= 4; name->on_valu = uget4(c);
 			c -= 2; name->on_desc = uget2(c);
 			c -= 2; name->on_type = uget2(c);
 			c -= 4; name->on_foff = name_offset(c);
