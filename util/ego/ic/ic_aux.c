@@ -104,11 +104,23 @@ static offset blocksize(byte pseudo, arg_p args)
 	{
 		case DHOL:
 		case DBSS:
-			if (args->a_type != ARGOFF)
+		{
+			offset init_flag;
+			if (args == (arg_p)0 || args->a_type != ARGOFF)
 			{
 				error("offset expected");
 			}
+			if (args->a_a.a_offset < 0)
+			{
+				error("negative hol/bss size");
+			}
+			init_flag = aoff(args, 2);
+			if (init_flag != 0 && init_flag != 1)
+			{
+				error("invalid hol/bss init flag");
+			}
 			return args->a_a.a_offset;
+		}
 		case DCON:
 		case DROM:
 			sum = 0;
@@ -144,6 +156,8 @@ static arg_p copy_rom(arg_p args)
 
 	arg_p arg, arg2, argh;
 
+	if (args == (arg_p)0)
+		return (arg_p)0;
 	for (arg = args; arg != (arg_p)0; arg = arg->a_next)
 	{
 		if (arg->a_type != ARGOFF)
@@ -239,6 +253,12 @@ void combine(dblock_p db, line_p l1, line_p l2, byte pseu)
 			db->d_values = (arg_p)0;
 		}
 	}
+	if (ARG(l1) == (arg_p)0)
+	{
+		ARG(l1) = ARG(l2);
+		ARG(l2) = (arg_p)0;
+		return;
+	}
 	for (v = ARG(l1); v->a_next != (arg_p)0; v = v->a_next)
 		;
 	/* combine the arguments of both instructions. */
@@ -250,7 +270,8 @@ void combine(dblock_p db, line_p l1, line_p l2, byte pseu)
 
 static void arg_string(offset length, argb_p abp)
 {
-
+	if (length < 0)
+		error("negative EM string length");
 	while (length--)
 	{
 		if (abp->ab_index == NARGBYTES)
@@ -278,6 +299,8 @@ line_p arglist(int n)
 	{
 		switch (table2())
 		{
+			case EOF:
+				error("unexpected EOF in arglist");
 			default:
 				error("unknown byte in arglist");
 			case CSTX1:
@@ -328,12 +351,17 @@ line_p arglist(int n)
 				*app = ap = newarg(ARGFCN);
 			casecon:
 				length = get_int();
+				if (length <= 0)
+					error("non-positive constant size");
 				ap->a_a.a_con.ac_length = (short)length;
 				arg_string(get_off(), &ap->a_a.a_con.ac_con);
 				app = &ap->a_next;
 				break;
 			case sp_cend:
+				if (n > 0)
+					error("too few arguments in fixed-length arglist");
 				moretocome = false;
+				break;
 		}
 		if (n && (--n) == 0)
 			moretocome = false;

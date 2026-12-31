@@ -32,9 +32,10 @@ static void outinst(int m)
 
 static void coutshort(short i)
 {
+	uint16_t u = (uint16_t)i;
 
-	outbyte((byte)(i & BMASK));
-	outbyte((byte)(i >> 8));
+	outbyte((byte)(u & 0xFFU));
+	outbyte((byte)(u >> 8));
 }
 
 static void coutint(short i)
@@ -52,13 +53,17 @@ static void coutint(short i)
 static void coutoff(offset off)
 {
 
-	if ((short)off == off)
+	if (off >= -32768L && off <= 32767L)
 		coutint((short)off);
 	else
 	{
+		uint32_t u;
+		if (off < INT32_MIN || off > (offset)UINT32_MAX)
+			error("compact EM offset out of range");
+		u = (uint32_t)off;
 		outbyte((byte)sp_cst4);
-		coutshort((short)(off & 0177777L));
-		coutshort((short)(off >> 16));
+		coutshort((short)(u & 0xFFFFU));
+		coutshort((short)(u >> 16));
 	}
 }
 
@@ -189,20 +194,23 @@ static void coutobject(obj_p obj)
 static void cputstr(argb_p abp)
 {
 	argb_p tbp;
-	int length;
+	offset length;
 
 	length = 0;
 	tbp = abp;
 	while (tbp != (argb_p)0)
 	{
+		if (tbp->ab_index < 0 || length > INT32_MAX - tbp->ab_index)
+			error("string too long for compact EM");
 		length += tbp->ab_index;
 		tbp = tbp->ab_next;
 	}
-	coutint(length);
+	coutoff(length);
 	while (abp != (argb_p)0)
 	{
-		for (length = 0; length < abp->ab_index; length++)
-			outbyte((byte)abp->ab_contents[length]);
+		int i;
+		for (i = 0; i < abp->ab_index; i++)
+			outbyte((byte)abp->ab_contents[i]);
 		abp = abp->ab_next;
 	}
 }

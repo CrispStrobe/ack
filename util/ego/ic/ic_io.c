@@ -39,30 +39,39 @@ static int readbyte(void)
 	return getc(infile);
 }
 
+static int readbyte_checked(void)
+{
+	int c = readbyte();
+
+	if (c == EOF)
+		error("unexpected EOF in EM input");
+	return c;
+}
+
 short readshort(void)
 {
-	int l_byte, h_byte;
+	int l_byte = readbyte_checked();
+	int h_byte = readbyte_checked();
+	unsigned int u = (unsigned int)l_byte | ((unsigned int)h_byte << 8);
 
-	l_byte = readbyte();
-	h_byte = readbyte();
-	if (h_byte >= 128)
-		h_byte -= 256;
-	return l_byte | (h_byte * 256);
+	return (short)(u >= 0x8000U ? (int)u - 0x10000 : (int)u);
 }
 
 #ifdef LONGOFF
 offset readoffset(void)
 {
-	long l;
-	int h_byte;
+	int b0 = readbyte_checked();
+	int b1 = readbyte_checked();
+	int b2 = readbyte_checked();
+	int b3 = readbyte_checked();
+	uint32_t u = (uint32_t)b0
+	           | ((uint32_t)b1 << 8)
+	           | ((uint32_t)b2 << 16)
+	           | ((uint32_t)b3 << 24);
 
-	l = readbyte();
-	l |= ((unsigned)readbyte()) * 256;
-	l |= readbyte() * 256L * 256L;
-	h_byte = readbyte();
-	if (h_byte >= 128)
-		h_byte -= 256;
-	return l | (h_byte * 256L * 256 * 256L);
+	if (u >= 0x80000000U)
+		return -(offset)(0x7FFFFFFFU - (u - 0x80000000U)) - 1;
+	return (offset)u;
 }
 #endif
 
@@ -122,15 +131,63 @@ static void inident(void)
 	n = get_int();
 	if (n < 0)
 		error("negative EM identifier length");
+	if (n == 0)
+		error("empty EM identifier");
 	while (n--)
 	{
 		c = readbyte();
 		if (c == EOF)
 			error("unexpected end of EM identifier");
 		if (p < &string[IDL])
-			*p++ = c;
+			*p++ = (char)c;
 	}
 	*p++ = 0;
+}
+
+static int read_doff_symbol(void)
+{
+	int sym = readbyte();
+
+	switch (sym)
+	{
+		case sp_dlb1:
+		case sp_dlb2:
+			sprintf(string, ".%u", read_label(sym));
+			return DLBX;
+		case sp_dnam:
+			inident();
+			return DLBX;
+		case EOF:
+			error("unexpected EOF in sp_doff symbol");
+		default:
+			error("symbol expected");
+	}
+}
+
+static int read_doff_offset(void)
+{
+	int tok = readbyte();
+
+	if (tok == EOF)
+		error("unexpected EOF in sp_doff offset");
+	if (tok >= sp_fcst0 && tok < sp_fcst0 + sp_ncst0)
+	{
+		tabval = (short)(tok - sp_zcst0);
+		return VALX1;
+	}
+	switch (tok)
+	{
+		case sp_cst2:
+			tabval = readshort();
+			return VALX1;
+#ifdef LONGOFF
+		case sp_cst4:
+			tabval2 = readoffset();
+			return VALX2;
+#endif
+		default:
+			error("offset expected");
+	}
 }
 
 int table3(int n)
@@ -161,19 +218,8 @@ int table3(int n)
 			return (CSTX2);
 #endif
 		case sp_doff:
-			if (table2() != DLBX)
-				error("symbol expected");
-			switch (table2())
-			{
-				default:
-					error("offset expected");
-				case CSTX1:
-					return (VALX1);
-#ifdef LONGOFF
-				case CSTX2:
-					return (VALX2);
-#endif
-			}
+			(void)read_doff_symbol();
+			return read_doff_offset();
 		default:
 			return (n);
 	}
@@ -217,6 +263,21 @@ int table2(void)
 	return (table3(n));
 }
 
+static short readmagic(void)
+{
+	int l_byte = readbyte();
+	int h_byte;
+	unsigned int u;
+
+	if (l_byte == EOF)
+		return -1;
+	h_byte = readbyte();
+	if (h_byte == EOF)
+		return -1;
+	u = (unsigned int)l_byte | ((unsigned int)h_byte << 8);
+	return (short)(u >= 0x8000U ? (int)u - 0x10000 : (int)u);
+}
+
 void file_init(FILE* f, short state, long length)
 {
 	short n;
@@ -225,7 +286,7 @@ void file_init(FILE* f, short state, long length)
 	libstate = state;
 	bytecnt = length;
 	linecount = 0;
-	n = readshort();
+	n = readmagic();
 	if (n != (short)sp_magic)
 	{
 		error("wrong magic number: %d", n);
@@ -241,7 +302,7 @@ void arch_init(FILE* arch)
 	 * inherit an exhausted member's byte count (or the initial zero). */
 	libstate = NO_ARCHIVE;
 	bytecnt = 0;
-	n = readshort();
+	n = readmagic();
 	if (n != (short)ARMAG && n != (short)AALMAG)
 	{
 		error("wrong archive magic number: %d", n);
