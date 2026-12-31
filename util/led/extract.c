@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <string.h>
 #include "out.h"
 #include "const.h"
 #include "debug.h"
@@ -80,20 +81,44 @@ static void get_names(struct outhead* head)
 		 */
 		if (name.on_foff)
 		{
-			if (name.on_foff < 0 || (ind_t)name.on_foff < charoff || (ind_t)name.on_foff >= charoff + head->oh_nchar)
+			if (name.on_foff < 0 || (ind_t)name.on_foff < charoff
+			    || (ind_t)name.on_foff - charoff >= head->oh_nchar)
 			{
 				fatal("illegal offset in name");
 			}
+			{
+				ind_t rel = (ind_t)name.on_foff - charoff;
+				if (!memchr(modulptr(charindex + rel), 0, head->oh_nchar - rel))
+					fatal("unterminated symbol name");
+			}
 			name.on_foff += charindex - charoff;
+		}
+		{
+			int sct = name.on_type & S_TYP;
+			if ((name.on_type & S_SCT) && (sct < S_MIN || sct - S_MIN >= head->oh_nsect))
+				fatal("invalid section symbol");
+			if (sct != S_UND && sct != S_ABS && sct != S_CRS && !(name.on_type & S_COM)
+			    && (sct < S_MIN || sct - S_MIN >= head->oh_nsect))
+				fatal("symbol section out of range");
 		}
 		namerelocate(&name);
 		if ((name.on_type & S_TYP) == S_CRS)
 		{
+			if ((ind_t)name.on_valu < charoff
+			    || (ind_t)name.on_valu - charoff >= head->oh_nchar)
+				fatal("illegal cross-reference string offset");
+			{
+				ind_t rel = (ind_t)name.on_valu - charoff;
+				if (!memchr(modulptr(charindex + rel), 0, head->oh_nchar - rel))
+					fatal("unterminated cross-reference name");
+			}
 			name.on_valu += charindex - charoff;
 			name.on_valu = savechar(ALLOGCHR, (ind_t)name.on_valu);
 		}
 		if (name.on_type & S_EXT)
 		{
+			if (!name.on_foff)
+				fatal("missing external symbol name");
 			getexternal(&name);
 		}
 		else
@@ -104,6 +129,8 @@ static void get_names(struct outhead* head)
 			 */
 			if (!(flagword & SFLAG) && mustsavelocal(&name))
 			{
+				if (NLocals == UINT16_MAX)
+					fatal("too many local symbols");
 				NLocals++;
 				savelocal(&name);
 			}
@@ -173,8 +200,10 @@ void namerelocate(struct outname* name)
 			fatal("local commons should be handled by the assembler");
 		return;
 	}
+	if (sct < S_MIN || sct - S_MIN >= MAXSECT)
+		fatal("symbol section out of range");
 
-	name->on_valu += relorig[(type & S_TYP) - S_MIN].org_size;
+	name->on_valu += relorig[sct - S_MIN].org_size;
 }
 
 /*

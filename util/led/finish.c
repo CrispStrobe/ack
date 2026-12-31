@@ -19,6 +19,7 @@
 #include "write.h"
 #include "relocate.h"
 #include "extract.h"
+#include "error.h"
 #include "finish.h"
 
 extern bool incore;
@@ -100,6 +101,8 @@ void do_crs(struct outname* base, unsigned int count)
 
 			s = address(ALLOGCHR, (ind_t)name->on_valu);
 			p = searchname(s, hash(s));
+			if (p == (struct outname*)0)
+				fatal("cross-reference symbol %s not found", s);
 
 			if (flagword & RFLAG)
 			{

@@ -115,6 +115,8 @@ void entername(struct outname* name, int hashval)
 	newname = (struct outname*)address(ALLOGLOB, namindex);
 	*newname = *name;
 	newname->on_foff = savindex;
+	if (NGlobals == UINT16_MAX)
+		fatal("too many global symbols");
 	sym->sy_next = hashtable[hashval];
 	hashtable[hashval] = symindex;
 	NGlobals++;
@@ -137,9 +139,9 @@ unsigned int indexof(struct outname* name)
 int hash(char* p)
 {
 	unsigned short h = 0;
-	int c;
+	unsigned char c;
 
-	while ((c = *p++) != '\0')
+	while ((c = (unsigned char)*p++) != '\0')
 	{
 		h <<= 2;
 		h += c;

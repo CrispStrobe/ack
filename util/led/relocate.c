@@ -781,6 +781,8 @@ static unsigned relocation_delta(
 	{
 		int sectindex = (local->on_type & S_TYP) - S_MIN;
 
+		if (sectindex < 0 || sectindex >= MAXSECT)
+			fatal("invalid section symbol in relocation");
 		check_high_byte_section(relo, sectindex);
 		valu += relorig[sectindex].org_size;
 		valu += outsect[sectindex].os_base;
@@ -797,6 +799,8 @@ static unsigned relocation_delta(
 		{
 			int sectindex = local_typ - S_MIN;
 
+			if (sectindex < 0 || sectindex >= MAXSECT)
+				fatal("invalid local symbol section in relocation");
 			check_high_byte_section(relo, sectindex);
 			valu += local->on_valu;
 			valu += relorig[sectindex].org_size;
@@ -808,6 +812,8 @@ static unsigned relocation_delta(
 
 		if (wide_objects && !(local->on_type & S_EXT))
 			fatal("unsupported wide relocation symbol");
+		if (local->on_mptr == NULL)
+			fatal("missing relocation symbol name");
 		name = searchname(local->on_mptr, hash(local->on_mptr));
 		if (name == (struct outname*)0)
 			fatal("name %s not found in pass 2", local->on_mptr);
@@ -847,9 +853,13 @@ void relocate(
 	/* Add a 32-bit slot and its relocation before truncating the result.
 	 * A signed long cannot hold that sum on LLP64 or wasm32. */
 	int64_t valu;
-	int sectindex = relo->or_sect - S_MIN;
+	int sectindex = (int)relo->or_sect - S_MIN;
 	extern struct outhead outhead;
 	uint16_t type = relo->or_type;
+	if (sectindex < 0 || sectindex >= head->oh_nsect)
+		fatal("relocation section out of range");
+	if (relo->or_nami > head->oh_nname)
+		fatal("invalid relocation symbol index");
 	if ((type & RELSZ) == RELO8 && !wide_objects)
 		fatal("RELO8 requires a wide object");
 	char* slot = emit + (relo->or_addr - off);
