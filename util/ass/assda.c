@@ -72,14 +72,14 @@ int line_num; /* line number for error messages */
 int nerrors; /* number of nonfatal errors */
 cons_t consiz; /* size of U,I or F value */
 cons_t textbytes; /* size of code file */
-cons_t databytes; /* highwater mark in data */
+uint64_t databytes; /* highwater mark in data */
 FOFFSET dataoff; /* size of data file */
 FOFFSET textoff; /* size of text file */
 FOFFSET lastoff; /* previous size before last block */
 int datamode; /* what kind of data */
 int datablocks; /* number of datablocks written out */
 relc_t* lastheader; /* pointer into datareloc */
-cons_t holbase;
+uint64_t holbase;
 cons_t holsize;
 int unresolved; /* # of unresolved references */
 int sourcelines; /* number of lines in source program*/

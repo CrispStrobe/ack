@@ -70,7 +70,7 @@ void pass_3(void)
 						{
 							hol_err_line = line_num;
 						}
-						lnp->ad.ad_i += holbase;
+						lnp->ad.ad_i = (cons_t)((uint64_t)lnp->ad.ad_i + holbase);
 					}
 				}
 				else if (lnp->type1 >= VALLOW && (em_flag[insno] & EM_PAR) == PAR_G)
@@ -80,7 +80,7 @@ void pass_3(void)
 						pstate.s_fline = lnp->l_next;
 						newline(CONST);
 						pstate.s_fline->instr_num = insno;
-						pstate.s_fline->ad.ad_i = VAL1(lnp->type1) + holbase;
+						pstate.s_fline->ad.ad_i = (cons_t)((uint64_t)VAL1(lnp->type1) + holbase);
 						freearea((area_t)lnp, (unsigned)linesize[VALLOW]);
 						lnp = pstate.s_fline;
 						if (VAL1(lnp->type1) >= holsize)
