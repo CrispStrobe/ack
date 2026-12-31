@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <string.h>
 #include "arch.h"
 #include "object.h"
 #include "out.h"
@@ -26,6 +27,14 @@
 #define ENDLIB ((long)0)
 
 static struct ar_hdr arhdr;
+static char ar_name_buf[AR_NAME_MAX + 1];
+
+static char* archive_member_name(const struct ar_hdr* hdr)
+{
+	memcpy(ar_name_buf, hdr->ar_name, AR_NAME_MAX);
+	ar_name_buf[AR_NAME_MAX] = '\0';
+	return ar_name_buf;
+}
 
 void notelib(long pos);
 
@@ -42,6 +51,7 @@ static long getsymdeftable(void)
 	struct ranlib* ran;
 	long count;
 	long nran, nchar;
+	char* chars;
 
 	count = nran = rd_int4(infile);
 	debug("%ld ranlib structs, ", nran, 0, 0, 0);
@@ -57,7 +67,8 @@ static long getsymdeftable(void)
 	debug("%ld ranlib chars\n", nchar, 0, 0, 0);
 	if (nchar < 0 || (uint64_t)nchar > SIZE_MAX || (off = hard_alloc(ALLORANL, (size_t)nchar)) == BADOFF)
 		fatal("no space for ranlib strings");
-	rd_bytes(infile, address(ALLORANL, off), nchar);
+	chars = address(ALLORANL, off);
+	rd_bytes(infile, chars, nchar);
 	ran = (struct ranlib*)address(ALLORANL, (ind_t)0);
 	while (count--)
 	{
@@ -68,6 +79,8 @@ static long getsymdeftable(void)
 		 */
 		if (ran->ran_off < 0 || ran->ran_off >= nchar)
 			fatal("bad ranlib string offset");
+		if (!memchr(chars + ran->ran_off, 0, (size_t)(nchar - ran->ran_off)))
+			fatal("unterminated ranlib string");
 		ran->ran_off += off;
 		ran++;
 	}
@@ -123,7 +136,7 @@ void arch(void)
 				fatal("bad ranlib archive offset");
 			seek(ran->ran_pos);
 			get_archive_header(&arhdr);
-			modulname = arhdr.ar_name;
+			modulname = archive_member_name(&arhdr);
 			verbose("defines %s", string, 0, 0, 0);
 			resolved = true;
 			/*
@@ -186,7 +199,7 @@ void arch2(void)
 		modulname = NULL;
 		seek(*pos);
 		get_archive_header(&arhdr);
-		modulname = arhdr.ar_name;
+		modulname = archive_member_name(&arhdr);
 		debug("%s: archive member\n", modulname, 0, 0, 0);
 		finish();
 	}

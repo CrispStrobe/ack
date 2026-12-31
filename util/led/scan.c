@@ -42,6 +42,8 @@ static bool all_alloc(void);
 
 static void check_module_header(const struct outhead* head)
 {
+	if (head->oh_nsect > MAXSECT)
+		fatal("object has too many sections");
 	if (!HAS_WIDE_MARKER(*head))
 	{
 		if (wide_objects)
@@ -49,7 +51,7 @@ static void check_module_header(const struct outhead* head)
 		return;
 	}
 	if (head->oh_stamp != O_STAMP_WIDE || !(head->oh_flags & HF_WIDE)
-	    || (head->oh_flags & ~(HF_WIDE | HF_LINK)) || head->oh_nsect > MAXSECT)
+	    || (head->oh_flags & ~(HF_WIDE | HF_LINK)))
 		fatal("invalid wide object header");
 	if (!wide_objects)
 		fatal("wide object requires --wide");
@@ -124,35 +126,80 @@ static void check_wide_names(const struct outhead* head)
 	}
 }
 
+static unsigned relo_min_width(unsigned type)
+{
+	switch (type)
+	{
+		case RELO1:
+		case RELO1HI:
+		case RELO1HC:
+		case RELOAVR8HI:
+			return 1;
+		case RELO2:
+		case RELO2HI:
+		case RELO2HISAD:
+		case RELO8051A:
+		case RELOAVR13:
+		case RELOAVR7:
+		case RELOAVRLO8:
+		case RELOAVRHI8:
+		case RELOAVRLO8PM:
+		case RELOAVRHI8PM:
+		case RELOAVRPM:
+			return 2;
+		case RELO4:
+		case RELOPPC:
+		case RELOPPC_LIS:
+		case RELOVC4:
+		case RELOMIPS:
+		case RELOAVRCALL:
+		case RELOTHUMBBL:
+		case RELOARM:
+			return 4;
+		case RELO8:
+			return 8;
+		default:
+			return 0;
+	}
+}
+
 static void check_relocations(const struct outhead* head, const struct outsect* sects,
     const struct outrelo* relo)
 {
 	for (unsigned i = 0; i < head->oh_nrelo; i++, relo++)
 	{
 		unsigned type = relo->or_type & RELSZ;
-		if (!wide_objects)
+		unsigned width;
+
+		if (wide_objects)
+		{
+			switch (type)
+			{
+				case RELO1: width = 1; break;
+				case RELO2: width = 2; break;
+				case RELO4: width = 4; break;
+				case RELO8: width = 8; break;
+				default: fatal("unsupported wide relocation type %u", type);
+			}
+			if (relo->or_type & ~(RELSZ | RELPC | RELBR | RELWR))
+				fatal("unsupported wide relocation flags");
+		}
+		else
 		{
 			if (type == RELO8)
 				fatal("RELO8 requires a wide object");
-			continue;
+			width = relo_min_width(type);
+			if (width == 0)
+				fatal("unsupported relocation type %u", type);
 		}
-		unsigned width;
-		switch (type)
-		{
-			case RELO1: width = 1; break;
-			case RELO2: width = 2; break;
-			case RELO4: width = 4; break;
-			case RELO8: width = 8; break;
-			default: fatal("unsupported wide relocation type %u", type);
-		}
-		if (relo->or_type & ~(RELSZ | RELPC | RELBR | RELWR))
-			fatal("unsupported wide relocation flags");
-		int section = relo->or_sect - S_MIN;
+		int section = (int)relo->or_sect - S_MIN;
 		if (section < 0 || section >= head->oh_nsect || relo->or_addr > sects[section].os_flen
 		    || width > sects[section].os_flen - relo->or_addr)
-			fatal("wide relocation outside emitted section");
+			fatal(wide_objects ? "wide relocation outside emitted section"
+			                   : "relocation outside emitted section");
 		if (relo->or_nami > head->oh_nname)
-			fatal("invalid wide relocation symbol index");
+			fatal(wide_objects ? "invalid wide relocation symbol index"
+			                   : "invalid relocation symbol index");
 	}
 }
 static bool direct_alloc(struct outhead* head);
@@ -214,8 +261,9 @@ int getfile(char* filename)
 			archname = filename;
 			if (passnumber == FIRST)
 			{
-				rd_arhdr(infile, &archive_header);
-				if (strcmp(archive_header.ar_name, SYMDEF))
+				if (!rd_arhdr(infile, &archive_header))
+					fatal("%s: unexpected EOF in archive header", filename);
+				if (strncmp(archive_header.ar_name, SYMDEF, AR_NAME_MAX) != 0)
 					fatal("%s: no table of contents", filename);
 			}
 			else if (incore)
@@ -240,7 +288,8 @@ void get_archive_header(struct ar_hdr* archive_header)
 {
 	if (passnumber == FIRST || !incore)
 	{
-		rd_arhdr(infile, archive_header);
+		if (!rd_arhdr(infile, archive_header))
+			fatal("unexpected EOF in archive header");
 	}
 	else
 	{
@@ -323,6 +372,31 @@ static bool all_alloc(void)
 	return direct_alloc(&head) && indirect_alloc(&head);
 }
 
+static void prepare_classic_sections(const struct outhead* head, struct outsect* sects)
+{
+	unsigned short nsect = head->oh_nsect;
+	uint64_t relo_off = (uint64_t)OFF_RELO(*head);
+
+	while (nsect--)
+	{
+		if (sects->os_flen > sects->os_size)
+			fatal("section file length exceeds section size");
+		if (sects->os_flen > 0
+		    && ((uint64_t)sects->os_foff > relo_off
+		        || (uint64_t)sects->os_flen > relo_off - sects->os_foff))
+			fatal("section file layout out of bounds");
+		if (sects->os_lign > 1)
+		{
+			uint64_t rounded = ((uint64_t)sects->os_size + sects->os_lign - 1)
+			    / sects->os_lign * sects->os_lign;
+			if (rounded > UINT32_MAX)
+				fatal("section size overflow");
+			sects->os_size = (uint32_t)rounded;
+		}
+		sects++;
+	}
+}
+
 /*
  * Allocate space for the rest of the direct bytes.
  * First allocate the section table and read it in, then allocate the rest
@@ -347,17 +421,7 @@ static bool direct_alloc(struct outhead* head)
 	if (wide_objects)
 		prepare_wide_sections(head, sects);
 	else
-	{
-		while (nsect--)
-		{
-			if (sects->os_lign > 1)
-			{
-				sects->os_size += sects->os_lign - 1;
-				sects->os_size -= sects->os_size % sects->os_lign;
-			}
-			sects++;
-		}
-	}
+		prepare_classic_sections(head, sects);
 
 	return incore && alloc(ALLOMODL, rest) != BADOFF;
 }
@@ -571,15 +635,7 @@ static void read_modul(void)
 	chars = modulptr(charindex);
 
 	rd_sect(sects, nsect);
-	while (nsect--)
-	{
-		if (sects->os_lign > 1)
-		{
-			sects->os_size += sects->os_lign - 1;
-			sects->os_size -= sects->os_size % sects->os_lign;
-		}
-		sects++;
-	}
+	prepare_classic_sections(head, sects);
 	rd_name(names, nname);
 	rd_string(chars, nchar);
 }
