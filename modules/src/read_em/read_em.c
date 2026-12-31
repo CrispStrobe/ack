@@ -17,8 +17,11 @@
  some routines from the system module. and the em_code module
  */
 
+#include <limits.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <assert.h>
 #include "alloc.h"
 #include "system.h"
@@ -31,33 +34,32 @@
 #include "em_flag.h"
 #include "em_mes.h"
 
-/* Buffered input */
-
-#define getbyte()	(*_ich ? (*_ich++ & 0377) : _fill())
-#define ungetbyte(uch)	do { if ((uch) >= 0) *--_ich = (char)(uch); } while (0)
-#define init_input()	(_fill(), _ich--)
+/* Buffered input: text[0] is reserved for single-byte pushback. */
 
 static FILE *fd;
+static char text[BUFSIZ + 2];
+static int sz;
 static char *_ich;
+
+#define getbyte()	(*_ich ? (*_ich++ & 0377) : _fill())
+#define ungetbyte(uch)	do { if ((uch) >= 0 && _ich > text) *--_ich = (char)(uch); } while (0)
+#define init_input()	do { sz = 0; text[0] = '\0'; text[1] = '\0'; _ich = &text[1]; } while (0)
 
 static int _fill(void)
 {
-	static char text[BUFSIZ + 1];
-	static int sz;
-
-	if (_ich && _ich < &text[sz])
+	if (_ich && _ich < &text[1 + sz])
 		return _ich++, '\0';
-	_ich = text;
-	sz = fread(text, 1, BUFSIZ, fd);
+	_ich = &text[1];
+	sz = (int)fread(&text[1], 1, BUFSIZ, fd);
 	if (sz > 0)
 	{
-		text[sz] = '\0';
+		text[1 + sz] = '\0';
 		return (*_ich++ & 0377);
 	}
 	else
 	{
 		sz = 0;
-		text[0] = 0;
+		text[1] = '\0';
 		return EOF;
 	}
 }
@@ -73,6 +75,9 @@ static struct string
 	char *str;
 } string;
 
+static char empty_str_buf[1] = "";
+static struct string empty_string = { 0, 0, empty_str_buf };
+
 static int state; /* What state are we in? */
 #define CON	01		/* Reading a CON */
 #define ROM	02		/* Reading a ROM */
@@ -81,11 +86,16 @@ static int state; /* What state are we in? */
 
 static int EM_initialized; /* EM_open called? */
 
-static long wordmask[] =
+static const unsigned long wordmask[] =
 { /* allowed bits in a word */
-0x00000000, 0x000000FF, 0x0000FFFF, 0x00000000, 0xFFFFFFFF };
+0x00000000UL, 0x000000FFUL, 0x0000FFFFUL, 0x00000000UL, 0xFFFFFFFFUL };
 
 static int wsize, psize; /* word size and pointer size */
+
+static int valid_em_size(arith v)
+{
+	return v == 1 || v == 2 || v == 4 || v == 8;
+}
 
 #ifdef CHECKING
 static char *argrange = "Argument range error";
@@ -99,7 +109,7 @@ static char *argrange = "Argument range error";
 
 static void xerror(char *s)
 {
-	if (emhead->em_type != EM_FATAL)
+	if (emhead && emhead->em_type != EM_FATAL)
 		emhead->em_type = EM_ERROR;
 	if (!EM_error)
 		EM_error = s;
@@ -108,7 +118,8 @@ static void xerror(char *s)
 #ifdef COMPACT
 static void xfatal(char *s)
 {
-	emhead->em_type = EM_FATAL;
+	if (emhead)
+		emhead->em_type = EM_FATAL;
 	if (!EM_error) EM_error = s;
 }
 
@@ -142,13 +153,31 @@ EXPORT int EM_open(char *filename)
 		sys_setbinarymode(stdin);
 	}
 	EM_filename = filename;
+	EM_error = 0;
+	EM_lineno = 0;
+	EM_wordsize = 0;
+	EM_pointersize = 0;
+	emhead = 0;
+	state = 0;
+	ahead = 0;
+	wsize = 0;
+	psize = 0;
 	init_input();
 
 #ifdef COMPACT
-	if (get16() != sp_magic)
 	{
-		EM_error = "Illegal magic word";
-		return 0;
+		int magic = get16();
+		if (EM_error || magic != sp_magic)
+		{
+			if (filename)
+			{
+				fclose(fd);
+				fd = stdin;
+			}
+			if (!EM_error)
+				EM_error = "Illegal magic word";
+			return 0;
+		}
 	}
 #else /* not COMPACT */
 	inithash(); /* initialize hashtable */
@@ -181,28 +210,51 @@ static void startmes(struct e_instr *p)
 {
 
 	getarg(cst_ptyp, &(p->em_arg));
+	if (EM_error)
+		return;
 	state = MES;
 
 	if (p->em_cst == ms_emx)
 	{
-		p = &aheads[ahead++];
-		getarg(cst_ptyp, &(p->em_arg));
-		if (wsize && p->em_cst != wsize && !EM_error)
+		struct e_instr w_arg, p_arg;
+
+		memset(&w_arg, 0, sizeof(w_arg));
+		memset(&p_arg, 0, sizeof(p_arg));
+
+		getarg(cst_ptyp, &(w_arg.em_arg));
+		if (EM_error)
+			return;
+		if (!valid_em_size(w_arg.em_cst))
+		{
+			xerror("Illegal wordsize in ms_emx");
+			return;
+		}
+		if (wsize && w_arg.em_cst != wsize && !EM_error)
 		{
 			EM_error = "Different wordsize in duplicate ms_emx";
 		}
-		wsize = p->em_cst;
-		EM_wordsize = p->em_cst;
-		p->em_type = EM_MESARG;
-		p = &aheads[ahead++];
-		getarg(cst_ptyp, &(p->em_arg));
-		if (psize && p->em_cst != psize && !EM_error)
+		wsize = (int)w_arg.em_cst;
+		EM_wordsize = wsize;
+		w_arg.em_type = EM_MESARG;
+
+		getarg(cst_ptyp, &(p_arg.em_arg));
+		if (EM_error)
+			return;
+		if (!valid_em_size(p_arg.em_cst))
+		{
+			xerror("Illegal pointersize in ms_emx");
+			return;
+		}
+		if (psize && p_arg.em_cst != psize && !EM_error)
 		{
 			EM_error = "Different pointersize in duplicate ms_emx";
 		}
-		psize = p->em_cst;
-		EM_pointersize = p->em_cst;
-		p->em_type = EM_MESARG;
+		psize = (int)p_arg.em_cst;
+		EM_pointersize = psize;
+		p_arg.em_type = EM_MESARG;
+
+		aheads[ahead++] = w_arg;
+		aheads[ahead++] = p_arg;
 	}
 }
 
@@ -223,7 +275,7 @@ EXPORT int EM_getinstr(struct e_instr *p)
 		return 1;
 	}
 	emhead = p;
-	p->em_type = 0;
+	memset(p, 0, sizeof(*p));
 #ifdef CHECKING
 	if (!EM_initialized)
 	{
@@ -259,7 +311,7 @@ EXPORT int EM_getinstr(struct e_instr *p)
 			if (j != PAR_NO)
 				getarg(i, &(p->em_arg));
 #ifndef COMPACT
-			if (j == PAR_B)
+			if (j == PAR_B && !EM_error)
 			{
 				p->em_cst = p->em_ilb;
 				p->em_argtype = cst_ptyp;
@@ -268,7 +320,8 @@ EXPORT int EM_getinstr(struct e_instr *p)
 			/* range checking
 			 */
 #ifdef CHECKING
-			if (wsize <= 4 && psize <= 4)
+			if (!EM_error && wsize > 0 && wsize <= 4 && psize > 0 && psize <= 4
+					&& wordmask[wsize] && wordmask[psize])
 				switch (j)
 				{
 				case PAR_B:
@@ -288,7 +341,9 @@ EXPORT int EM_getinstr(struct e_instr *p)
 					/* ??? not in original em_decode or em_encode */
 				case PAR_L:
 				{
-					arith m = p->em_cst >= 0 ? p->em_cst : -p->em_cst;
+					unsigned long m = p->em_cst >= 0
+						? (unsigned long)p->em_cst
+						: 0UL - (unsigned long)p->em_cst;
 
 					/* Check that the number fits in a pointer */
 					check((m & ~wordmask[psize]) == 0);
@@ -300,7 +355,7 @@ EXPORT int EM_getinstr(struct e_instr *p)
 						p->em_cst = 0;
 						break;
 					}
-					check((p->em_cst & ~wordmask[wsize]) == 0);
+					check(p->em_cst >= 0 && ((unsigned long)p->em_cst & ~wordmask[wsize]) == 0);
 					/* Fall through */
 				case PAR_S:
 					check(p->em_cst > 0);
@@ -331,24 +386,32 @@ EXPORT int EM_getinstr(struct e_instr *p)
 		{
 			struct e_arg dummy;
 
+			memset(&dummy, 0, sizeof(dummy));
 			switch (p->em_opcode)
 			{
 			case ps_bss:
 			case ps_hol:
 				getarg(cst_ptyp, &dummy);
+				if (EM_error)
+					break;
+				if (dummy.ema_cst < 0)
+				{
+					xerror("Negative hol/bss size");
+					break;
+				}
 				EM_holsize = dummy.ema_cst;
 				getarg(par_ptyp, &(p->em_arg));
+				if (EM_error)
+					break;
 				getarg(cst_ptyp, &dummy);
-				EM_holinit = dummy.ema_cst;
-#ifdef CHECKING
-				/* Check that the last value is 0 or 1
-				 */
-				if (EM_holinit != 1 && EM_holinit != 0)
+				if (EM_error)
+					break;
+				if (dummy.ema_cst != 1 && dummy.ema_cst != 0)
 				{
-					if (!EM_error)
-						EM_error = "Third argument of hol/bss not 0/1";
+					xerror("Third argument of hol/bss not 0/1");
+					break;
 				}
-#endif /* CHECKING */
+				EM_holinit = (int)dummy.ema_cst;
 				break;
 			case ps_exa:
 			case ps_ina:
@@ -360,16 +423,28 @@ EXPORT int EM_getinstr(struct e_instr *p)
 				break;
 			case ps_exc:
 				getarg(cst_ptyp, &dummy);
+				if (EM_error)
+					break;
 				p->em_exc1 = dummy.ema_cst;
 				getarg(cst_ptyp, &dummy);
+				if (EM_error)
+					break;
 				p->em_exc2 = dummy.ema_cst;
 				break;
 			case ps_pro:
 				getarg(pro_ptyp, &(p->em_arg));
+				if (EM_error)
+					break;
 				getarg(cst_ptyp | ptyp(sp_cend), &dummy);
+				if (EM_error)
+					break;
 				if (dummy.ema_argtype == 0)
 				{
 					p->em_nlocals = -1;
+				}
+				else if (dummy.ema_cst < 0)
+				{
+					xerror("Negative number of locals in pro");
 				}
 				else
 					p->em_nlocals = dummy.ema_cst;
@@ -379,11 +454,13 @@ EXPORT int EM_getinstr(struct e_instr *p)
 				break;
 			case ps_con:
 				getarg(val_ptyp, &(p->em_arg));
-				state |= CON;
+				if (!EM_error)
+					state |= CON;
 				break;
 			case ps_rom:
 				getarg(val_ptyp, &(p->em_arg));
-				state |= ROM;
+				if (!EM_error)
+					state |= ROM;
 				break;
 			default:
 				xerror("Bad pseudo");
@@ -412,7 +489,7 @@ EXPORT int EM_getinstr(struct e_instr *p)
 
 	/* Here, we are in a state reading arguments */
 	getarg(any_ptyp, &(p->em_arg));
-	if (EM_error && p->em_type != EM_FATAL)
+	if (EM_error)
 	{
 		return 0;
 	}

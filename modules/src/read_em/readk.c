@@ -16,88 +16,153 @@ static struct string *getstring(int isident);
 static int get16(void)
 {
 	int l_byte, h_byte;
+	unsigned int u;
 
 	l_byte = getbyte();
+	if (l_byte == EOF) {
+		xfatal("Unexpected EOF");
+		return 0;
+	}
 	h_byte = getbyte();
-	if (h_byte >= 128) h_byte -= 256;
-	/* Multiplication sign-extends without left-shifting a negative value. */
-	return l_byte + h_byte * 256;
+	if (h_byte == EOF) {
+		xfatal("Unexpected EOF");
+		return 0;
+	}
+	u = (unsigned int)l_byte | ((unsigned int)h_byte << 8);
+	return (u >= 0x8000U) ? (int)u - 0x10000 : (int)u;
 }
 
 static arith get32(void)
 {
-	arith l;
-	int h_byte;
+	int b0, b1, b2, b3;
+	uint32_t u;
 
-	l = getbyte();
-	l |= ((unsigned) getbyte() << 8);
-	l |= ((arith) getbyte() << 16);
-	h_byte = getbyte();
-	if (h_byte >= 128) h_byte -= 256;
-	return l + (arith) h_byte * 16777216L;
+	b0 = getbyte();
+	b1 = getbyte();
+	b2 = getbyte();
+	b3 = getbyte();
+	if (b0 == EOF || b1 == EOF || b2 == EOF || b3 == EOF) {
+		xfatal("Unexpected EOF");
+		return 0;
+	}
+	u = (uint32_t)b0
+	  | ((uint32_t)b1 << 8)
+	  | ((uint32_t)b2 << 16)
+	  | ((uint32_t)b3 << 24);
+	if (u >= 0x80000000U)
+		return -(arith)(0x7FFFFFFFU - (u - 0x80000000U)) - 1;
+	return (arith)u;
 }
 
 /* getarg : read an argument of any type, and check it against "typset"
-   if neccesary. Put result in "ap".
+   before parsing nested operands. Put result in "ap".
 */
 static void getarg(int typset, struct e_arg *ap)
 {
 	int i = getbyte();
-#ifdef CHECKING
-	int argtyp;
-#endif /* CHECKING */
+	int tag;
 
 	ap->ema_argtype = 0;
+	ap->ema_cst = 0;
+	ap->ema_szoroff = 0;
+
+	if (i == EOF) {
+		xfatal("Unexpected EOF");
+		return;
+	}
+
+	if (i >= sp_fcst0 && i < sp_fcst0 + sp_ncst0) {
+		tag = sp_cst2;
+	}
+	else {
+		if (i < sp_fspec || i >= sp_fspec + sp_nspec) {
+			xerror("Illegal byte");
+			return;
+		}
+		tag = i;
+	}
+
+	if ((typset & (1 << (tag - sp_fspec))) == 0) {
+		xerror("Bad argument type");
+		return;
+	}
+
 	switch(i) {
 	default:
-		if (i < sp_fcst0+sp_ncst0 && i >= sp_fcst0) { /* A cst */
-			ap->ema_cst = i - sp_zcst0;
-			ap->ema_argtype = cst_ptyp;
-			i = sp_cst2;
-		}
+		/* Compact inline small constant in [sp_fcst0, sp_fcst0 + sp_ncst0). */
+		ap->ema_cst = i - sp_zcst0;
+		ap->ema_argtype = cst_ptyp;
+		break;
+
+	case sp_cend:
+		ap->ema_argtype = 0;
 		break;
 
 	case sp_dlb1:	/* Numeric data label encoded in one byte */
-		ap->ema_dlb = getbyte();
+	{
+		int b = getbyte();
+
+		if (b == EOF) {
+			xfatal("Unexpected EOF");
+			return;
+		}
+		ap->ema_dlb = (label)b;
 		ap->ema_szoroff = 0;
 		ap->ema_argtype = nof_ptyp;
 		break;
+	}
 
 	case sp_dlb2:	/* Numeric data label encoded in two bytes */
-		ap->ema_dlb = get16();
+	{
+		int v = get16();
+
+		if (EM_error) return;
+		if (v < 0 || v > 32767) {
+			xerror("Illegal data label");
+			return;
+		}
+		ap->ema_dlb = (label)v;
 		ap->ema_szoroff = 0;
 		ap->ema_argtype = nof_ptyp;
-#ifdef CHECKING
-		if (ap->ema_dlb > 32767 && !EM_error) {
-			EM_error = "Illegal data label";
-			break;
-		}
-#endif /* CHECKING */
 		break;
+	}
 
 	case sp_ilb1:	/* Instruction label encoded in one byte */
-		ap->ema_ilb = getbyte();
+	{
+		int b = getbyte();
+
+		if (b == EOF) {
+			xfatal("Unexpected EOF");
+			return;
+		}
+		ap->ema_ilb = (label)b;
 		ap->ema_argtype = ilb_ptyp;
 		break;
+	}
 
 	case sp_ilb2:	/* Instruction label encoded in two bytes */
-		ap->ema_ilb = get16();
-		ap->ema_argtype = ilb_ptyp;
-#ifdef CHECKING
-		if (ap->ema_ilb > 32767 && !EM_error) {
-			EM_error = "Illegal instruction label";
-			break;
+	{
+		int v = get16();
+
+		if (EM_error) return;
+		if (v < 0 || v > 32767) {
+			xerror("Illegal instruction label");
+			return;
 		}
-#endif /* CHECKING */
+		ap->ema_ilb = (label)v;
+		ap->ema_argtype = ilb_ptyp;
 		break;
+	}
 
 	case sp_cst2:	/* A cst encoded in two bytes */
 		ap->ema_cst = get16();
+		if (EM_error) return;
 		ap->ema_argtype = cst_ptyp;
 		break;
 
 	case sp_cst4:	/* A cst encoded in four bytes */
 		ap->ema_cst = get32();
+		if (EM_error) return;
 		ap->ema_argtype = cst_ptyp;
 		break;
 
@@ -127,7 +192,9 @@ static void getarg(int typset, struct e_arg *ap)
 		struct e_arg dummy;
 
 		getarg(lab_ptyp, ap);
+		if (EM_error) return;
 		getarg(cst_ptyp, &dummy);
+		if (EM_error) return;
 		ap->ema_szoroff = dummy.ema_cst;
 		break;
 	}
@@ -139,8 +206,14 @@ static void getarg(int typset, struct e_arg *ap)
 		struct string *p;
 
 		getarg(cst_ptyp, ap);
+		if (EM_error) return;
+		if (ap->ema_cst <= 0) {
+			xerror("Illegal constant size");
+			return;
+		}
 		ap->ema_szoroff = ap->ema_cst;
 		p = getstring(0);
+		if (EM_error) return;
 		ap->ema_argtype = ptyp(i);
 		ap->ema_string = p->str;
 		break;
@@ -157,31 +230,6 @@ static void getarg(int typset, struct e_arg *ap)
 		break;
 	}
 	}
-#ifdef CHECKING
-	argtyp = i;
-	if (EM_error) return;
-
-	if (i == EOF) {
-		xfatal("Unexpected EOF");
-		return;
-	}
-
-	if ((i -= sp_fspec) < 0 || i >= 16) {
-		xerror("Illegal byte");
-		return;
-	}
-
-	if ((typset & (1 << i)) == 0 && !EM_error) {
-		EM_error = "Bad argument type";
-	}
-	if (argtyp == sp_cend) {
-		ap->ema_argtype = 0;
-	}
-#else /* not CHECKING */
-	if (i == sp_cend) {
-		ap->ema_argtype = 0;
-	}
-#endif /* CHECKING */
 }
 
 #ifdef CHECKING
@@ -191,14 +239,20 @@ static int checkident(struct string *s)
 {
 	char *p;
 	int n;
+	unsigned char ch;
 
+	if (s->length <= 0) {
+		return 0;
+	}
 	p = s->str;
-	if (!isascii(*p) || (!isalpha(*p) && *p != '_')) {
+	ch = (unsigned char)*p;
+	if (ch >= 128 || (!isalpha(ch) && ch != '_')) {
 		return 0;
 	}
 	p++;
 	for (n = s->length; --n > 0; p++) {
-		if (!isascii(*p) || (!isalnum(*p) && *p != '_')) {
+		ch = (unsigned char)*p;
+		if (ch >= 128 || (!isalnum(ch) && ch != '_')) {
 			return 0;
 		}
 	}
@@ -217,15 +271,19 @@ static struct string *getstring(int isident)
 	struct e_arg dummy;
 
 	getarg(cst_ptyp, &dummy);
-					/* Read length of string */
-	n = dummy.ema_cst;
-#ifdef CHECKING
-	if (n < 0) {
-		xerror("Negative length in string");
-		s->length = 0;
-		return s;
+	if (EM_error) {
+		return &empty_string;
 	}
-#endif /* CHECKING */
+	if (dummy.ema_cst < 0) {
+		xfatal("Negative length in string");
+		return &empty_string;
+	}
+	if (dummy.ema_cst > (arith)(INT_MAX - 256)) {
+		xfatal("String too long");
+		return &empty_string;
+	}
+					/* Read length of string */
+	n = (int)dummy.ema_cst;
 
 	if ((unsigned int)n >= s->maxlen) {
 		unsigned int need = ((unsigned int)n + 256U) & ~255U;
@@ -233,14 +291,12 @@ static struct string *getstring(int isident)
 
 		if (need <= (unsigned int)n) {
 			xfatal("String too long");
-			s->length = 0;
-			return s;
+			return &empty_string;
 		}
 		nbuf = s->str ? realloc(s->str, need) : malloc(need);
 		if (!nbuf) {
 			xfatal("Out of memory");
-			s->length = 0;
-			return s;
+			return &empty_string;
 		}
 		s->str = nbuf;
 		s->maxlen = need;
@@ -249,14 +305,22 @@ static struct string *getstring(int isident)
 	s->length = n;
 	p = s->str;
 	while (--n >= 0) {
-		*p++ = getbyte();
+		int c = getbyte();
+
+		if (c == EOF) {
+			xfatal("Unexpected EOF");
+			*p = '\0';
+			s->length = (int)(p - s->str);
+			return s;
+		}
+		*p++ = (char)c;
 	}
 	*p++ = '\0';
 
 #ifdef CHECKING
 	if (isident) {
 		if (!checkident(s) && !EM_error) {
-			EM_error = "Illegal identifier";
+			xerror("Illegal identifier");
 		}
 	}
 #endif /* CHECKING */
@@ -271,14 +335,14 @@ static void gethead(struct e_instr *p)
 
 	EM_lineno++;
 
-	if ((i = getbyte()) < sp_fmnem+sp_nmnem && i >= sp_fmnem) {
+	if ((i = getbyte()) <= sp_lmnem && i >= sp_fmnem) {
 		/* A mnemonic */
 		p->em_type = EM_MNEM;
 		p->em_opcode = i;
 		return;
 	}
 
-	if (i < sp_fpseu+sp_npseu && i >= sp_fpseu) {	/* A pseudo */
+	if (i <= sp_lpseu && i >= sp_fpseu) {	/* A pseudo */
 		if (i == ps_mes) {
 			p->em_type = EM_STARTMES;
 		}
@@ -296,38 +360,62 @@ static void gethead(struct e_instr *p)
 
 	switch(i) {
 	case sp_ilb1:	/* Instruction label */
+	{
+		int b = getbyte();
+
+		if (b == EOF) {
+			xfatal("Unexpected EOF");
+			return;
+		}
 		p->em_type = EM_DEFILB;
 		p->em_argtype = ilb_ptyp;
-		p->em_ilb = getbyte();
+		p->em_ilb = (label)b;
 		break;
+	}
 
 	case sp_ilb2:	/* Instruction label */
+	{
+		int v = get16();
+
+		if (EM_error) return;
+		if (v < 0 || v > 32767) {
+			xerror("Illegal instruction label definition");
+			return;
+		}
 		p->em_type = EM_DEFILB;
 		p->em_argtype = ilb_ptyp;
-		p->em_ilb = get16();
-#ifdef CHECKING
-		if (p->em_ilb > 32767 && !EM_error) {
-			EM_error = "Illegal instruction label definition";
-		}
-#endif /* CHECKING */
+		p->em_ilb = (label)v;
 		break;
+	}
 
 	case sp_dlb1:	/* Numeric data label */
+	{
+		int b = getbyte();
+
+		if (b == EOF) {
+			xfatal("Unexpected EOF");
+			return;
+		}
 		p->em_type = EM_DEFDLB;
 		p->em_argtype = nof_ptyp;
-		p->em_dlb = getbyte();
+		p->em_dlb = (label)b;
 		break;
+	}
 
 	case sp_dlb2:	/* Numeric data label */
+	{
+		int v = get16();
+
+		if (EM_error) return;
+		if (v < 0 || v > 32767) {
+			xerror("Illegal data label definition");
+			return;
+		}
 		p->em_type = EM_DEFDLB;
 		p->em_argtype = nof_ptyp;
-		p->em_dlb = get16();
-#ifdef CHECKING
-		if (p->em_dlb > 32767 && !EM_error) {
-			EM_error = "Illegal data label definition";
-		}
-#endif /* CHECKING */
+		p->em_dlb = (label)v;
 		break;
+	}
 
 	case sp_dnam:	/* Non-numeric data label */
 	{

@@ -10,6 +10,7 @@
 
 #include "warnings.h"
 #include <ctype.h>
+#include <errno.h>
 #include <limits.h>
 #include <string.h>
 #include <stdio.h>
@@ -26,10 +27,13 @@
 #define fit16i(x)	((x) >= -32768L && (x) <= 32767L)
 
 #define HSIZE	256	/* Size of hashtable for mnemonics */
+#define MAX_EXPR_DEPTH	256
 
 static int hashtab[HSIZE];	/* The hashtable for mnemonics */
+static int hash_initialized;
 
 static int argnum;		/* Number of arguments */
+static int expr_depth;
 
 #define COMMENTSTARTER	';'
 
@@ -45,13 +49,12 @@ extern char em_pseu[][4];
 */
 static int hash(char *s)
 {
-	int h = 0;
+	unsigned int h = 0;
 
 	while (*s) {
-		h <<= 1;
-		h += *s++;
+		h = (h << 1) + (unsigned char)*s++;
 	}
-	return h;
+	return (int)(h % HSIZE);
 }
 
 static void pre_hash(int i, char *s)
@@ -78,6 +81,9 @@ static void inithash(void)
 {
 	int i;
 
+	if (hash_initialized)
+		return;
+
 	/* Enter instructions ... */
 	for (i = sp_fmnem; i <= sp_lmnem; i++) {
 		pre_hash(i, em_mnem[i - sp_fmnem]);
@@ -87,6 +93,7 @@ static void inithash(void)
 	for (i = sp_fpseu; i <= sp_lpseu; i++) {
 		pre_hash(i, em_pseu[i - sp_fpseu]);
 	}
+	hash_initialized = 1;
 }
 
 /* nospace: skip until we find a non-space character. Also skip
@@ -123,10 +130,13 @@ static void syntax(char *s)
 */
 static void checkeol(void)
 {
+	int c = nospace();
 
-	if (nospace() != '\n') {
-		syntax("end of line expected");
-		nospace();
+	if (c != '\n') {
+		if (!EM_error) {
+			syntax("end of line expected");
+			nospace();
+		}
 	}
 }
 
@@ -170,7 +180,7 @@ static int ensure_string_cap(struct string *s, size_t need)
 		size_t cap = (need + 255U) & ~(size_t)255U;
 		char *nbuf;
 
-		if (cap < need || cap > (size_t)UINT_MAX) {
+		if (cap < need || cap > (size_t)(INT_MAX - 256)) {
 			syntax("string too long");
 			return 0;
 		}
@@ -193,8 +203,7 @@ static struct string *getname(void)
 
 	s = &string;
 	if (!ensure_string_cap(s, 256)) {
-		s->length = 0;
-		return s;
+		return &empty_string;
 	}
 	p = s->str;
 	c = getbyte();
@@ -202,6 +211,8 @@ static struct string *getname(void)
 	if (!(isalpha(c) || c == '_')) {
 		ungetbyte(c);
 		syntax("Letter expected");
+		*p = '\0';
+		s->length = 0;
 		return s;
 	}
 
@@ -209,18 +220,17 @@ static struct string *getname(void)
 		size_t df = (size_t)(p - s->str);
 		if (df + 2 > s->maxlen) {
 			if (!ensure_string_cap(s, df + 2)) {
-				s->length = 0;
-				return s;
+				return &empty_string;
 			}
 			p = s->str + df;
 		}
-		*p++ = c;
+		*p++ = (char)c;
 		c = getbyte();
 	}
 
 	ungetbyte(c);
 	*p = '\0';
-	s->length = p - s->str;
+	s->length = (int)(p - s->str);
 	return s;
 }
 
@@ -235,8 +245,7 @@ static struct string *getstring(int isident)
 
 	s = &string;
 	if (!ensure_string_cap(s, 256)) {
-		s->length = 0;
-		return s;
+		return &empty_string;
 	}
 	p = s->str;
 
@@ -261,8 +270,7 @@ static struct string *getstring(int isident)
 				df = (size_t)(p - s->str);
 				if (df + 2 > s->maxlen) {
 					if (!ensure_string_cap(s, df + 2)) {
-						s->length = 0;
-						return s;
+						return &empty_string;
 					}
 					p = s->str + df;
 				}
@@ -276,17 +284,16 @@ static struct string *getstring(int isident)
 		df = (size_t)(p - s->str);
 		if (df + 3 > s->maxlen) {
 			if (!ensure_string_cap(s, df + 3)) {
-				s->length = 0;
-				return s;
+				return &empty_string;
 			}
 			p = s->str + df;
 		}
 
-		*p++ = c;	
+		*p++ = (char)c;
 	}
 	*p = '\0';
 
-	s->length = p - s->str;
+	s->length = (int)(p - s->str);
 	return s;
 }
 
@@ -301,7 +308,18 @@ static int offsetted(int argtyp, arith *ap)
 		struct e_arg dummy;
 
 		gettyp(cst_ptyp, &dummy);
-		if (c == '-') *ap = -(dummy.ema_cst);
+		if (EM_error) {
+			*ap = 0;
+			return sp_doff;
+		}
+		if (c == '-') {
+			if (dummy.ema_cst == LONG_MIN) {
+				syntax("arithmetic overflow");
+				*ap = 0;
+				return sp_doff;
+			}
+			*ap = -(dummy.ema_cst);
+		}
 		else *ap = dummy.ema_cst;
 		return sp_doff;
 	}
@@ -320,10 +338,11 @@ static int getnumber(int c, struct e_arg *ap)
 	int signed_number = c == '+' || c == '-';
 
 	ap->ema_argtype = cst_ptyp;
+	ap->ema_cst = 0;
 	expsign = 0;
 
 	if (c == '+' || c == '-') {
-		if (c == '-') *p++ = c;
+		if (c == '-') *p++ = (char)c;
 		c = getbyte();
 	}
 
@@ -345,7 +364,7 @@ static int getnumber(int c, struct e_arg *ap)
 				syntax("invalid floating constant");
 				return sp_fcon;
 			}
-			*p++ = c;
+			*p++ = (char)c;
 			c = getbyte();
 		}
 		n = sp_fcon;
@@ -366,7 +385,7 @@ static int getnumber(int c, struct e_arg *ap)
 			return sp_cst4;
 		}
 
-		*p++ = c;
+		*p++ = (char)c;
 
 		if ((c = getbyte()) == '.' || c == 'e' || c == 'E') {
 			expsign = c != '.';
@@ -396,13 +415,22 @@ suffix:
 	if (c == 'I' || c == 'U' || c == 'F') {
 		struct e_arg dummy;
 
+		gettyp(cst_ptyp, &dummy);
+		if (EM_error) {
+			ap->ema_string = empty_str_buf;
+			return sp_cst4;
+		}
+		if (dummy.ema_cst <= 0) {
+			syntax("positive constant size expected");
+			ap->ema_string = empty_str_buf;
+			return sp_cst4;
+		}
 		if (!ensure_string_cap(&string, strlen(str) + 1)) {
-			ap->ema_string = "";
+			ap->ema_string = empty_str_buf;
 			return sp_cst4;
 		}
 		strcpy(string.str, str);
 		ap->ema_string = string.str;
-		gettyp(cst_ptyp, &dummy);
 		ap->ema_szoroff = dummy.ema_cst;
 
 		switch(c) {
@@ -420,7 +448,12 @@ suffix:
 	}
 
 	ungetbyte(c);
+	errno = 0;
 	ap->ema_cst = (arith) strtol(str, NULL, 10);
+	if (errno == ERANGE) {
+		syntax("constant out of range");
+		ap->ema_cst = 0;
+	}
 	return sp_cst4;
 }
 
@@ -428,16 +461,45 @@ suffix:
 static int getfactor(int c, struct e_arg *ap)
 {
 	if (c == '(') {
-		if (getexpr(nospace(), ap) != sp_cst4) {
-			syntax("expression expected");
+		if (expr_depth >= MAX_EXPR_DEPTH) {
+			syntax("expression too deeply nested");
+			return sp_cst4;
 		}
-		else if ((c = nospace()) != ')') {
+		expr_depth++;
+		if (getexpr(nospace(), ap) != sp_cst4) {
+			if (!EM_error)
+				syntax("expression expected");
+		}
+		else if (!EM_error && (c = nospace()) != ')') {
 			ungetbyte(c);
 			syntax("')' expected");
 		}
+		expr_depth--;
 		return sp_cst4;
 	}
 	return getnumber(c, ap);
+}
+
+static int mul_arith(arith a, arith b, arith *out_val)
+{
+	int neg;
+	unsigned long ua, ub, limit;
+
+	if (a == 0 || b == 0) {
+		*out_val = 0;
+		return 1;
+	}
+	neg = (a < 0) != (b < 0);
+	ua = a < 0 ? 0UL - (unsigned long)a : (unsigned long)a;
+	ub = b < 0 ? 0UL - (unsigned long)b : (unsigned long)b;
+	limit = neg ? (unsigned long)LONG_MAX + 1UL : (unsigned long)LONG_MAX;
+	if (ua > limit / ub)
+		return 0;
+	if (neg)
+		*out_val = (arith)(0UL - (ua * ub));
+	else
+		*out_val = (arith)(ua * ub);
+	return 1;
 }
 
 static int getterm(int c, struct e_arg *ap)
@@ -445,6 +507,7 @@ static int getterm(int c, struct e_arg *ap)
 	arith left;
 
 	if ((c = getfactor(c, ap)) != sp_cst4) return c;
+	if (EM_error) return sp_cst4;
 
 	for (;;) {
 		if ((c = nospace()) != '*' && c != '/' && c != '%') {
@@ -454,11 +517,26 @@ static int getterm(int c, struct e_arg *ap)
 
 		left = ap->ema_cst;
 		if (getfactor(nospace(), ap) != sp_cst4) {
-			syntax("factor expected");
+			if (!EM_error)
+				syntax("factor expected");
 			break;
 		}
+		if (EM_error) break;
 
-		if (c == '*') ap->ema_cst *= left;
+		if (c == '*') {
+			if (!mul_arith(left, ap->ema_cst, &ap->ema_cst)) {
+				syntax("arithmetic overflow");
+				break;
+			}
+		}
+		else if (ap->ema_cst == 0) {
+			syntax("division by zero");
+			break;
+		}
+		else if (left == LONG_MIN && ap->ema_cst == -1) {
+			syntax("arithmetic overflow");
+			break;
+		}
 		else if (c == '/') ap->ema_cst = left / ap->ema_cst;
 		else	ap->ema_cst = left % ap->ema_cst;
 	}
@@ -470,6 +548,7 @@ static int getexpr(int c, struct e_arg *ap)
 	arith left;
 
 	if ((c = getterm(c, ap)) != sp_cst4) return c;
+	if (EM_error) return sp_cst4;
 
 	for (;;) {
 		if ((c = nospace()) != '+' && c != '-') {
@@ -479,31 +558,59 @@ static int getexpr(int c, struct e_arg *ap)
 
 		left = ap->ema_cst;
 		if (getterm(nospace(), ap) != sp_cst4) {
-			syntax("term expected");
+			if (!EM_error)
+				syntax("term expected");
 			break;
 		}
+		if (EM_error) break;
 
-		if (c == '+') ap->ema_cst += left;
-		else ap->ema_cst = left - ap->ema_cst;
+		if (c == '+') {
+			if ((ap->ema_cst > 0 && left > LONG_MAX - ap->ema_cst) ||
+			    (ap->ema_cst < 0 && left < LONG_MIN - ap->ema_cst)) {
+				syntax("arithmetic overflow");
+				break;
+			}
+			ap->ema_cst = left + ap->ema_cst;
+		}
+		else {
+			if ((ap->ema_cst < 0 && left > LONG_MAX + ap->ema_cst) ||
+			    (ap->ema_cst > 0 && left < LONG_MIN + ap->ema_cst)) {
+				syntax("arithmetic overflow");
+				break;
+			}
+			ap->ema_cst = left - ap->ema_cst;
+		}
 	}
 	return sp_cst4;
 }
 
-static int get15u(void)
+static label get15u(void)
 {
 	struct e_arg dummy;
 
+	memset(&dummy, 0, sizeof(dummy));
 	if (getnumber(getbyte(), &dummy) != sp_cst4) {
-		syntax("integer expected");
+		if (!EM_error)
+			syntax("integer expected");
+		return 0;
 	}
-	else check((dummy.ema_cst & ~077777) == 0);
-	return (int) (dummy.ema_cst);
+	if (EM_error)
+		return 0;
+	if (dummy.ema_cst < 0 || dummy.ema_cst > 32767) {
+		syntax("label out of range");
+		return 0;
+	}
+	return (label) (dummy.ema_cst);
 }
 
 static void gettyp(int typset, struct e_arg *ap)
 {
 	int c, t;
 	int argtyp;
+
+	ap->ema_argtype = 0;
+	ap->ema_cst = 0;
+	ap->ema_szoroff = 0;
 
 	if ((c = nospace()) == '\n') {
 		ungetbyte(c);
@@ -513,30 +620,37 @@ static void gettyp(int typset, struct e_arg *ap)
 	else if (isdigit(c) || c == '+' || c == '-' || c == '(') {
 		out("expr\n");
 		argtyp = getexpr(c, ap);
+		if (EM_error) return;
 		if (argtyp == sp_cst4 && fit16i(ap->ema_cst)) argtyp = sp_cst2;
 	}
 	else if (isalpha(c) || c == '_') {
 		out("name\n");
 		ungetbyte(c);
 		ap->ema_dnam = getname()->str;
+		if (EM_error) return;
 		ap->ema_argtype = sof_ptyp;
 		argtyp = offsetted(sp_dnam, &(ap->ema_szoroff));
+		if (EM_error) return;
 	}
 	else if (c == '.') {
 		out(".label\n");
 		ap->ema_dlb = get15u();
+		if (EM_error) return;
 		ap->ema_argtype = nof_ptyp;
 		argtyp = offsetted(sp_dlb2, &(ap->ema_szoroff));
+		if (EM_error) return;
 	}
 	else if (c == '*') {
 		out("*label\n");
 		ap->ema_ilb = get15u();
+		if (EM_error) return;
 		ap->ema_argtype = ilb_ptyp;
 		argtyp = sp_ilb2;
 	}
 	else if (c == '$') {
 		out("$name\n");
 		ap->ema_pnam = getname()->str;
+		if (EM_error) return;
 		ap->ema_argtype = pro_ptyp;
 		argtyp = sp_pnam;
 	}
@@ -546,6 +660,7 @@ static void gettyp(int typset, struct e_arg *ap)
 		out("string\n");
 		ungetbyte(c);
 		s = getstring(0);
+		if (EM_error) return;
 		ap->ema_string = s->str;
 		ap->ema_szoroff = s->length;	
 		ap->ema_argtype = str_ptyp;
@@ -602,6 +717,7 @@ static void getmnem(int c, struct e_instr *p)
 
 	ungetbyte(c);
 	s = getname();
+	if (EM_error) return;
 	h = hash(s->str);
 
 	for (;;) {
@@ -638,11 +754,21 @@ static void line_line(void)
 {
 	static char filebuf[256 + 1];
 	struct e_arg dummy;
+	size_t len;
 
 	gettyp(ptyp(sp_cst2), &dummy);
-	EM_lineno = dummy.ema_cst;
+	if (EM_error) return;
+	EM_lineno = (unsigned int)dummy.ema_cst;
 	gettyp(str_ptyp, &dummy);
-	memcpy(filebuf, dummy.ema_string, (int) dummy.ema_szoroff);
+	if (EM_error) return;
+	len = dummy.ema_szoroff > 0 ? (size_t)dummy.ema_szoroff : 0;
+	if (len >= sizeof(filebuf)) {
+		syntax("filename too long");
+		return;
+	}
+	if (len > 0)
+		memcpy(filebuf, dummy.ema_string, len);
+	filebuf[len] = '\0';
 	EM_filename = filebuf;
 }
 
@@ -651,11 +777,20 @@ static void getlabel(int c, struct e_instr *p)
 
 	ungetbyte(c);
 	gettyp(lab_ptyp|ptyp(sp_cst2), &(p->em_arg));
+	if (EM_error) {
+		checkeol();
+		return;
+	}
 	switch(p->em_argtype) {
 	case cst_ptyp:
+		if (p->em_cst < 0 || p->em_cst > 32767) {
+			syntax("label out of range");
+			checkeol();
+			return;
+		}
 		p->em_type = EM_DEFILB;
 		p->em_argtype = ilb_ptyp;
-		p->em_ilb = p->em_cst;
+		p->em_ilb = (label)p->em_cst;
 		break;
 	case sof_ptyp:
 		p->em_type = EM_DEFDNAM;
@@ -672,6 +807,7 @@ static void gethead(struct e_instr *p)
 	int c;
 
 	argnum = 1;
+	expr_depth = 0;
 	for (;;) {	
 		EM_lineno++;
 		c = getbyte();
