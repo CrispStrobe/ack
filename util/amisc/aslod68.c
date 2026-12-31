@@ -47,9 +47,10 @@ char* program; /* Name of current program: argv[0] */
 
 FILE* input; /* Input stream */
 FILE* output; /* Output stream */
+bool output_created = false;
 
-#define readf(a, b, c) fread((a), (b), (int)(c), input)
-#define writef(a, b, c) fwrite((a), (b), (int)(c), output)
+#define readf(a, b, c) fread((a), (b), (size_t)(c), input)
+#define writef(a, b, c) fwrite((a), (b), (size_t)(c), output)
 
 bool verbose = false;
 
@@ -97,14 +98,18 @@ NORETURN void fatal(const char* s, ...)
 
 	fprintf(stderr, "\n");
 
-	if (outputfile)
+	if (output_created)
+	{
+		if (output)
+			fclose(output);
 		unlink(outputfile);
+	}
 	exit(1);
 }
 
 /* Calculate the result of a aligned to b (rounding up if necessary). */
 
-long align(long a, long b)
+uint64_t align(uint64_t a, uint32_t b)
 {
 	a += b - 1;
 	return a - a % b;
@@ -114,7 +119,7 @@ int follows(struct outsect* pa, struct outsect* pb)
 {
 	/* return 1 if pa follows pb */
 
-	return (pa->os_base == align(pb->os_base + pb->os_size, pa->os_lign));
+	return (pa->os_base == align((uint64_t)pb->os_base + pb->os_size, pa->os_lign));
 }
 
 /* Copies the contents of a section from the input stream
@@ -124,20 +129,20 @@ int follows(struct outsect* pa, struct outsect* pb)
 void emits(struct outsect* section, struct outsect* nextsect)
 {
 	char buffer[BUFSIZ];
-	uint32_t real_size;
+	uint64_t real_size;
 
 	/* Copy the actual data. */
 
 	{
-		long n = section->os_flen;
+		uint32_t n = section->os_flen;
 		while (n > 0)
 		{
-			int blocksize = (n > BUFSIZ) ? BUFSIZ : n;
-			if (readf(buffer, 1, blocksize) != (size_t)blocksize)
+			size_t blocksize = (n > BUFSIZ) ? BUFSIZ : n;
+			if (readf(buffer, 1, blocksize) != blocksize)
 				fatal("unexpected end of input");
-			if (writef(buffer, 1, blocksize) != (size_t)blocksize)
+			if (writef(buffer, 1, blocksize) != blocksize)
 				fatal("write error");
-			n -= blocksize;
+			n -= (uint32_t)blocksize;
 		}
 	}
 
@@ -145,19 +150,19 @@ void emits(struct outsect* section, struct outsect* nextsect)
 	 * layout.  Take into account the next section's alignment, if any.  */
 	real_size = section->os_size;
 	if (nextsect)
-		real_size = align(section->os_base + real_size, nextsect->os_lign) - section->os_base;
+		real_size = align((uint64_t)section->os_base + real_size, nextsect->os_lign) - section->os_base;
 
 	/* Zero fill any remaining space. */
 
 	if (section->os_flen != real_size)
 	{
-		uint32_t n = real_size - section->os_flen;
+		uint64_t n = real_size - section->os_flen;
 		memset(buffer, 0, BUFSIZ);
 
 		while (n > 0)
 		{
-			int blocksize = (n > BUFSIZ) ? BUFSIZ : n;
-			if (writef(buffer, 1, blocksize) != (size_t)blocksize)
+			size_t blocksize = (n > BUFSIZ) ? BUFSIZ : (size_t)n;
+			if (writef(buffer, 1, blocksize) != blocksize)
 				fatal("write error");
 			n -= blocksize;
 		}
@@ -166,13 +171,25 @@ void emits(struct outsect* section, struct outsect* nextsect)
 
 void emitprefixfile(void)
 {
+	char buffer[BUFSIZ];
+	size_t blocksize;
 	FILE* fp = fopen(prefixfile, "rb");
 
-	while (!feof(fp))
+	if (!fp)
+		fatal("unable to open prefix file.");
+
+	while ((blocksize = fread(buffer, 1, BUFSIZ, fp)) != 0)
 	{
-		char buffer[BUFSIZ];
-		size_t blocksize = fread(buffer, 1, BUFSIZ, fp);
-		writef(buffer, 1, blocksize);
+		if (writef(buffer, 1, blocksize) != blocksize)
+		{
+			fclose(fp);
+			fatal("write error");
+		}
+	}
+	if (ferror(fp))
+	{
+		fclose(fp);
+		fatal("failed to read prefix file.");
 	}
 
 	fclose(fp);
@@ -188,13 +205,14 @@ void emitemu6800header(void)
 	{
 		buffer[i] = 0;
 	}
-	writef(buffer, 1, 256);
+	if (writef(buffer, 1, 256) != 256)
+		fatal("write error");
 }
 
 /* Macros from modules/src/object/obj.h */
 #define Xchar(ch) ((ch)&0377)
 #define uget2(c) (Xchar((c)[0]) | ((unsigned)Xchar((c)[1]) << 8))
-#define get4(c) (uget2(c) | ((long)uget2((c) + 2) << 16))
+#define get4(c) ((uint32_t)uget2(c) | ((uint32_t)uget2((c) + 2) << 16))
 
 /* Read the ack.out file header. */
 
@@ -271,6 +289,8 @@ int main(int argc, char* argv[])
 			case 'p':
 				argv++;
 				argc--;
+				if (argc < 2)
+					goto syntaxerror;
 				prefixfile = argv[1];
 				break;
 
@@ -298,9 +318,6 @@ int main(int argc, char* argv[])
 			break;
 
 		case 3: /* Both input and output files specified. */
-			output = fopen(argv[2], "wb");
-			if (!output)
-				fatal("unable to open output file.");
 			outputfile = argv[2];
 			/* fall through */
 
@@ -320,10 +337,13 @@ int main(int argc, char* argv[])
 		fatal("failed to read file header.");
 	if (BADMAGIC(outhead))
 		fatal("this isn't an ack object file.");
+	if (HAS_WIDE_MARKER(outhead))
+		fatal("wide object not supported");
 	if (outhead.oh_nrelo > 0)
 		fprintf(stderr, "Warning: relocation information present.");
 	if (!((outhead.oh_nsect == NUM_SEGMENTS) || (outhead.oh_nsect == (NUM_SEGMENTS + 1))))
-		fatal("the input file must have %d sections, not %ld.", NUM_SEGMENTS, outhead.oh_nsect);
+		fatal("the input file must have %d sections, not %u.", NUM_SEGMENTS,
+			(unsigned)outhead.oh_nsect);
 
 	/* Read in the section headers. */
 
@@ -333,13 +353,19 @@ int main(int argc, char* argv[])
 		{
 			if (!rsect(input, &outsect[i]))
 				fatal("failed to read section header %d.", i);
+			if (outsect[i].os_lign == 0)
+				fatal("section %d has zero alignment.", i);
+			if (outsect[i].os_flen > outsect[i].os_size)
+				fatal("section %d has more file data than its size.", i);
+			if ((uint64_t)outsect[i].os_base + outsect[i].os_size > (UINT64_C(1) << 32))
+				fatal("section %d exceeds 32-bit addresses.", i);
 		}
 	}
 
 	/* A few checks */
 
 	if (outsect[BSS].os_flen != 0) {
-		fprintf(stderr,".bss size %d\n",outsect[BSS].os_flen);
+		fprintf(stderr, ".bss size %" PRIu32 "\n", (uint32_t)outsect[BSS].os_flen);
 //		fatal("the bss space contains initialized data.");
 	}
 
@@ -363,6 +389,16 @@ int main(int argc, char* argv[])
 			fatal("end segment must be empty");
 	}
 
+	/* Open the output file only after all input layout checks pass. */
+
+	if (outputfile)
+	{
+		output = fopen(outputfile, "wb");
+		if (!output)
+			fatal("unable to open output file.");
+		output_created = true;
+	}
+
 	/* And go! */
 
 	if (prefixfile)
@@ -374,10 +410,14 @@ int main(int argc, char* argv[])
 	emits(&outsect[ROM], &outsect[DATA]);
 	emits(&outsect[DATA], NULL);
 
-	if (ferror(output))
+	if (fflush(output) || ferror(output))
 		fatal("output write error");
 	if (outputfile)
 	{
+		int result = fclose(output);
+		output = NULL;
+		if (result)
+			fatal("output write error");
 		/* mode = 0755 in standard UNIX */
 		chmod(outputfile, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH);
 	}

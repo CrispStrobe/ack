@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include "object.h"
 #include "out.h"
 
@@ -17,7 +18,7 @@ static void showflags(unsigned int);
 static void showsect(void);
 static void showrelo(void);
 static void showname(struct outname*);
-static char* myalloc(unsigned int);
+static char* myalloc(size_t);
 static void error(char*, ...);
 
 /* ARGSUSED */
@@ -26,18 +27,21 @@ int main(int argc, char** argv)
 {
 	char** arg = argv;
 	struct outhead header;
+	int status = EXIT_SUCCESS;
 
 	while (*++arg)
 	{
 		if (!rd_open(*arg))
 		{
 			error("%s: cannot read %s\n", prog, *arg);
+			status = EXIT_FAILURE;
 			continue;
 		}
 		rd_ohead(&header);
 		if (BADMAGIC(header))
 		{
 			error("%s: %s not an ACK object file\n", prog, *arg);
+			status = EXIT_FAILURE;
 		}
 		else
 		{
@@ -46,7 +50,7 @@ int main(int argc, char** argv)
 		}
 		rd_close();
 	}
-	return EXIT_SUCCESS;
+	return status;
 }
 
 /*
@@ -60,6 +64,7 @@ static void show(struct outhead* headp)
 	struct outname* np;
 	struct outname* name; /* Dynamically allocated name-array. */
 	char* string; /* Base of string area. */
+	uint64_t char_off;
 
 	printf("Version %d\n", headp->oh_stamp);
 	showflags((unsigned)headp->oh_flags);
@@ -82,20 +87,28 @@ static void show(struct outhead* headp)
 	/*
 	 * We get all struct outname's and the strings in core first.
 	 */
-	name = (struct outname*)myalloc(headp->oh_nname * sizeof(struct outname));
-	string = myalloc((unsigned)headp->oh_nchar);
+#if SIZE_MAX <= UINT32_MAX
+	if (headp->oh_nchar >= SIZE_MAX)
+	{
+		error("Out of core\n");
+		exit(EXIT_FAILURE);
+	}
+#endif
+	name = (struct outname*)myalloc((size_t)headp->oh_nname * sizeof(struct outname));
+	string = myalloc((size_t)headp->oh_nchar + 1);
 	rd_name(name, headp->oh_nname);
+	char_off = (uint64_t)OFF_CHAR(*headp);
 	for (np = &name[0]; np < &name[headp->oh_nname]; np++)
 	{
 		if (np->on_foff != 0)
 		{
-			np->on_foff -= OFF_CHAR(*headp);
-			if (np->on_foff >= headp->oh_nchar || np->on_foff < 0)
+			uint64_t foff = (uint64_t)(unsigned long)np->on_foff;
+			if (foff < char_off || foff - char_off >= (uint64_t)headp->oh_nchar)
 			{
 				np->on_mptr = "????";
 			}
 			else
-				np->on_mptr = string + np->on_foff;
+				np->on_mptr = string + (size_t)(foff - char_off);
 		}
 		else
 			np->on_mptr = NULL; /* A zero long need not clear the whole pointer. */
@@ -104,6 +117,7 @@ static void show(struct outhead* headp)
 	 * Transfer strings from file to core.
 	 */
 	rd_string(string, headp->oh_nchar);
+	string[headp->oh_nchar] = '\0';
 	/*
 	 * Now we can show all names.
 	 */
@@ -115,6 +129,8 @@ static void show(struct outhead* headp)
 		printf("Name %d:\n", (int)(np - name));
 		showname(np);
 	}
+	free(name);
+	free(string);
 }
 
 /*
@@ -290,11 +306,11 @@ static void showname(struct outname* namep)
 /*
  * Core allocation via malloc() but fatal if no core.
  */
-static char* myalloc(unsigned int u)
+static char* myalloc(size_t u)
 {
 	char* rcp;
 
-	rcp = malloc(u);
+	rcp = malloc(u ? u : 1);
 	if (rcp == (char*)NULL)
 	{
 		error("Out of core\n");
