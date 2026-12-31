@@ -4,13 +4,13 @@
  *  Contains path related utilities.
  */
 #include <string.h>
+#include "system.h"
 
-
-void sys_basename(char *str, char *dst)
+void sys_basename(const char *str, char *dst)
 {
-	char *p1 = str;
-	char *p2 = p1;
-	int len;
+	const char *end;
+	const char *start;
+	size_t len;
 
 	if ((str == NULL) || (*str == '\0'))
 	{
@@ -19,45 +19,34 @@ void sys_basename(char *str, char *dst)
 		return;
 	}
 
-	len = strlen(str);
-	/* Point to the end of the string. */
-	p1 = p1 + len - 1;
+	end = str + strlen(str) - 1;
+	while (end > str && (*end == '/' || *end == '\\'))
+		end--;
 
-
-
-	while ((*p1 == '/') || (*p1 == '\\'))
+	if (end == str && (*end == '/' || *end == '\\'))
 	{
-		if (p1 == str)
-		{
-			dst[0] = *p1;
-			dst[1] = '\0';
-			return;
-		}
-		p1--;
-	}
-	/* Only a volume specification */
-	if (*p1 == ':')
-	{
-		strcpy(dst,str);
+		dst[0] = *end;
+		dst[1] = '\0';
 		return;
 	}
-	/* Do a reverse search. */
-	p2 = p1;
-	len = 0;
-	while (p2 != str)
+
+	/* Only a volume specification */
+	if (*end == ':')
 	{
-		if ((*p1 == '/') || (*p1 == '\\') || (*p1 == ':'))
-		{
-			strncpy(dst,p2,len);
-			dst[len] = '\0';
-			return;
-		}
-		p2 = p1;
-		len++;
-		p1--;
+		len = (size_t)(end - str) + 1;
+		memcpy(dst, str, len);
+		dst[len] = '\0';
+		return;
 	}
-   /* Only a pathname */
-   strcpy(dst,str);
+
+	/* Do a reverse search. */
+	start = end;
+	while (start > str && start[-1] != '/' && start[-1] != '\\' && start[-1] != ':')
+		start--;
+
+	len = (size_t)(end - start) + 1;
+	memcpy(dst, start, len);
+	dst[len] = '\0';
 }
 
 

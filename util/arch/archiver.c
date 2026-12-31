@@ -346,13 +346,53 @@ failure:
 }
 #endif
 
+/* Extract up to AR_NAME_MAX bytes of a path's final component without
+ * overflowing a fixed host path buffer on long paths. */
+static void member_basename(const char* str, char dst[AR_NAME_MAX + 1])
+{
+	const char* end;
+	const char* start;
+	size_t len;
+
+	if (str == NULL || *str == '\0')
+	{
+		dst[0] = '.';
+		dst[1] = '\0';
+		return;
+	}
+	end = str + strlen(str) - 1;
+	while (end > str && (*end == '/' || *end == '\\'))
+		end--;
+	if (end == str && (*end == '/' || *end == '\\'))
+	{
+		dst[0] = *end;
+		dst[1] = '\0';
+		return;
+	}
+	if (*end == ':')
+	{
+		start = str;
+	}
+	else
+	{
+		start = end;
+		while (start > str && start[-1] != '/' && start[-1] != '\\' && start[-1] != ':')
+			start--;
+	}
+	len = (size_t)(end - start) + 1;
+	if (len > AR_NAME_MAX)
+		len = AR_NAME_MAX;
+	memcpy(dst, start, len);
+	dst[len] = '\0';
+}
+
 /*VARARGS2*/
 void error(bool quit, char* str1, char* str2)
 {
-	char errbuf[256];
-
-	sprintf(errbuf, str1, str2);
-	fwrite(errbuf, 1, strlen(errbuf), stderr);
+	if (str2)
+		fprintf(stderr, str1, str2);
+	else
+		fputs(str1, stderr);
 	if (quit)
 	{
 		if (temp_arch)
@@ -397,6 +437,8 @@ FILE* open_archive(char* name, int mode)
 		{
 			fclose(file);
 			file = fopen(name, "a+b");
+			if (file == NULL)
+				error(true, "cannot open %s\n", name);
 		}
 	}
 	fseek(file, 0, SEEK_SET);
@@ -607,7 +649,7 @@ void get(int argc, char* argv[])
 	MEMBER* member;
 	FILE* ar_f;
 	int i = 0;
-	char buffer[FILENAME_MAX];
+	char buffer[AR_NAME_MAX + 1];
 	size_t read_chars;
 	FILE* temp_fd = NULL;
 	long next;
@@ -625,7 +667,9 @@ void get(int argc, char* argv[])
 		{
 			for (i = 3; i < argc; i++)
 			{
-				sys_basename(argv[i], buffer);
+				if (argv[i][0] == '\0')
+					continue;
+				member_basename(argv[i], buffer);
 				if (equal(buffer, member->ar_name))
 					break;
 			}
@@ -706,7 +750,8 @@ void get(int argc, char* argv[])
 			}
 			seek_archive(ar_f, next);
 		}
-		argv[i] = "";
+		if (argc > 3)
+			argv[i] = "";
 	} /* end while */
 
 	if (argc > 3)
@@ -772,7 +817,7 @@ bool add(char* name, FILE* dst, const MEMBER* existing, char* mess)
 	MEMBER member;
 	size_t read_chars;
 	struct stat status;
-	char buffer[FILENAME_MAX];
+	char buffer[AR_NAME_MAX + 1];
 	FILE* src_fd = NULL;
 
 	if (stat(name, &status) < 0)
@@ -799,8 +844,9 @@ bool add(char* name, FILE* dst, const MEMBER* existing, char* mess)
 		return false;
 	}
 
-	sys_basename(name, buffer);
-	strncpy(member.ar_name, buffer, sizeof(member.ar_name));
+	member_basename(name, buffer);
+	memset(member.ar_name, '\0', sizeof(member.ar_name));
+	memcpy(member.ar_name, buffer, strlen(buffer));
 	member.ar_uid = status.st_uid;
 	member.ar_gid = status.st_gid;
 	member.ar_mode = mode2ar(status.st_mode);
@@ -883,10 +929,10 @@ void extract(FILE* ar, MEMBER* member)
 
 	copy_member(member, ar, file, true);
 
-	if (pr_fl == false)
+	if (pr_fl == false && file != NULL)
 	{
-		if (file != NULL)
-			fclose(file);
+		if (fclose(file) != 0)
+			wr_fatal();
 		chmod(buf, ar2mode(member->ar_mode));
 	}
 }
@@ -1068,6 +1114,7 @@ int is_outhead(struct outhead* headp)
 void do_object(FILE* f, long size)
 {
 	struct outhead headbuf;
+	uint64_t char_off;
 
 	if (size < SZ_HEAD)
 	{
@@ -1086,6 +1133,15 @@ void do_object(FILE* f, long size)
 	{
 		return;
 	}
+	char_off = (uint64_t)SZ_HEAD
+	    + (uint64_t)headbuf.oh_nsect * SZ_SECT
+	    + headbuf.oh_nemit
+	    + (uint64_t)headbuf.oh_nrelo * SZ_RELO
+	    + (uint64_t)headbuf.oh_nname * SZ_NAME;
+	if (char_off > (uint64_t)size || headbuf.oh_nchar > (uint64_t)size - char_off)
+	{
+		rd_fatal();
+	}
 	do_names(&headbuf);
 }
 
@@ -1100,13 +1156,14 @@ void do_names(struct outhead* headp)
 	int nnames = headp->oh_nname;
 #define NNAMES 100
 	struct outname namebuf[NNAMES];
-	long xxx = OFF_CHAR(*headp);
+	uint64_t char_off = (uint64_t)OFF_CHAR(*headp);
+	size_t nchar;
 
-	if ((headp->oh_nchar != (unsigned int)headp->oh_nchar)
-	    || ((strings = malloc((unsigned int)headp->oh_nchar))) == NULL)
+	if ((strings = malloc(headp->oh_nchar ? (size_t)headp->oh_nchar : 1)) == NULL)
 	{
 		error(true, "string table too big\n", NULL);
 	}
+	nchar = (size_t)headp->oh_nchar;
 	rd_string(strings, headp->oh_nchar);
 	while (nnames)
 	{
@@ -1117,11 +1174,24 @@ void do_names(struct outhead* headp)
 		rd_name(namebuf, i);
 		while (i--)
 		{
-			long off = p->on_foff - xxx;
+			uint64_t foff;
+			size_t off;
 			if (p->on_foff == (long)0)
 			{
 				p++;
 				continue; /* An unrecognizable name. */
+			}
+			foff = (uint64_t)(unsigned long)p->on_foff;
+			if (foff < char_off || foff - char_off >= nchar)
+			{
+				free(strings);
+				error(true, "invalid symbol name\n", NULL);
+			}
+			off = (size_t)(foff - char_off);
+			if (memchr(strings + off, '\0', nchar - off) == NULL)
+			{
+				free(strings);
+				error(true, "invalid symbol name\n", NULL);
 			}
 			p->on_mptr = strings + off;
 			/*
@@ -1159,7 +1229,7 @@ void enter_name(struct outname* namep)
 	{
 		if (tssiz >= strtabsz)
 		{
-			if (strtabsz >= INT32_MAX)
+			if (strtabsz > INT32_MAX - 4096)
 				error(true, "archive symbol index too large\n", NULL);
 			tstrtab = realloc(tstrtab, (strtabsz += 4096));
 			if (!tstrtab)

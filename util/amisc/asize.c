@@ -23,37 +23,49 @@ int main(int argc, char** argv)
 	/* A sum of unsigned 32-bit section sizes must not depend on host long. */
 	uint64_t sum;
 	int gorp;
+	int status = EXIT_SUCCESS;
+	char* default_arg = "a.out";
+	char** files;
 
-	if (--argc == 0)
+	if (argc <= 1)
 	{
 		argc = 1;
-		argv[1] = "a.out";
+		files = &default_arg;
+	}
+	else
+	{
+		argc--;
+		files = argv + 1;
 	}
 	gorp = argc;
 
 	while (argc--)
 	{
-		if (!rd_open(*++argv))
+		char* file = *files++;
+		if (!rd_open(file))
 		{
-			fprintf(stderr, "asize: cannot open %s\n", *argv);
+			fprintf(stderr, "asize: cannot open %s\n", file);
+			status = EXIT_FAILURE;
 			continue;
 		}
 		rd_ohead(&buf);
 		if (BADMAGIC(buf))
 		{
-			fprintf(stderr, "asize: %s-- bad format\n", *argv);
+			fprintf(stderr, "asize: %s-- bad format\n", file);
 			rd_close();
+			status = EXIT_FAILURE;
 			continue;
 		}
 		nrsect = buf.oh_nsect;
 		if (nrsect == 0)
 		{
-			fprintf(stderr, "asize: %s-- no sections\n", *argv);
+			fprintf(stderr, "asize: %s-- no sections\n", file);
 			rd_close();
+			status = EXIT_FAILURE;
 			continue;
 		}
 		if (gorp > 1)
-			printf("%s: ", *argv);
+			printf("%s: ", file);
 
 		sum = 0;
 		while (nrsect-- > 0)
@@ -67,7 +79,7 @@ int main(int argc, char** argv)
 		printf(" = %" PRIu64 " = 0x%" PRIx64 "\n", sum, sum);
 		rd_close();
 	}
-	exit(EXIT_SUCCESS);
+	exit(status);
 }
 
 void rd_fatal(void)

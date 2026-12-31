@@ -73,6 +73,12 @@ int strip(char* name)
 		return (1);
 	}
 	size = OFF_RELO(buf) - SZ_HEAD;
+	if (size < 0)
+	{
+		fprintf(stderr, "astrip: %s-- bad format\n", name);
+		rd_close();
+		return (1);
+	}
 	buf.oh_flags &= ~HF_LINK;
 	buf.oh_nrelo = 0;
 	buf.oh_nname = 0;
@@ -142,7 +148,7 @@ static int copy(char* fnam, char* tnam, long size, FILE* fr, FILE* fw)
 	int s;
 	char lbuf[512];
 
-	while (size != (long)0)
+	while (size > (long)0)
 	{
 		s = 512;
 		if (size < 512)
