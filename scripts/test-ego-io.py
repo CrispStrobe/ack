@@ -119,6 +119,8 @@ def check_long_string_and_symbols(staging, work, env):
         + bytes([PS_EXA]) + ident(SP_DNAM, sym_b)
         + ident(SP_DNAM, sym_b)
         + bytes([PS_ROM]) + cst4(-2147483648) + cst4(2147483647) + bytes([SP_CEND])
+        + raw_u16(SP_DLB2, 40000)
+        + bytes([PS_CON]) + cst0(42) + bytes([SP_CEND])
         + bytes([PS_EXA]) + ident(SP_DNAM, "emptyr")
         + ident(SP_DNAM, "emptyr")
         + bytes([PS_ROM, SP_CEND])
@@ -175,8 +177,8 @@ def malformed_cases():
     hdr = mes2(4, 4)
     lbl_d = ident(SP_DNAM, "d")
     return [
-        ("empty_file", b"", "unexpected EOF in EM input"),
-        ("short_magic_1byte", bytes([SP_MAGIC]), "unexpected EOF in EM input"),
+        ("empty_file", b"", "wrong magic number: -1"),
+        ("short_magic_1byte", bytes([SP_MAGIC]), "wrong magic number: -1"),
         ("bad_magic", b"\x00\x00", "wrong magic number"),
         ("trunc_cst2_0", hdr + pro_f() + bytes([OP_LOC, SP_CST2]), "unexpected EOF in EM input"),
         ("trunc_cst2_1", hdr + pro_f() + bytes([OP_LOC, SP_CST2, 0x01]), "unexpected EOF in EM input"),
@@ -184,11 +186,10 @@ def malformed_cases():
         ("trunc_cst4_2", hdr + pro_f() + bytes([OP_LOC, SP_CST4, 0x01, 0x02]), "unexpected EOF in EM input"),
         ("trunc_ilb1", hdr + pro_f() + bytes([SP_ILB1]), "unexpected end of EM label"),
         ("trunc_ilb2", hdr + pro_f() + bytes([SP_ILB2, 0x01]), "unexpected end of EM label"),
-        ("oob_ilb2", hdr + pro_f() + raw_u16(SP_ILB2, 0xFFFF), "illegal EM label"),
         ("trunc_dlb1", hdr + bytes([SP_DLB1]), "unexpected end of EM label"),
-        ("oob_dlb2", hdr + raw_u16(SP_DLB2, 0xFFFF), "illegal EM label"),
-        ("empty_ident", hdr + bytes([PS_EXA]) + ident(SP_DNAM, b""), "illegal EM identifier length"),
-        ("neg_ident_len", hdr + bytes([PS_EXA, SP_DNAM]) + cst2(-1), "illegal EM identifier length"),
+        ("trunc_dlb2", hdr + bytes([SP_DLB2, 0x01]), "unexpected end of EM label"),
+        ("empty_ident", hdr + bytes([PS_EXA]) + ident(SP_DNAM, b""), "empty EM identifier"),
+        ("neg_ident_len", hdr + bytes([PS_EXA, SP_DNAM]) + cst2(-1), "negative EM identifier length"),
         ("trunc_ident", hdr + bytes([PS_EXA, SP_DNAM]) + cst2(8) + b"abc", "unexpected end of EM identifier"),
         ("nonascii_ident_hash", hdr + bytes([PS_EXA]) + ident(SP_DNAM, b"\xff\xfe\xfd") + bytes([PS_END]) + cst0(0), "END without PRO"),
         ("nested_doff_20000", hdr + lbl_d + bytes([PS_CON]) + bytes([SP_DOFF]) * 20000, "symbol expected"),

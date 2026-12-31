@@ -116,14 +116,10 @@ static unsigned read_label(int token)
 {
 	int low = readbyte();
 	int high = (token == sp_ilb2 || token == sp_dlb2) ? readbyte() : 0;
-	unsigned val;
 
 	if (low == EOF || high == EOF)
 		error("unexpected end of EM label");
-	val = (unsigned)low | ((unsigned)high << 8);
-	if (val > 32767U)
-		error("illegal EM label: %u", val);
-	return val;
+	return (unsigned)low | ((unsigned)high << 8);
 }
 
 static void inident(void)
@@ -133,8 +129,10 @@ static void inident(void)
 	int c;
 
 	n = get_int();
-	if (n <= 0)
-		error("illegal EM identifier length");
+	if (n < 0)
+		error("negative EM identifier length");
+	if (n == 0)
+		error("empty EM identifier");
 	while (n--)
 	{
 		c = readbyte();
@@ -265,6 +263,21 @@ int table2(void)
 	return (table3(n));
 }
 
+static short readmagic(void)
+{
+	int l_byte = readbyte();
+	int h_byte;
+	unsigned int u;
+
+	if (l_byte == EOF)
+		return -1;
+	h_byte = readbyte();
+	if (h_byte == EOF)
+		return -1;
+	u = (unsigned int)l_byte | ((unsigned int)h_byte << 8);
+	return (short)(u >= 0x8000U ? (int)u - 0x10000 : (int)u);
+}
+
 void file_init(FILE* f, short state, long length)
 {
 	short n;
@@ -273,7 +286,7 @@ void file_init(FILE* f, short state, long length)
 	libstate = state;
 	bytecnt = length;
 	linecount = 0;
-	n = readshort();
+	n = readmagic();
 	if (n != (short)sp_magic)
 	{
 		error("wrong magic number: %d", n);
@@ -289,7 +302,7 @@ void arch_init(FILE* arch)
 	 * inherit an exhausted member's byte count (or the initial zero). */
 	libstate = NO_ARCHIVE;
 	bytecnt = 0;
-	n = readshort();
+	n = readmagic();
 	if (n != (short)ARMAG && n != (short)AALMAG)
 	{
 		error("wrong archive magic number: %d", n);
