@@ -101,7 +101,7 @@ int yylex(void)
 
 void putval(int c)
 {
-	int64_t v;
+	uvalu_t uv;
 	int n = 0;
 	char* p = 0;
 
@@ -110,34 +110,34 @@ void putval(int c)
 	{
 		case CODE1:
 			n = 1;
-			v = yylval.y_valu;
+			uv = (uvalu_t)yylval.y_valu;
 			goto putnum;
 		case CODE2:
 			n = 2;
-			v = yylval.y_valu;
+			uv = (uvalu_t)yylval.y_valu;
 			goto putnum;
 		case CODE4:
 			n = 4;
-			v = yylval.y_valu;
+			uv = (uvalu_t)yylval.y_valu;
 			goto putnum;
 		case NUMBER8:
-			v = yylval.y_valu;
-			for (n = 0; n < (int)sizeof(v); n++)
+			uv = (uvalu_t)yylval.y_valu;
+			for (n = 0; n < (int)sizeof(uv); n++)
 			{
-				if (v == 0)
+				if (uv == 0)
 					break;
-				v >>= 8;
+				uv >>= 8;
 			}
 			if (n <= 4)
 				c = NUMBER0 + n;
 			else
 				n = 8;
-			v = yylval.y_valu;
+			uv = (uvalu_t)yylval.y_valu;
 		putnum:
 			putc(c, tempfile);
 			putc(c >> 8, tempfile);
 			while (--n >= 0)
-				putc((int)(v >> (n * 8)), tempfile);
+				putc((int)((uv >> (n * 8)) & 0xFFU), tempfile);
 			return;
 		case IDENT:
 		case FBSYM:
@@ -152,20 +152,20 @@ void putval(int c)
 #endif
 		case STRING:
 		case NUMBERF:
-			v = stringlen;
+			uv = (uvalu_t)(unsigned int)stringlen;
 			putc(c, tempfile);
 			putc(c >> 8, tempfile);
-			for (n = 0; n < (int)sizeof(v); n++)
+			for (n = 0; n < (int)sizeof(uv); n++)
 			{
-				if (v == 0)
+				if (uv == 0)
 					break;
-				v >>= 8;
+				uv >>= 8;
 			}
 			assert(n <= 4);
 			putc(n, tempfile);
-			v = stringlen;
+			uv = (uvalu_t)(unsigned int)stringlen;
 			while (--n >= 0)
-				putc((int)(v >> (n * 8)), tempfile);
+				putc((int)((uv >> (n * 8)) & 0xFFU), tempfile);
 			p = stringbuf;
 			n = stringlen;
 			while (--n >= 0)
@@ -195,6 +195,7 @@ int getval(int c)
 {
 	uint64_t v;
 	int n = 0;
+	int ch;
 	char* p = 0;
 
 	switch (c)
@@ -233,8 +234,11 @@ int getval(int c)
 			v = 0;
 			while (--n >= 0)
 			{
+				ch = getc(tempfile);
+				if (ch == EOF)
+					fatal("unexpected EOF in token file");
 				v <<= 8;
-				v |= (uint64_t)(unsigned char)getc(tempfile);
+				v |= (uint64_t)(unsigned char)ch;
 			}
 			yylval.y_valu = (valu_t)v;
 			return (c);
@@ -251,8 +255,13 @@ int getval(int c)
 #endif
 		case STRING:
 		case NUMBERF:
-			getval(getc(tempfile) + NUMBER0);
-			stringlen = n = yylval.y_valu;
+			ch = getc(tempfile);
+			if (ch == EOF || ch < 0 || ch > 4)
+				fatal("unexpected EOF in token file");
+			getval(ch + NUMBER0);
+			if (yylval.y_valu < 0 || yylval.y_valu >= maxstring)
+				fatal("corrupt string length in token file");
+			stringlen = n = (int)yylval.y_valu;
 			p = stringbuf;
 			p[n] = '\0';
 			break;
@@ -271,7 +280,12 @@ int getval(int c)
 			break;
 	}
 	while (--n >= 0)
-		*p++ = getc(tempfile);
+	{
+		ch = getc(tempfile);
+		if (ch == EOF)
+			fatal("unexpected EOF in token file");
+		*p++ = (char)ch;
+	}
 	return (c);
 }
 
@@ -517,7 +531,9 @@ static int instring(int termc)
 		{
 			int cnt = p - stringbuf;
 
-			if ((stringbuf = realloc(stringbuf, maxstring += 256)) == 0)
+			if (maxstring > INT_MAX - 256)
+				fatal("string too long");
+			if ((stringbuf = realloc(stringbuf, (size_t)(maxstring += 256))) == 0)
 			{
 				fatal("out of memory");
 			}
@@ -691,6 +707,8 @@ item_t* fb_shift(int lab)
 			ip = fb_ptr[FB_HEAD + lab];
 		}
 	}
+	if (ip == 0)
+		fatal("internal numeric label error");
 	fb_ptr[FB_BACK + lab] = ip;
 	fb_ptr[FB_FORW + lab] = ip->i_next;
 	return (ip);

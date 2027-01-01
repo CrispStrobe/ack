@@ -10,6 +10,7 @@
 
 #ifdef _include
 _include	<ctype.h>
+_include	<limits.h>
 _include	<signal.h>
 _include	<stdint.h>
 _include	<stdio.h>
@@ -17,6 +18,7 @@ _include	<stdlib.h>
 _include	<string.h>
 #else
 #include	<ctype.h>
+#include	<limits.h>
 #include	<signal.h>
 #include	<stdint.h>
 #include	<stdio.h>
@@ -53,8 +55,8 @@ _include	<string.h>
 #define	ASC_SQUO	'\''
 #define	ASC_DQUO	'"'
 #define	ASC_COMM	'!'
-#define	ISALPHA(c)	(isalpha(c) || (c) == '_' || (c) == '.')
-#define	ISALNUM(c)	(isalnum(c) || (c) == '_')
+#define	ISALPHA(c)	(isalpha((unsigned char)(c)) || (c) == '_' || (c) == '.')
+#define	ISALNUM(c)	(isalnum((unsigned char)(c)) || (c) == '_')
 
 #define	GENLAB		"I"		/* compiler generated labels */
 
@@ -130,9 +132,9 @@ _include <assert.h>
 #define	lowb(z)		((int)(z) & 0xFF)
 #define	loww(z)		((int)(z) & 0xFFFF)
 
-#define fitx(x, d)  ((((x) + (1<<(d-1))) & ~((int)(1<<(d))-1)) == 0)
-#define	fitb(x)		((((x) + 0x80) & ~((int)0xFF)) == 0)
-#define	fitw(x)		((((x) + 0x8000L) & ~0xFFFFL) == 0)
+#define fitx(x, d)  ((((uvalu_t)(x) + ((uvalu_t)1 << ((d) - 1))) & ~(((uvalu_t)1 << (d)) - 1)) == 0)
+#define	fitb(x)		((((uvalu_t)(x) + (uvalu_t)0x80) & ~(uvalu_t)0xFF) == 0)
+#define	fitw(x)		((((uvalu_t)(x) + (uvalu_t)0x8000) & ~(uvalu_t)0xFFFF) == 0)
 
 #define	fit(x)		if (!(x)) nofit()
 
