@@ -76,7 +76,8 @@ void domacro(void)
 	}
 	lexerror("illegal # line");
 	EoiForNewline = 0;
-	SkipToNewLine();
+	if (tok != EOI)
+		SkipToNewLine();
 }
 
 static void do_line(unsigned int l)
@@ -94,7 +95,7 @@ static void do_line(unsigned int l)
  * be used in a def structure.
  */
 #ifdef DBSYMTAB
-		if (options['g'] && strcmp(FileName, tk.tk_bts) != 0)
+		if (options['g'] && (!FileName || strcmp(FileName, tk.tk_bts) != 0))
 		{
 			C_ms_std(tk.tk_bts, N_SOL, 0);
 		}

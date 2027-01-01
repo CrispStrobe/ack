@@ -145,7 +145,11 @@ void add_sel( /* this is horrible */
 		/*	Note: the case that a bitfield is declared is
 		    handled by add_field() !
 		*/
-		*szp = offset + size_of_type(tp, "member");
+		arith sel_size = size_of_type(tp, "member");
+		if (sel_size > max_arith - offset)
+			error("struct size overflow");
+		else
+			*szp = offset + sel_size;
 		stp->tp_align = lcm(stp->tp_align, tp->tp_align);
 	}
 	else if (stp->tp_fund == UNION && fd == 0)
@@ -342,8 +346,8 @@ arith add_field(
 	    an explicit alignment is given, a new address is needed.
 	    Note that the fields are packed into machine words.
 	*/
-	int bits_in_type = (int)(*fdtpp)->tp_size * 8;
-	static int field_offset = (arith)0;
+	int bits_in_type;
+	static arith field_offset = (arith)0;
 	static struct type* current_struct = 0;
 	static int bits_declared; /* nr of bits used in *field_offset */
 
@@ -354,6 +358,11 @@ arith add_field(
 		field_busy = 0;
 		current_struct = stp;
 	}
+
+	if ((*fdtpp)->tp_size <= 0 || (*fdtpp)->tp_size > word_size)
+		bits_in_type = 0;
+	else
+		bits_in_type = (int)(*fdtpp)->tp_size * 8;
 
 	if (fd->fd_width < 0 || (fd->fd_width == 0 && !is_anon_idf(idf)) || fd->fd_width > bits_in_type)
 	{
@@ -394,7 +403,10 @@ arith add_field(
 		    the previous selector wasn't a bitfield.
 		*/
 		field_offset = align(*szp, int_align);
-		*szp = field_offset + int_size;
+		if (int_size > max_arith - field_offset)
+			error("struct size overflow");
+		else
+			*szp = field_offset + int_size;
 		stp->tp_align = lcm(stp->tp_align, int_align);
 		bits_declared = 0;
 		field_busy = 1;
@@ -405,7 +417,10 @@ arith add_field(
 		/*	field overflow: fetch next memory unit
 		 */
 		field_offset = align(*szp, int_align);
-		*szp = field_offset + int_size;
+		if (int_size > max_arith - field_offset)
+			error("struct size overflow");
+		else
+			*szp = field_offset + int_size;
 		stp->tp_align = lcm(stp->tp_align, int_align);
 		bits_declared = fd->fd_width;
 	}
@@ -469,5 +484,7 @@ static int gcd(int m, int n)
 
 static int lcm(int m, int n)
 {
+	if (m <= 0 || n <= 0)
+		return m > 0 ? m : (n > 0 ? n : 1);
 	return m * (n / gcd(m, n));
 }

@@ -109,6 +109,7 @@ jobs:
       run: |
         python3 scripts/ack-test.py --suite controls --suite quick
         python3 scripts/test-cpp-warning.py --cpp .obj/staging/lib/ack/cpp.ansi
+        python3 scripts/test-cemcom-hardening.py --cemcom .obj/staging/lib/ack/em_cemcom.ansi
         python3 scripts/test-pascal-array-bounds.py .obj/staging/lib/ack/em_pc
     - name: Check interpreter tables and MON 34
       if: steps.changed.outputs.interpreter == 'true'

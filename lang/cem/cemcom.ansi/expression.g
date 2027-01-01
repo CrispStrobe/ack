@@ -13,6 +13,7 @@
 
 {
     #include <alloc.h>
+    #include <limits.h>
     #include <stdlib.h>
     #include "parameters.h"
     #include <flt_arith.h>
@@ -71,6 +72,7 @@ string(struct expr** expp;)
     [
         STRING
             {
+                char* grown;
                 /* A pasted string keeps the type of the first
                  * string literal.
                  * The pasting of normal strings and wide
@@ -79,7 +81,12 @@ string(struct expr** expp;)
                  */
                 if (dot.tk_fund != fund)
                     warning("illegal pasting of string literals");
-                str = realloc(str, (unsigned)(--len + dot.tk_len));
+                if (len <= 0 || dot.tk_len < 0 || len - 1 > INT_MAX - dot.tk_len)
+                    fatal("string literal too long");
+                grown = realloc(str, (size_t)(--len + dot.tk_len));
+                if (!grown)
+                    fatal("out of memory pasting string literals");
+                str = grown;
                 for (i = 0; i < dot.tk_len; i++)
                     str[len++] = dot.tk_bts[i];
             }

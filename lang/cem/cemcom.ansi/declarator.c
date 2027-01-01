@@ -138,7 +138,7 @@ void check_array_subscript(struct expr* expr)
 	{
 		strict("array size is 0");
 	}
-	else if (size & ~max_unsigned)
+	else if ((unsigned writh)size > (unsigned writh)full_mask[(int)int_size])
 	{ /* absolutely ridiculous */
 		expr_error(expr, "overflow in array size");
 		expr->VL_VALUE = 1;

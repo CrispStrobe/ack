@@ -194,7 +194,13 @@ struct type* array_of(struct type* tp, arith count, int qual)
 		tp->tp_array = dtp;
 		if (tp->tp_size >= 0 && count >= 0)
 		{
-			dtp->tp_size = count * tp->tp_size;
+			if (tp->tp_size > 0 && count > max_arith / tp->tp_size)
+			{
+				error("array size overflow");
+				dtp->tp_size = -1;
+			}
+			else
+				dtp->tp_size = count * tp->tp_size;
 		}
 		else
 			dtp->tp_size = -1;
@@ -252,6 +258,13 @@ void idf2type(struct idf* idf, struct type** tpp)
 
 arith align(arith pos, int al)
 {
+	if (al <= 1)
+		return pos;
+	if (pos > max_arith - (al - 1))
+	{
+		error("object size overflow");
+		return pos;
+	}
 	return ((pos + al - 1) / al) * al;
 }
 

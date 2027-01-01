@@ -128,7 +128,7 @@ void conversion(struct type* from_type, struct type* to_type)
 			C_loc(word_size);
 			C_cii();
 		}
-		else
+		else if (to_type->tp_size > 0 && to_type->tp_size <= MAXSIZE)
 		{
 			C_loc((arith)full_mask[(int)(to_type->tp_size)]);
 			C_and(word_size);

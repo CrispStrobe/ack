@@ -16,6 +16,7 @@
 #include "label.h"
 #include "expr.h"
 #include "sizes.h"
+#include "align.h"
 #include "Lpars.h"
 #include "error.h"
 
@@ -61,6 +62,13 @@ void cstbin(struct expr** expp, int oper, struct expr* expr)
 	int size = (int)(*expp)->ex_type->tp_size;
 
 	assert(is_ld_cst(*expp) && is_cp_cst(expr));
+	if (size <= 0 || size > MAXSIZE || size > (int)sizeof(writh))
+	{
+		(*expp)->ex_flags |= expr->ex_flags;
+		(*expp)->ex_flags &= ~EX_PARENS;
+		free_expression(expr);
+		return;
+	}
 	switch (oper)
 	{
 		case '*':
@@ -188,6 +196,8 @@ void cut_size(struct expr* expr)
 	int size = (int)expr->ex_type->tp_size;
 
 	assert(expr->ex_class == Value);
+	if (size <= 0 || size > MAXSIZE || size > (int)sizeof(o1))
+		return;
 	if (expr->ex_type->tp_fund == POINTER)
 	{
 		/* why warn on "ptr-3" ?
@@ -216,6 +226,12 @@ void cut_size(struct expr* expr)
 	expr->VL_VALUE = o1;
 }
 
+static void check_int_size(const char* name, arith sz)
+{
+	if (sz < 1 || sz > MAXSIZE || sz > (arith)sizeof(writh))
+		fatal("invalid %s size %ld", name, (long)sz);
+}
+
 void init_cst(void)
 {
 	int i = 0;
@@ -231,6 +247,20 @@ void init_cst(void)
 	/* signed comparison; lnglng_size might be -1 */
 	if (long_size > (arith)sizeof(writh) || lnglng_size > (arith)sizeof(writh))
 		fatal("sizeof(writh) insufficient on this machine");
+	check_int_size("short", short_size);
+	check_int_size("word", word_size);
+	check_int_size("int", int_size);
+	check_int_size("long", long_size);
+	check_int_size("pointer", pointer_size);
+	if (lnglng_size != (arith)-1)
+		check_int_size("long long", lnglng_size);
+	if (float_size < 1 || float_size > 64 || double_size < 1 || double_size > 64
+	    || lngdbl_size < 1 || lngdbl_size > 64)
+		fatal("invalid floating-point type size");
+	if (short_align < 1 || word_align < 1 || int_align < 1 || long_align < 1
+	    || lnglng_align < 1 || float_align < 1 || double_align < 1 || lngdbl_align < 1
+	    || pointer_align < 1 || struct_align < 1 || union_align < 1)
+		fatal("invalid type alignment");
 #ifndef NOCROSS
 	max_int = (arith)((unsigned writh)full_mask[(int)int_size] >> 1);
 	max_unsigned = (arith)full_mask[(int)int_size];
