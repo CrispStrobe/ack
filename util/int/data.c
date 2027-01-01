@@ -148,23 +148,23 @@ void dt_stip(ptr addr, ptr ap)
 void dt_stn(ptr addr, long al, size n)
 {
 	int i;
-	long l = al;
+	unsigned long u = (unsigned long)al;
 #ifdef LOGGING
 	/* a psize zero is ambiguous */
-	int sh_flags = (l == 0 && n == psize) ? (SH_INT | SH_DATAP) : SH_INT;
+	int sh_flags = (al == 0 && n == psize) ? (SH_INT | SH_DATAP) : SH_INT;
 #endif /* LOGGING */
 
-	LOG(("@g6 dt_stn(%lu, %lu, %lu)", addr, l, n));
+	LOG(("@g6 dt_stn(%lu, %lu, %lu)", addr, (unsigned long)al, n));
 	ch_in_data(addr, n);
 	ch_aligned(addr, n);
 	for (i = (int)n; i > 0; i--, addr++)
 	{
 		ch_dt_prot(addr);
-		data_loc(addr) = (char)l;
+		data_loc(addr) = (char)(u & 0xffUL);
 #ifdef LOGGING
 		dt_sh(addr) = sh_flags;
 #endif /* LOGGING */
-		l = l >> 8;
+		u >>= 8;
 	}
 }
 
@@ -172,23 +172,23 @@ void dt_stn(ptr addr, long al, size n)
 void dt_stw(ptr addr, long al)
 {
 	int i;
-	long l = al;
+	unsigned long u = (unsigned long)al;
 #ifdef LOGGING
 	/* a psize zero is ambiguous */
-	int sh_flags = (l == 0 && wsize == psize) ? (SH_INT | SH_DATAP) : SH_INT;
+	int sh_flags = (al == 0 && wsize == psize) ? (SH_INT | SH_DATAP) : SH_INT;
 #endif /* LOGGING */
 
-	LOG(("@g6 dt_stw(%lu, %lu)", addr, l));
+	LOG(("@g6 dt_stw(%lu, %lu)", addr, (unsigned long)al));
 	ch_in_data(addr, wsize);
 	ch_wordaligned(addr);
 	for (i = (int)wsize; i > 0; i--, addr++)
 	{
 		ch_dt_prot(addr);
-		data_loc(addr) = (char)l;
+		data_loc(addr) = (char)(u & 0xffUL);
 #ifdef LOGGING
 		dt_sh(addr) = sh_flags;
 #endif /* LOGGING */
-		l = l >> 8;
+		u >>= 8;
 	}
 }
 

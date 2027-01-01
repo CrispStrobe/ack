@@ -428,14 +428,18 @@ char* position(void) /* transient */
 	char* fn = dt_fname(getFIL());
 
 #ifdef LOGGING
-	sprintf(buff, "\"%s\", line %ld, INR = %ld", fn, getLIN(), inr);
+	snprintf(buff, sizeof(buff), "\"%s\", line %ld, INR = %ld", fn, getLIN(), inr);
 #else /* LOGGING */
-	sprintf(buff, "\"%s\", line %ld", fn, getLIN());
+	snprintf(buff, sizeof(buff), "\"%s\", line %ld", fn, getLIN());
 #endif /* LOGGING */
 	return buff;
 }
 
 char* dt_fname(ptr p)
 {
-	return (p ? &data_loc(p) : "<unknown>");
+	if (!p || !data || !is_in_data(p, 1))
+		return "<unknown>";
+	if (memchr(&data_loc(p), '\0', (size_t)(HP - p)) == NULL)
+		return "<unknown>";
+	return &data_loc(p);
 }

@@ -209,17 +209,21 @@ static void set_lmask(char* mask)
 		{
 			mp++;
 		}
+		if (*mp == 0)
+			break;
 		/* find level */
 		lvp = mp;
 		while (*lvp != 0 && !inrange(*lvp, '0', '9'))
 		{
 			lvp++;
 		}
+		if (*lvp == 0)
+			fatal("Bad logmask initialization string");
 		lev = *lvp - '0';
 		/* find classes */
 		while (mp != lvp)
 		{
-			int mc = *mp;
+			unsigned char mc = (unsigned char)*mp;
 
 			if (inrange(mc, 'a', 'z') || inrange(mc, 'A', 'Z') || mc == '+' || mc == '*')
 			{
@@ -228,11 +232,20 @@ static void set_lmask(char* mask)
 			}
 			else if (mc == '-')
 			{
-				char c;
+				unsigned char lo, hi;
+				int c;
 
-				for (c = *(mp - 1) + 1; c <= *(mp + 1); c++)
+				if (mp == mask || mp + 1 >= lvp)
+					fatal("Bad logmask initialization string");
+				lo = (unsigned char)*(mp - 1);
+				hi = (unsigned char)*(mp + 1);
+				if (!(inrange(lo, 'a', 'z') || inrange(lo, 'A', 'Z'))
+				    || !(inrange(hi, 'a', 'z') || inrange(hi, 'A', 'Z'))
+				    || lo > hi)
+					fatal("Bad logmask initialization string");
+				for (c = (int)lo + 1; c <= (int)hi; c++)
 				{
-					log_level[(unsigned char)c] = lev;
+					log_level[c] = lev;
 				}
 				mp += 2;
 			}
@@ -254,10 +267,12 @@ int check_log(char mark[])
 	/*	mark must be of the form ".CL...", C is class letter,
 	 L is level digit.
 	 */
-	if (!logging)
+	unsigned char cls = (unsigned char)mark[1];
+
+	if (!logging || cls >= 128)
 		return 0;
 
-	return ((mark[2] - '0') <= log_level[(unsigned char)mark[1]]);
+	return ((mark[2] - '0') <= log_level[cls]);
 }
 
 #if __STDC__

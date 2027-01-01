@@ -1,5 +1,6 @@
 from build.ab import export, simplerule
 from build.c import hostclibrary, hostcprogram
+from build.utils import test
 from glob import glob
 from mach.strict import strict
 
@@ -50,3 +51,14 @@ hostcprogram(name="em_a68s24", srcs=["./host/a68s44.c"],
 export(name="all", items={"$(PLATDEP)/em_int$(EXT)": ".+int"})
 export(name="a68s44", items={"$(PLATDEP)/em_a68s44$(EXT)": ".+em_a68s44"})
 export(name="a68s24", items={"$(PLATDEP)/em_a68s24$(EXT)": ".+em_a68s24"})
+
+test(
+    name="test",
+    ins=[
+        ".+int",
+        "scripts/test-int-hardening.py",
+    ],
+    commands=[
+        "python3 $[ins[1]] --int $[ins[0]]",
+    ],
+)

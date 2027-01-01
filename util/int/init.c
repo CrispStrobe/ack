@@ -102,6 +102,9 @@ void init(int ac, char** av)
 
 	/* One pseudo-register */
 	ARGB = i2p(SZDATA); /* command arguments base */
+	if (ARGB > max_addr
+	    || (ptr)(arg_vec_size + env_vec_size + string_size) > max_addr - ARGB)
+		fatal("Startup arguments exceed address space");
 
 	/* Initialize segments */
 	init_text();

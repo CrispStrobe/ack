@@ -4,6 +4,8 @@
 
 /* $Id$ */
 
+#include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include "local.h" /* for VERSION */
 #include "em_spec.h"
@@ -65,6 +67,8 @@ void rd_open(char* fname)
 
 void rd_header(void)
 {
+	size max_seg;
+
 	/* Part 1 */
 	if (rd_int(2L) != as_magic)
 		fatal("Bad magic number in loadfile");
@@ -97,10 +101,18 @@ void rd_header(void)
 	rd_int(2L); /* Entry 7 is unused */
 	rd_int(2L); /* Entry 8 is unused */
 
+	max_seg = (psize == 2) ? I_MAXU2 : I_MAXS4;
+
 	/* Part 2 */
 	NTEXT = rd_int(psize);
+	if (NTEXT < 0 || NTEXT > max_seg)
+		fatal("Bad text size in loadfile");
 	NDATA = rd_int(psize);
+	if (NDATA < 0)
+		fatal("Bad data descriptor count in loadfile");
 	NPROC = rd_int(psize);
+	if (NPROC <= 0 || (uint64_t)NPROC > (uint64_t)INT_MAX / sizeof(struct proc))
+		fatal("Bad procedure count in loadfile");
 	ENTRY = rd_int(psize);
 	if (ENTRY < 0 || ENTRY >= NPROC)
 		fatal("Bad entry point");
@@ -111,6 +123,8 @@ void rd_header(void)
 		NLINE = I_MAXS4;
 	}
 	SZDATA = rd_int(psize);
+	if (SZDATA < (size)(LINSIZE + psize) || SZDATA > max_seg)
+		fatal("Bad data size in loadfile");
 
 	rd_int(psize); /* entry 7 is unused */
 	rd_int(psize); /* entry 8 is unused */
@@ -206,8 +220,16 @@ void rd_close(void)
 
 static ptr rd_repeat(ptr pos, size count, ptr prev_pos)
 {
-	size diff = pos - prev_pos;
+	size diff;
 	size j;
+
+	if (pos < prev_pos)
+		fatal("Invalid repeat range in global data");
+	diff = (size)(pos - prev_pos);
+	if (count < 0)
+		fatal("Bad repeat count in global data");
+	if (count > 0 && (pos > i2p(SZDATA) || (diff > 0 && (ptr)diff > (i2p(SZDATA) - pos) / (ptr)count)))
+		fatal("Global data initializer exceeds SZDATA");
 
 	for (j = 0; j < count; j++)
 	{
@@ -229,8 +251,32 @@ static ptr rd_repeat(ptr pos, size count, ptr prev_pos)
 static ptr rd_descr(int type, size count, ptr pos)
 {
 	size j;
+	size bytes = 0;
 	char fl_rep[128]; /* fp number representation */
 	int fl_cnt;
+
+	switch (type)
+	{
+		case 1:
+		case 3:
+			bytes = count * wsize;
+			break;
+		case 2:
+		case 6:
+		case 7:
+		case 8:
+			bytes = count;
+			break;
+		case 4:
+		case 5:
+			bytes = count * psize;
+			break;
+		default:
+			fatal("Unknown initializer type in global data.");
+			break;
+	}
+	if (pos > i2p(SZDATA) || (ptr)bytes > i2p(SZDATA) - pos)
+		fatal("Global data initializer exceeds SZDATA");
 
 	switch (type)
 	{
@@ -317,13 +363,13 @@ static int rd_byte(void)
 
 static long rd_int(size n)
 {
-	long l;
+	uint64_t u;
 	int i;
 
-	l = btol(rd_byte());
+	u = (uint64_t)btol(rd_byte());
 	for (i = 1; i < n; i++)
 	{
-		l |= (btol(rd_byte()) << (i * 8));
+		u |= ((uint64_t)btol(rd_byte()) << (i * 8));
 	}
-	return (l);
+	return (long)u;
 }
