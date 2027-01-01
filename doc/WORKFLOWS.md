@@ -8,23 +8,17 @@ go directly to [browser use](#browser-use).
 
 ## Use an extracted SDK
 
-Choose the archive for the computer running the compiler from the
-[releases page](https://github.com/CrispStrobe/ack/releases). Check its
-digest against the release's `SHA256SUMS` before extracting it. The
-[release guide](RELEASING.md) covers archive contents and verification.
+Download the archive for your host operating system from the
+[releases page](https://github.com/CrispStrobe/ack/releases) and verify its
+checksum against the release's `SHA256SUMS` before extracting (see
+[RELEASING.md](RELEASING.md) for verification commands).
 
-For the Apple Silicon `v0.1.0-rc.3` and Intel macOS `v0.1.0-rc.9`
-downloads, choose a directory without spaces anywhere in its absolute
-path. Those drivers split library arguments at spaces in `ACKDIR`, so
-`em_ass` can fail to open the startup file even when it exists. Move the
-whole SDK and reset `ACKDIR` if you encounter this error.
+Set `ACKDIR` to the absolute path of the extracted directory containing
+`bin/ack`, and keep `"$ACKDIR/bin/ack"` quoted in shell commands. (If you are
+using an older macOS `rc.3` or `rc.9` archive, extract it into a path without
+spaces.)
 
-The [driver fix on main](audit/2026-12-27/ackdir-paths.json) preserves
-spaces in EM22 and EM44 include and library paths. Continue quoting
-`"$ACKDIR/bin/ack"` in the shell.
-
-From the extracted directory containing `bin/ack`, run these checks for
-the native EM44 example on Linux or macOS.
+Verify that the driver, target descriptor, and EM interpreter are in place:
 
 ```sh
 export ACKDIR="$PWD"
@@ -36,12 +30,12 @@ test -x "$ACKDIR/lib/ack/em_int"
 If all three checks succeed, change to a writable working directory and
 follow [Run your first program](../README.md#run-your-first-program).
 Keep `ACKDIR` absolute so the driver finds the same tools after you change
-directories. Check `share/doc/ack/SOURCE.txt` for the matching source.
+directories. Check `share/doc/ack/SOURCE.txt` for the matching source commit.
 
 ## Build on Linux
 
-On Debian or Ubuntu, install the following host dependencies. Use a
-recent Python 3 and GNU Make 4 or later.
+On Debian or Ubuntu, install the following host dependencies. Use Python 3
+and GNU Make 4 or later.
 
 ```sh
 sudo apt-get update
@@ -49,8 +43,10 @@ sudo apt-get install build-essential ninja-build flex bison m4 lua5.3 lua-posix 
     libconfig-dev pkg-config python3 python3-pip
 ```
 
-The Linux cross-target example below also uses `qemu-user`. The two EM
-targets in the quick build run in ACK's own interpreter.
+Install `qemu-user` (for example `qemu-i386`, `qemu-arm`, `qemu-m68k`) to run
+cross-compiled Linux binaries, or `qemu-system-arm` to run Cortex-M firmware.
+The EM targets (`em22`, `em24`, `em44`) run in ACK's built-in `em_int`
+interpreter with no external emulator required.
 
 ## Build on macOS
 
@@ -63,15 +59,15 @@ brew install make ninja bison flex lua coreutils libconfig pkg-config python
 export PATH="$(brew --prefix bison)/bin:$(brew --prefix flex)/bin:$PATH"
 ```
 
-Use `gmake` for the `make` commands below. Building the compiler on Apple
-Silicon and [generating a native Apple Silicon program](../tests/wide-model/w5/README.md)
+Use `gmake` in place of `make` for the commands below. Building the host
+compiler on Apple Silicon and
+[generating a native Apple Silicon program](../tests/wide-model/w5/README.md)
 are separate workflows.
 
 ## Build and test EM22 and EM44
 
-Start in the source root. The optional Python schema checker uses
-`libconf`. The following installs the same version as CI into the local
-build directory.
+From the repository root, install `libconf` (used by the build schema checker)
+and run `check-quick`:
 
 ```sh
 python3 -m pip install --target .obj/python-deps libconf==2.0.1
@@ -80,10 +76,9 @@ make NINJA="ninja -j2" check-quick
 export ACKDIR="$PWD/.obj/staging"
 ```
 
-`check-quick` selects EM22 and EM44 by default. It builds the tools for
-C, Pascal and Modula-2 examples and runs the quick suite. The two-job
-limit applies to Ninja. To compile and run the included C smoke test
-separately, use the staged driver and interpreter.
+`check-quick` builds the EM22 and EM44 compilers, runtime libraries, and
+`em_int`, then runs the quick verification suite. Adjust `-j2` to match your
+CPU cores. To compile and run the included C smoke test separately:
 
 ```sh
 mkdir -p .obj/demo
@@ -94,15 +89,16 @@ mkdir -p .obj/demo
 )
 ```
 
-Expect `ACK smoke ok`. If you change SDKs or build directories, reset
-`ACKDIR` before your next compile. A stale value can mix the driver from
-one build with libraries from another.
+Expect `ACK smoke ok`. Whenever you switch SDKs or `OBJ` directories, update
+`ACKDIR` so the driver does not mix tools from one build with libraries from
+another.
 
 ## Build a cross-compiler
 
-Select platforms with `PLATS`. The build includes any EM models needed
-to bootstrap those platforms. For example, on Linux with `qemu-user`
-installed, use a separate build directory for Linux/i386.
+Select one or more platforms with `PLATS` (without editing `Makefile`). The
+build automatically includes any EM models needed to bootstrap the selected
+platforms. For example, to build and test a Linux/i386 cross-compiler in an
+isolated `OBJ` directory:
 
 ```sh
 (
@@ -114,29 +110,61 @@ installed, use a separate build directory for Linux/i386.
 )
 ```
 
-This also prints `ACK smoke ok`. To inspect an SDK's installed targets,
-list `"$ACKDIR/share/ack/descr"`. The shared `fe` file describes the
-frontends. Consult the [target guide](TARGET-SUPPORT.md) before choosing
-an execution environment.
+This prints `ACK smoke ok`. List `"$ACKDIR/share/ack/descr"` to see every
+target installed in your staging tree or SDK. Consult
+[TARGET-SUPPORT.md](TARGET-SUPPORT.md) for per-target runtime and emulator
+notes.
+
+## Multi-file compilation and static libraries
+
+Compile individual translation units with `-c`, package reusable modules into
+a static archive with `aal`, and link them together:
+
+```sh
+# 1. Compile each source file to an object (.o on native targets, .m/.k on EM)
+"$ACKDIR/bin/ack" -mlinux386 -O1 -c math_util.c
+"$ACKDIR/bin/ack" -mlinux386 -O1 -c main.c
+
+# 2. Create a deterministic static library archive with a symbol index
+"$ACKDIR/bin/aal" crD libmath_util.a math_util.o
+
+# 3. Inspect symbols and section sizes
+"$ACKDIR/bin/anm" libmath_util.a
+"$ACKDIR/bin/asize" main.o math_util.o
+
+# 4. Link the program against the archive
+"$ACKDIR/bin/ack" -mlinux386 -o app main.o libmath_util.a
+```
+
+Use `-L<dir>` and `-l<name>` when linking installed libraries, or pass archive
+paths directly on the command line. See [TOOLS.md](TOOLS.md) for all `aal`,
+`em_led`, and `anm`/`ashow`/`asize`/`astrip` options.
 
 ## Inspect and execute EM
 
-On a POSIX build with the full EM platforms, compile the same source to a
-readable intermediate and a linked EM44 program.
+Use `-c.<suffix>` to stop the driver at any intermediate representation, and
+`-v` to print the exact commands executed at each stage:
 
 ```sh
+# Preprocessed C
+"$ACKDIR/bin/ack" -mem44 -c.i examples/brickwright/smoke.c -o .obj/smoke.i
+
+# Human-readable EM assembly
 "$ACKDIR/bin/ack" -mem44 -c.e examples/brickwright/smoke.c -o .obj/smoke.e
+
+# Linked EM44 load image, disassembly, and execution
 "$ACKDIR/bin/ack" -mem44 examples/brickwright/smoke.c -o .obj/smoke.out
+"$ACKDIR/lib/ack/em_int" -d .obj/smoke.out | head -n 30
 "$ACKDIR/lib/ack/em_int" .obj/smoke.out
 ```
 
-The interpreter executes `smoke.out`. Use `smoke.e` to inspect the EM
-instructions or as input for further compiler stages. EM44 uses four-byte words and pointers.
-See [the interpreter manual](../util/int/int.1) for diagnostics, trace/stop
-options and resource settings.
+Use `-R<phase><arg>` to pass flags directly to an internal phase (for example
+`-Rcem-wa` for extra C front-end warnings, or `-Rasld-p` to print the EM
+procedure table). See [TOOLS.md](TOOLS.md#pipeline-phase-names) for all phase
+names.
 
-The same interpreter can run linked Pascal and Modula-2 images. From the
-checkout root with `ACKDIR` set, this prints `126` twice.
+The same `em_int` interpreter runs linked Pascal and Modula-2 images. From the
+checkout root with `ACKDIR` set, both commands below print `126`:
 
 ```sh
 mkdir -p .obj/demo
@@ -150,13 +178,37 @@ mkdir -p .obj/demo
 ```
 
 For a Pascal unit, compile with `-c`, keep its source accessible to the
-program that imports it, and link both objects. The [Pascal unit rules](PASCAL-DIALECT.md#declarations--type-system)
-describe interfaces and the program's shared standard files.
+program that imports it, and link both objects. The
+[Pascal dialect guide](PASCAL-DIALECT.md#declarations--type-system) describes
+interfaces and shared standard files.
 
-To call C from Pascal and return through a Pascal function, try the
-[separate compilation example](../tests/pascal-c/README.md). It shows
-how to pass a fixed array, select startup code and propagate errors
-across the language boundary.
+To call C from Pascal and return through a Pascal function, see the
+[separate compilation example](../tests/pascal-c/README.md). It demonstrates
+passing fixed arrays, selecting startup code (`-.p` / `-.c`), and propagating
+errors across the language boundary.
+
+## Develop with sanitizers and strict warnings
+
+When modifying compiler front ends, optimizers, assemblers, linkers, or the EM
+interpreter, build and test in isolated `OBJ` directories with AddressSanitizer,
+UndefinedBehaviorSanitizer, and `-Werror` enabled:
+
+```sh
+# Build and run targeted component tests under GCC ASan + UBSan + -Werror
+ASAN_OPTIONS=detect_leaks=0 make OBJ=.obj/san ACK_SANITIZE=1 ACK_WERROR=1 \
+    util/ack/+test util/ass/+test util/int/+test \
+    lang/cem/cpp.ansi/+test lang/cem/cemcom.ansi/+test
+
+# Verify clean compilation and tests under Clang with -Werror
+make CC=clang OBJ=.obj/clang ACK_WERROR=1 \
+    util/ack/+test util/ass/+test util/int/+test
+
+# Run the full compiler sanitizer suite
+make check-sanitize
+```
+
+Keep sanitizer builds in a separate `OBJ` directory (such as `.obj/san`) so
+they do not overwrite your normal staging tree under `.obj/staging`.
 
 ## Troubleshoot a first run
 
@@ -166,22 +218,23 @@ across the language boundary.
 | The EM interpreter is missing | Check for `lib/ack/em_int`. A POSIX source build can add it with `make +em-interpreter` using the same `OBJ` and `PLATS` as the original build. |
 | The operating system rejects a generated executable | Check the selected target. Use `em_int` for linked EM images and the appropriate OS or emulator for machine code. |
 | A build picked unexpected targets | Check exported `PLATS` and `ACK_PLATS`. The latter overrides the platform list. Use a separate `OBJ` directory to isolate a different configuration. |
+| Unclear which phase failed or which flags were passed | Re-run the `ack` command with `-v` (or `-v2`) to print every phase invocation and argument list. |
 
 ## Choose a test suite
 
-From the checkout root, list the local checks or run the quick suite
-against an existing staging directory.
+From the checkout root, list available test suites or run one or more suites
+against an existing staging directory:
 
 ```sh
 python3 scripts/ack-test.py --list
-python3 scripts/ack-test.py --staging "$ACKDIR" --suite quick
+python3 scripts/ack-test.py --staging "$ACKDIR" --suite controls --suite quick
 ```
 
-The ARM suite needs a `linuxarm` compiler and the corresponding QEMU
-tools. The [C runtime suite](../scripts/check-c-runtime.sh) uses several
-platforms including Linux i386 and m68k, MS-DOS and CP/M. Check the
-suite's prerequisites before running it on a restricted SDK. See the
-[contributing guide](../CONTRIBUTING.md) for additional test commands.
+See [TOOLS.md](TOOLS.md#scriptsack-testpy) for the full suite table and
+[CONTRIBUTING.md](../CONTRIBUTING.md) for pull-request verification guidelines.
+The ARM suite needs a `linuxarm` compiler and `qemu-arm`; the
+[C runtime suite](../scripts/check-c-runtime.sh) exercises Linux i386/m68k,
+MS-DOS, and CP/M targets.
 
 ## Choose a target and runner
 
