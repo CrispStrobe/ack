@@ -189,7 +189,7 @@ void add_input(path* file, trf* phase)
 	}
 #endif
 	phase->t_do = YES;
-	if (!phase->t_origname && orig.p_path[0] != '-')
+	if (!phase->t_origname && orig.p_path && orig.p_path[0] != '-')
 	{
 		/* This entry decides the name of the result */
 		phase->t_origname = orig.p_path;

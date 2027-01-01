@@ -4,6 +4,7 @@
  *
  */
 
+#include <stdint.h>
 #include <string.h>
 #include "ack.h"
 
@@ -107,7 +108,7 @@ void setpvar(char* name, char* (*rout)(void))
 	new = newvar(name);
 #ifdef DEBUG
 	if (debug >= 2)
-		vprint("%s= (*%o)()\n", new->v_name, rout);
+		vprint("%s= (%p)\n", new->v_name, (void*)(uintptr_t)rout);
 #endif
 	new->v_type = routine;
 	new->v_value.v_routine = rout;

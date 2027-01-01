@@ -11,8 +11,8 @@
 typedef struct
 {
 	char* gr_string; /* Points to start of string */
-	unsigned gr_size; /* Current string size */
-	unsigned gr_max; /* Maximum string size */
+	size_t gr_size; /* Current string size */
+	size_t gr_max; /* Maximum string size */
 } growstring;
 
 #define GR_MORE 50 /* Steps to grow */

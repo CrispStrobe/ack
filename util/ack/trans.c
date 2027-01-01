@@ -89,8 +89,11 @@ void getmapflags(trf* phase)
 			l_in = p_cont(*elem);
 			if (mapflag(&(phase->t_mapf), l_in->p_path))
 			{
+				const char* libname = getvar(LIBVAR);
 				growstring temp;
-				temp = without_bslash(getvar(LIBVAR));
+				if (!libname)
+					fuerror("mapflag for %s did not set %s", l_in->p_path, LIBVAR);
+				temp = without_bslash(libname);
 				ptr = gr_final(&temp);
 #ifdef DEBUG
 				if (debug >= 4)
@@ -389,7 +392,7 @@ static growstring scanexpr(const char* line)
 	   growstring for futher treatment.
 	   Nesting is not allowed.
 	*/
-	const char *in_c, *heads;
+	const char *in_c, *heads = line;
 	int token, token_r;
 	growstring sufs, tailval, result;
 	static list_head fsuff, lsuff;
@@ -511,8 +514,9 @@ static growstring scanexpr(const char* line)
 	{
 		l_throw(&fsuff);
 		l_throw(&lsuff);
+		gr_throw(&sufs);
 		gr_throw(&tailval);
-		werror("flag line has unclosed expression starting with %6s", heads);
+		werror("flag line has unclosed expression starting with %.6s", heads);
 	}
 	return result;
 }
@@ -579,7 +583,7 @@ static int mapexpand(char* mapentry, const char* cflag)
 {
 	const char *star, *alphabet;
 	char *ptr, *space;
-	int length = 0;
+	size_t length = 0;
 
 	space = firstblank(mapentry);
 	star = memchr(mapentry, STAR, space - mapentry);
@@ -609,7 +613,7 @@ static int mapexpand(char* mapentry, const char* cflag)
 #ifdef DEBUG
 		if (debug >= 6)
 		{
-			vprint("Starmatch (%s,%s) %.*s\n", mapentry, cflag, length, star);
+			vprint("Starmatch (%s,%s) %.*s\n", mapentry, cflag, (int)length, star);
 		}
 #endif
 	}
@@ -627,7 +631,7 @@ static int mapexpand(char* mapentry, const char* cflag)
 	return 1;
 }
 
-void doassign(const char* line, const char* star, int length)
+void doassign(const char* line, const char* star, size_t length)
 {
 	growstring varval, name, temp;
 	const char* ptr;
@@ -643,6 +647,7 @@ void doassign(const char* line, const char* star, int length)
 	ptr = strchr(ptr, EQUAL);
 	if (!ptr)
 	{
+		gr_throw(&name);
 		error("Missing %c in assignment %s", EQUAL, line);
 		return;
 	}
@@ -657,10 +662,11 @@ void doassign(const char* line, const char* star, int length)
 			case STAR:
 				if (star && !escaped)
 				{
-					while (length--)
+					size_t i;
+					for (i = 0; i < length; i++)
 					{
 						gr_add(&varval, BSLASH);
-						gr_add(&varval, *star++);
+						gr_add(&varval, star[i]);
 					}
 					break;
 				}
@@ -735,7 +741,16 @@ static void unravel(const char* line, void (*action)(char*))
 				break;
 			case ESCAPED:
 				gr_add(&argum, token);
-				state = ARG;
+				if (token == 0)
+				{
+					(*action)(gr_start(argum));
+					gr_throw(&argum);
+					state = BLANK;
+				}
+				else
+				{
+					state = ARG;
+				}
 				break;
 		}
 		if (token == 0)
@@ -795,6 +810,8 @@ static void addargs3(const char* prefix1, const char* prefix2, const char* strin
 				}
 				else
 				{ /* For the combiners */
+					if (!comb_args)
+						fatal("missing input filename");
 					gr_add(&argum, 0);
 					tr = gr_final(&argum);
 					in_c++;
@@ -808,10 +825,8 @@ static void addargs3(const char* prefix1, const char* prefix2, const char* strin
 				}
 				break;
 			case C_OUT: /* Output file */
-#ifdef DEBUG
 				if (!out.p_path)
 					fatal("missing output filename");
-#endif
 				for (tr = out.p_path; *tr; tr++)
 				{
 					gr_add(&argum, *tr);

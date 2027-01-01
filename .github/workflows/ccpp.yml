@@ -108,6 +108,7 @@ jobs:
     - name: Local controls and EM quick suite
       run: |
         python3 scripts/ack-test.py --suite controls --suite quick
+        python3 scripts/test-ack-driver.py --ack .obj/staging/bin/ack --mktables .obj/util/ack/+mktables/mktables
         python3 scripts/test-cpp-warning.py --cpp .obj/staging/lib/ack/cpp.ansi
         python3 scripts/test-cemcom-hardening.py --cemcom .obj/staging/lib/ack/em_cemcom.ansi
         python3 scripts/test-pascal-array-bounds.py .obj/staging/lib/ack/em_pc
