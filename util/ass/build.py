@@ -1,5 +1,6 @@
 from build.ab import export, simplerule
 from build.c import cprogram, hostcprogram
+from build.utils import test
 from mach.strict import strict
 
 hostcprogram(
@@ -55,4 +56,17 @@ export(
         "$(PLATDEP)/em_ass$(EXT)": ".+ass",
         "$(INSDIR)/share/man/man6/em_ass.6": "./em_ass.6",
     },
+)
+
+test(
+    name="test",
+    ins=[
+        ".+ass",
+        ".+maktab",
+        "scripts/test-ass-hardening.py",
+        "etc/ip_spec.t",
+    ],
+    commands=[
+        "python3 $[ins[2]] --ass $[ins[0]] --maktab $[ins[1]] --ip-spec $[ins[3]]",
+    ],
 )

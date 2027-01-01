@@ -4,6 +4,7 @@
  *
  */
 
+#include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -77,13 +78,14 @@ void pass_3(void)
 				{
 					if (holbase != 0)
 					{
+						cons_t orig_val = VAL1(lnp->type1);
 						pstate.s_fline = lnp->l_next;
 						newline(CONST);
 						pstate.s_fline->instr_num = insno;
-						pstate.s_fline->ad.ad_i = (cons_t)((uint64_t)VAL1(lnp->type1) + holbase);
+						pstate.s_fline->ad.ad_i = (cons_t)((uint64_t)orig_val + holbase);
 						freearea((area_t)lnp, (unsigned)linesize[VALLOW]);
 						lnp = pstate.s_fline;
-						if (VAL1(lnp->type1) >= holsize)
+						if (orig_val >= holsize)
 						{
 							hol_err_line = line_num;
 						}
@@ -260,13 +262,15 @@ int opfit(int flag, int number, cons_t val, int i_flag)
 	}
 	if (flag & OPWORD)
 	{
+		if (wordsize <= 0)
+			fatal("missing size specification");
 		if (val % wordsize)
 			return 0;
 		val /= wordsize;
 	}
 	if (flag & OPNZ)
 	{
-		if (val == 0)
+		if (val == 0 || val == LONG_MIN)
 			return 0;
 		val--;
 	}
@@ -327,7 +331,7 @@ cons_t parval(line_t* lnp, char* defined)
 				offs = lnp->ad.ad_df.df_i;
 			}
 			if (gbp->g_status & DEF)
-				return (gbp->g_val.g_addr + offs);
+				return (cons_t)((uint64_t)gbp->g_val.g_addr + (uint64_t)offs);
 			else
 			{
 				*defined = false;

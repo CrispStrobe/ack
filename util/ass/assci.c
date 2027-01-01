@@ -139,36 +139,33 @@ static int table3(int i)
 
 int get16(void)
 {
-	int l_byte, h_byte;
+	unsigned int l_byte, h_byte;
+	uint16_t val;
 
 	l_byte = get8();
 	h_byte = get8();
-	if (h_byte >= 128)
-		h_byte -= 256;
-	return l_byte | (h_byte * 256);
+	val = (uint16_t)(l_byte | (h_byte << 8));
+	return (int)(int16_t)val;
 }
 
 int getu16(void)
 {
-	int l_byte, h_byte;
+	unsigned int l_byte, h_byte;
 
 	l_byte = get8();
 	h_byte = get8();
-	return l_byte | (h_byte * 256);
+	return (int)(l_byte | (h_byte << 8));
 }
 
 cons_t get32(void)
 {
-	cons_t l;
-	int h_byte;
+	uint32_t l;
 
-	l = get8();
-	l |= (unsigned)get8() * 256;
-	l |= get8() * 256L * 256L;
-	h_byte = get8();
-	if (h_byte >= 128)
-		h_byte -= 256;
-	return l | (h_byte * 256L * 256 * 256L);
+	l = (uint32_t)get8();
+	l |= (uint32_t)get8() << 8;
+	l |= (uint32_t)get8() << 16;
+	l |= (uint32_t)get8() << 24;
+	return (cons_t)(int32_t)l;
 }
 
 static int table1(void)
@@ -440,6 +437,8 @@ static void inpseudo(int instr_no)
 			prptr = pstate.s_curpro;
 			if (prptr == prp_cast 0)
 				fatal("unexpected END");
+			if (!oksizes)
+				fatal("missing size specification");
 			proctab[prptr->p_num].pr_off = textbytes;
 			if (procflag)
 			{
@@ -543,8 +542,14 @@ static void inpseudo(int instr_no)
 				fatal("EM44W does not support exc");
 			par1 = getint();
 			par2 = getint();
+			if (par1 < 0 || par2 < 0)
+				fatal("negative exc argument");
 			if (par1 == 0 || par2 == 0)
 				break;
+			if (pstate.s_curpro == prp_cast 0)
+				fatal("exc outside procedure");
+			if (par1 > INT_MAX || par2 > INT_MAX)
+				fatal("Cannot perform exchange");
 			exchange((int)par2, (int)par1);
 			break;
 		case ps_exa:
@@ -608,6 +613,8 @@ static void compact_line(void)
 			}
 			return;
 		case sp_fmnem:
+			if (!oksizes)
+				fatal("missing size specification");
 			if (pstate.s_curpro == prp_cast 0)
 			{
 				error("instruction outside procedure");
@@ -803,6 +810,8 @@ static void exchange(int p1, int p2)
 	while (b_lnp)
 	{
 		b_lnp = b_lnp->l_next;
+		if (!b_lnp)
+			break;
 		line--;
 		switch (ctrunc(b_lnp->instr_num))
 		{
@@ -952,6 +961,8 @@ static void sizealign(cons_t size)
 
 void align(int size)
 {
+	if (size <= 0)
+		fatal("illegal alignment size");
 	while (databytes % (uint64_t)size)
 	{
 		add_databytes(1);

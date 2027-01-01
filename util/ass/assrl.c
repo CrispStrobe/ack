@@ -4,6 +4,7 @@
  *
  */
 
+#include <stddef.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -14,6 +15,7 @@
 
 #define COPYFINAL 1
 #define COPYTEMP  0
+#define RELOC_BODY_SIZE ((int)(sizeof(relc_t) - offsetof(relc_t, r_off)))
 
 /*
  * collection of routines to deal with relocation business
@@ -132,6 +134,9 @@ void copyout(void)
 	 *
 	 */
 
+	if (wordsize <= 0 || ptrsize <= 0)
+		fatal("missing size specification");
+
 	remtext = textbytes % wordsize;
 	if (remtext != 0)
 		remtext = wordsize - remtext;
@@ -203,7 +208,7 @@ void copyout(void)
 		if (fclose(output) == EOF)
 			fatal("write error");
 	}
-	if (fclose(image) == EOF && wide_mode)
+	if (fclose(image) == EOF)
 		fatal("write error");
 }
 
@@ -222,7 +227,7 @@ static void dataprocess(FILE* f1, FILE* outf)
 	int ieof;
 
 	rewind_tmpfil(rdfile);
-	ieof = getblk(rdfile, (char*)(&datareloc.r_off), sizeof datareloc - sizeof datareloc.r_next);
+	ieof = getblk(rdfile, (char*)(&datareloc.r_off), RELOC_BODY_SIZE);
 	for (i = 0; i < dataoff && !ieof; i++)
 	{
 		if (i == datareloc.r_off)
@@ -250,8 +255,7 @@ static void dataprocess(FILE* f1, FILE* outf)
 				default:
 					fatal("Bad r_typ in dataprocess");
 			}
-			ieof = getblk(
-			    rdfile, (char*)(&datareloc.r_off), sizeof datareloc - sizeof datareloc.r_next);
+			ieof = getblk(rdfile, (char*)(&datareloc.r_off), RELOC_BODY_SIZE);
 		}
 		else
 			xputc(xgetc(f1), outf);
@@ -279,7 +283,7 @@ static void textprocess(FILE* f1, FILE* outf)
 	otfile = tfile;
 	tfile = outf;
 	/* This redirects the output of genop */
-	ieof = getblk(rtfile, (char*)(&textreloc.r_off), sizeof textreloc - sizeof textreloc.r_next);
+	ieof = getblk(rtfile, (char*)(&textreloc.r_off), RELOC_BODY_SIZE);
 	for (i = 0; i < keep && !ieof; i++)
 	{
 		if (i == textreloc.r_off)
@@ -299,9 +303,7 @@ static void textprocess(FILE* f1, FILE* outf)
 					if (unresolved == 0)
 						fatal("Definition botch");
 					xputc(xgetc(f1), outf);
-					ieof = getblk(
-					    rtfile, (char*)(&textreloc.r_off),
-					    sizeof textreloc - sizeof textreloc.r_next);
+					ieof = getblk(rtfile, (char*)(&textreloc.r_off), RELOC_BODY_SIZE);
 					continue;
 				}
 			}
@@ -309,8 +311,7 @@ static void textprocess(FILE* f1, FILE* outf)
 			insl = oplength(*op_curr);
 			genop(op_curr, n + xgetarb(insl, f1), PAR_G);
 			i += insl - 1;
-			ieof = getblk(
-			    rtfile, (char*)(&textreloc.r_off), sizeof textreloc - sizeof textreloc.r_next);
+			ieof = getblk(rtfile, (char*)(&textreloc.r_off), RELOC_BODY_SIZE);
 		}
 		else
 		{
@@ -349,7 +350,7 @@ void upd_reloc(void)
 		}
 		else
 			p->r_val.rel_gp = gbp->g_val.g_gp;
-		putblk(rtfile, (char*)(&(p->r_off)), sizeof *p - sizeof p);
+		putblk(rtfile, (char*)(&(p->r_off)), RELOC_BODY_SIZE);
 		f_text = p->r_next;
 		freearea((area_t)p, sizeof *p);
 	}
@@ -367,7 +368,7 @@ void upd_reloc(void)
 			else
 				p->r_val.rel_gp = gbp->g_val.g_gp;
 		}
-		putblk(rdfile, (char*)(&(p->r_off)), sizeof *p - sizeof p);
+		putblk(rdfile, (char*)(&(p->r_off)), RELOC_BODY_SIZE);
 		f_data = p->r_next;
 		freearea((area_t)p, sizeof *p);
 	}

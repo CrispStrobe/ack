@@ -26,18 +26,18 @@ static int glohash(char* aname, int size)
 {
 	char* p;
 	int i;
-	int sum;
+	unsigned int sum;
 
 	/*
 	 * Computes a hash-value from a string.
 	 * Algorithm is adding all the characters after shifting some way.
 	 */
 
-	for (sum = i = 0, p = aname; *p; i += 3)
-		sum += (*p++) << (i & 07);
-	sum &= 077777;
-	globstep = (sum / size) % (size - 7) + 7;
-	return (sum % size);
+	for (sum = 0, i = 0, p = aname; *p; i += 3)
+		sum += (unsigned int)(unsigned char)(*p++) << (i & 07);
+	sum &= 077777U;
+	globstep = (int)((sum / (unsigned int)size) % (unsigned int)(size - 7)) + 7;
+	return (int)(sum % (unsigned int)size);
 }
 
 /*
