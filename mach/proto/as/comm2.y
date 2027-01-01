@@ -127,7 +127,13 @@ program	:	/* empty */
 			{	lineno++; LISTLINE(1); RELODONE;}
 	|	program '#' NUMBER8 STRING '\n'
 			{	lineno = $3; /* long = int64_t */
-				if (modulename) strncpy(modulename, stringbuf, STRINGMAX-1);
+				if (modulename) {
+					size_t n = strlen(stringbuf);
+					if (n >= STRINGMAX)
+						n = STRINGMAX - 1;
+					memcpy(modulename, stringbuf, n);
+					modulename[n] = '\0';
+				}
 				LISTLINE(1); RELODONE;
 			}
 	|	program error '\n'
@@ -188,6 +194,8 @@ operation
 						   Generate reference to other
 						   entry in name table
 						*/
+						if (!o_it)
+							fatal("illegal common symbol reference");
 						$4.typ = S_CRS;
 						$4.val = new_string(o_it->i_name);
 						relonami = 0;
@@ -199,7 +207,7 @@ operation
 						(short)(
 							($4.typ & (S_EXT|S_TYP))
 							|
-							((unsigned short)$6<<8)
+							((unsigned int)((unsigned short)$6)<<8)
 						),
 						(short)$7,
 						$4.val
@@ -213,7 +221,7 @@ operation
 						(short)(
 							(DOTTYP & (S_EXT|S_TYP))
 							|
-							((unsigned short)$4<<8)
+							((unsigned int)((unsigned short)$4)<<8)
 						),
 						(short)$6,
 						(valu_t)DOTVAL

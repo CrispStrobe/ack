@@ -69,8 +69,11 @@ newident(item_t *ip, int typ)
 #endif /* GENLAB */
 	if (sflag & flag) {
 #ifndef ASLD
-		if (pass != PASS_3)
-			item_set_nami(ip, (unsigned short)outhead.oh_nname + 1);
+		if (pass != PASS_3) {
+			if (outhead.oh_nname >= UINT16_MAX - 1)
+				fatal("too many symbols");
+			item_set_nami(ip, (unsigned short)(outhead.oh_nname + 1));
+		}
 #endif
 		{
 			valu_t value = load(ip);
@@ -123,9 +126,9 @@ newsect(item_t *ip)
 		assert(pass == PASS_1);
 		--unresolved;
 		typ = outhead.oh_nsect + S_MIN;
-		outhead.oh_nsect++;
-		if (outhead.oh_nsect > SECTMAX || typ > S_MAX)
+		if (outhead.oh_nsect >= SECTMAX || typ > S_MAX)
 			fatal("too many sections");
+		outhead.oh_nsect++;
 		sp = &sect[typ - S_MIN];
 		sp->s_item = ip;
 		sp->s_lign = ALIGNSECT;
@@ -183,7 +186,7 @@ newcomm(item_t *ip, valu_t val)
 	if (pass == PASS_1) {
 		if (DOTSCT == NULL)
 			nosect();
-		if (val == 0)
+		if (val <= 0 || (uvalu_t)val > SECTION_MAX)
 			serror("bad size");
 		/* printf("declare %s: %o\n", ip->i_name, DOTTYP); */
 		if ((ip->i_type & ~S_EXT) == S_UND) {
@@ -271,7 +274,9 @@ align(valu_t bytes)
 void
 newrelo(int s, int n)
 {
+#ifndef ASLD
 	int	iscomm;
+#endif
 	struct outrelo	outrelo;
 
 	if (rflag == 0)
@@ -294,7 +299,9 @@ newrelo(int s, int n)
 	 *  a:	.data2	0
 	 * but no relocation info if S_VAR is set, but type is S_ABS.
 	 */
+#ifndef ASLD
 	iscomm = s & S_COM;
+#endif
 	s &= ~S_COM;
 	if ((n & RELPC) == 0 && ((s & ~S_VAR) == S_ABS))
 		return;
@@ -305,6 +312,8 @@ newrelo(int s, int n)
 	   )
 		return;
 	if (pass != PASS_3) {
+		if (outhead.oh_nrelo == UINT16_MAX)
+			fatal("too many relocations");
 		outhead.oh_nrelo++;
 		return;
 	}
@@ -344,11 +353,14 @@ new_string(const char *s)
 	long	r = 0;
 
 	if (s) {
-		long len = strlen(s) + 1;
+		size_t len = strlen(s) + 1;
+		uint64_t next_off = (uint64_t)outhead.oh_nchar + len;
 
-		r = outhead.oh_nchar;
-		if (pass == PASS_3) wr_string(s, len);
-		outhead.oh_nchar += len;
+		if (next_off > UINT32_MAX || next_off > (uint64_t)LONG_MAX)
+			fatal("string table too large");
+		r = (long)outhead.oh_nchar;
+		if (pass == PASS_3) wr_string(s, (long)len);
+		outhead.oh_nchar = (uint32_t)next_off;
 	}
 	return r;
 }
@@ -414,6 +426,8 @@ newsymb(const char *name, int type, int desc, valu_t valu)
 	assert(PASS_SYMB);
 	if (pass != PASS_3) {
 		new_string(name);
+		if (outhead.oh_nname == UINT16_MAX)
+			fatal("too many symbols");
 		outhead.oh_nname++;
 		return;
 	}

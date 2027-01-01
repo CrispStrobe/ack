@@ -60,29 +60,24 @@ int store(item_t* ip, valu_t val)
 char* remember(char* s)
 {
 	char* p;
-	int n;
-	static int nleft = 0;
+	size_t n;
+	static size_t nleft = 0;
 	static char* next;
 
-	p = s;
-	n = 0;
-	do
-		n++;
-	while (*p++);
-	if ((nleft -= n) < 0)
+	n = strlen(s) + 1;
+	if (n > nleft)
 	{
-		next = malloc(MEMINCR);
+		size_t chunk = n > MEMINCR ? n : MEMINCR;
+		next = malloc(chunk);
 		if (next == 0)
 			fatal("out of memory");
-		nleft = (MEMINCR / sizeof(char)) - n;
-		assert(nleft >= 0);
+		nleft = chunk;
 	}
+	nleft -= n;
 	p = next;
-	while ((*p++ = *s++))
-		;
-	s = next;
-	next = p;
-	return (s);
+	memcpy(p, s, n);
+	next = p + n;
+	return (p);
 }
 
 int combine(int typ1, int typ2, int op)
@@ -152,7 +147,7 @@ void listline(int textline)
 {
 	int c;
 
-	if ((listflag & 4) && (c = getc(listfile)) != '\n' && textline)
+	if ((listflag & 4) && (c = getc(listfile)) != '\n' && c != EOF && textline)
 	{
 		if (listcolm >= 24)
 			printf(" \\\n\t\t\t");
@@ -164,9 +159,8 @@ void listline(int textline)
 			} while (listcolm < 24);
 		do
 		{
-			assert(c != EOF);
 			putchar(c);
-		} while ((c = getc(listfile)) != '\n');
+		} while ((c = getc(listfile)) != '\n' && c != EOF);
 	}
 	if (listflag & 7)
 	{
@@ -297,49 +291,52 @@ void emit1(int arg)
 
 void emit2(int arg)
 {
+	unsigned int u = (unsigned int)arg;
 #ifdef BYTES_REVERSED
-	emit1((arg >> 8));
-	emit1(arg);
+	emit1((int)(u >> 8));
+	emit1((int)u);
 #else
-	emit1(arg);
-	emit1((arg >> 8));
+	emit1((int)u);
+	emit1((int)(u >> 8));
 #endif
 }
 
 void emit4(long arg)
 {
+	unsigned long u = (unsigned long)arg;
 #ifdef WORDS_REVERSED
-	emit2((int)(arg >> 16));
-	emit2((int)(arg));
+	emit2((int)(u >> 16));
+	emit2((int)u);
 #else
-	emit2((int)(arg));
-	emit2((int)(arg >> 16));
+	emit2((int)u);
+	emit2((int)(u >> 16));
 #endif
 }
 
 void emitx(valu_t val, int n)
 {
+	uvalu_t u = (uvalu_t)val;
 	switch (n)
 	{
 		case RELO1:
-			emit1((int)val);
+			emit1((int)u);
 			break;
 		case RELO2:
 #ifdef BYTES_REVERSED
-			emit1(((int)val >> 8));
-			emit1((int)val);
+			emit1((int)(u >> 8));
+			emit1((int)u);
 #else
-			emit1((int)val);
-			emit1(((int)val >> 8));
+			emit1((int)u);
+			emit1((int)(u >> 8));
 #endif
 			break;
 		case RELO4:
 #ifdef WORDS_REVERSED
-			emit2((int)(val >> 16));
-			emit2((int)(val));
+			emit2((int)(u >> 16));
+			emit2((int)u);
 #else
-			emit2((int)(val));
-			emit2((int)(val >> 16));
+			emit2((int)u);
+			emit2((int)(u >> 16));
 #endif
 			break;
 		default:
@@ -349,16 +346,17 @@ void emitx(valu_t val, int n)
 
 void emit8(int64_t arg)
 {
+	uint64_t u = (uint64_t)arg;
 #ifdef WORDS_REVERSED
-	emit2((int)(arg >> 48));
-	emit2((int)(arg >> 32));
-	emit2((int)(arg >> 16));
-	emit2((int)(arg));
+	emit2((int)(u >> 48));
+	emit2((int)(u >> 32));
+	emit2((int)(u >> 16));
+	emit2((int)u);
 #else
-	emit2((int)(arg));
-	emit2((int)(arg >> 16));
-	emit2((int)(arg >> 32));
-	emit2((int)(arg >> 48));
+	emit2((int)u);
+	emit2((int)(u >> 16));
+	emit2((int)(u >> 32));
+	emit2((int)(u >> 48));
 #endif
 }
 

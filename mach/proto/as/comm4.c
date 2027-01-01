@@ -77,18 +77,24 @@ main(int argc, char **argv)
 			break;
 		case 'd':
 #ifdef LISTING
-			dflag = 0;
+		{
+			unsigned int flag = 0;
 			while (*p >= '0' && *p <= '7')
-				dflag = (dflag << 3) + *p++ - '0';
-			if ((dflag & 0777) == 0)
-				dflag |= 0700;
-			dflag &= ~4;
+				flag = ((flag << 3) + (unsigned int)(*p++ - '0')) & 07777U;
+			if ((flag & 0777U) == 0)
+				flag |= 0700U;
+			flag &= ~4U;
+			dflag = (short)flag;
+		}
 #endif
 			break;
 		case 's':
-			sflag = 0;
+		{
+			unsigned int flag = 0;
 			while (*p >= '0' && *p <= '7')
-				sflag = (sflag << 3) + *p++ - '0';
+				flag = ((flag << 3) + (unsigned int)(*p++ - '0')) & 07777U;
+			sflag = (short)flag;
+		}
 			break;
 		case 'r':
 #ifdef RELOCATION
@@ -422,22 +428,28 @@ pass_23(int n)
 #endif
 	for (i = 0; i < FB_SIZE; i++)
 		fb_ptr[FB_FORW+i] = fb_ptr[FB_HEAD+i];
-	outhead.oh_nemit = 0;
-	for (sp = sect; sp < &sect[outhead.oh_nsect]; sp++) {
+	{
+		uint64_t total_emit = 0;
+		for (sp = sect; sp < &sect[outhead.oh_nsect]; sp++) {
+			uint64_t flen = (uint64_t)(sp->s_size - sp->s_zero);
 #ifdef ASLD
-		if (sp->s_flag & BASED) {
-			base = sp->s_base;
-			if (base % sp->s_lign)
-				fatal("base not aligned");
-		} else {
-			base += (sp->s_lign - 1);
-			base -= (base % sp->s_lign);
-			sp->s_base = base;
-		}
-		base += sp->s_size;
-		base += sp->s_comm;
+			if (sp->s_flag & BASED) {
+				base = sp->s_base;
+				if (base % sp->s_lign)
+					fatal("base not aligned");
+			} else {
+				base += (sp->s_lign - 1);
+				base -= (base % sp->s_lign);
+				sp->s_base = base;
+			}
+			base += sp->s_size;
+			base += sp->s_comm;
 #endif
-		outhead.oh_nemit += sp->s_size - sp->s_zero;
+			if (total_emit > UINT32_MAX - flen || total_emit + flen > (uint64_t)LONG_MAX)
+				fatal("object file too large");
+			total_emit += flen;
+		}
+		outhead.oh_nemit = (uint32_t)total_emit;
 	}
 	if (pass == PASS_3) 
 		setupoutput();
@@ -468,7 +480,11 @@ newmodule(char *s)
 
 	switchsect(S_UND);
 	if (s && s != modulename) {
-		strncpy(nmbuf, s, STRINGMAX-1);
+		size_t n = strlen(s);
+		if (n >= STRINGMAX)
+			n = STRINGMAX - 1;
+		memcpy(nmbuf, s, n);
+		nmbuf[n] = '\0';
 		modulename = nmbuf;
 	}
 	else modulename = s;
@@ -493,9 +509,32 @@ static void
 setupoutput(void)
 {
 	sect_t *sp;
-	long off;
+	uint64_t off;
 	struct outsect outsect;
 	struct outsect *pos = &outsect;
+
+	off = SZ_HEAD;
+	off += (uint64_t)outhead.oh_nsect * SZ_SECT;
+	for (sp = sect; sp < &sect[outhead.oh_nsect]; sp++) {
+		uint64_t flen = (uint64_t)(sp->s_size - sp->s_zero);
+		if ((uvalu_t)sp->s_size > SECTION_MAX - (uvalu_t)sp->s_comm)
+			fatal("section too large");
+		if (off > UINT32_MAX - flen || off + flen > (uint64_t)LONG_MAX)
+			fatal("object file too large");
+		off += flen;
+	}
+#ifdef RELOCATION
+	off += (uint64_t)outhead.oh_nrelo * SZ_RELO;
+#endif
+	if (sflag != 0) {
+		off += (uint64_t)outhead.oh_nname * SZ_NAME;
+		if (off > UINT32_MAX || off > (uint64_t)LONG_MAX
+		    || (uint64_t)outhead.oh_nchar > UINT32_MAX - off
+		    || off + outhead.oh_nchar > (uint64_t)LONG_MAX)
+			fatal("object file too large");
+	} else if (off > UINT32_MAX || off > (uint64_t)LONG_MAX) {
+		fatal("object file too large");
+	}
 
 	if (! wr_open(aoutpath)) {
 		fatal("can't create %s", aoutpath);
@@ -505,24 +544,24 @@ setupoutput(void)
 	 * section table generation
 	 */
 	off = SZ_HEAD;
-	off += (long)outhead.oh_nsect * SZ_SECT;
+	off += (uint64_t)outhead.oh_nsect * SZ_SECT;
 	for (sp = sect; sp < &sect[outhead.oh_nsect]; sp++) {
-		sp->s_foff = off;
+		sp->s_foff = (long)off;
 		pos->os_base = SETBASE(sp);
 		pos->os_size = sp->s_size + sp->s_comm;
-		pos->os_foff = sp->s_foff;
+		pos->os_foff = (uint32_t)sp->s_foff;
 		pos->os_flen = sp->s_size - sp->s_zero;
 		pos->os_lign = sp->s_lign;
 		off += pos->os_flen;
 		wr_sect(pos, 1);
 	}
 #ifdef RELOCATION
-	off += (long)outhead.oh_nrelo * SZ_RELO;
+	off += (uint64_t)outhead.oh_nrelo * SZ_RELO;
 #endif
 	if (sflag == 0)
 		return;
-	off += (long)outhead.oh_nname * SZ_NAME;
-	outhead.oh_nchar = off;	/* see newsymb() */
+	off += (uint64_t)outhead.oh_nname * SZ_NAME;
+	outhead.oh_nchar = (uint32_t)off;	/* see newsymb() */
 }
 
 static void
@@ -547,6 +586,9 @@ commfinish(void)
 #endif
 			sp = &sect[(ip->i_type & S_TYP) - S_MIN];
 			if (pass == PASS_1) {
+				if ((uvalu_t)sp->s_size > SECTION_MAX - (uvalu_t)sp->s_comm
+				    || (uvalu_t)ip->i_valu > SECTION_MAX - (uvalu_t)sp->s_size - (uvalu_t)sp->s_comm)
+					fatal("section too large");
 				addr = sp->s_size + sp->s_comm;
 				sp->s_comm += ip->i_valu;
 				ip->i_valu = addr;
