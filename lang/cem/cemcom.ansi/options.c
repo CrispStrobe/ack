@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
+#include <limits.h>
 #include "parameters.h"
 #include <stdlib.h>
 #include <string.h>
@@ -51,8 +52,16 @@ next_option: /* to allow combined one-char options */
 			break;
 
 		case '-':
-			options[(int)*text++] = 1; /* flags, debug options etc.	*/
+		{
+			unsigned char ch = (unsigned char)*text;
+			if (!ch)
+				fatal("malformed -- option");
+			text++;
+			if (ch >= 128)
+				fatal("illegal option: -%c", ch);
+			options[ch] = 1; /* flags, debug options etc.	*/
 			goto next_option;
+		}
 
 #ifndef LINT
 #endif /* LINT */
@@ -90,7 +99,7 @@ next_option: /* to allow combined one-char options */
 		case 'x': /* complain about unused extern declared variables */
 		case 'u': /* no "used but not defined"; for pass 2 */
 		case 'L': /* lintlibrary */
-			loptions[opt] = 1;
+			loptions[(unsigned char)opt] = 1;
 			goto next_option;
 #endif /* LINT */
 
@@ -151,7 +160,12 @@ next_option: /* to allow combined one-char options */
 						break;
 					case 'w': /* word		*/
 						if (sz != (arith)0)
-							dword_size = (word_size = sz) << 1;
+						{
+							if (sz > max_arith / 2)
+								fatal("-Vw: word size too large");
+							word_size = sz;
+							dword_size = sz * 2;
+						}
 						if (algn != 0)
 							word_align = algn;
 						break;
@@ -235,6 +249,8 @@ next_option: /* to allow combined one-char options */
 		}
 		case 'S':
 			density = txt2int(&text);
+			if (*text || density <= 0)
+				fatal("malformed -S option");
 			break;
 #endif /* NOCROSS */
 #endif /* LINT */
@@ -248,9 +264,12 @@ static int txt2int(char** tp)
 	 */
 	int val = 0, ch;
 
-	while (ch = **tp, ch >= '0' && ch <= '9')
+	while (ch = (unsigned char)**tp, ch >= '0' && ch <= '9')
 	{
-		val = val * 10 + ch - '0';
+		int d = ch - '0';
+		if (val > (INT_MAX - d) / 10)
+			fatal("numeric option overflow");
+		val = val * 10 + d;
 		(*tp)++;
 	}
 	return val;

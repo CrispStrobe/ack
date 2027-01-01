@@ -44,7 +44,7 @@ static int compact(int nr, writh low, writh up)
 
 	if (nr == 0)
 		return 1;
-	if (up < low)
+	if (nr < 0 || density <= 0 || up < low)
 		return 0;
 	diff = (unsigned long long)up - (unsigned long long)low;
 	return diff <= max_signed && diff / (unsigned long long)nr <= (unsigned long long)(density - 1);
@@ -130,12 +130,14 @@ void code_endswitch(void)
 		if (compact(sh->sh_nrofentries, sh->sh_lowerbd, sh->sh_upperbd))
 		{
 			/* CSA */
-			writh val;
+			unsigned writh span = (unsigned writh)sh->sh_upperbd - (unsigned writh)sh->sh_lowerbd;
+			unsigned writh i;
+			writh val = sh->sh_lowerbd;
 
 			C_rom_icon(writh2str(sh->sh_lowerbd, 0), size);
-			C_rom_icon(writh2str(sh->sh_upperbd - sh->sh_lowerbd, 0), size);
+			C_rom_icon(writh2str((writh)span, 0), size);
 			ce = sh->sh_entries;
-			for (val = sh->sh_lowerbd; val <= sh->sh_upperbd; val++)
+			for (i = 0;; i++)
 			{
 				assert(ce);
 				if (val == ce->ce_value)
@@ -145,6 +147,9 @@ void code_endswitch(void)
 				}
 				else
 					C_rom_ilb(sh->sh_default);
+				if (i == span)
+					break;
+				val = (writh)((unsigned writh)val + 1);
 			}
 			C_lae_dlb(tablabel, (arith)0); /* perform the switch	*/
 			C_csa(size);
@@ -226,7 +231,7 @@ void code_case(struct expr* expr)
 		{
 			if (c1->ce_value == ce->ce_value)
 			{
-				error("multiple case entry for value %ld", ce->ce_value);
+				error("multiple case entry for value %s", writh2str(ce->ce_value, 0));
 				free_case_entry(ce);
 				return;
 			}

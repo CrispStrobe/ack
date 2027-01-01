@@ -138,7 +138,8 @@ void ch3mon(int oper, struct expr** expp)
 
 				/* unsigned: the smallest number has no opposite */
 				o1 = (oper == '-') ? (writh)(0 - (unsigned writh)o1) : ~o1;
-				if ((*expp)->ex_type->tp_unsigned)
+				if ((*expp)->ex_type->tp_unsigned && (*expp)->ex_type->tp_size > 0
+				    && (*expp)->ex_type->tp_size <= MAXSIZE)
 					o1 &= full_mask[(int)(*expp)->ex_type->tp_size];
 				(*expp)->VL_VALUE = o1;
 				if (!(*expp)->ex_type->tp_unsigned)

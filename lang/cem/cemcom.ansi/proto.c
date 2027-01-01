@@ -505,6 +505,11 @@ void call_proto(struct expr** expp)
 			pcnt--;
 			do
 			{
+				if (pcnt + 1 >= NPARAMS)
+				{
+					expr_error(*expp, "too many parameters");
+					return;
+				}
 				/* stack prototypes */
 				pstack[++pcnt] = pl;
 				pl = pl->next;

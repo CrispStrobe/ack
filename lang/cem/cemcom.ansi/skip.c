@@ -19,11 +19,12 @@ int SkipToNewLine(void)
 	int ch;
 	int garbage = 0;
 
-	while ((ch = GetChar()) != '\n')
+	while ((ch = GetChar()) != '\n' && ch != EOI)
 	{
 		if (!is_wsp(ch))
 			garbage = 1;
 	}
-	++LineNumber;
+	if (ch == '\n')
+		++LineNumber;
 	return garbage;
 }

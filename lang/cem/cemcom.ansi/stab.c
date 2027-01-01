@@ -34,12 +34,13 @@
 #include "field.h"
 #include "Lpars.h"
 #include "level.h"
+#include "error.h"
 
 #define INCR_SIZE 64
 
 static struct db_str
 {
-	unsigned sz;
+	size_t sz;
 	char* base;
 	char* currpos;
 } db_str;
@@ -49,25 +50,34 @@ static void create_db_str(void)
 	if (!db_str.base)
 	{
 		db_str.base = malloc(INCR_SIZE);
+		if (!db_str.base)
+			fatal("out of memory");
 		db_str.sz = INCR_SIZE;
 	}
 	db_str.currpos = db_str.base;
+	*db_str.currpos = '\0';
 }
 
 static void addc_db_str(int c)
 {
-	int df = db_str.currpos - db_str.base;
-	if ((unsigned int)df >= db_str.sz - 1)
+	size_t df = (size_t)(db_str.currpos - db_str.base);
+	if (df >= db_str.sz - 1)
 	{
+		char* grown;
+		if (db_str.sz > (size_t)-1 - INCR_SIZE)
+			fatal("debug symbol string too long");
 		db_str.sz += INCR_SIZE;
-		db_str.base = realloc(db_str.base, db_str.sz);
+		grown = realloc(db_str.base, db_str.sz);
+		if (!grown)
+			fatal("out of memory");
+		db_str.base = grown;
 		db_str.currpos = db_str.base + df;
 	}
 	*db_str.currpos++ = c;
 	*db_str.currpos = '\0';
 }
 
-static void adds_db_str(char* s)
+static void adds_db_str(const char* s)
 {
 	while (*s)
 		addc_db_str(*s++);
@@ -80,13 +90,13 @@ static void stb_type(struct type* tp)
 
 	if (tp->tp_dbindex > 0)
 	{
-		sprintf(buf, "%d", tp->tp_dbindex);
+		snprintf(buf, sizeof(buf), "%d", tp->tp_dbindex);
 		adds_db_str(buf);
 		return;
 	}
 	if (tp->tp_dbindex < 0 && tp->tp_size < 0)
 	{
-		sprintf(buf, "%d", -tp->tp_dbindex);
+		snprintf(buf, sizeof(buf), "%d", -tp->tp_dbindex);
 		adds_db_str(buf);
 		return;
 	}
@@ -94,13 +104,13 @@ static void stb_type(struct type* tp)
 	{
 		tp->tp_dbindex = ++stb_count;
 	}
-	sprintf(buf, "%d=", tp->tp_dbindex);
+	snprintf(buf, sizeof(buf), "%d=", tp->tp_dbindex);
 	adds_db_str(buf);
 	switch (tp->tp_fund)
 	{
 		/* simple types ... */
 		case VOID:
-			sprintf(buf, "%d", void_type->tp_dbindex);
+			snprintf(buf, sizeof(buf), "%d", void_type->tp_dbindex);
 			adds_db_str(buf);
 			break;
 		case INT:
@@ -108,7 +118,7 @@ static void stb_type(struct type* tp)
 		case LNGLNG:
 		case CHAR:
 		case SHORT:
-			switch ((tp->tp_size << 3) + !tp->tp_unsigned)
+			switch (tp->tp_size > 0 ? (((unsigned long)tp->tp_size << 3) + (unsigned long)!tp->tp_unsigned) : 0UL)
 			{
 #define R(s)                                                                                       \
 	range = #s;                                                                                    \
@@ -134,13 +144,13 @@ static void stb_type(struct type* tp)
 					R(01000000000000000000000; 0777777777777777777777);
 #undef R
 			}
-			sprintf(buf, "r%d;%s", tp->tp_dbindex, range);
+			snprintf(buf, sizeof(buf), "r%d;%s", tp->tp_dbindex, range);
 			adds_db_str(buf);
 			break;
 		case FLOAT:
 		case DOUBLE:
 		case LNGDBL:
-			sprintf(buf, "r%d;%ld;0", tp->tp_dbindex, (long)tp->tp_size);
+			snprintf(buf, sizeof(buf), "r%d;%ld;0", tp->tp_dbindex, (long)tp->tp_size);
 			adds_db_str(buf);
 			break;
 
@@ -150,11 +160,11 @@ static void stb_type(struct type* tp)
 			stb_type(tp->tp_up);
 			break;
 		case ARRAY:
-			if (tp->tp_size > 0)
+			if (tp->tp_size > 0 && tp->tp_up && tp->tp_up->tp_size > 0)
 			{
 				adds_db_str("ar");
 				stb_type(int_type);
-				sprintf(buf, ";0;%ld;", tp->tp_size / tp->tp_up->tp_size - 1);
+				snprintf(buf, sizeof(buf), ";0;%ld;", (long)(tp->tp_size / tp->tp_up->tp_size - 1));
 				adds_db_str(buf);
 				stb_type(tp->tp_up);
 			}
@@ -162,8 +172,9 @@ static void stb_type(struct type* tp)
 		case ENUM:
 			if (tp->tp_size < 0)
 			{
-				sprintf(buf, "xe%s:", tp->tp_idf->id_text);
-				adds_db_str(buf);
+				adds_db_str("xe");
+				adds_db_str(tp->tp_idf ? tp->tp_idf->id_text : "");
+				addc_db_str(':');
 				tp->tp_dbindex = -tp->tp_dbindex;
 				break;
 			}
@@ -178,7 +189,8 @@ static void stb_type(struct type* tp)
 					{
 						if (edef->df_type == tp && edef->df_sc == ENUM)
 						{
-							sprintf(buf, "%s:%ld,", se->se_idf->id_text, edef->df_address);
+							adds_db_str(se->se_idf->id_text);
+							snprintf(buf, sizeof(buf), ":%ld,", (long)edef->df_address);
 							adds_db_str(buf);
 						}
 						edef = edef->next;
@@ -192,12 +204,14 @@ static void stb_type(struct type* tp)
 		case UNION:
 			if (tp->tp_size < 0)
 			{
-				sprintf(buf, "x%c%s:", tp->tp_fund == STRUCT ? 's' : 'u', tp->tp_idf->id_text);
-				adds_db_str(buf);
+				addc_db_str('x');
+				addc_db_str(tp->tp_fund == STRUCT ? 's' : 'u');
+				adds_db_str(tp->tp_idf ? tp->tp_idf->id_text : "");
+				addc_db_str(':');
 				tp->tp_dbindex = -tp->tp_dbindex;
 				break;
 			}
-			sprintf(buf, "%c%ld", tp->tp_fund == STRUCT ? 's' : 'u', tp->tp_size);
+			snprintf(buf, sizeof(buf), "%c%ld", tp->tp_fund == STRUCT ? 's' : 'u', (long)tp->tp_size);
 			adds_db_str(buf);
 			{
 				struct sdef* sdef = tp->tp_sdef;
@@ -209,16 +223,22 @@ static void stb_type(struct type* tp)
 					if (sdef->sd_type->tp_fund == FIELD)
 					{
 						stb_type(sdef->sd_type->tp_up);
-						sprintf(
-						    buf, ",%ld,%ld;",
-						    sdef->sd_offset * 8 + sdef->sd_type->tp_field->fd_shift,
+						snprintf(
+						    buf, sizeof(buf), ",%llu,%ld;",
+						    (unsigned long long)sdef->sd_offset * 8ULL
+						        + (unsigned long long)sdef->sd_type->tp_field->fd_shift,
 						    (long)sdef->sd_type->tp_field->fd_width);
 						adds_db_str(buf);
 					}
 					else
 					{
 						stb_type(sdef->sd_type);
-						sprintf(buf, ",%ld,%ld;", sdef->sd_offset * 8, sdef->sd_type->tp_size * 8);
+						snprintf(
+						    buf, sizeof(buf), ",%llu,%llu;",
+						    (unsigned long long)sdef->sd_offset * 8ULL,
+						    sdef->sd_type->tp_size > 0
+						        ? (unsigned long long)sdef->sd_type->tp_size * 8ULL
+						        : 0ULL);
 						adds_db_str(buf);
 					}
 					sdef = sdef->sd_sdef;

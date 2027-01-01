@@ -342,7 +342,7 @@ int loadchar(void)
 	if (ch == '\r')
 	{
 		RAWLOAD(ch);
-		if (ch != '\n')
+		if (ch != '\n' && ch != EOI)
 		{
 			/* Oops, this isn't a CRLF; put back the char we just read. */
 			ChPushBack(ch);
@@ -364,6 +364,8 @@ int loadbuf(void)
 	int FromFile;
 
 	if (!bh) {		/* stack exhausted, EOF on sourcefile */
+		INP_pushbackbuf[INP_NPUSHBACK] = 0;
+		_ipp = &INP_pushbackbuf[INP_NPUSHBACK];
 		return EOI;
 	}
 
@@ -452,6 +454,7 @@ int loadbuf(void)
 		LoadChar(c);
 		return c;
 	}
+	INP_pushbackbuf[INP_NPUSHBACK] = 0;
 	_ipp = &INP_pushbackbuf[INP_NPUSHBACK];
 	return EOI;
 }

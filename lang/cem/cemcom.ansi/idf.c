@@ -50,10 +50,17 @@ struct idf* gen_idf(void)
 	 anonymous name.
 	 */
 	static int name_cnt;
-	char* s = malloc(strlen(dot.tk_file) + 50);
+	const char* fn = dot.tk_file ? dot.tk_file : "";
+	size_t cap = strlen(fn) + 50;
+	char* s = malloc(cap);
+	char* shrunk;
 
-	sprintf(s, "#%d in %s, line %u", ++name_cnt, dot.tk_file, dot.tk_line);
-	s = realloc(s, strlen(s) + 1);
+	if (!s)
+		fatal("out of memory");
+	snprintf(s, cap, "#%d in %s, line %u", ++name_cnt, fn, dot.tk_line);
+	shrunk = realloc(s, strlen(s) + 1);
+	if (shrunk)
+		s = shrunk;
 	return str2idf(s, 0);
 }
 

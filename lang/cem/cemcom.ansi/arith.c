@@ -393,7 +393,7 @@ int int2int(struct expr** expp, struct type* tp)
 		struct type* tp1 = exp->ex_type;
 
 		exp->ex_type = tp;
-		if (!tp1->tp_unsigned && tp->tp_unsigned)
+		if (!tp1->tp_unsigned && tp->tp_unsigned && tp->tp_size > 0 && tp->tp_size <= MAXSIZE)
 		{
 			/*	Avoid "unreal" overflow warnings, such as
 			    caused by f.i.:

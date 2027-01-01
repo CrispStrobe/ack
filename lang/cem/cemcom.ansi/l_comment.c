@@ -96,7 +96,7 @@ lint_end_comment()
 	bufpos = &buf[0];
 
 	/* skip initial blanks */
-	while (*bufpos && isspace(*bufpos))
+	while (*bufpos && isspace((unsigned char)*bufpos))
 	{
 		bufpos++;
 	}
@@ -117,9 +117,9 @@ lint_end_comment()
 	else if (strncmp(bufpos, "VARARGS", 7) == 0)
 	{
 		bufpos += 7;
-		varargsN = isdigit(*bufpos) ? atoi(bufpos) : 0;
+		varargsN = isdigit((unsigned char)*bufpos) ? atoi(bufpos) : 0;
 	}
-	else if (strncmp(bufpos, "FORMAT", 6) == 0 && isdigit(bufpos[6]))
+	else if (strncmp(bufpos, "FORMAT", 6) == 0 && isdigit((unsigned char)bufpos[6]))
 	{
 		int argn;
 
@@ -173,7 +173,9 @@ char* oldf;
 	}
 
 	/* there is a new format to be composed */
-	newf = malloc(strlen(oldf));
+	newf = malloc(strlen(oldf) + 1);
+	if (!newf)
+		fatal("out of memory");
 	/* certainly enough and probably not overly too much */
 	formatN = argn;
 	format = newf;
@@ -183,12 +185,12 @@ char* oldf;
 	{
 		char ch = *oldf++;
 
-		if (isspace(ch))
+		if (isspace((unsigned char)ch))
 		{
 			if (last_stat == LETGIT)
 				last_stat = LETGITSPACE;
 		}
-		else if (isalnum(ch))
+		else if (isalnum((unsigned char)ch))
 		{
 			switch (last_stat)
 			{

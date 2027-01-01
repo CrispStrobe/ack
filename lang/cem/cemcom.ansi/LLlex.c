@@ -9,6 +9,7 @@
 #include <stdbool.h>
 #include <assert.h>
 #include <alloc.h>
+#include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -408,8 +409,21 @@ static arith char_constant(char* nm)
 				LineNumber++;
 				break;
 			}
+			if (ch == EOI)
+			{
+				lexerror("end-of-file inside %s constant", nm);
+				break;
+			}
 			if (ch == '\\')
-				ch = quoted(GetChar());
+			{
+				ch = GetChar();
+				if (ch == EOI)
+				{
+					lexerror("end-of-file inside %s constant", nm);
+					break;
+				}
+				ch = quoted(ch);
+			}
 			if (size < (int)int_size && size < (int)sizeof(val))
 				val |= (uint64_t)(unsigned char)ch << (8 * size);
 			size++;
@@ -448,11 +462,22 @@ static char* string_token(char* nm, int stop_char, int* plen)
 			break;
 		}
 		if (ch == '\\' && !AccFileSpecifier)
-			ch = quoted(GetChar());
+		{
+			ch = GetChar();
+			if (ch == EOI)
+			{
+				lexerror("end-of-file inside %s", nm);
+				break;
+			}
+			ch = quoted(ch);
+		}
 		str[pos++] = ch;
 		if (pos == str_size)
 		{
-			char* grown = realloc(str, (unsigned)(str_size += RSTRSIZE));
+			char* grown;
+			if (str_size > INT_MAX - RSTRSIZE)
+				fatal("%s too long", nm);
+			grown = realloc(str, (size_t)(str_size += RSTRSIZE));
 			if (!grown)
 				fatal("out of memory reading %s", nm);
 			str = grown;
@@ -497,7 +522,7 @@ static int quoted(int ch)
 				break;
 			case 'x': /* quoted hex */
 			{
-				int hex = 0;
+				unsigned int hex = 0;
 				int vch;
 
 				for (;;)
@@ -505,10 +530,10 @@ static int quoted(int ch)
 					ch = GetChar();
 					if ((vch = hex_val(ch)) == -1)
 						break;
-					hex = hex * 16 + vch;
+					hex = hex * 16U + (unsigned int)vch;
 				}
 				UnGetChar();
-				ch = hex;
+				ch = (int)(hex & 0377U);
 			}
 		}
 	}
@@ -623,7 +648,7 @@ static void strint2tok(char intbuf[], struct token* ptok)
 
 	while (is_hex((unsigned char)*cp))
 	{
-		dig = hex_val(*cp);
+		dig = hex_val((unsigned char)*cp);
 		if (dig >= base)
 		{
 			malformed = 1; /* ignore */
@@ -719,7 +744,7 @@ static void strint2tok(char intbuf[], struct token* ptok)
 		else
 			fund = ULONG;
 	}
-	else if (lnglng_flg && (val & ulnglng_mask) == val)
+	else if (lnglng_flg && lnglng_size > 0 && (val & ulnglng_mask) == val)
 	{
 		if ((val & (ulnglng_mask >> 1)) == val)
 			fund = LNGLNG;
@@ -739,8 +764,16 @@ static void strint2tok(char intbuf[], struct token* ptok)
 		/* cut the size to prevent further complaints */
 		if (lnglng_flg)
 		{
-			fund = ULNGLNG;
-			val &= ulnglng_mask;
+			if (lnglng_size < 0 && no_long_long())
+			{
+				fund = ERRONEOUS;
+				val = 0;
+			}
+			else
+			{
+				fund = ULNGLNG;
+				val &= ulnglng_mask;
+			}
 		}
 		else
 		{

@@ -1,5 +1,6 @@
 from build.ab import export, simplerule
 from build.c import cprogram
+from build.utils import test
 from mach.strict import strict
 from glob import glob
 from util.LLgen.build import llgen
@@ -119,3 +120,14 @@ cprogram(
 )
 
 export(name="all", items={"$(PLATDEP)/em_cemcom.ansi$(EXT)": ".+cemcom"})
+
+test(
+    name="test",
+    ins=[
+        ".+cemcom",
+        "scripts/test-cemcom-hardening.py",
+    ],
+    commands=[
+        "python3 $[ins[1]] --cemcom $[ins[0]]",
+    ],
+)
