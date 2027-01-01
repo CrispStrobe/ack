@@ -110,7 +110,8 @@ describes the cw-board, 8051/STC, AVR and 65C02 checks and their limits.
 
 ## Documentation
 
-- [Compiler pipeline](doc/ARCHITECTURE.md) and [language references](doc/README.md#language-references)
+- [Tools, CLI, and build reference](doc/TOOLS.md) and [build & usage workflows](doc/WORKFLOWS.md)
+- [Architecture and codebase guide](doc/ARCHITECTURE.md) and [language references](doc/README.md#language-references)
 - [Data models](doc/TARGET-DATA-MODELS.md) and [external EM producers](doc/EXTERNAL-EM.md)
 - [Release verification](doc/RELEASING.md) and [change log](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md), [local and hosted checks](doc/CI-ON-DEMAND.md), [open tasks](PLAN.md) and [completed work](HISTORY.md)

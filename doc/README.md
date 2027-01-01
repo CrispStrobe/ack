@@ -1,6 +1,8 @@
 # ACK documentation
 
 [First program](../README.md#run-your-first-program) ·
+[Tools & CLI reference](TOOLS.md) ·
+[Architecture](ARCHITECTURE.md) ·
 [Target support](TARGET-SUPPORT.md) ·
 [Language references](#language-references) ·
 [Manuals and papers](INDEX.md)
@@ -10,11 +12,13 @@
 | Task | Guide |
 | --- | --- |
 | Install an SDK or build from source | [Extracted SDK](WORKFLOWS.md#use-an-extracted-sdk), [Linux](WORKFLOWS.md#build-on-linux), [macOS](WORKFLOWS.md#build-on-macos) |
-| Trace a program through the compiler | [Readable EM, linked images and the interpreter](WORKFLOWS.md#inspect-and-execute-em) |
+| Look up CLI flags, tools, and build variables | [Tools, CLI, and build reference](TOOLS.md) |
+| Understand the codebase and compiler pipeline | [Architecture and codebase guide](ARCHITECTURE.md) |
+| Compile multi-file projects, libraries, or inspect EM | [Multi-file builds](WORKFLOWS.md#multi-file-compilation-and-static-libraries) and [EM inspection](WORKFLOWS.md#inspect-and-execute-em) |
 | Pick a machine and run the output | [Target and runner examples](WORKFLOWS.md#choose-a-target-and-runner) and [emulator coverage](TARGET-SUPPORT.md#emulators-and-circuits) |
 | Embed ACK in a browser or Node application | [Wasm compiler](WASM.md), [EM runner](WASM.md#run-an-external-em-program) and [CP/M runner](WASM.md#run-a-compiled-cpm-application) |
 | Connect another language frontend | [External EM](EXTERNAL-EM.md) and [target data models](TARGET-DATA-MODELS.md) |
-| Change a backend or diagnose wrong code | [Architecture](ARCHITECTURE.md), [backend guide](MCG-BACKEND-GUIDE.md) and [random C tests](../tests/random-c/README.md) |
+| Change a backend or run sanitizer/warning checks | [Backend guide](MCG-BACKEND-GUIDE.md), [sanitizers & strict warnings](WORKFLOWS.md#develop-with-sanitizers-and-strict-warnings), and [random C tests](../tests/random-c/README.md) |
 | Test a change or verify a release | [Contributing](../CONTRIBUTING.md), [CI options](CI-ON-DEMAND.md) and [release guide](RELEASING.md) |
 
 ## Targets and execution

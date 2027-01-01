@@ -1,182 +1,203 @@
-# ACK architecture in this tree
+# ACK Architecture and Codebase Guide
 
-How a source file becomes a running program, and where each step lives. Every
-statement here can be checked in the named file; the historical design
-documents are in [`papers/`](papers/README.md).
+This guide explains how ACK turns source code into an executable or firmware
+image and where each subsystem lives in the repository. For command-line flags
+and build variables, see [TOOLS.md](TOOLS.md). For step-by-step build and run
+recipes, see [WORKFLOWS.md](WORKFLOWS.md). Historical design papers from the
+Vrije Universiteit are converted to Markdown under [`papers/`](papers/README.md).
+
+---
+
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| `util/` | Core host toolchain: driver (`ack`), EM assembler/linker (`ass`), EM peephole and global optimizers (`opt`, `ego`), `ack.out` link editor (`led`), archiver (`arch`/`aal`), object/image utilities (`amisc`), EM interpreters (`int`, `emvm`), EM encoder/decoder (`misc`), and code-generator table compilers (`ncgg`, `mcgg`, `cgg`, `topgen`, `LLgen`). |
+| `lang/` | Language front ends and standard runtime libraries: ANSI C & preprocessor (`cem`), Pascal (`pc`), Modula-2 (`m2`), BASIC (`basic`), Fortran 77 (`fortran`), Occam 1 (`occam`), and Algol 68S (`a68s`). |
+| `mach/` | Architecture-specific back ends (`ncg`, `mcg`, `cg`, `be`), target assembly optimizers (`top`), universal assemblers (`as`), and per-CPU EM support libraries (`libem`, `libend`), plus shared prototypes under `mach/proto/`. |
+| `plat/` | Platform definitions: each `plat/<target>/` contains a `descr` file, `build.py`, startup/OS glue (`libsys`), platform headers (`include`), and target tests. |
+| `lib/descr/` | Shared front-end pipeline descriptor (`lib/descr/fe`) read by `ack`. |
+| `modules/src/` | Reusable C support libraries linked into ACK tools (`alloc`, `data`, `em_code`, `em_data`, `em_hostio`, `em_mes`, `flt_arith`, `idf`, `input`, `object`, `read_em`, `string`, `system`). |
+| `h/` & `etc/` | Shared headers (`em_spec.h`, `em_initializer.h`, `out.h`) and specification tables (`etc/ip_spec.t`, `etc/traps`). |
+| `build/` | Python-based Ninja build generator (`ab.mk`, `ab.py`, `c.py`, `ack.py`, `utils.py`). |
+| `wasm/` | WebAssembly compiler packaging, worker API, target catalog (`targets.json`), and browser/Node runners. |
+| `scripts/` & `tests/` | Test runner (`scripts/ack-test.py`), tool hardening suites (`scripts/test-*.py`), differential tests, and target test suites. |
+| `doc/` | User guides, references, architecture notes, converted papers, and historical audit records. |
+
+---
 
 ## One driver, two description files
 
-There is exactly one command-line driver, `util/ack`. It does not contain the
-compilation logic: it reads two description files and executes the
-programs they name.
+There is a single command-line driver, `ack` (`util/ack`). Rather than
+hard-coding compiler pipelines in C, `ack` reads two description files and
+chains the programs they declare:
 
-- **Front-end description** — `lib/descr/fe`, installed as
-  `$ACKDIR/share/ack/descr/fe` (`util/ack/build.py`, and `Makefile`:
-  `PLATIND = $(INSDIR)/share/ack`). It defines the source-language
-  transformations: `.c` → `.i` (cpp), `.i` → `.k` (C front end), `.p` →
-  `.k`, `.f` → `.c`, `.ocm` → `.k`, `.mod` → `.k`, `.b` → `.k` (and the
-  Algol 68 route), plus `encode`, `opt`, `ego`, `opt2` and `decode`.
-- **Platform description** — `plat/<target>/descr`, installed as
-  `$ACKDIR/share/ack/descr/<target>`. It defines the target: data-model
-  sizes, include paths, and the `be`, `asopt`, `as`, `led` and `cv`
-  transformations.
+1. **Front-end description** — `lib/descr/fe`, installed as
+   `$ACKDIR/share/ack/descr/fe`. Defines all source-language front ends
+   (`.c`, `.p`/`.pas`, `.mod`/`.def`, `.bas`, `.f`, `.ocm`, `.8`/`.a68`),
+   preprocessing (`cpp`), EM encoding/decoding (`encode`, `decode`), and the
+   target-independent EM optimizers (`opt`, `ego`, `opt2`).
+2. **Platform description** — `plat/<target>/descr`, installed as
+   `$ACKDIR/share/ack/descr/<target>`. Defines target data-model widths
+   (`w`, `p`, `s`, `l`, `f`, `d` and alignments), include paths, runtime
+   libraries, and target stages (`be`, `asopt`, `as`, `led`, `cv`, or `asld`
+   on EM targets).
 
-`ack` chains them: each transformation consumes a suffix and produces the next
-one, until the request (`-c.suffix`) or the combiner is reached. The manual of
-this mechanism is [`papers/ack.md`](papers/ack.md) (source `doc/ack.doc`).
+`ack` resolves a transformation path from each input file's suffix (or `-x`
+language override) to the requested stop suffix (`-c.<suffix>`) or final
+combiner/converter.
 
-The default C route on a platform is therefore:
+### Default compilation pipeline
 
+For a native or embedded target:
+
+```text
+.c ─[cpp.ansi]─▶ .i ─[em_cemcom.ansi]─▶ .k ─[em_opt]─▶ .m ─[em_ego]─▶ .gk
+   ─[em_opt2]─▶ .g ─[be: ncg/mcg/cg/be]─▶ .s ─[top]─▶ .so ─[as]─▶ .o
+   ─[em_led]─▶ a.out ─[converter]─▶ ELF / PE32 / COM / HEX / UF2 / ROM
 ```
-.c --cpp--> .i --C front end--> .k --em_opt--> .m --em_ego--> .gk
-    --em_opt2--> .g --back end--> .s --top--> .so --as--> .o --led--> a.out
+
+For EM interpreter targets (`em22`, `em24`, `em44`, `emvm`), the back end,
+assembler, and `em_led` are replaced by a single `asld` phase running `em_ass`,
+which links compact EM modules (`.k`/`.m`/`.g`) and EM libraries directly into
+an `e.out` load image.
+
+---
+
+## Stages, programs, and sources
+
+| Stage | Program | Source location | Reference |
+| --- | --- | --- | --- |
+| Driver | `ack` | `util/ack` | [TOOLS.md](TOOLS.md#ack--compiler-driver), [`papers/ack.md`](papers/ack.md) |
+| C preprocessor | `cpp.ansi` | `lang/cem/cpp.ansi` | `ncpp.6` |
+| C front end | `em_cemcom.ansi` | `lang/cem/cemcom.ansi` | `cemcom.ansi.1`, [`papers/ansi_C.md`](papers/ansi_C.md) |
+| Pascal front end | `em_pc` | `lang/pc/comp` | [PASCAL-DIALECT.md](PASCAL-DIALECT.md), `em_pc.6` |
+| Modula-2 front end | `em_m2` | `lang/m2/comp` | `em_m2.6`, [`papers/m2ref.md`](papers/m2ref.md) |
+| BASIC front end | `em_bem` | `lang/basic/src` | [BASIC-DIALECT.md](BASIC-DIALECT.md), [`papers/basic.md`](papers/basic.md) |
+| Fortran 77 front end | `f2c` | `lang/fortran/comp` | `f2c.6` |
+| Occam 1 front end | `em_occam` | `lang/occam/comp` | [`papers/occam.md`](papers/occam.md) |
+| Algol 68S front end | `em_a68s{w}{p}` | `lang/a68s` | `a68s.1` |
+| EM encode / decode | `em_encode`, `em_decode` | `util/misc` | [TOOLS.md](TOOLS.md#em_encode-and-em_decode) |
+| EM peephole optimizer | `em_opt`, `em_opt2` | `util/opt` | [TOOLS.md](TOOLS.md#em_opt-and-em_opt2), [`papers/nopt.md`](papers/nopt.md) |
+| EM global optimizer | `em_ego` (+ phases) | `util/ego` | [`papers/ego.md`](papers/ego.md) |
+| NCG code generator | `ncg` | `mach/proto/ncg` + `mach/<arch>/ncg/table` via `util/ncgg` | [`papers/ncg.md`](papers/ncg.md) |
+| MCG code generator | `mcg` | `mach/proto/mcg` + `mach/<arch>/mcg/table` via `util/mcgg` (MIPS, PowerPC, Thumb, AVR, AArch64) | [MCG-BACKEND-GUIDE.md](MCG-BACKEND-GUIDE.md) |
+| Classic CG generator | `cg` | `mach/proto/cg` + `mach/<arch>/cg/table` via `util/cgg` (PDP-11, 6500, MC6800, Z80) | [`papers/cg.md`](papers/cg.md) |
+| 8051 code generator | `be` | `mach/i51/be` (hand-written) | [I51-PLAN.md](I51-PLAN.md) |
+| Target optimizer | `top` | `mach/proto/top` + `mach/<arch>/top/table` via `util/topgen` | [`papers/top.md`](papers/top.md) |
+| Universal assembler | `as` | `mach/proto/as` + `mach/<arch>/as` | `uni_ass.6` |
+| Link editor (`ack.out`) | `em_led` | `util/led` | [TOOLS.md](TOOLS.md#em_led--link-editor-ackout), `ack.out.5` |
+| EM assembler / linker | `em_ass` | `util/ass` | [TOOLS.md](TOOLS.md#em_ass--em-assembler-and-linker), `em_ass.6` |
+| Archive manager | `aal` | `util/arch` | [TOOLS.md](TOOLS.md#aal--archive-and-library-maintainer), `aal.1` |
+| Object inspection | `anm`, `ashow`, `asize`, `astrip` | `util/amisc` | [TOOLS.md](TOOLS.md#object-inspection-and-format-converters-utilamisc) |
+| Output converters | `aelflod`, `apelod`, `aslod`, `aslod68`, `a65lod`, `aihexlod`, `aout2bin`, `aout2hex`, `aout2uf2`, `cvmach` | `util/amisc`, `plat/osx/cvmach` | [TOOLS.md](TOOLS.md#object-inspection-and-format-converters-utilamisc) |
+| Full EM interpreter | `em_int` | `util/int` | [TOOLS.md](TOOLS.md#em_int--full-checked-em-interpreter), `int.1` |
+| Compact EM interpreter | `emvm` | `util/emvm` | [EXTERNAL-EM.md](EXTERNAL-EM.md) |
+| Shared C support modules | — | `modules/src/*` | [`papers/toolkit.md`](papers/toolkit.md), section-3 man pages in [INDEX.md](INDEX.md) |
+
+---
+
+## Front ends and per-platform runtimes
+
+All language front ends under `lang/` target the EM abstract machine rather
+than a specific CPU. The driver passes the target's type sizes and alignments
+from `plat/<target>/descr` via `-V...` and `-DEM_*` / `-D_EM_*` macros.
+
+Runtime libraries are built per platform using helpers in `plat/build.py`
+(`build_plat_libs`) and installed under `$ACKDIR/share/ack/<target>/`:
+
+- `libsys.a` — platform startup (`boot.o`) and OS/hardware I/O shims (`plat/<target>/libsys`).
+- `libem.a` & `libend.a` — CPU-level EM helper routines (`mach/<arch>/libem`, `mach/<arch>/libend`).
+- Language runtimes — `libc.a` (`lang/cem/libcc.ansi`), `libpascal.a` (`lang/pc/libpc`), `libmodula2.a` (`lang/m2/libm2`), `libbasic.a`, `libf77.a`, `liboccam.a`, `liba68s.a`.
+
+Because libraries are compiled per platform, an `em22` program links against
+2-byte-word/2-byte-pointer EM objects, while a `linux386` program links against
+32-bit x86 `ack.out` objects.
+
+---
+
+## EM — the intermediate language
+
+EM is a stack-based abstract machine parameterized by word size (`w`) and
+pointer size (`p`):
+
+| Platform | Word size | Pointer size | Notes |
+| --- | --- | --- | --- |
+| `em22` | 2 bytes | 2 bytes | 16-bit words and addresses (`plat/em22/descr`) |
+| `em24` | 2 bytes | 4 bytes | 16-bit words, 32-bit addresses (`plat/em24/descr`) |
+| `em44` | 4 bytes | 4 bytes | 32-bit words and addresses (`plat/em44/descr`) |
+| `emvm` | 2 bytes | 2 bytes | Compact VM image (`plat/emvm/descr`) |
+
+EM has two wire encodings:
+
+- **Readable EM (`.e`)** — plain text assembly for inspection, debugging, and external producers ([EXTERNAL-EM.md](EXTERNAL-EM.md)).
+- **Compact EM (`.k`)** — compact binary bytecode passed between front ends, optimizers, code generators, and `em_ass`.
+
+Use `em_encode` and `em_decode` (`util/misc`) to translate between `.e` and
+`.k`, or pass `-c.e` to `ack` to stop at readable EM.
+
+---
+
+## Optimizers
+
+ACK runs up to four optimization stages in order:
+
+1. **`em_opt` (`util/opt`)** — Peephole optimizer on compact EM driven by pattern tables in `util/opt/patterns`. Enabled at `-O1` and above.
+2. **`em_ego` (`util/ego`)** — Interprocedural/global EM optimizer composed of modular phases (`bo`, `ca`, `cf`, `cj`, `cs`, `ic`, `il`, `lv`, `ov`, `ra`, `sp`, `sr`, `ud`) driven by per-architecture descriptions in `util/ego/descr/*.descr`. Enabled at `-O2` and above.
+3. **`em_opt2` (`util/opt`, `-DGLOBAL_OPT`)** — Post-global EM peephole cleanup.
+4. **`top` (`mach/proto/top` + `mach/<arch>/top/table`)** — Optional target-specific assembly peephole optimizer used on selected architectures (such as `arm`, `i80`, `m68020`, `mips`, `powerpc`, `thumb`, `z80`).
+
+---
+
+## Platform descriptors and target catalog
+
+Every target platform has a directory `plat/<name>/` containing a `build.py`
+and a `descr` file. `build.py` at the repository root discovers platforms
+automatically from `plat/*/build.py` (**37** platform build definitions: 36
+included in `PLATS=all` plus the opt-in `osxarm64` Apple Silicon preview;
+`plat/qemuppc` also retains a descriptor).
+
+A platform `descr` file defines:
+
+- Data-model variables (`w`, `p`, `s`, `l`, `f`, `d` and alignment variables `wa`, `pa`, `sa`, `la`, `fa`, `da`, `x`, `xa`).
+- Architecture and platform macros (`ARCH`, `PLATFORM`, `PLATFORMDIR`).
+- Platform-specific include paths and flags (`SYSINCLUDES`, `INCLUDES`).
+- Back-end, optimizer, assembler, linker, and output-converter transformation blocks.
+
+Data-model tables derived from every platform descriptor are generated into
+[TARGET-DATA-MODELS.md](TARGET-DATA-MODELS.md) by
+`scripts/generate-target-data-models.py`. For runtime availability and emulator
+support per target, see [TARGET-SUPPORT.md](TARGET-SUPPORT.md).
+
+---
+
+## Build system overview
+
+ACK uses a lightweight two-stage build driven by `Makefile` and `build/ab.mk`:
+
+1. **Rule generation** — Python reads `build.py` at the root and every
+   referenced subdirectory `build.py` to emit `$(OBJ)/build.ninja`. Variable
+   changes (such as `PLATS`, `CC`, `ACK_SANITIZE`, `ACK_WERROR`) are tracked in
+   `$(OBJ)/vars.txt` and trigger automatic regeneration.
+2. **Execution** — `ninja` builds host tools, target compilers, libraries, and
+   test targets under `$(OBJ)/` and installs runnable artifacts into
+   `$(OBJ)/staging/` (`bin/`, `lib/ack/`, `share/ack/`).
+
+You can build any single component or run its test target directly without
+rebuilding the entire tree:
+
+```sh
+make util/ass/+ass util/ass/+test
+make OBJ=.obj/san ACK_SANITIZE=1 ACK_WERROR=1 util/int/+test
 ```
 
-(`lib/descr/fe` names `cpp`, `cem`, `pc`, `m2`, `ocm`, `basic`, `a68s`,
-`encode`, `opt`, `ego`, `opt2`, `decode`; `plat/cpm/descr` names `be`,
-`asopt`, `as`, `led`, `cv`. The EM platforms replace the last three with a
-single `asld` transformation, `from .k.m.a.g` to `e.out`, which runs
-`em_ass`.)
+---
 
-## Stages, programs and sources
+## Further reading
 
-| Stage | Program | Built from | Reference |
-| --- | --- | --- | --- |
-| Driver | `ack` | `util/ack` | `papers/ack.md`, `ack.1` |
-| Preprocessor | `cpp.ansi` | `lang/cem/cpp.ansi` | `ncpp.6` |
-| C front end | `em_cemcom.ansi` | `lang/cem/cemcom.ansi` | `cemcom.ansi.1`, `papers/ansi_C.md` |
-| Pascal front end | `em_pc` | `lang/pc/comp` | `em_pc.6`, `papers/pascal.md` |
-| Modula-2 front end | `em_m2` | `lang/m2/comp` | `em_m2.6`, `papers/m2ref.md` |
-| BASIC front end | `em_bem` | `lang/basic/src` | `papers/basic.md` |
-| Fortran front end | `f2c` | `lang/fortran/comp` | `f2c.6` |
-| Occam front end | `em_occam` | `lang/occam/comp` | `papers/occam.md` |
-| Algol 68 front end | `em_a68s{w}{p}` | `lang/a68s` | `a68s.1` |
-| EM peephole optimiser | `em_opt` | `util/opt` | `em_opt.6`, `papers/nopt.md` |
-| EM global optimiser | `em_ego` (+ phases) | `util/ego` | `papers/ego.md` |
-| EM peephole, post-ego | `em_opt2` | `util/opt` (`-DGLOBAL_OPT`) | `em_opt.6` |
-| NCG code generator | `ncg` | `mach/proto/ncg` + `mach/<arch>/ncg/table` via `util/ncgg` | `papers/ncg.md` |
-| MCG code generator (MIPS) | `mcg` | `mach/proto/mcg` + `mach/mips/mcg/table` via `util/mcgg` | — |
-| Old code generator (PDP-11) | `cg` | `mach/proto/cg` + `mach/pdp/cg/table` via `util/cgg` | `papers/cg.md` |
-| 8051 back end | `be` | `mach/i51/be` (hand-written) | `I51-PLAN.md` |
-| Target optimiser | `top` | `mach/proto/top` + `mach/<arch>/top/table` via `util/topgen` | `papers/top.md` |
-| Assembler | `as` | `mach/proto/as` + `mach/<arch>/as` | `uni_ass.6` |
-| Linker (`ack.out`) | `em_led` | `util/led` | `led.6`, `ack.out.5` |
-| Linker (`e.out`) | `em_ass` | `util/ass` | `em_ass.6` |
-| Converter | `cvmach`, `aslod`, `aelflod` | `plat/osx/cvmach`, `util/amisc` | `cvmach.6`, `aslod.1` |
-| Archive tool | `aal` | `util/arch` | `aal.1` |
-| Object tools | `anm`, `ashow`, `asize`, `astrip` | `util/amisc` | `anm.1` … |
-| Full EM interpreter | `em_int` | `util/int` | `int.1`, `papers/int.md` |
-| Compact EM interpreter | `emvm` | `util/emvm` | `papers/em.md` |
-| Shared runtime support | — | `modules/src` (`read_em`, `em_code`, `object`, `alloc`, `string`, `system`, …) | `papers/toolkit.md`, section-3 man pages in [INDEX.md](INDEX.md) |
-
-## Front ends and runtimes
-
-Front ends live under `lang/`: `lang/cem` (C, preprocessor, C library
-`libcc.ansi`), `lang/pc` (Pascal compiler and `libpc`), `lang/m2`
-(Modula-2 and `libm2`), `lang/basic`, `lang/fortran`, `lang/occam`,
-`lang/a68s`. They all emit EM; none of them knows the target machine.
-
-Per-platform runtime libraries are built by `plat/build.py` helpers
-(`build_plat_libs`) from `plat/<target>/libsys` and the language runtimes,
-and are installed under `$ACKDIR/share/ack/<target>/`.
-
-The C library is built once per selected platform, not once for all:
-`lang/cem/libcc.ansi/build.py` exports `all_<plat>` for every platform in
-`PLATS` (installing `libc.a` and `c-ansi.o`, with the suffix `.m` instead of
-`.o` on the `em*` platforms), so an EM22 program links against EM22 objects.
-
-## EM, the intermediate language
-
-EM is a family, not a single machine: the word size and pointer size are
-parameters. This tree builds and uses three members, plus a compact encoding:
-
-| Platform | Words | Pointers | Where |
-| --- | --- | --- | --- |
-| `em22` | 2 | 2 | `plat/em22/descr` (`var w=2`, `var p=2`), libraries in `mach/em22` |
-| `em24` | 2 | 4 | `plat/em24/descr`, libraries in `mach/em24` |
-| `em44` | 4 | 4 | `plat/em44/descr`, libraries in `mach/em44` |
-| `emvm` | 2 | 2 | `plat/emvm/descr`, the compact interpreter image |
-
-Two encodings exist: readable EM (`.e`, documented in
-[`papers/em.md`](papers/em.md)) and compact EM (`.k`), converted by
-`em_encode`/`em_decode` (`util/misc`). A linked EM image is `e.out`,
-produced by `em_ass` (`util/ass`) and executed by `em_int` (`util/int`, the
-full checked interpreter) or by the compact `emvm` (`util/emvm`).
-
-The fork extends the language beyond the paper: exact 64-bit constants,
-comparisons and unsigned arithmetic (EM64 — see
-[`EM64-QUALIFICATION-2026-12-04.md`](EM64-QUALIFICATION-2026-12-04.md)) and a
-maintained monitor ABI ([`EM-MONITOR-EXTENSIONS.md`](EM-MONITOR-EXTENSIONS.md)).
-
-## Optimisers
-
-Three, in pipeline order:
-
-1. `em_opt` — peephole on compact EM, patterns in `util/opt/patterns`.
-2. `em_ego` — the global optimiser (`util/ego`), a separate program per
-   phase (`util/ego/bo ca cf cj cs ic il lv ov ra sp sr ud`), driven by
-   `util/ego/em_ego` with per-architecture descriptions compiled from
-   `util/ego/descr/*.descr` plus `share/schemachecker.py`.
-3. `em_opt2` — the same peephole optimizer built with `-DGLOBAL_OPT`
-   (`util/opt/build.py`), which runs after `em_ego`.
-
-The target optimiser `top` is a fourth, later stage: it works on assembly, is
-generated per architecture from `mach/<arch>/top/table`, and is used by some
-platforms only (for example `cpm`, `z80bench`, `linuxmips`, `linuxppc`).
-
-## Platform descriptors drive everything target-specific
-
-A platform is a directory with a `descr` file, a few libraries and a
-`build.py`. `descr` is a small language (see
-[`papers/ack.md`](papers/ack.md)): `var` definitions and transformation
-blocks. `plat/cpm/descr` is a compact example:
-
-- data model: `var w=2 var p=2 var l=4 var f=4 var d=8`, `var ARCH=i80`,
-  `var PLATFORM=cpm`, `var PLATFORMDIR={EM}/share/ack/cpm`;
-- preprocessing: `-D__unix`, include paths;
-- `be`: `{PLATFORMDIR}/ncg`, `need .e`;
-- `asopt`: `{PLATFORMDIR}/top`;
-- `as`: `{PLATFORMDIR}/as`;
-- `led`: `em_led` with the runtime archives for each source language
-  (`libpascal.a`, `libmodula2.a`, `libc.a`, `libem.a`, `libsys.a`,
-  `libend.a`), selected by the `RTS` variable;
-- `cv`: `aslod` to produce `cpm.com`.
-
-The size variables (`w p s l f d` and their alignment forms) are what the
-front ends see as `EM_WSIZE`, `EM_PSIZE`, `EM_SSIZE`, `EM_LSIZE`, `EM_FSIZE`,
-`EM_DSIZE` — `lib/descr/fe` passes them to the preprocessor and also as
-`_EM_*` for ANSI mode. `scripts/generate-target-data-models.py` and
-[`TARGET-DATA-MODELS.md`](TARGET-DATA-MODELS.md) tabulate the resulting data
-models.
-
-## Which platforms exist
-
-`build.py` derives `PLATS` from `plat/*/build.py`, so a platform exists when
-it has a build file. There are 23; `ack.1` lists them with their back end and
-assembler (section TARGETS), and `plat/qemuppc` has a descriptor but no build
-file. Adding a platform means adding `plat/<name>/{build.py,descr}` and,
-unless it reuses an existing architecture, a code-generator table
-(`mach/<arch>/ncg/table` or `mcg`/`cg`) and an assembler (`mach/<arch>/as`).
-
-## The interpreter and the guest routes
-
-`em_int` is a host program (`util/int/host/main.c`) around the checked
-interpreter core; it runs `e.out` images for 2/2, 2/4 and 4/4. It is the
-execution engine behind the EM platforms, behind the `-NL` source-line stops
-(`-E`, `-B`, `-S`, `-n`) and behind the WebAssembly package. The compact
-`emvm` interpreter is the small-memory variant used for the 8051 and Wasm
-routes. `papers/int.md` describes the original interpreter; `int.1` and
-[`EM-MONITOR-EXTENSIONS.md`](EM-MONITOR-EXTENSIONS.md) describe what it does
-now.
-
-## Where to read on
-
-- [`papers/ncg.md`](papers/ncg.md) — the code generator table language, still
-  the input format of `mach/*/ncg/table`.
-- [`papers/ego.md`](papers/ego.md) — global optimiser design, per phase.
-- [`papers/em.md`](papers/em.md) — the abstract machine and its encodings.
-- [`papers/ack.md`](papers/ack.md) — the description-file language.
-- [`papers/toolkit.md`](papers/toolkit.md) — writing a front end against
-  `modules/src`.
-- [`WORKFLOWS.md`](WORKFLOWS.md) — building and running the result.
-- [`INDEX.md`](INDEX.md) — everything else, with its status.
+- [TOOLS.md](TOOLS.md) — Complete CLI flags, environment variables, and `make` parameters.
+- [WORKFLOWS.md](WORKFLOWS.md) — Building, cross-compiling, debugging, and testing how-to guides.
+- [TARGET-SUPPORT.md](TARGET-SUPPORT.md) — Supported platforms, emulators, and board coverage.
+- [MCG-BACKEND-GUIDE.md](MCG-BACKEND-GUIDE.md) — Writing a new `mcg` code-generator backend.
+- [EXTERNAL-EM.md](EXTERNAL-EM.md) — Targeting ACK from external language front ends.
+- [INDEX.md](INDEX.md) — Full index of manuals, white papers, and engineering records.

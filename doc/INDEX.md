@@ -321,15 +321,16 @@ named in the description.
 | Document | Description | Status |
 | --- | --- | --- |
 | [README.md](README.md) | Task guides, language references and test reports. | current |
+| [TOOLS.md](TOOLS.md) | CLI flags, environment variables, `ack` phases, EM/object tools, and `make`/test parameters. | current |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Repository layout, compilation pipeline, stages, and build system overview. | current |
+| [WORKFLOWS.md](WORKFLOWS.md) | Step-by-step how-tos: building, cross-compiling, libraries, EM inspection, sanitizers, and runners. | current |
 | [TARGET-SUPPORT.md](TARGET-SUPPORT.md) | Target profiles, output formats and emulator coverage. | current |
-| [WORKFLOWS.md](WORKFLOWS.md) | Build on Linux/macOS, choose a target and runner, compile examples. | current |
 | [RELEASING.md](RELEASING.md) | Packages versus releases, host cells, signing and verification. | current |
 | [SHARED-TOOLCHAIN-ROADMAP.md](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical ACK/Cowgol/CrispBASIC scope (SC01–SC08, EM01–EM06, W64). | current |
 | [NES-6500-SOURCE-INVENTORY.md](NES-6500-SOURCE-INVENTORY.md) | 6500 code generation and existing RAM and ROM assumptions for NES feasibility. | current |
 | [AMIGA-68000-CPU-PREFLIGHT.md](AMIGA-68000-CPU-PREFLIGHT.md) | Source-bound fixed-address base-68000 diagnostic before Amiga platform qualification. | current |
 | [HOST-DIAGNOSTICS.md](HOST-DIAGNOSTICS.md) | Reproduce the GCC and Clang warning checks and opt-in analyzer. | current |
 | [HOST-PORTABILITY-PLAN.md](HOST-PORTABILITY-PLAN.md) | EGO inlining, C diagnostics, host widths and reproducible target output (HP-1–HP-7). | current |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | The compilation pipeline and where each stage lives. | current |
 | [INDEX.md](INDEX.md) | This file. | current |
 | [../PLAN.md](../PLAN.md) | Forward plan and scoped open tasks. | current |
 | [../HISTORY.md](../HISTORY.md) | Completed work with source-bound evidence. | current |
