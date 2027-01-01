@@ -107,7 +107,7 @@ void do_warn(int nr, int L, const char* F)
 	/* No legacy message file. Fatal checks and traps still report to stderr. */
 	if (wide_shared_active)
 		return;
-	if (nr < WMSG)
+	if (nr >= 0 && nr < WMSG)
 	{
 		if (!wmask_on(nr))
 		{
@@ -125,7 +125,7 @@ void do_warn(int nr, int L, const char* F)
 			}
 		}
 	}
-	else
+	else if (nr >= WMSG)
 	{
 		/* actually a trap number */
 		nr -= WMSG;
@@ -139,7 +139,7 @@ void do_warn(int nr, int L, const char* F)
 void warningcont(int nr)
 {
 	/* continued warning */
-	if (latest_warning_printed)
+	if (latest_warning_printed && nr >= 0 && nr < WMSG)
 	{
 		if (!wmask_on(nr))
 		{
@@ -155,7 +155,7 @@ void warningcont(int nr)
 
 void set_wmask(int i)
 {
-	if (i < WMSG)
+	if (i >= 0 && i < WMSG)
 	{
 		warnmask[i] = 1;
 	}

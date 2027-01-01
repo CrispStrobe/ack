@@ -221,7 +221,7 @@ int em_int_main(int argc, char* argv[])
 	stdout_poll_count = 0;
 #endif
 
-	prog_name = argv[0];
+	prog_name = (argc > 0 && argv[0]) ? argv[0] : "em_int";
 	em_fixed_clock_ms = -1;
 	if (argc > 1 && strcmp(argv[1], "--wide-shared") == 0)
 	{
@@ -284,12 +284,21 @@ int em_int_main(int argc, char* argv[])
 					must_disassemble = 1;
 					break;
 				case 'h': /* limit heap size */
-					maxheap = atol(argv[i] + 2);
+				{
+					unsigned long long limit;
+					if (!parse_count(argv[i] + 2, &limit) || limit > (unsigned long long)LONG_MAX)
+						bad_option(argv[i]);
+					maxheap = (size)limit;
 					break;
+				}
 				case 'I': /* IgnMask pre-setting */
-					if (atoi(argv[i] + 2) < 16)
-						PreIgnMask = BIT(atoi(argv[i] + 2));
+				{
+					unsigned long long bit;
+					if (!parse_count(argv[i] + 2, &bit) || bit >= 16)
+						bad_option(argv[i]);
+					PreIgnMask = BIT((int)bit);
 					break;
+				}
 				case 'n': /* instruction budget */
 					if (!parse_count(argv[i] + 2, &insn_budget))
 					{
@@ -363,17 +372,32 @@ int em_int_main(int argc, char* argv[])
 					snprintf(mess_file, sizeof(mess_file), "%s", argv[i] + 2);
 					break;
 				case 'r': /* FRALimit override */
-					FRALimit = atoi(argv[i] + 2);
+				{
+					unsigned long long limit;
+					if (!parse_count(argv[i] + 2, &limit) || limit > (unsigned long long)INT_MAX)
+						bad_option(argv[i]);
+					FRALimit = (size)limit;
 					break;
+				}
 				case 's': /* limit stack size */
-					maxstack = atol(argv[i] + 2);
+				{
+					unsigned long long limit;
+					if (!parse_count(argv[i] + 2, &limit) || limit > (unsigned long long)LONG_MAX)
+						bad_option(argv[i]);
+					maxstack = (size)limit;
 					break;
+				}
 				case 't': /* switch on tallying */
 					must_tally = 1;
 					break;
 				case 'W': /* disable warning */
-					set_wmask(atoi(argv[i] + 2));
+				{
+					unsigned long long w;
+					if (!parse_count(argv[i] + 2, &w) || w > (unsigned long long)INT_MAX)
+						bad_option(argv[i]);
+					set_wmask((int)w);
 					break;
+				}
 				default:
 					fprintf(stderr, "%s: bad option: %s\n", prog_name, argv[i]);
 					exit(1);

@@ -15,7 +15,11 @@
  */
 char* Malloc(size sz, char* descr)
 {
-	char* new = malloc((unsigned int)(sz));
+	char* new;
+
+	if (sz < 0)
+		fatal("Invalid allocation size for %s", descr ? descr : "memory");
+	new = malloc((size_t)(sz ? sz : 1));
 
 	if (new == (char*)0 && descr != (char*)0)
 		fatal("Cannot allocate %s", descr);
@@ -48,7 +52,11 @@ char* Malloc(size sz, char* descr)
  */
 char* Realloc(char* old, size sz, char* descr)
 {
-	char* new = realloc(old, (unsigned int)(sz));
+	char* new;
+
+	if (sz < 0)
+		fatal("Invalid reallocation size for %s", descr ? descr : "memory");
+	new = realloc(old, (size_t)(sz ? sz : 1));
 
 	if (new == (char*)0)
 		fatal("Cannot reallocate %s", descr);

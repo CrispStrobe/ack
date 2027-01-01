@@ -68,7 +68,7 @@ jobs:
         area compute '^(mach/proto/n?cg/(compute|gencode)\.c$|scripts/test-codegen-compute\.py$)'
         area reader '^(util/ass/|h/em_initializer\.h$|mach/proto/(compact\.h$|n?cg/fillem\.c$)|mach/((z80|6500)/cg|i386/ncg)/mach\.c$|scripts/test-(compact-reader|ass-hardening)\.py$)'
         area bounds '^(mach/(proto|mc6800|thumb)/as/|util/ego/|scripts/test-(assembler-bounds|proto-as|ego-tables)\.py$)'
-        area interpreter '^(util/int/|etc/ip_spec\.t$|tests/external-em/nice\.c$|scripts/test-em-interpreter-build\.py$)'
+        area interpreter '^(util/int/|etc/ip_spec\.t$|tests/external-em/nice\.c$|scripts/test-(em-interpreter-build|int-hardening)\.py$)'
         area generators '^(util/(ncgg|mcgg)/|util/opt/(mktab\.y|scan\.l)|scripts/test-generator-bounds\.py$)'
         area optimizer '^(util/opt/|scripts/test-em-opt-widths\.py$)'
         area basic '^(lang/basic/src/|scripts/test-basic-integers\.py$)'
@@ -111,6 +111,7 @@ jobs:
         python3 scripts/test-ack-driver.py --ack .obj/staging/bin/ack --mktables .obj/util/ack/+mktables/mktables
         python3 scripts/test-cpp-warning.py --cpp .obj/staging/lib/ack/cpp.ansi
         python3 scripts/test-cemcom-hardening.py --cemcom .obj/staging/lib/ack/em_cemcom.ansi
+        python3 scripts/test-int-hardening.py --int .obj/staging/lib/ack/em_int
         python3 scripts/test-pascal-array-bounds.py .obj/staging/lib/ack/em_pc
     - name: Check interpreter tables and MON 34
       if: steps.changed.outputs.interpreter == 'true'
