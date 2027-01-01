@@ -137,19 +137,28 @@ static void intrf(void)
 		if (strcmp(ty_name, IN) == 0)
 		{
 			if (new->t_in)
+			{
 				twice = YES;
+				throws(new->t_in);
+			}
 			new->t_in = keeps(bol);
 		}
 		else if (strcmp(ty_name, OUT) == 0)
 		{
 			if (new->t_out)
+			{
 				twice = YES;
+				throws(new->t_out);
+			}
 			new->t_out = keeps(bol);
 		}
 		else if (strcmp(ty_name, PROG) == 0)
 		{
 			if (new->t_prog)
+			{
 				twice = YES;
+				throws(new->t_prog);
+			}
 			new->t_prog = keeps(bol);
 		}
 		else if (strcmp(ty_name, MAPF) == 0)
@@ -159,7 +168,10 @@ static void intrf(void)
 		else if (strcmp(ty_name, ARGS) == 0)
 		{
 			if (new->t_argd)
+			{
 				twice = YES;
+				throws(new->t_argd);
+			}
 			new->t_argd = keeps(bol);
 		}
 		else if (strcmp(ty_name, STD_IN) == 0)
@@ -229,19 +241,28 @@ static void intrf(void)
 		else if (strcmp(ty_name, RUNT) == 0)
 		{
 			if (new->t_rts)
+			{
 				twice = YES;
+				throws(new->t_rts);
+			}
 			new->t_rts = keeps(bol);
 		}
 		else if (strcmp(ty_name, NEEDT) == 0)
 		{
 			if (new->t_needed)
+			{
 				twice = YES;
+				throws(new->t_needed);
+			}
 			new->t_needed = keeps(bol);
 		}
 		else if (strcmp(ty_name, RES) == 0)
 		{
 			if (new->t_outfile)
+			{
 				twice = YES;
+				throws(new->t_outfile);
+			}
 			new->t_outfile = keeps(bol);
 		}
 		else if (strcmp(ty_name, CALL) == 0)
@@ -271,7 +292,7 @@ static void intrf(void)
 			werror("%s: specified twice for %s", ty_name, new->t_name);
 		}
 	}
-	if (!(new->t_name&& new->t_out&& new->t_prog))
+	if (!(new->t_name && *new->t_name && new->t_out && *new->t_out && new->t_prog && *new->t_prog))
 	{
 		fuerror("insufficient specification for %s in %s", new->t_name, inname);
 	}
@@ -453,7 +474,7 @@ static int getinchar(void)
 	{
 		if (*inptr == 0)
 			return EOF;
-		return *inptr++;
+		return (unsigned char)*inptr++;
 	}
 	token = getc(infile);
 	if ((token >= 0177 || token <= 0) && token != EOF)

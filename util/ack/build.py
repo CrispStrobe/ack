@@ -1,5 +1,6 @@
 from build.ab import export, simplerule
 from build.c import cprogram, hostcprogram
+from build.utils import test
 from mach.strict import strict
 
 hostcprogram(
@@ -56,4 +57,16 @@ export(
         "$(INSDIR)/share/man/man1/ack.1": "./ack.1.X",
         "$(PLATIND)/descr/fe": "lib/descr/fe",
     },
+)
+
+test(
+    name="test",
+    ins=[
+        ".+ack",
+        ".+mktables",
+        "scripts/test-ack-driver.py",
+    ],
+    commands=[
+        "python3 $[ins[2]] --ack $[ins[0]] --mktables $[ins[1]]",
+    ],
 )

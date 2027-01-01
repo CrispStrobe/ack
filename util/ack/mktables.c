@@ -14,8 +14,7 @@ static char rcs_id[] = "$Id$";
 #endif
 
 char* fname = 0;
-char dname[200];
-char* tail;
+const char* base_dir = "";
 
 FILE* intab;
 FILE* dmach;
@@ -30,6 +29,11 @@ int main(int argc, char** argv)
 {
 	int i;
 
+	if (argc < 2)
+	{
+		fprintf(stderr, "Usage: %s dir [machine ...]\n", argc > 0 && argv[0] ? argv[0] : "mktables");
+		return 1;
+	}
 	start(argv[1]);
 	for (i = 2; i < argc; i++)
 	{
@@ -42,19 +46,13 @@ int main(int argc, char** argv)
 
 void start(const char* dir)
 {
-	tail = dname;
-	while (*dir)
-	{
-		*tail++ = *dir++;
-	}
-	if (tail != dname)
-		*tail++ = '/';
+	base_dir = dir;
 	offset = 0;
 	intab = fopen("intable.c", "w");
 	dmach = fopen("dmach.c", "w");
 	if (intab == NULL || dmach == NULL)
 	{
-		fprintf(stderr, "Couln't create output file(s)\n");
+		fprintf(stderr, "Couldn't create output file(s)\n");
 		exit(1);
 	}
 	fprintf(dmach, "#include \"dmach.h\"\n\ndmach\tmassoc[] = {\n");
@@ -67,22 +65,40 @@ void stop(int filled)
 	if (!filled)
 		fprintf(intab, "\t0\n");
 	fprintf(intab, "\n} ;\n");
-	fclose(dmach);
-	fclose(intab);
+	if (ferror(dmach) || fclose(dmach) != 0 || ferror(intab) || fclose(intab) != 0)
+	{
+		fprintf(stderr, "Error writing output file(s)\n");
+		exit(1);
+	}
+}
+
+static FILE* open_joined(const char* a, const char* b, const char* c)
+{
+	size_t len = strlen(base_dir) + 1 + strlen(a) + strlen(b) + strlen(c) + 1;
+	char* path = malloc(len);
+	FILE* fd;
+
+	if (!path)
+	{
+		fprintf(stderr, "Out of memory\n");
+		exit(1);
+	}
+	if (*base_dir)
+		snprintf(path, len, "%s/%s%s%s", base_dir, a, b, c);
+	else
+		snprintf(path, len, "%s%s%s", a, b, c);
+	fd = fopen(path, "r");
+	free(path);
+	return fd;
 }
 
 FILE* do_open(const char* file)
 {
 	FILE* fd;
 
-	strcpy(tail, file);
-	strcat(tail, "/");
-	strcat(tail, "descr");
-	if ((fd = fopen(dname, "r")) != NULL)
+	if ((fd = open_joined(file, "/", "descr")) != NULL)
 		return fd;
-	strcpy(tail, "descr/");
-	strcat(tail, file);
-	return fopen(dname, "r");
+	return open_joined("descr/", file, "");
 }
 
 void readm(void)
@@ -118,7 +134,7 @@ void readm(void)
 			if (token != EOF)
 			{
 				fprintf(stderr, "warning: non-ascii in %s\n", fname);
-				fprintf(intab, "%4d,", token);
+				fprintf(intab, "%4d", token);
 			}
 			else
 			{

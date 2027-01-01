@@ -82,7 +82,7 @@ int main(int argc, char** argv)
 	int i;
 	trf* phase;
 
-	progname = argv[0];
+	progname = (argc > 0 && argv[0]) ? argv[0] : "ack";
 	varinit();
 	vieuwargs(argc, argv);
 	if ((frontend = getenv("ACKFE")))
@@ -131,7 +131,7 @@ int main(int argc, char** argv)
 	orig.p_path = (char*)0;
 	if (!rts)
 		rts = ".";
-	setsvar(keeps(RTS), rts);
+	setsvar(keeps(RTS), keeps(rts));
 	if (linker)
 		getmapflags(linker);
 
@@ -165,6 +165,8 @@ int main(int argc, char** argv)
 			{
 				p_basename = 0;
 			}
+			if (!phase->t_next)
+				phase->t_keep = YES;
 			if (!startrf(phase) && !k_flag)
 				exit(1);
 		}
@@ -248,8 +250,8 @@ void vieuwargs(int argc, char** argv)
 	int eaten;
 	int hide;
 
-	firstarg(argv[0]);
-	input_args = getcore((size_t)argc * sizeof(*input_args));
+	firstarg(progname);
+	input_args = getcore((size_t)(argc > 0 ? argc : 1) * sizeof(*input_args));
 
 	nextarg = 1;
 
@@ -428,7 +430,7 @@ void vieuwargs(int argc, char** argv)
 			}
 			l_add(&flags, tokeep);
 		}
-		if (argp[2] && !eaten)
+		if (!eaten && argp[2])
 		{
 			werror("Unexpected characters at end of %s", argp);
 		}
@@ -558,13 +560,18 @@ static int startrf(trf* first)
 			only_prep = 1;
 		}
 
-		if (do_preprocess && !transform(cpp_trafo))
+		if (do_preprocess)
 		{
-			n_error++;
+			if (!cpp_trafo)
+				fuerror("No cpp present");
+			if (!transform(cpp_trafo))
+			{
+				n_error++;
 #ifdef DEBUG
-			vprint("Pre-processor failed\n");
+				vprint("Pre-processor failed\n");
 #endif
-			return 0;
+				return 0;
+			}
 		}
 		if (only_prep)
 		{
@@ -595,7 +602,9 @@ static int startrf(trf* first)
 		{
 #ifdef DEBUG
 			if (debug)
-				vprint("Transformation sequence complete for %s\n", orig.p_path);
+				vprint(
+				    "Transformation sequence complete for %s\n",
+				    orig.p_path ? orig.p_path : "(combined)");
 #endif
 			/* No more work on this file */
 			if (!in.p_keep)

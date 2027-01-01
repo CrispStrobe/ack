@@ -5,6 +5,7 @@
  */
 
 #include <fcntl.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -31,8 +32,8 @@ static int run_exec(trf*);
 static void x_arg(char*);
 
 static char** arglist; /* The first argument */
-static unsigned argcount; /* The current number of arguments */
-static unsigned argmax; /* The maximum number of arguments so far */
+static size_t argcount; /* The current number of arguments */
+static size_t argmax; /* The maximum number of arguments so far */
 
 int runphase(trf* phase)
 {
@@ -48,9 +49,9 @@ int runphase(trf* phase)
 			vprint("%s", phase->t_name);
 			if (!phase->t_combine)
 			{
-				char* suffix = strrchr(in.p_path, SUFCHAR);
+				char* suffix = in.p_path ? strrchr(in.p_path, SUFCHAR) : (char*)0;
 
-				vprint(" %s%s\n", p_basename, suffix ? suffix : "");
+				vprint(" %s%s\n", p_basename ? p_basename : "", suffix ? suffix : "");
 			}
 			else
 			{
@@ -96,6 +97,7 @@ static int run_exec(trf* phase)
 	int status;
 	int oldstdin = -1;
 	int oldstdout = -1;
+	int ok = 1;
 
 	fflush(stdout);
 	fflush(stderr);
@@ -111,14 +113,16 @@ static int run_exec(trf* phase)
 		if (fd < 0)
 		{
 			error("cannot open %s", in.p_path);
-			exit(1);
+			return 0;
 		}
 		oldstdin = dup(0);
 		if (dup2(fd, 0) < 0)
 		{
 			close(fd);
+			if (oldstdin != -1)
+				close(oldstdin);
 			error("cannot redirect stdin to %s", in.p_path);
-			exit(1);
+			return 0;
 		}
 		if (fd != 0)
 			close(fd);
@@ -129,20 +133,39 @@ static int run_exec(trf* phase)
 		int fd;
 
 		if (!out.p_path)
+		{
+			if (oldstdin != -1)
+			{
+				dup2(oldstdin, 0);
+				close(oldstdin);
+			}
 			fatal("no output file for %s", phase->t_name);
+		}
 
 		fd = open(out.p_path, O_CREAT | O_TRUNC | O_WRONLY | O_BINARY, 0666);
 		if (fd < 0)
 		{
+			if (oldstdin != -1)
+			{
+				dup2(oldstdin, 0);
+				close(oldstdin);
+			}
 			error("cannot create %s", out.p_path);
-			exit(1);
+			return 0;
 		}
 		oldstdout = dup(1);
 		if (dup2(fd, 1) < 0)
 		{
 			close(fd);
+			if (oldstdout != -1)
+				close(oldstdout);
+			if (oldstdin != -1)
+			{
+				dup2(oldstdin, 0);
+				close(oldstdin);
+			}
 			error("cannot redirect stdout to %s", out.p_path);
-			exit(1);
+			return 0;
 		}
 		if (fd != 1)
 			close(fd);
@@ -172,9 +195,9 @@ static int run_exec(trf* phase)
 		   some sort of error message to the outside world.
 		*/
 		n_error++;
-		return 0;
+		ok = 0;
 	}
-	return 1;
+	return ok;
 }
 
 static void x_arg(char* string)
@@ -189,6 +212,8 @@ static void x_arg(char* string)
 		}
 		else
 		{
+			if (argmax > SIZE_MAX / sizeof(char*) - ARG_MORE)
+				fatal("too many arguments");
 			argmax += ARG_MORE;
 			arglist = (char**)changecore((char*)arglist, argmax * sizeof(char*));
 		}

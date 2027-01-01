@@ -10,6 +10,7 @@
 /*                                                                        */
 /**************************************************************************/
 
+#include <stdint.h>
 #include <stdlib.h>
 #include "ack.h"
 #include "grows.h"
@@ -30,6 +31,8 @@ void gr_add(growstring* id, int c)
 		}
 		else
 		{
+			if (id->gr_max > SIZE_MAX - GR_MORE)
+				fatal("string too long");
 			id->gr_max += GR_MORE;
 			id->gr_string = changecore(id->gr_string, id->gr_max);
 		}
@@ -44,7 +47,7 @@ void gr_cat(growstring* id, const char* string)
 #ifdef DEBUG
 	if (id->gr_size && *(id->gr_string + id->gr_size - 1))
 	{
-		vprint("Non-zero terminated %*s\n", id->gr_size, id->gr_string);
+		vprint("Non-zero terminated %.*s\n", (int)id->gr_size, id->gr_string);
 	}
 #endif
 	if (id->gr_size)
@@ -72,6 +75,7 @@ void gr_throw(growstring* id)
 
 void gr_init(growstring* id)
 {
+	id->gr_string = 0;
 	id->gr_size = 0;
 	id->gr_max = 0;
 }
@@ -83,7 +87,7 @@ char* gr_final(growstring* id)
 	   throws
 	*/
 	char* retval;
-	retval = keeps(gr_start(*id));
+	retval = keeps(id->gr_string ? gr_start(*id) : "");
 	gr_throw(id);
 	return retval;
 }

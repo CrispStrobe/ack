@@ -71,4 +71,4 @@ void getmapflags(trf*);
 void add_head(const char*);
 void add_tail(const char*);
 void transini(void);
-void doassign(const char*, const char*, int);
+void doassign(const char*, const char*, size_t);
