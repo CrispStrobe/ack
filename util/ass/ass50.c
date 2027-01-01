@@ -134,16 +134,16 @@ void genop(char* startc, cons_t value, int i_flag)
 	switch (flag & OPTYPE)
 	{
 		case OPMINI:
-			opc += value < 0 ? -1 - value : value;
+			opc += (char)(value < 0 ? (~(unsigned long)value) : (unsigned long)value);
 			break;
 		case OPSHORT:
 			if (value < 0)
 			{
-				opc += -1 - (value >> 8);
+				opc += (char)((~(unsigned long)value) >> 8);
 			}
 			else
 			{
-				opc += value >> 8;
+				opc += (char)((unsigned long)value >> 8);
 			}
 			break;
 		case OP32:

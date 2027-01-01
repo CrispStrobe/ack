@@ -66,7 +66,7 @@ jobs:
         area ncg '^(tests/ncg/|mach/proto/ncg/|util/ncgg/|mach/(i386|m68020|powerpc)/ncg/)'
         area i86 '^(mach/i86/as/|scripts/test-assembler-bounds\.py$)'
         area compute '^(mach/proto/n?cg/(compute|gencode)\.c$|scripts/test-codegen-compute\.py$)'
-        area reader '^(util/ass/|h/em_initializer\.h$|mach/proto/(compact\.h$|n?cg/fillem\.c$)|mach/((z80|6500)/cg|i386/ncg)/mach\.c$|scripts/test-compact-reader\.py$)'
+        area reader '^(util/ass/|h/em_initializer\.h$|mach/proto/(compact\.h$|n?cg/fillem\.c$)|mach/((z80|6500)/cg|i386/ncg)/mach\.c$|scripts/test-(compact-reader|ass-hardening)\.py$)'
         area bounds '^(mach/(proto|mc6800|thumb)/as/|util/ego/|scripts/test-(assembler-bounds|proto-as|ego-tables)\.py$)'
         area interpreter '^(util/int/|etc/ip_spec\.t$|tests/external-em/nice\.c$|scripts/test-em-interpreter-build\.py$)'
         area generators '^(util/(ncgg|mcgg)/|util/opt/(mktab\.y|scan\.l)|scripts/test-generator-bounds\.py$)'
@@ -101,7 +101,7 @@ jobs:
         fi
         if [[ $AVR == true ]]; then targets+=(plat/atmega328p/+all); fi
         if [[ $I86 == true ]]; then targets+=(plat/pc86/+as); fi
-        if [[ $READER == true ]]; then targets+=(mach/z80/+cg mach/6500/+cg plat/linux386/+ncg util/ass/+ass); fi
+        if [[ $READER == true ]]; then targets+=(mach/z80/+cg mach/6500/+cg plat/linux386/+ncg util/ass/+ass util/ass/+maktab); fi
         if [[ $GENERATORS == true ]]; then targets+=(util/ncgg/+ncgg util/mcgg/+mcgg util/opt/+mktab); fi
         if [[ $INTERPRETER == true ]]; then targets+=(util/int/+test-nice); fi
         make "${targets[@]}"
@@ -139,7 +139,9 @@ jobs:
       run: python3 scripts/test-codegen-compute.py
     - name: Check compact EM reader boundaries
       if: steps.changed.outputs.reader == 'true'
-      run: python3 scripts/test-compact-reader.py
+      run: |
+        python3 scripts/test-compact-reader.py
+        python3 scripts/test-ass-hardening.py --ass .obj/util/ass/+ass/ass --maktab .obj/util/ass/+maktab/maktab
     - name: Check compact EM optimizer widths
       if: steps.changed.outputs.optimizer == 'true'
       run: python3 scripts/test-em-opt-widths.py --staging .obj/staging

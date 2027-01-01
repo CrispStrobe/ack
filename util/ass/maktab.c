@@ -83,7 +83,7 @@ int main(int argc, char** argv)
 	{
 		writeout();
 	}
-	exit(nerror);
+	exit(nerror ? EXIT_FAILURE : EXIT_SUCCESS);
 }
 
 static void readin(void)
@@ -96,7 +96,7 @@ static void readin(void)
 	for (nextform = intable; !feof(stdin) && nextform < &intable[NOTAB];)
 	{
 		firstid = ident();
-		if (*firstid == '\n' || feof(stdin))
+		if (*firstid == '\n' || *firstid == '\0' || feof(stdin))
 			continue;
 		lastform = nextform;
 		nextform->i_opcode = getmnem(firstid);
@@ -135,45 +135,50 @@ static char* ident(void)
 
 	static char array[200];
 	int c;
-	char* cc;
+	char* cc = array;
 
 	do
 	{
 		c = readchar();
 	} while (c == ' ' || c == '\t');
-	for (cc = array; cc < &array[(sizeof array) - 1]; cc++)
+	if (c == '#')
 	{
-		if (c == '#')
+		do
 		{
-			do
-			{
-				c = readchar();
-			} while (c != '\n' && c != EOF);
-		}
-		*cc = c;
-		if (c == '\n' && cc == array)
-			break;
-		c = readchar();
-		if (c == '\n')
-		{
-			pushback(c);
-			break;
-		}
-		if (c == ' ' || c == '\t' || c == EOF)
-			break;
+			c = readchar();
+		} while (c != '\n' && c != EOF);
 	}
-	*++cc = 0;
+	if (c == EOF)
+	{
+		*cc = 0;
+		return array;
+	}
+	if (c == '\n')
+	{
+		*cc++ = '\n';
+		*cc = 0;
+		return array;
+	}
+	while (c != ' ' && c != '\t' && c != '\n' && c != '#' && c != EOF)
+	{
+		if (cc < &array[(sizeof array) - 1])
+			*cc++ = (char)c;
+		c = readchar();
+	}
+	if (c == '\n' || c == '#')
+		pushback(c);
+	*cc = 0;
 	return array;
 }
 
 static int getmnem(char* str)
 {
-	char (*ptr)[4];
+	int i;
 
-	for (ptr = em_mnem; *ptr <= &em_mnem[sp_lmnem - sp_fmnem][0]; ptr++)
+	for (i = 0; i <= sp_lmnem - sp_fmnem; i++)
 	{
-		if (strcmp(*ptr, str) == 0)
-			return (ptr - em_mnem);
+		if (strcmp(em_mnem[i], str) == 0)
+			return i;
 	}
 	error("Illegal mnemonic");
 	return 0;
@@ -293,7 +298,10 @@ static int decflag(char* str)
 				error("Unknown flag");
 		}
 	if (type == ILLGL)
+	{
 		error("Type must be specified");
+		type = OPNO;
+	}
 	switch (type)
 	{
 		case OP64:
@@ -543,6 +551,11 @@ static void checkall(void)
 
 static void chkc(int flag, int icode, int emc)
 {
+	if (icode < 0 || icode >= 256)
+	{
+		error("Opcode %d out of range", icode);
+		return;
+	}
 	if (flag & OPESC)
 	{
 		if (ecodes[icode] != -1)
@@ -566,7 +579,7 @@ static void chkc(int flag, int icode, int emc)
 				if (lcodes[icode] != -1)
 				{
 					mess(
-					    "Long opcode %d used by %s and %s", icode, ename(emc), ename(codes[icode]));
+					    "Long opcode %d used by %s and %s", icode, ename(emc), ename(lcodes[icode]));
 				}
 				lcodes[icode] = emc;
 				break;

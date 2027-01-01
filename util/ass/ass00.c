@@ -1,3 +1,4 @@
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
@@ -54,8 +55,8 @@ int main(int argc, char** argv)
 	char* cp;
 	int argno;
 
-	progname = argv[0];
-	for (cp = argv[0]; *cp;)
+	progname = (argc > 0 && argv[0]) ? argv[0] : "em_ass";
+	for (cp = progname; *cp;)
 		if (*cp++ == '/')
 			progname = cp;
 	if (argc > 1 && strcmp(argv[1], "--wide") == 0)
@@ -78,8 +79,10 @@ int main(int argc, char** argv)
 	getcore();
 	init_files();
 	init_vars();
-	while (--argc)
+	while (argc > 1 && --argc)
 		argument(*++argv);
+	if (oflag)
+		fatal("-o requires an output filename");
 	finish_up();
 	exit(nerrors != 0);
 }
@@ -347,7 +350,7 @@ static void archive(void)
 				free(loaded);
 				return;
 			}
-			p = chp_cast & archhdr;
+			p = archhdr.ar_name;
 			if ((i = fgetc(ifile)) == EOF)
 				break;
 			*p++ = i;
@@ -373,7 +376,10 @@ static void archive(void)
 			 */
 			if (member >= nloaded)
 			{
-				int n = (member + 1) * 2;
+				int n;
+				if (member >= INT_MAX / 2)
+					fatal("too many archive members");
+				n = (member + 1) * 2;
 				loaded = realloc(loaded, n);
 				if (!loaded)
 					fatal("out of memory");

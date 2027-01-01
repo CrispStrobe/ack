@@ -14,7 +14,7 @@
 static char* typestr[]
     = { "missing", "const", "procname", "glosym", "locsym", "glosym+off", "pseudo" };
 static char* labstr[] = { "EMPTY", "no", "yes", "seen", "notpresent" };
-static char formstr[] = { 'm', 's', '-', '1', '2', '4', '8' };
+static char formstr[] = { 'm', 's', '-', '1', '2', '4', '8', 'u' };
 static char* r_data[] = { "null", "glob", "head", "loc", "adr" };
 
 cons_t nicepr(int typ, addr_u* ap)
@@ -111,25 +111,31 @@ void dump(int n)
 					printf("p   ");
 					break;
 			}
-			printf(
-			    " %9.9s%14ld", typestr[ln->type1 < VALLOW ? ln->type1 : CONST],
-			    nicepr(ln->type1, &ln->ad));
+			{
+				unsigned char t1 = (unsigned char)ln->type1;
+				printf(
+				    " %9.9s%14ld", typestr[t1 < VALLOW ? t1 : CONST],
+				    nicepr(t1, &ln->ad));
+			}
 			if (ln->opoff != NO_OFF)
 				printf("%5d     %.6s", oplength(*(ln->opoff)), pflags(*(ln->opoff)));
 			printf("\n");
 		}
-		printf("\n    %8s%8s%8s%8s%8s\n", "labnum", "labid", "minval", "maxval", "defined");
-		for (i = 0, lbhead = *pstate.s_locl; i < LOCLABSIZE; lbhead++, i++)
+		if (pstate.s_locl)
 		{
-			if (lbhead->l_defined != EMPTY)
-				printf("%4d\n", i);
-			for (lbp = lbhead; lbp != lbp_cast 0; lbp = lbp->l_chain)
+			printf("\n    %8s%8s%8s%8s%8s\n", "labnum", "labid", "minval", "maxval", "defined");
+			for (i = 0, lbhead = *pstate.s_locl; i < LOCLABSIZE; lbhead++, i++)
 			{
-				if (lbp->l_defined != EMPTY)
-					printf(
-					    "    %8d%8d%8d%8d  %-s\n", lbp->l_hinum * LOCLABSIZE + i,
-					    int_cast(intptr_t) lbp, lbp->l_min, lbp->l_max,
-					    labstr[(unsigned char)lbp->l_defined]);
+				if (lbhead->l_defined != EMPTY)
+					printf("%4d\n", i);
+				for (lbp = lbhead; lbp != lbp_cast 0; lbp = lbp->l_chain)
+				{
+					if (lbp->l_defined != EMPTY)
+						printf(
+						    "    %8d%8d%8d%8d  %-s\n", lbp->l_hinum * LOCLABSIZE + i,
+						    int_cast(intptr_t) lbp, lbp->l_min, lbp->l_max,
+						    labstr[(unsigned char)lbp->l_defined]);
+				}
 			}
 		}
 	}
@@ -137,7 +143,7 @@ void dump(int n)
 	{
 		if (n == 0 || n == 100)
 		{
-			printf("File %s", curfile);
+			printf("File %s", curfile ? curfile : "(none)");
 			if (archmode)
 				printf("(%.14s)", archhdr.ar_name);
 			printf(" :\n\n");
@@ -145,7 +151,7 @@ void dump(int n)
 		printf("Local data labels:\n");
 		printf("\n\t%8.8s  %8.8s  %8.8s\n", "g_name", "g_status", "g_addr");
 		for (gb = mglobs, i = 0; gb < &mglobs[oursize->n_mlab]; gb++, i++)
-			if (gb->g_name[0] != 0)
+			if (gb->g_name != 0)
 			{
 				printf("%5d\t%8.6s", i, gb->g_name);
 				printf("  %8o  %8ld\n", gb->g_status, gb->g_val.g_addr);
@@ -185,7 +191,11 @@ void dump(int n)
 			printf("\n\t%10s %10s %10s\n", "offset", "type", "value");
 			for (rl = f_data; rl; rl = rl->r_next)
 			{
-				printf("\t%10ld %10s ", rl->r_off, r_data[rl->r_typ]);
+				const char* rname
+				    = (unsigned)rl->r_typ < (sizeof(r_data) / sizeof(r_data[0]))
+				        ? r_data[rl->r_typ]
+				        : "?";
+				printf("\t%10ld %10s ", rl->r_off, rname);
 				switch (rl->r_typ)
 				{
 					case RELADR:
@@ -193,7 +203,7 @@ void dump(int n)
 						printf("%10ld\n", rl->r_val.rel_i);
 						break;
 					case RELGLO:
-						printf("%8.8s\n", rl->r_val.rel_gp->g_name);
+						printf("%8.8s\n", rl->r_val.rel_gp ? rl->r_val.rel_gp->g_name : "(null)");
 						break;
 					case RELLOC:
 						printf("%p\n", (void*)rl->r_val.rel_lp);

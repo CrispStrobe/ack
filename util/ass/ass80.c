@@ -79,7 +79,7 @@ int xgetc(FILE* af)
 {
 	int nextc;
 	nextc = fgetc(af);
-	if (feof(af))
+	if (nextc == EOF)
 		fatal("unexpected end of file");
 	return nextc;
 }
@@ -93,9 +93,9 @@ void xputc(int c, FILE* af)
 
 void putblk(FILE* stream, char* from, int amount)
 {
-	for (; amount--; from++)
+	for (; amount > 0; amount--, from++)
 	{
-		fputc(*from, stream);
+		fputc((unsigned char)*from, stream);
 		if (ferror(stream))
 			fatal("write error");
 	}
@@ -103,30 +103,33 @@ void putblk(FILE* stream, char* from, int amount)
 
 int getblk(FILE* stream, char* from, int amount)
 {
-	for (; amount--; from++)
+	for (; amount > 0; amount--, from++)
 	{
-		*from = fgetc(stream);
-		if (feof(stream))
+		int ch = fgetc(stream);
+		if (ch == EOF)
 			return 1;
+		*from = (char)ch;
 	}
 	return 0;
 }
 
 void xput16(int w, FILE* f)
 {
+	unsigned int u = (unsigned int)w;
 	/*
 	 * two times xputc
 	 */
-	xputc(w, f);
-	xputc(w >> 8, f);
+	xputc((int)(u & 0xffU), f);
+	xputc((int)((u >> 8) & 0xffU), f);
 }
 
 void xputarb(int l, cons_t w, FILE* f)
 {
-	while (l--)
+	uint64_t u = (uint64_t)(int64_t)w;
+	while (l-- > 0)
 	{
-		xputc(int_cast w, f);
-		w >>= 8;
+		xputc((int)(u & 0xffU), f);
+		u >>= 8;
 	}
 }
 
@@ -138,19 +141,21 @@ void put8(int n)
 
 void put16(int n)
 {
+	unsigned int u = (unsigned int)n;
 	/*
 	 * note reversed order of bytes.
 	 * this is done for faster interpretation.
 	 */
-	xputc(n >> 8, tfile);
-	xputc(n & 0377, tfile);
+	xputc((int)((u >> 8) & 0xffU), tfile);
+	xputc((int)(u & 0xffU), tfile);
 	textoff += 2;
 }
 
 void put32(cons_t n)
 {
-	put16(int_cast(n >> 16));
-	put16(int_cast n);
+	uint32_t u = (uint32_t)n;
+	put16((int)(u >> 16));
+	put16((int)(u & 0xffffU));
 }
 
 void put64(cons_t n)
@@ -235,11 +240,12 @@ void extword(cons_t w)
 	/* Assemble the word constant w.
 	 * NOTE: The bytes are written low to high.
 	 */
+	uint64_t u = (uint64_t)(int64_t)w;
 	int i;
-	for (i = wordsize; i--;)
+	for (i = wordsize; i > 0; i--)
 	{
-		ext8(int_cast w);
-		w >>= 8;
+		ext8((int)(u & 0xffU));
+		u >>= 8;
 	}
 }
 
@@ -248,11 +254,12 @@ void extarb(int size, long value)
 	/* Assemble the 'size' constant value.
 	 * The bytes are again written low to high.
 	 */
+	uint64_t u = (uint64_t)(int64_t)value;
 	int i;
-	for (i = size; i--;)
+	for (i = size; i > 0; i--)
 	{
-		ext8(int_cast value);
-		value >>= 8;
+		ext8((int)(u & 0xffU));
+		u >>= 8;
 	}
 }
 
@@ -262,7 +269,7 @@ void extadr(uint64_t a)
 	 * NOTE: The bytes are written low to high.
 	 */
 	int i;
-	for (i = ptrsize; i--;)
+	for (i = ptrsize; i > 0; i--)
 	{
 		ext8(a & 0xff);
 		a >>= 8;
@@ -273,7 +280,7 @@ void xputa(uint64_t a, FILE* f)
 {
 
 	int i;
-	for (i = ptrsize; i--;)
+	for (i = ptrsize; i > 0; i--)
 	{
 		xputc(a & 0xff, f);
 		a >>= 8;
@@ -287,7 +294,7 @@ uint64_t xgeta(FILE* f)
 	uint64_t val;
 	val = 0;
 	shift = 0;
-	for (i = ptrsize; i--;)
+	for (i = ptrsize; i > 0; i--)
 	{
 		val |= (uint64_t)xgetc(f) << shift;
 		shift += 8;
@@ -298,6 +305,8 @@ uint64_t xgeta(FILE* f)
 int icount(int size)
 {
 	int amount;
+	if (size <= 0)
+		fatal("illegal descriptor size");
 	amount = (dataoff - lastoff) / size;
 	if (amount > MAXBYTE)
 		fatal("Descriptor overflow");
